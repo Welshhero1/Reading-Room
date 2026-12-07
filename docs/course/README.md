@@ -19,7 +19,7 @@ Every lesson has the same shape: a goal, why it matters, the concepts, what we a
 | 3 | [Working with Claude Code](03-claude-code.md) | Written |
 | 4 | [Multi-agent work and token economy](04-multi-agent-and-tokens.md) | Written |
 | 5 | GitHub, branches and pull requests | Coming as we go |
-| 6 | Testing and visual checks | Coming as we go |
+| 6 | Testing against the specification | In progress (smoke tests in place) |
 | 7 | Refactoring safely | Coming as we go |
 | 8 | Releasing and publishing the artifact | Coming as we go |
 | 9 | Automation (hooks, CI) | Coming as we go |

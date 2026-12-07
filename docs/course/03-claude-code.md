@@ -79,7 +79,7 @@ Which are available depends on your setup, so ask Claude what it has. Treat them
 
 ### Verify with screenshots
 
-For a visual app like The Reading Room, "the code looks right" is not enough. Ask Claude to **load the built page and take screenshots** of the relevant room, and to report any errors in the browser console. Because many errors in this codebase are swallowed by `try/catch`, a clean-looking page does not prove everything works. Screenshots plus console output are much better evidence. Module 6 covers this in depth.
+For a visual app like The Reading Room, "the code looks right" is not enough. Ask Claude to **load the built page and take screenshots** of the relevant room, and to report any errors in the browser console. Because many errors in this codebase are swallowed by `try/catch`, a clean-looking page does not prove everything works. Screenshots plus console output are much better evidence. This project already does it automatically: `npm test` opens the built page in a headless browser, checks for JavaScript errors and saves a screenshot. Module 6 covers testing in depth.
 
 ## What we did in this project
 
@@ -91,7 +91,7 @@ For a visual app like The Reading Room, "the code looks right" is not enough. As
 
 ## Exercise
 
-1. Ask Claude to draft a `CLAUDE.md` for The Reading Room containing the layout, the build and verify steps, and three conventions. Review it and cut anything that is not true or not useful.
+1. Open the existing `CLAUDE.md` in this repository and review it: is every line true and useful? Ask Claude to change one thing you would do differently, and check the diff before it is committed.
 2. Write one request of your own in the goal, constraints, definition-of-done format. A suggestion: "Add a comment at the top of each data file saying which room it belongs to." Run it, then read the diff.
 3. Ask Claude to plan, without changing files, how it would remove one redefined CSS rule properly. Read the plan critically. Is anything missing?
 4. Ask Claude what skills and slash commands are available in your session.
