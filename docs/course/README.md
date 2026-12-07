@@ -18,10 +18,10 @@ Every lesson has the same shape: a goal, why it matters, the concepts, what we a
 | 2 | [Git essentials](02-git-essentials.md) | Written |
 | 3 | [Working with Claude Code](03-claude-code.md) | Written |
 | 4 | [Multi-agent work and token economy](04-multi-agent-and-tokens.md) | Written |
-| 5 | GitHub, branches and pull requests | Coming as we go |
+| 5 | [GitHub, branches and pull requests](05-branches-and-pull-requests.md) | Written |
 | 6 | Testing against the specification | In progress (smoke tests in place) |
 | 7 | Refactoring safely | Coming as we go |
-| 8 | Releasing and publishing the artifact | Coming as we go |
+| 8 | [Releasing and publishing the artifact](08-releasing-and-publishing.md) | Written |
 | 9 | Automation (hooks, CI) | Coming as we go |
 
 Modules 5 to 9 will be written as the project reaches them, so each one uses a real piece of work as its example rather than a hypothetical.
