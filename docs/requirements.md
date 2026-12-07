@@ -33,12 +33,12 @@ How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] 
 | REQ-016 | lvl shall be Light, Moderate or Demanding and len Short, Medium or Long where present. | Should | Unit | Partly (00-books-data.js) | Some entries have neither: confirm which kinds may omit them. |
 | REQ-017 | Every id in a like[] list shall exist in BOOKS. | Must | Unit | Implemented (00-books-data.js) | Currently 0 broken. |
 | REQ-018 | Every New and coming-soon entry shall have a valid ISO date, a status of coming or out, and a rank; learning-path entries (start:true) shall have status start. | Must | Unit | Implemented (00-books-data.js) | Amended 7 Dec 2026: the first test run found 17 learning-path entries with status start, which the original wording missed. |
-| REQ-019 | An entry marked coming shall not have a date in the past at load time; the app shall turn it into out. | Must | Unit | Implemented (60-likes-and-later.js v32) | Source data still has 2 stale coming dates (f_rising 2026-12-01, f_bigmath 2026-11-19); the runtime flip hides this. Decide whether the data should be fixed too. |
+| REQ-019 | An entry marked coming shall not have a date in the past at load time; the app shall turn it into out. | Must | Unit | Implemented (00-books-data.js; runtime flip in 60-likes-and-later.js kept as a safety net) | Fixed 7 Dec 2026: f_rising and f_bigmath marked out in the data. |
 | REQ-020 | Ranks within each bookcase's New shelf shall be unique and consecutive from 1. | Should | Unit | Implemented (00-books-data.js) | Currently true. |
 | REQ-021 | Learn (AI) and Start here (Leadership) path steps shall have unique, consecutive step numbers. | Must | Unit | Implemented (00-books-data.js: start) | AI has 9 steps, Leadership 6; spec gives no count. |
 | REQ-022 | Every series shall have volumes, and volumes shall carry inSeries pointing at an existing series. | Must | Unit | Partly (00-books-data.js: SERIES) | 18 inSeries volumes across 17 series; verify the pointer target. |
 | REQ-023 | Every id in OWNED_DEFAULT and AWARDS shall exist in BOOKS. | Should | Unit | Not found | Test to write; data exists. |
-| REQ-024 | The collection shall hold 226 entries, 208 as shelf objects. | Should | Unit | Changed (00-books-data.js: 232 entries) | Spec figure is out of date (Hannah Fry additions etc.). |
+| REQ-024 | The collection shall have no fixed size: it mixes the owner's own books with recommendations, and holds as many as are useful and give a good experience. | Could | Manual | Implemented (00-books-data.js: 232 entries on 7 Dec 2026) | Owner decision 7 Dec 2026: replaces "226 entries, 208 shelf objects". Size is judged by usefulness, not counted. |
 | REQ-025 | Spine thickness shall follow len; a series shall be thicker with more volumes; award winners shall carry a gold rosette. | Could | Visual | Implemented (20-scene-3d.js) |  |
 
 ## Features: reader, lists and journey
@@ -113,10 +113,10 @@ How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] 
 
 ## Questions for the owner
 
-1. Collection size: the spec says 226 entries and 208 shelf objects; the code has 232. Which figure is the truth, and what is the counting rule for series volumes?
+1. ~~Collection size~~ Answered 7 Dec 2026: no fixed size (see REQ-024).
 2. Several statements lack numbers or tolerances: "about 600 characters", "two quiet minutes", "about 8 per second". What tolerance counts as a pass?
 3. The spec's feature table still lists the welcome card and says room sounds have no volume control; later notes contradict both. Should the spec be updated?
-4. Two "coming soon" entries (f_rising, f_bigmath) have dates already past. Is the runtime flip to "out" the intended fix, or should the data be corrected?
+4. ~~Stale "coming soon" dates~~ Answered 7 Dec 2026: fix the data (see REQ-019); the runtime flip stays as a safety net.
 5. Weather mode: the spec says "dry"; the code says "clear". Which name is right?
 6. Are Science and Science Fiction meant to have no path shelf, while AI (9 steps) and Leadership (6 steps) do?
 7. "Every librarian answer is spoken", "feels fast", and the visual descriptions of the worlds are not testable as written. What would you accept as evidence?
