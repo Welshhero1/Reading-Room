@@ -1,0 +1,143 @@
+# Requirements: The Reading Room
+
+Purpose: a numbered, testable list derived from the specification, checked against the code in `src/`.
+Source: [The Reading Room — Specification](https://claude.ai/artifact/ESArX6wEg94gSYiCtFVHNk) (v2 text plus v3 to v25 change log, last dated 15 Nov 2026).
+Date: 7 Dec 2026.
+
+How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] ids are unique', ...)`. IDs are never reused; add new ones at the end. Test levels: Unit = pure logic or data; E2E = browser via Playwright; Visual = screenshot comparison; Manual = needs a human or the live artifact runtime (real Claude calls, voices, account database). Status is from a quick code search, not a full audit.
+
+## Room and navigation
+
+| ID | Requirement | Priority | Test level | Status in code | Notes |
+|---|---|---|---|---|---|
+| REQ-001 | The app shall build a round room of radius 4.4 m with four bookcases 2.0 m wide at 90° intervals. | Must | E2E | Implemented (20-scene-3d.js: R_ROOM, CASE_W) | Assert via exposed constants or camera positions. |
+| REQ-002 | The app shall provide four bookcases: AI, Science Fiction, Science, Leadership & DevOps. | Must | Unit | Implemented (00-books-data.js: WINGS) |  |
+| REQ-003 | Each bookcase shall carry a Links and notebooks shelf, a second shelf (New and coming soon; Latest AI + DevOps for Leadership), and four main shelves. | Must | E2E | Partly (20-scene-3d.js) | Learn shelf (AI) and Start here shelf (Leadership) also exist; Science and SF have no path shelf. Check shelf count per case. |
+| REQ-004 | In hub mode the left and right arrow keys shall turn to the adjacent bookcase. | Must | E2E | Implemented (20-scene-3d.js keydown) | A/D also work. |
+| REQ-005 | In hub mode the up arrow shall step up to the faced bookcase (shelf mode). | Must | E2E | Implemented (20-scene-3d.js) | W and Enter also work. |
+| REQ-006 | In shelf mode the arrows shall slide along and climb between shelves. | Must | E2E | Implemented (20-scene-3d.js) |  |
+| REQ-007 | Clicking a book shall take it and open the reader; Esc, the × button or a click outside shall put it back. | Must | E2E | Implemented (20-scene-3d.js, 10-reader.js) |  |
+| REQ-008 | Keys L and N shall jump to the Links shelf and cycle to the next top shelf. | Should | E2E | Implemented (20-scene-3d.js) |  |
+| REQ-009 | Dragging, the dock arrows and the on-screen pad shall navigate the room. | Should | E2E | Implemented (20-scene-3d.js) | Pointer and touch; real touch is Manual. |
+| REQ-010 | Find a book shall list every collection entry and be operable by keyboard alone. | Must | E2E | Implemented (12-drawers.js, 10-body.html) | Screen-reader behaviour is Manual. |
+| REQ-011 | If WebGL cannot start, the catalogue, reader, lists, journey and librarian shall still work. | Must | E2E | Implemented (99-start.js, #nogl) | Simulate by blocking WebGL context. |
+
+## The collection and data integrity
+
+| ID | Requirement | Priority | Test level | Status in code | Notes |
+|---|---|---|---|---|---|
+| REQ-012 | BOOKS shall contain no duplicate ids. | Must | Unit | Implemented (00-books-data.js) | Currently 0 duplicates. |
+| REQ-013 | Every entry shall have a title and an author or source name. | Must | Unit | Implemented (00-books-data.js) | Currently 0 missing. |
+| REQ-014 | Every entry shall have a bookcase (w) of ai, sf, sci or lead. | Must | Unit | Implemented (00-books-data.js) |  |
+| REQ-015 | Every non-link entry shall have year, hook, syn, why and best; every Link shall have kind, url (https) and cad. | Must | Unit | Implemented (00-books-data.js) | Currently 0 missing; 37 entries have no tags (links) so tags must not be required. |
+| REQ-016 | lvl shall be Light, Moderate or Demanding and len Short, Medium or Long where present. | Should | Unit | Partly (00-books-data.js) | Some entries have neither: confirm which kinds may omit them. |
+| REQ-017 | Every id in a like[] list shall exist in BOOKS. | Must | Unit | Implemented (00-books-data.js) | Currently 0 broken. |
+| REQ-018 | Every New and coming-soon entry shall have a valid ISO date, a status of coming or out, and a rank; learning-path entries (start:true) shall have status start. | Must | Unit | Implemented (00-books-data.js) | Amended 7 Dec 2026: the first test run found 17 learning-path entries with status start, which the original wording missed. |
+| REQ-019 | An entry marked coming shall not have a date in the past at load time; the app shall turn it into out. | Must | Unit | Implemented (60-likes-and-later.js v32) | Source data still has 2 stale coming dates (f_rising 2026-12-01, f_bigmath 2026-11-19); the runtime flip hides this. Decide whether the data should be fixed too. |
+| REQ-020 | Ranks within each bookcase's New shelf shall be unique and consecutive from 1. | Should | Unit | Implemented (00-books-data.js) | Currently true. |
+| REQ-021 | Learn (AI) and Start here (Leadership) path steps shall have unique, consecutive step numbers. | Must | Unit | Implemented (00-books-data.js: start) | AI has 9 steps, Leadership 6; spec gives no count. |
+| REQ-022 | Every series shall have volumes, and volumes shall carry inSeries pointing at an existing series. | Must | Unit | Partly (00-books-data.js: SERIES) | 18 inSeries volumes across 17 series; verify the pointer target. |
+| REQ-023 | Every id in OWNED_DEFAULT and AWARDS shall exist in BOOKS. | Should | Unit | Not found | Test to write; data exists. |
+| REQ-024 | The collection shall hold 226 entries, 208 as shelf objects. | Should | Unit | Changed (00-books-data.js: 232 entries) | Spec figure is out of date (Hannah Fry additions etc.). |
+| REQ-025 | Spine thickness shall follow len; a series shall be thicker with more volumes; award winners shall carry a gold rosette. | Could | Visual | Implemented (20-scene-3d.js) |  |
+
+## Features: reader, lists and journey
+
+| ID | Requirement | Priority | Test level | Status in code | Notes |
+|---|---|---|---|---|---|
+| REQ-026 | A taken book shall open a four-page spread: title, synopsis, why read it, related books and actions. | Must | E2E | Implemented (10-reader.js) |  |
+| REQ-027 | Below 760 px width the reader shall be one scrolling page and the pad hidden. | Should | E2E | Implemented (10-reader.js, styles.css) |  |
+| REQ-028 | Owned (golden) state shall toggle per book or series volume and persist. | Must | E2E | Implemented (04-state.js: setOwned) |  |
+| REQ-029 | Adding a book to the reading list shall give it a red ribbon and persist the id. | Must | E2E | Implemented (04-state.js: saveList) |  |
+| REQ-030 | Copy list shall copy the reading list as numbered text. | Should | E2E | Implemented (12-drawers.js) | Clipboard needs a permission grant in Playwright. |
+| REQ-031 | Each book shall carry a journey status (Want to read, Reading now, Finished), a 1 to 5 rating, a note and a finish date. | Must | E2E | Implemented (31-journey-sync-ambience.js) |  |
+| REQ-032 | The journey summary shall show counts, books in progress, recent finishes and path progress. | Should | E2E | Implemented (31-journey-sync-ambience.js, 60-likes-and-later.js) | Spec says the summary is in the reading-list drawer; confirm. |
+| REQ-033 | Coming-soon books shall show days to release, and a notice shall name books out within 7 days. | Should | Unit | Implemented (31-journey-sync-ambience.js: daysTo) | Extract daysTo so it can be tested with a fixed date. |
+| REQ-034 | Surprise me shall pick a random single book that is not on the reading list. | Should | Unit | Implemented (12-drawers.js) | Pool excludes links and series volumes. |
+| REQ-035 | Each shelf shall sort by buttons or a typed request such as 'oldest first'. | Should | Unit | Implemented (20-scene-3d.js: sort cases, regex) | Pure comparator logic is testable. |
+| REQ-036 | Choosing time and mood shall make matching books glow. | Should | E2E | Implemented (30-librarian.js) |  |
+| REQ-037 | On shelves, reading books shall carry an amber bookmark, finished a green band, want-to-read a blue tag. | Could | Visual | Implemented (60-likes-and-later.js v24) | Spec v24 text. |
+| REQ-038 | Find a book shall filter by Reading now, Finished and Want to read. | Should | E2E | Implemented (60-likes-and-later.js) |  |
+| REQ-039 | A welcome card shall introduce the room on first visit. | Could | E2E | Changed (removed in v19) | Spec's feature table still lists it; later change log removes it. |
+| REQ-040 | NotebookLM notebooks shall be added with title, url, bookcase and note and shelved beside their books. | Should | E2E | Implemented (11-notebooks.js) |  |
+| REQ-041 | A user shall be able to add books or sources to any bookcase and the additions shall persist. | Should | E2E | Implemented (42-add-your-own.js) | Spec v21. |
+
+## The librarian and hologram
+
+| ID | Requirement | Priority | Test level | Status in code | Notes |
+|---|---|---|---|---|---|
+| REQ-042 | Ask the Librarian shall answer typed and spoken questions from the shelves. | Must | Manual | Implemented (30-librarian.js) | Needs real Claude calls. |
+| REQ-043 | Without Claude access the librarian shall fall back to a simple shelf-based answer. | Should | E2E | Implemented (30-librarian.js fallback) | Stub the runtime to fail. |
+| REQ-044 | The librarian prompt shall include finished, in-progress and wanted books with their ratings. | Should | Unit | Implemented (31-journey-sync-ambience.js: libInputMsgs) | Test prompt string only. |
+| REQ-045 | The Hologram button shall cycle voice, text and off and remember the choice. | Should | E2E | Implemented (32-hologram.js) |  |
+| REQ-046 | Spoken answers shall be shortened to about 600 characters while the full answer stays in the drawer. | Should | Unit | Implemented (32-hologram.js, cut at 620) | Ambiguous: 600 or 620. |
+| REQ-047 | The hologram shall leave at least 30 seconds between remarks and stay silent while a drawer is open. | Should | Unit | Implemented (32-hologram.js: quietUntil) |  |
+| REQ-048 | The hologram shall make one suggestion after two quiet minutes. | Could | Unit | Partly (32-hologram.js) | Code shows 120000 ms idle plus 300000 ms gap; check. |
+| REQ-049 | Suggestions shall cover a book in progress, a release within 21 days, an owned unread book and the next path step. | Could | Unit | Implemented (32-hologram.js) |  |
+| REQ-050 | Voice quality, speech recognition and Claude voice selection shall work on supported browsers. | Should | Manual | Implemented (30-librarian.js v14-v18) | Needs a human and real devices. |
+
+## Animation, ambience and performance
+
+| ID | Requirement | Priority | Test level | Status in code | Notes |
+|---|---|---|---|---|---|
+| REQ-051 | Magic shall switch every animation off, and shall start off under prefers-reduced-motion. | Must | E2E | Implemented (21-enchantment.js: MAGIC) |  |
+| REQ-052 | With reduced motion, page turns shall be instant. | Should | E2E | Implemented (10-reader.js) |  |
+| REQ-053 | The weather chip shall cycle auto, rain, snow, dry. | Should | E2E | Changed (31-journey-sync-ambience.js: auto, rain, snow, clear) | Label differs from spec. |
+| REQ-054 | Window light shall follow London time of day. | Should | Unit | Implemented (30-librarian.js: londonHour) |  |
+| REQ-055 | Music and room sounds shall start only from a button, have separate buttons, and pause in a hidden tab. | Must | E2E | Implemented (13-music-audio.js, 43-soundscapes.js) | Audibility is Manual. |
+| REQ-056 | Room sounds shall have a volume control. | Could | E2E | Implemented (43-soundscapes.js v24) | Spec's known limits still say none. |
+| REQ-057 | Pixel ratio shall be capped at 2. | Should | E2E | Implemented (20-scene-3d.js) |  |
+| REQ-058 | Draw calls shall stay within the budget (350 or the latest per-bookcase figures) facing each bookcase. | Should | E2E | Not found (no test) | Use renderer.info; software renderer only. |
+| REQ-059 | Live lights shall number 12 or fewer. | Should | E2E | Not found (no test) |  |
+| REQ-060 | Rendering shall be throttled: about 8 fps behind an open book, 30 fps after 5 s idle, none in a hidden tab. | Should | E2E | Partly (46-performance.js) | Spec has no tolerances. |
+
+## Data, storage and sync
+
+| ID | Requirement | Priority | Test level | Status in code | Notes |
+|---|---|---|---|---|---|
+| REQ-061 | List, owned, journey and notebooks shall be saved in the browser under the documented keys. | Must | E2E | Implemented (04-state.js, 31-journey-sync-ambience.js, 11-notebooks.js) | Keys: reading-room-list-v1 etc. |
+| REQ-062 | Journey entries shall merge per book by newest upd. | Must | Unit | Implemented (31-journey-sync-ambience.js) | Extract the merge function. |
+| REQ-063 | On first contact, browser-only data shall be uploaded to the account database. | Must | Manual | Implemented (31-journey-sync-ambience.js) | Needs the artifact runtime. |
+| REQ-064 | Account data shall win after first contact, except for changes made before the account answered. | Must | Manual | Implemented (31-journey-sync-ambience.js) |  |
+| REQ-065 | Writes shall be queued one at a time per document. | Should | Unit | Implemented (syncFlush / SYNC.busy) |  |
+| REQ-066 | If the database is unreachable, the room shall work from the browser copy. | Must | E2E | Implemented (31-journey-sync-ambience.js) | Tests run offline, so this is the default test condition. |
+| REQ-067 | Sync between two real devices shall work. | Must | Manual | Not found (spec says never exercised) |  |
+
+## Build and architecture
+
+| ID | Requirement | Priority | Test level | Status in code | Notes |
+|---|---|---|---|---|---|
+| REQ-068 | The built page shall be one self-contained HTML file loading only three.js r128 and Google Fonts. | Should | E2E | Implemented (dist/index.html, build.sh) | Spec says 477 KB; check current size. |
+| REQ-069 | The build shall reproduce the baseline until cleanup starts. | Should | Unit | Implemented (tests/build.spec.js) |  |
+| REQ-070 | A failure in any wrapped 3D addition shall leave the room running. | Should | E2E | Implemented (try/catch wrappers) | Assert no uncaught page errors. |
+
+## Questions for the owner
+
+1. Collection size: the spec says 226 entries and 208 shelf objects; the code has 232. Which figure is the truth, and what is the counting rule for series volumes?
+2. Several statements lack numbers or tolerances: "about 600 characters", "two quiet minutes", "about 8 per second". What tolerance counts as a pass?
+3. The spec's feature table still lists the welcome card and says room sounds have no volume control; later notes contradict both. Should the spec be updated?
+4. Two "coming soon" entries (f_rising, f_bigmath) have dates already past. Is the runtime flip to "out" the intended fix, or should the data be corrected?
+5. Weather mode: the spec says "dry"; the code says "clear". Which name is right?
+6. Are Science and Science Fiction meant to have no path shelf, while AI (9 steps) and Leadership (6 steps) do?
+7. "Every librarian answer is spoken", "feels fast", and the visual descriptions of the worlds are not testable as written. What would you accept as evidence?
+8. Performance budget: the v2 table (350 draw calls, 12 lights) predates v25's per-bookcase figures. Which budget is current?
+9. Is the mobile breakpoint 760 px wide only (reader) or also 500 px tall (phone layout)? The spec uses both.
+10. What counts as a pass for two-device sync, given it needs real devices?
+
+## Implemented but not in the spec
+
+- Music Room, Screening Room and Games Room, each with its own catalogue and four bookcases (01-music-data.js, 02-screen-data.js, 03-games-data.js, 50-music-room.js, 52-games-room.js).
+- The Rotunda hub with a door to each room and a room switcher (keys 1 to 4) (51-rotunda.js).
+- Constellation view (70-constellation.js).
+- The Curator persona and golden items steering replacements in every room (60-likes-and-later.js).
+- Play buttons opening albums in Amazon Music or YouTube Music (60-likes-and-later.js).
+- Performance module with render scheduling (46-performance.js).
+- Unique painted walls per world and world lights (41-world-lights.js, 45-walls.js).
+- Per-world soundscapes with volume slider (43-soundscapes.js).
+- Chart table console on the bridge (44-chart-table.js; the spec calls it the helm console).
+- Add-your-own drawer for shelf additions (42-add-your-own.js).
+- Shelf-edge labels and zoom from the room centre (pinch, Ctrl+scroll, + and -) (60-likes-and-later.js).
+- Wheel-of-fortune spin: flick the rotunda and it coasts to the nearest bookcase (80-spin.js).
+- Phone layout with a Menu bottom sheet (42-add-your-own.js).
+- Hologram librarian with voice input, device voice choice and per-visit insights (30-librarian.js, 32-hologram.js).
+- "Do you like it?" taste feedback and a Curator who replaces disliked items (60-likes-and-later.js).
