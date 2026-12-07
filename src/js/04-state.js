@@ -71,7 +71,10 @@ function setOwned(id,v){ ownOverrides[id]=v; store.set("reading-room-owned-v1",o
   const S=SERIES.find(x=>x.vols.some(q=>q.id===id)); if(S) refreshGolden(S.id); if(catOpen()) renderCatalogue(); }
 function updateBrand(){ const ids=new Set([...OWNED_DEFAULT,...Object.keys(ownOverrides)]), n=[...ids].filter(ownedRaw).length;
   const f=BOOKS.filter(b=>b.fresh&&!b.start).length, m=BOOKS.filter(b=>!b.source&&!b.inSeries&&(!b.fresh||b.start)).length, l=BOOKS.filter(b=>b.source&&!b.nb).length, nb=BOOKS.filter(b=>b.nb).length;
-  document.getElementById("brandLine").innerHTML=`${m} favourites (${SERIES.length} as series) + ${f} new &amp; latest · ${l} links${nb?` · ${nb} notebook${nb>1?"s":""}`:""} · <b>★ ${n} golden</b> at home`; }
+  document.getElementById("brandLine").innerHTML=`${m} favourites (${SERIES.length} as series) + ${f} new &amp; latest · ${l} links${nb?` · ${nb} notebook${nb>1?"s":""}`:""} · <b>★ ${n} golden</b> at home`;
+  // Every change to a book's personal state (yours, list, journey) passes through here, from any surface or from sync.
+  // Views that show those states, such as the galaxy, listen for this and refresh.
+  try{ window.dispatchEvent(new Event("bookstates")); }catch(e){} }
 
 /* reading list */
 let myList=store.get("reading-room-list-v1",[]).filter(id=>typeof id==="string"&&id.length<64);
