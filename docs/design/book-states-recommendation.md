@@ -64,3 +64,10 @@ Two pieces of test tooling are needed and are part of PR A:
 2. Galaxy: Reading orbits, Finished rests in an outer ring, Want gets a halo? *Recommended: yes.*
 3. Same three states in the music, screen and games rooms, with each room's own verbs? *Recommended: yes.*
 4. Proceed with PR A (bug fixes) now, while 1–3 are considered? *Recommended: yes; it is needed whatever is decided.*
+
+## Owner decisions (7 Dec 2026)
+
+1. **Merge** the reading list into the journey: My list = Want + Reading.
+2. **Galaxy:** Reading orbits, Finished rests in an outer ring, Want gets a halo. Gold still means Yours.
+3. **Same model in every room**, with each room's own verbs.
+4. **Start PR A** (bug fixes) now.
