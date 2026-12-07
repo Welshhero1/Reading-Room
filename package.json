@@ -1,0 +1,13 @@
+{
+  "name": "reading-room",
+  "private": true,
+  "scripts": {
+    "build": "./build.sh",
+    "test": "./build.sh && playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "serve-handler": "^6.1.8",
+    "three": "^0.128.0"
+  }
+}
