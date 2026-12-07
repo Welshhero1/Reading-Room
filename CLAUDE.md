@@ -7,8 +7,12 @@
 - Every change goes on a branch and reaches `main` through a pull request that the owner reviews.
 
 ## Runtime facts
-- Published as a claude.ai artifact (slug 144a6ea6-a919-4762-af57-9341cbc031e6). AI features call Claude via the artifact runtime (`LIB.sample`); data lives in `localStorage`/`sessionStorage`. These only work inside the artifact.
+- Published as a claude.ai artifact (slug 144a6ea6-a919-4762-af57-9341cbc031e6). It uses the artifact runtime's capabilities: `sample` (Claude calls, `LIB.sample`), `tts`, `dictation`, and the account database (`db`, owner-only paths: notebooks, refresh, journey, state, wishes, additions). Browser storage holds local conveniences. None of these exist in the offline tests: stub them.
 - Three.js r128 from cdnjs.
+
+## Publishing
+- Only from `main`, after the pull request is merged and `npm test` passes: publish `dist/index.html` as `index.html` with the artifact tools' publish-from-files tool (bytes never go through the chat), then confirm the live file's sha256 equals `dist/index.html`'s.
+- Record each publish in `docs/releases.md` (date, artifact version, git commit, what changed). Tag pushes are refused from cloud sessions.
 
 ## Working rules
 - Small commits, one purpose each, clear messages.
