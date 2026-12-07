@@ -50,10 +50,6 @@ test('[REQ-018] new, coming-soon and learning-path entries have a real date, a s
 });
 
 test('[REQ-019] no entry is still marked "coming" after its date', () => {
-  // Known failure, waiting on the owner's decision: f_rising and f_bigmath have passed their dates.
-  // The app flips them to "out" when it loads, but the data itself is out of date.
-  // When the data is fixed this test passes, and Playwright reports it so the marker can be removed.
-  test.fail(true, 'Waiting on owner decision: fix the data or rely on the runtime flip');
   const stale = BOOKS.filter(b => b.fresh && b.status === 'coming' && b.date < TODAY).map(b => b.id);
   expect(stale).toEqual([]);
 });
