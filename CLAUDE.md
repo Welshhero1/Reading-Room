@@ -1,0 +1,18 @@
+# Notes for Claude working on The Reading Room
+
+## How the project is built
+- Edit files in `src/`, never `dist/`. Run `./build.sh` to produce `dist/index.html`.
+- `src/js/*.js` are concatenated, in `build.manifest` order, into one classic `<script>` with `"use strict"`. They share global scope: no import/export yet. Moving code between files can change behaviour if it changes order.
+- `original/index.html` is the baseline as downloaded. Until cleanup starts, `./build.sh` must reproduce it exactly (`cmp original/index.html dist/index.html`).
+
+## Runtime facts
+- Published as a claude.ai artifact (slug 144a6ea6-a919-4762-af57-9341cbc031e6). AI features call Claude via the artifact runtime (`LIB.sample`); data lives in `localStorage`/`sessionStorage`. These only work inside the artifact.
+- Three.js r128 from cdnjs.
+
+## Working rules
+- Small commits, one purpose each, clear messages.
+- Large files: grep for the part you need and read only that range; don't read whole data files.
+- Prefer editing the existing code over adding another "vNN" layer that overrides it.
+- After a visible change, build and check it in a browser (Playwright screenshot) before publishing.
+- The owner is learning: explain git and workflow steps briefly as you go, and update `docs/course/`.
+- British spelling in user-facing text.
