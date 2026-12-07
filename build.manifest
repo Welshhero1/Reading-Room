@@ -1,0 +1,34 @@
+# Build order for dist/index.html. Each source file is copied in, in this order, byte for byte.
+# Columns: source file, and (for reference only) the line range it came from in original/index.html.
+src/html/00-head.html            1     11
+src/css/styles.css               12    691
+src/html/10-body.html            692   841
+src/js/00-books-data.js          842   2301
+src/js/01-music-data.js          2302  3237
+src/js/02-screen-data.js         3238  3951
+src/js/03-games-data.js          3952  4870
+src/js/04-state.js               4871  4957
+src/js/10-reader.js              4958  5125
+src/js/11-notebooks.js           5126  5238
+src/js/12-drawers.js             5239  5296
+src/js/13-music-audio.js         5297  5636
+src/js/20-scene-3d.js            5637  6627
+src/js/21-enchantment.js         6628  6893
+src/js/30-librarian.js           6894  7357
+src/js/31-journey-sync-ambience.js 7358 7509
+src/js/32-hologram.js            7510  7663
+src/js/40-worlds.js              7664  7743
+src/js/41-world-lights.js        7744  7938
+src/js/42-add-your-own.js        7939  8032
+src/js/43-soundscapes.js         8033  8104
+src/js/44-chart-table.js         8105  8191
+src/js/45-walls.js               8192  8321
+src/js/46-performance.js         8322  8412
+src/js/50-music-room.js          8413  8558
+src/js/51-rotunda.js             8559  8729
+src/js/52-games-room.js          8730  8883
+src/js/60-likes-and-later.js     8884  9577
+src/js/70-constellation.js       9578  9957
+src/js/80-spin.js                9958  9974
+src/js/99-start.js               9975  9986
+src/html/99-tail.html            9987  9991

@@ -1,0 +1,150 @@
+</style>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="A round 3D reading room with four themed bookcases. Use the dock or arrow keys to turn between bookcases and step up to one, then climb and slide along the shelves. Click a book to take it off the shelf. Find a book offers a keyboard-friendly list."></canvas>
+<div class="loading" id="loading">Shelving the books…</div><script>try{ const A=JSON.parse(sessionStorage.getItem("rotunda-arrive")||"null"); if(A){ window.__arriving=A; const l=document.getElementById("loading"); l.textContent=""; l.style.display="none"; document.documentElement.style.background=A.dark||"";
+  const v=document.createElement("div"); v.id="doorVeil"; v.className="on still"; v.style.setProperty("--dc",A.c||"#ffb35a"); v.style.setProperty("--dd",A.dark||"#0b0705"); v.style.setProperty("--p","40%"); v.innerHTML='<div class="dv-arch"><span aria-hidden="true">'+(A.icon||"")+'</span></div>'; document.body.appendChild(v); } }catch(e){}</script>
+<div class="nogl" id="nogl" hidden>Your browser couldn't start the 3D room.<br>Use <b>Find a book</b> at the top right to browse and open every book in the library.</div>
+
+<div class="hud-top">
+  <div class="plate brand">
+    <h1>The Reading Room</h1>
+    <p id="brandLine"></p>
+    <button type="button" class="day-chip" id="dayChip" title="The sky follows the time in London">☾ …</button>
+    <div class="wings" id="wingBtns">
+      <button class="wing-btn" data-go="ai" style="--wc:var(--ai)">AI</button>
+      <button class="wing-btn" data-go="sf" style="--wc:var(--sf)">Science Fiction</button>
+      <button class="wing-btn" data-go="sci" style="--wc:var(--sci)">Science</button>
+      <button class="wing-btn" data-go="lead" style="--wc:#57d68d">Leadership &amp; DevOps</button>
+    </div>
+  </div>
+  <div class="plate tools">
+    <button class="tool-btn" id="magicBtn" aria-pressed="true" title="Turn the room's animation on or off">✨ Magic on</button>
+    <button class="tool-btn" id="musicBtn" aria-pressed="false">♪ Play music</button>
+    <button class="tool-btn lib-btn" id="openLib" title="Ask the librarian, or light up books for your time and mood">🦉 Ask the Librarian</button>
+    <button class="tool-btn" id="surprise">Surprise me</button>
+    <button class="tool-btn" id="openCat">Find a book</button>
+    <button class="tool-btn" id="openNb">📓 My notebooks <span class="count" id="nbCount">0</span></button>
+    <button class="tool-btn" id="openList">Reading list <span class="count" id="listCount">0</span></button>
+    <div class="music-row" id="musicRow" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="nowPlaying"></span><button type="button" class="next-track" id="nextTrack" aria-label="Next track" title="Next track">⏭</button><label for="vol" class="sr">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></div>
+  </div>
+</div>
+
+<div class="plate help" id="help">
+  <button class="x" id="hideHelp" aria-label="Hide instructions">×</button>
+  <h2>How to browse</h2>
+  <ul>
+    <li><b>Turn:</b> <kbd>←</kbd> <kbd>→</kbd> or drag, to face another bookcase</li>
+    <li><b>Zoom and step up:</b> pinch out, or scroll up, to zoom in. Keep going to glide up to that shelf. Pinch in or scroll down to step back. <kbd>↑</kbd> or clicking a bookcase also steps up</li>
+    <li><b>On the ladder:</b> <kbd>←</kbd> <kbd>→</kbd> slide, <kbd>↑</kbd> <kbd>↓</kbd> or drag to climb</li>
+    <li><b>Take a book:</b> click it. <kbd>Esc</kbd> steps back</li>
+    <li><b>Enchanted books</b> fly round the room. Click one and it leads you to a book. <b>✨ Magic</b> at the top turns the animation off</li>
+    <li><b>Top shelf, every bookcase:</b> links to the best <i>free</i> newsletters, YouTube channels, podcasts and sites, plus your own NotebookLM notebooks. Open one and click through. <kbd>L</kbd> or <b>🔗 Links</b> takes you there</li>
+    <li><b>Next shelf down:</b> new &amp; coming soon, ranked by excitement (on Leadership &amp; DevOps: the latest AI + DevOps books, then your first-90-days reading order). <kbd>N</kbd> hops between the top shelves</li>
+    <li><b>Series Books:</b> a series sits on the shelf as one thick box set with the number of books on its spine. Open it for the reading order. If you own any of it, a gold band shows which book</li>
+    <li><b>Spine symbols</b> show what each book is about, and a gold rosette marks award winners</li>
+    <li><b>🦉 Ask the Librarian:</b> say or type what you're after and the librarian picks from your shelves and takes you to the book. Pick a <b>time &amp; mood</b> there and matching books glow</li>
+    <li><b>The windows</b> follow the real sky over London, and the candles brighten in the evening. Click the ☾/☀ chip to preview other times of day</li>
+    <li><span class="gold">Sparkling gold books</span> are the ones on your own shelves at home</li>
+  </ul>
+</div>
+<button class="tool-btn plate show-help" id="showHelp">How to browse</button>
+
+<div class="plate dock" id="dock"></div>
+<div class="plate guide" id="guideBar" hidden></div>
+
+<div class="plate sortpop" id="sortPop" role="dialog" aria-label="Sort the shelf">
+  <h3 id="sortTitle">Sort the shelf</h3>
+  <form class="ask" id="askForm">
+    <input id="askInput" type="text" placeholder="Ask the librarian, e.g. “oldest first”" aria-label="Ask the librarian how to sort the shelf" autocomplete="off">
+    <button type="submit">Ask</button>
+  </form>
+  <p class="ask-hint">Anything that isn't a sort goes to the 🦉 Librarian. Try “golden books first”, “shortest reads”, “by author”, “easiest first”, “sort every shelf by year” or “top shelf by release date”.</p>
+  <div class="sort-grid" id="sortGrid"></div>
+  <div class="scope">Apply to:
+    <button class="chip" id="scopeOne" aria-pressed="true">This shelf</button>
+    <button class="chip" id="scopeAll" aria-pressed="false">Every shelf</button>
+  </div>
+</div>
+
+<div class="dpad" id="dpad" aria-label="Movement controls">
+  <button class="u" data-dir="u" aria-label="Up"><svg viewBox="0 0 20 20"><path d="M10 4l6 8H4z" fill="currentColor"/></svg></button>
+  <button class="l" data-dir="l" aria-label="Left"><svg viewBox="0 0 20 20"><path d="M4 10l8-6v12z" fill="currentColor"/></svg></button>
+  <button class="c" data-dir="c" id="padC">Step up</button>
+  <button class="r" data-dir="r" aria-label="Right"><svg viewBox="0 0 20 20"><path d="M16 10l-8 6V4z" fill="currentColor"/></svg></button>
+  <button class="d" data-dir="d" aria-label="Down"><svg viewBox="0 0 20 20"><path d="M10 16l-6-8h12z" fill="currentColor"/></svg></button>
+</div>
+
+<div class="tip" id="tip"><b></b><span></span><strong></strong><em></em></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="reader" id="reader" hidden>
+  <div class="reader-backdrop" data-close></div>
+  <div class="book" id="book" role="dialog" aria-modal="true" aria-labelledby="bk-title">
+    <button class="close-book" id="closeBook" aria-label="Put the book back on the shelf">×</button>
+    <div class="pages" id="pages"></div>
+    <div class="book-nav">
+      <button class="nav-btn" id="prevPage">← Previous pages</button>
+      <span class="pageno" id="pageno"></span>
+      <button class="nav-btn" id="nextPage">Turn the page →</button>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer" id="catDrawer" aria-label="Library catalogue">
+  <header>
+    <div class="row"><h2>Find a book</h2><button class="icon-btn" data-closedrawer aria-label="Close catalogue">×</button></div>
+    <div class="filters" id="wingFilters"></div>
+    <div class="filters" id="levelFilters"></div>
+  </header>
+  <div class="list" id="catList"></div>
+</aside>
+
+<aside class="drawer" id="listDrawer" aria-label="My reading list">
+  <header>
+    <div class="row"><h2>My reading list</h2><button class="icon-btn" data-closedrawer aria-label="Close reading list">×</button></div>
+  </header>
+  <div class="list" id="myList"></div>
+  <footer id="listFooter"></footer>
+</aside>
+
+<aside class="drawer" id="libDrawer" aria-label="Ask the Librarian">
+  <header>
+    <div class="row"><h2>🦉 The Librarian</h2><button class="icon-btn" data-closedrawer aria-label="Close the librarian">×</button></div>
+    <h3>Time &amp; mood</h3>
+    <p class="lib-intro">Pick how long you have and what you feel like. The books that fit will glow on the shelves.</p>
+    <div id="moodBox"></div>
+  </header>
+  <div class="lib-chat">
+    <div class="lib-chat-head"><h3>Ask the Librarian</h3><button type="button" id="libClear">Start again</button></div>
+    <p class="lib-status" id="libStatus"></p>
+    <div id="libLog" aria-live="polite"></div>
+    <form class="ask" id="libForm">
+      <input id="libInput" type="text" placeholder="e.g. a week of commutes, something like Murderbot" aria-label="Ask the librarian" autocomplete="off">
+      <button type="button" class="mic" id="libMic" hidden aria-pressed="false" aria-label="Speak your question" title="Speak your question">🎙</button>
+      <button type="submit" id="libSend">Ask</button>
+    </form>
+  </div>
+</aside>
+<aside class="drawer" id="nbDrawer" aria-label="My NotebookLM notebooks">
+  <header>
+    <div class="row"><h2>My notebooks</h2><button class="icon-btn" data-closedrawer aria-label="Close notebooks">×</button></div>
+    <p class="nb-intro">Shelve your NotebookLM notebooks (Google now calls it Gemini Notebook) next to the books they belong to. Each one appears on the <b>Links &amp; notebooks</b> shelf at the top of the bookcase you pick, and opens straight into NotebookLM.</p>
+  </header>
+  <div class="list">
+    <form class="nb-form" id="nbForm" novalidate>
+      <h3 id="nbFormTitle">Add a notebook</h3>
+      <label>Notebook link<input id="nbUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://notebook.google.com/notebook/…"></label>
+      <label>Title<input id="nbTitle" type="text" maxlength="120" autocomplete="off" placeholder="e.g. DORA AI report notes"></label>
+      <label>Bookcase<select id="nbWing"><option value="ai">AI</option><option value="sf">Science Fiction</option><option value="sci">Science</option><option value="lead">Leadership &amp; DevOps</option></select></label>
+      <label>Note <span>(optional: what's in it, why you made it)</span><textarea id="nbNote" maxlength="1200" rows="3"></textarea></label>
+      <div class="nb-btns"><button type="submit" class="tool-btn primary" id="nbSubmit">Add to my reading room</button><button type="button" class="tool-btn" id="nbCancel" hidden>Cancel edit</button></div>
+      <p class="nb-how">In NotebookLM, open the notebook and copy the address from your browser bar, or use <b>Share → Copy link</b>. Links from notebook.google.com, notebooklm.google.com and gemini.google.com all work. A notebook only opens for Google accounts it's shared with.</p>
+    </form>
+    <p class="nb-status" id="nbStatus" role="status"></p>
+    <div id="nbItems"></div>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
