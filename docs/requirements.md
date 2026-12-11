@@ -141,3 +141,13 @@ How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] 
 - Phone layout with a Menu bottom sheet (42-add-your-own.js).
 - Hologram librarian with voice input, device voice choice and per-visit insights (30-librarian.js, 32-hologram.js).
 - "Do you like it?" taste feedback and a Curator who replaces disliked items (60-likes-and-later.js).
+
+## Book states in the galaxy (added 7 Dec 2026)
+
+Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md` (design PR #3). Those below are now implemented and tested.
+
+| ID | Requirement | Priority | Test level | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-078 | An item that is Yours and on the list but not Reading shall not orbit. | Must | E2E | Implemented (70-constellation.js) | Regression test for the owner's report. tests/galaxy-states.spec.js |
+| REQ-087 | While the galaxy is open, it shall reflect every change to Yours or reading status at once, whatever surface or device made it. | Must | E2E | Implemented (04-state.js `bookstates` event; 70-constellation.js `syncStates`) | Bug fixed 7 Dec 2026: the galaxy read states only when it opened. |
+| REQ-088 | Marking an item Finished shall record the date, from every surface. | Must | E2E | Implemented (70-constellation.js) | Bug fixed 7 Dec 2026: Finished from the galaxy card saved no date, so it was missing from yearly counts. |

@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "./build.sh",
-    "test": "./build.sh && playwright test --trace off"
+    "test": "playwright test --trace off"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

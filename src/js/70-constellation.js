@@ -220,9 +220,7 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; CONST.open=true; wi
   card.addEventListener("click",e=>{ const i=+card.dataset.i,m=meta[i],b=m.b,t=e.target.closest("button"); if(!t) return;
     if(t.dataset.cst) select(+t.dataset.cst);
     else if(t.dataset.read){ try{ showReader(b); }catch(err){ console.warn(err); } }
-    else if(t.dataset.done||t.dataset.start){ const start=!!t.dataset.start; try{ setJourney(b.id,{st:start?"reading":"done"}); }catch(err){} m.reading=start;
-      const from=m.p.clone(),to=start?(()=>{ const k=readingIx.length,a=k*1.3+.4,R=Math.min(6.4,3.4+.9*k); return new THREE.Vector3(Math.cos(a)*R,0,Math.sin(a)*R); })():m.home.clone(); if(start) readingIx.push(i); else readingIx.splice(readingIx.indexOf(i),1);
-      O.move={i,from,to,t:0,flare:start?"start":"done",dur:start?1.1:2.2}; coreEl.querySelector("small").textContent=readingIx.length?readingIx.length+" "+CX.V.ing+" now":"nothing in orbit · pick a star"; applyFilter(); showCard(i,nearest(i,5)); }
+    else if(t.dataset.done||t.dataset.start){ const start=!!t.dataset.start; try{ setJourney(b.id,start?{st:"reading",done:""}:{st:"done",done:(JR[b.id]||{}).done||todayISO()}); }catch(err){} }
     else if(t.dataset.list){ try{ toggleList(b.id); }catch(err){} const on=myList.includes(b.id); t.textContent=on?"✓ On my list":"＋ My list"; t.setAttribute("aria-pressed",String(on)); if(F.list) applyFilter(); }
     else if(t.dataset.own){ m.own=!m.own; try{ setOwned(b.id,m.own); }catch(err){} recolour(i); showCard(i,nearest(i,5)); }
     else if(t.dataset.go){ store.set(CX.viewKey,"room"); constClose(); setTimeout(()=>{ try{ const o=books3d.find(x=>x.b.id===b.id); if(o) goToBook(o); }catch(err){} },450); } });
@@ -369,8 +367,20 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; CONST.open=true; wi
       if(LIVE.k>0) O.dirty=true; }
     { const gap=now-(O.prevFrame||0),exp=LIVE.k>0?33.3:16.7; O.prevFrame=now; if(gap<exp*2.5){ PERF2.ema+=(gap/exp-PERF2.ema)*.08; if(PERF2.ema>1.35&&++PERF2.n>40){ PERF2.n=0; PERF2.ema=1; if(!PERF2.lensOff) PERF2.lensOff=true; else if(!PERF2.dprCut){ PERF2.dprCut=true; R2.setPixelRatio(Math.max(1,R2.getPixelRatio()-.5)); R2.setSize(innerWidth,innerHeight,false); } } else if(PERF2.ema<=1.35) PERF2.n=0; } }
     R2.render(S,C); placeTitles(); };
+  /* Keep the sky in step with the book states, however they change: this card, the reader, the shelf, or sync from another device. */
+  function moveReading(i,start){ const m=meta[i]; m.reading=start;
+    if(O.move){ const q=O.move; meta[q.i].p.copy(q.to); pos.set([q.to.x,q.to.y,q.to.z],q.i*3); O.move=null; }
+    const from=m.p.clone(),to=start?(()=>{ const k=readingIx.length,a=k*1.3+.4,R=Math.min(6.4,3.4+.9*k); return new THREE.Vector3(Math.cos(a)*R,0,Math.sin(a)*R); })():m.home.clone(); if(start) readingIx.push(i); else readingIx.splice(readingIx.indexOf(i),1);
+    O.move={i,from,to,t:0,flare:start?"start":"done",dur:start?1.1:2.2}; coreEl.querySelector("small").textContent=readingIx.length?readingIx.length+" "+CX.V.ing+" now":"nothing in orbit · pick a star"; }
+  function syncStates(){ let changed=false;
+    meta.forEach((m,i)=>{ const own=isOwned(m.b.id),rd=(JR[m.b.id]||{}).st==="reading"; if(own!==m.own){ m.own=own; recolour(i); changed=true; } if(rd!==m.reading){ moveReading(i,rd); changed=true; } });
+    if(!changed) return; applyFilter(); if(!card.hidden){ const i=+card.dataset.i; showCard(i,nearest(i,5)); } wake(); }
+  window.addEventListener("bookstates",syncStates);
+  /* A read-only view for the automated tests (tests/galaxy-states.spec.js), plus selecting a star by id. */
+  CONST.test={ snapshot:()=>({ orbiting:readingIx.map(i=>meta[i].b.id), golden:meta.filter(m=>m.own).map(m=>m.b.id) }),
+    select:id=>{ const i=meta.findIndex(m=>m.b.id===id); if(i>=0) select(i); return i; } };
   applyFilter(); raf=requestAnimationFrame(tick);
-  CONST.close=()=>{ cancelAnimationFrame(raf); window.removeEventListener("keydown",onKey,true); window.removeEventListener("keydown",onArrow); window.removeEventListener("resize",onResize); el.classList.remove("on"); document.body.classList.remove("const-open");
+  CONST.close=()=>{ cancelAnimationFrame(raf); window.removeEventListener("bookstates",syncStates); CONST.test=null; window.removeEventListener("keydown",onKey,true); window.removeEventListener("keydown",onArrow); window.removeEventListener("resize",onResize); el.classList.remove("on"); document.body.classList.remove("const-open");
     setTimeout(()=>{ try{ S.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); R2.dispose(); R2.forceContextLoss(); }catch(e){} el.remove(); },420); }; }
 function constClose(){ if(!CONST.open) return; CONST.open=false; window.__constOpen=false; store.set(CX.viewKey,"room"); try{ if(!readerEl.hidden) hideReader(); }catch(e){} try{ CONST.close(); }catch(e){} PERF.lastIn=performance.now(); }
 function constUI(){ if(!CX.ok) return; try{ const strip=document.getElementById("roomStrip"); if(strip){ const gb=document.createElement("button"); gb.type="button"; gb.className="view-galaxy"; gb.textContent="✦"; gb.title="Galaxy view: your "+ROOMS[DIM].name.replace(/^The /,"")+" as a constellation"; gb.setAttribute("aria-label","Galaxy view"); gb.onclick=()=>constOpen(); strip.parentElement.insertBefore(gb,strip); } }catch(e){}
