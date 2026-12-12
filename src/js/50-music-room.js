@@ -150,6 +150,12 @@ function musicUI(){
 function catSearchExtra(q,n){ if(DIM!=="music"||normQ(q).length<2) return "";
   return `<div class="cat-fetch">${n?`<p class="hint">Not the one you wanted?</p>`:`<p class="empty">“${esc(q)}” isn't in your library yet.</p>`}<button type="button" class="tool-btn cst-primary" data-fetch="1">🎧 Ask the Curator to find “${esc(q)}”</button><p class="cat-fetch-msg" role="status" aria-live="polite"></p></div>`; }
 let criticBusy=false;
+/* Open an album for sure. The room ignores "go to it" while its camera moves or a shelf re-sorts (as it does just after an
+   album is added), so wait for it to settle; if it stays busy, open the album's pages directly, as for an album off the shelves. */
+async function openAlbumNow(b){ if(!b) return; const idle=()=>!has3D||(bookState==="walk"&&!cam.moving&&!sorting)||bookState==="read";
+  for(let k=0;k<20&&!idle();k++) await new Promise(r=>setTimeout(r,200));
+  try{ await visitBook(b); }catch(e){ console.warn("open album",e); }
+  if(readingBook!==b){ if(has3D&&bookState!=="read"){ bookState="read"; activeBook=null; } readingBook?switchBook(b):showReader(b); } }
 async function criticFetch(q,btn){ if(criticBusy) return; const msg=btn&&btn.parentNode.querySelector(".cat-fetch-msg"),say=t=>{ if(msg) msg.textContent=t; };
   if(!LIB.sample){ say("The Curator can't reach Claude from here, so it can't fetch albums. Open the Music Room on claude.ai, or use Add your own."); return; }
   criticBusy=true; if(btn) btn.disabled=true; say(`The Curator is looking for “${q}”…`); HOLO.thinking=true;
@@ -167,10 +173,10 @@ Reply with JSON only: {"found":true,"title":"","artist":"","year":"","section":"
   const f=foundAlbum(v,GENRES,"sf");
   if(!f){ say(failed?"The Curator couldn't be reached just now. Try again in a moment.":`The Curator couldn't find an album it is sure matches “${q}”${v&&v.reason?`: ${String(v.reason).slice(0,160)}`:"."} Try the artist and the album's name.`); return; }
   const have=BOOKS.find(b=>b.album&&sameAlbum(b,f.t,f.a));
-  if(have){ toast(`"${have.st||have.t}" is already on your shelves`); closeDrawers(); await visitBook(have); return; }
+  if(have){ toast(`"${have.st||have.t}" is already on your shelves`); closeDrawers(); await openAlbumNow(have); return; }
   const a=cleanAdd(Object.assign({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:"book",note:`Found by the Curator for your search “${q}”.`,by:"librarian",dim:"music",added:Date.now()},f));
   if(!a){ say("The Curator found it but couldn't shelve it. Try again."); return; }
   await addSave(a); const nb=BY_ID["u_"+a.id];
   toast(`Added to your library: "${a.t}" by ${a.a}`); closeDrawers();
-  if(nb){ await visitBook(nb); try{ holoSay(`I've fetched ${a.t} by ${a.a} for you. ${f.why||""}`,{long:true}); }catch(e){} } }
+  if(nb){ await openAlbumNow(nb); try{ holoSay(`I've fetched ${a.t} by ${a.a} for you. ${f.why||""}`,{long:true}); }catch(e){} } }
 document.getElementById("catList").addEventListener("click",e=>{ const b=e.target.closest("[data-fetch]"); if(b) criticFetch(catQ,b); });

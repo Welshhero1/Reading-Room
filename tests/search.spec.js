@@ -105,3 +105,12 @@ test('[REQ-100] without Claude on the page, the Curator explains it cannot fetch
   await expect(page.locator('.cat-fetch-msg')).toContainText("can't reach Claude");
   expect(errors).toEqual([]);
 });
+
+test('[REQ-100] the fetched album still opens when the room is busy (shelves moving, as on a slow phone)', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [KIND_OF_BLUE, 'A fine record.'] });
+  await page.evaluate(() => { sorting++; }); // the room stays busy, as if the shelves were still re-sorting
+  await search('kind of blue');
+  await page.locator('#catList [data-fetch]').click();
+  await expect(page.locator('#bk-title')).toHaveText('Kind of Blue', { timeout: 20_000 });
+  expect(errors).toEqual([]);
+});
