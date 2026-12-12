@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const read = f => fs.readFileSync(path.join(__dirname, '../src/js', f), 'utf8');
-const W = vm.runInContext(read('06-watch.js') + '\n;({ SERVICES, MY_SERVICES, svcName, svcLinkOk, watchLinks, onMyServices })', vm.createContext({ URL }));
+const W = vm.runInContext(read('06-watch.js') + '\n;({ SERVICES, MY_SERVICES, svcName, svcLinkOk, watchLinks, onMyServices, startWatchLink })', vm.createContext({ URL }));
 const S = vm.runInContext(read('02-screen-data.js') + '\n;SCREEN', vm.createContext({ DIM: 'tests' }));
 const ALL = S.titles.concat(S.fresh);
 
@@ -106,4 +106,38 @@ test('[REQ-097] BBC iPlayer and ITVX titles are on the shelves with links to the
     expect(direct.length, svc).toBeGreaterThanOrEqual(1);
   }
   ['s_mrbates', 's_capt', 's_aicf', 's_pe3'].forEach(id => expect(live.find(b => b.id === id), id).toBeTruthy());
+});
+
+test('[REQ-098] Start watching picks your service, preferring one with the title page', () => {
+  const hp7 = ALL.find(b => b.id === 's_hp7');
+  const w = W.startWatchLink(hp7);
+  expect(w).toMatchObject({ svc: 'HBO Max', how: 'title', direct: true });
+  // A service with the title page beats an earlier one in your list that only has a search
+  expect(W.startWatchLink({ t: 'X', on: ['Netflix', 'ITVX'], links: { ITVX: 'https://www.itv.com/watch/x/10a1' } }).svc).toBe('ITVX');
+  // With no title page anywhere, the first of your services (search or home page)
+  expect(W.startWatchLink({ t: 'X', on: ['YouTube', 'Disney+'] })).toMatchObject({ svc: 'Disney+', how: 'home' });
+  // Not on your services: nothing to open
+  expect(W.startWatchLink({ t: 'X', on: ['YouTube'] })).toBeNull();
+  expect(W.startWatchLink({ t: 'X' })).toBeNull();
+});
+
+test('[REQ-098] in the Screening Room galaxy, Start watching opens the title on its service and marks it Watching', async ({ page }) => {
+  const { errors } = await openApp(page, { local: { 'reading-room-dimension': 'screen' } });
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await page.evaluate(() => constOpen());
+  await page.waitForFunction(() => CONST.open && CONST.test);
+  await page.evaluate(() => CONST.test.select('s_hp7'));
+  const start = page.locator('.cst-card a[data-start]');
+  await expect(start).toHaveText(/Start watching on HBO Max/);
+  expect(await start.getAttribute('href')).toMatch(/^https:\/\/(www|play)\.hbomax\.com\/.+/);
+  expect(await start.getAttribute('target')).toBe('_blank');
+  expect(await start.getAttribute('rel')).toContain('noopener');
+  // The new tab gets a stand-in page: tests never reach the real service
+  await page.context().route(/hbomax\.com/, r => r.fulfill({ contentType: 'text/html', body: '<p>HBO Max stand-in</p>' }));
+  const [popup] = await Promise.all([page.waitForEvent('popup'), start.click()]);
+  expect(popup.url()).toMatch(/hbomax\.com/);
+  await expect.poll(() => page.evaluate(() => (JR.s_hp7 || {}).st)).toBe('reading');
+  // Once watching, the card offers the same service again
+  await expect(page.locator('.cst-card a[data-watch]')).toHaveText(/Watch on HBO Max/);
+  expect(errors).toEqual([]);
 });
