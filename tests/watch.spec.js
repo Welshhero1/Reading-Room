@@ -49,6 +49,8 @@ test('[REQ-094] a title page link is used only if it is https and on that servic
   expect(W.svcLinkOk('Netflix', 'javascript:alert(1)')).toBe(false);
   expect(W.svcLinkOk('Apple TV', 'https://tv.apple.com/channel/tvs.sbd.4000?at=1')).toBe(false); // a channel, not the title
   expect(W.svcLinkOk('Disney+', 'https://www.disneyplus.com/en-gb')).toBe(false); // a home page, not the title
+  expect(W.svcLinkOk('Prime Video', 'https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.abc')).toBe(true); // Prime's title pages
+  expect(W.svcLinkOk('Prime Video', 'https://watch.amazon.co.uk/detail')).toBe(false); // no title id
   const bad = W.watchLinks({ t: 'T', on: ['Netflix'], links: { Netflix: 'https://evil.example/' } })[0];
   expect(bad.direct).toBe(false); // falls back to the service's search
 });
@@ -83,14 +85,25 @@ test('[REQ-093] a title page in the Screening Room links to your services', asyn
   const { errors } = await openApp(page, { local: { 'reading-room-dimension': 'screen' } });
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
   await page.evaluate(() => showReader(BY_ID.s_hp1));
+  // The first film has its HBO Max title page (from JustWatch UK): the button plays from there
   const hbo = page.locator('.svc-chip.mine[data-svc="HBO Max"]');
-  await expect(hbo).toHaveText(/Open HBO Max/);
-  expect(await hbo.getAttribute('href')).toBe('https://play.hbomax.com/');
+  await expect(hbo).toHaveText(/Watch on HBO Max/);
+  expect(await hbo.getAttribute('href')).toMatch(/^https:\/\/(www|play)\.hbomax\.com\/.+/);
   expect(await hbo.getAttribute('target')).toBe('_blank');
   expect(await hbo.getAttribute('rel')).toContain('noopener');
-  // A known title page plays from there: give one and the button says Watch
-  await page.evaluate(() => { BY_ID.s_hp1.links = { 'HBO Max': 'https://play.hbomax.com/movie/test' }; showReader(BY_ID.s_hp1); });
-  await expect(page.locator('.svc-chip.mine[data-svc="HBO Max"]')).toHaveText(/Watch on HBO Max/);
-  expect(await page.locator('.svc-chip.mine[data-svc="HBO Max"]').getAttribute('href')).toBe('https://play.hbomax.com/movie/test');
+  // Without a title page, HBO Max (no public search) opens its home page
+  await page.evaluate(() => { const b = BY_ID.s_hp1; delete b.onUrl; delete b.links; showReader(b); });
+  await expect(page.locator('.svc-chip.mine[data-svc="HBO Max"]')).toHaveText(/Open HBO Max/);
+  expect(await page.locator('.svc-chip.mine[data-svc="HBO Max"]').getAttribute('href')).toBe('https://play.hbomax.com/');
   expect(errors).toEqual([]);
+});
+
+test('[REQ-097] BBC iPlayer and ITVX titles are on the shelves with links to the title', () => {
+  const S2 = vm.runInContext(read('02-screen-data.js') + '\n;SCREEN', vm.createContext({ DIM: 'tests' }));
+  const live = S2.titles.concat(S2.fresh);
+  for (const svc of ['BBC iPlayer', 'ITVX']) {
+    const direct = live.filter(b => W.watchLinks(b).some(l => l.svc === svc && l.direct));
+    expect(direct.length, svc).toBeGreaterThanOrEqual(1);
+  }
+  ['s_mrbates', 's_capt', 's_aicf', 's_pe3'].forEach(id => expect(live.find(b => b.id === id), id).toBeTruthy());
 });

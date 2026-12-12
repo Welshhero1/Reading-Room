@@ -19,11 +19,12 @@ const SVC_ALIAS={"Apple TV+":"Apple TV","Amazon Prime Video":"Prime Video","Amaz
 /* The owner's services (12 Dec 2026). HBO Max is taken from Christmas 2026. */
 const MY_SERVICES=["Netflix","Prime Video","Apple TV","Disney+","HBO Max","BBC iPlayer","ITVX"];
 const svcName=n=>{ const s=String(n||"").trim(); return SVC_ALIAS[s]||s; };
-/* A direct link is used only if it is https, on that service's own site, and for one title (not a channel or home page). */
+/* A direct link is used only if it is https, on that service's own site, and for one title (not a channel or home page).
+ Prime Video title pages carry the title in the query: watch.amazon.co.uk/detail?gti=… */
 function svcLinkOk(svc,url){
   const S=SERVICES[svc]; if(!S||typeof url!=="string") return false;
   let u; try{ u=new URL(url); }catch(e){ return false; }
-  return u.protocol==="https:"&&S.hosts.some(h=>u.hostname===h||u.hostname.endsWith("."+h))&&!/\/channel\//.test(u.pathname)&&u.pathname.replace(/\/+$/,"").split("/").filter(Boolean).length>=2;
+  return u.protocol==="https:"&&S.hosts.some(h=>u.hostname===h||u.hostname.endsWith("."+h))&&!/\/channel\//.test(u.pathname)&&(u.pathname.replace(/\/+$/,"").split("/").filter(Boolean).length>=2||/^\/detail\/?$/.test(u.pathname)&&u.searchParams.has("gti"));
 }
 /* One entry per known service the title is on: your services first, in MY_SERVICES order. */
 function watchLinks(b,mine){
