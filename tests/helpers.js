@@ -8,14 +8,16 @@ const URL = 'https://reading-room.test/';
 // A stand-in for the artifact runtime's account database (window.claude.use("db")), for tests only.
 // It holds { collection: { id: data } }, sends snapshots like the real one, and records what the app writes.
 // It can also stand in for Claude calls (window.claude.use("sample")): each call returns the next scripted reply,
-// as text, and records the prompt in window.__samplePrompts. A reply { throw: 'code' } fails the call with that error code.
+// as text, and records the prompt in window.__samplePrompts. A reply { throw: 'code' } fails the call with that error code;
+// { hold: reply } waits until the test calls window.__releaseSample(), then answers with reply.
 function fakeRuntime(opts) {
   const data = JSON.parse(JSON.stringify(opts.db || {}));
   const replies = (opts.sample || []).slice();
   window.__samplePrompts = [];
   const sample = async prompt => {
     window.__samplePrompts.push(prompt);
-    const r = replies.length ? replies.shift() : { found: false, reason: 'no scripted reply' };
+    let r = replies.length ? replies.shift() : { matches: [], more: false, reason: 'no scripted reply' };
+    if (r && r.hold !== undefined) { const held = r.hold; await new Promise(go => { window.__releaseSample = go; }); r = held; }
     if (r && r.throw) { const e = new Error(r.throw); e.code = r.throw; throw e; }
     return { text: typeof r === 'string' ? r : JSON.stringify(r) };
   };

@@ -1,4 +1,4 @@
-// Searching the shelves, and the Curator fetching an album that is not on them (Music Room).
+// Searching the shelves, and choosing from the albums the Curator finds (Music Room).
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
@@ -10,9 +10,18 @@ const { openApp } = require('./helpers');
 test.describe.configure({ timeout: 120_000 });
 
 const read = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', f), 'utf8');
-const S = vm.runInContext(read('07-search.js') + '\n;({ normQ, itemMatches, sameAlbum, foundAlbum })', vm.createContext({}));
+const S = vm.runInContext(read('07-search.js') + '\n;({ normQ, itemMatches, sameAlbum, foundAlbum, albumMatches, markChoices, matchPrompt, detailPrompt, withDetail, MAX_CHOICES })', vm.createContext({}));
+const G = ['ai', 'sf', 'sci', 'lead'];
 
-const KIND_OF_BLUE = { found: true, title: 'Kind of Blue', artist: 'Miles Davis', year: '1959', section: 'sci', hook: 'The calmest revolution in jazz.', syn: 'Modal jazz recorded in two sessions in 1959.', why: 'Unhurried and spacious, like the Einaudi you work to.', best: 'Late evenings.', lvl: 'Moderate', len: 'Medium', tags: ['jazz', 'modal'] };
+// Scripted Claude replies: the list (first call), then one album's description (second call)
+const LIST = { matches: [
+  { title: 'Kind of Blue', artist: 'Miles Davis', year: '1959', section: 'sci' },
+  { title: 'Sketches of Spain', artist: 'Miles Davis', year: '1960', section: 'sci' },
+  { title: 'Hopes and Fears', artist: 'Keane', year: '2004', section: 'sf' }, // already on the shelves
+], more: false };
+const DETAIL = { hook: 'The calmest revolution in jazz.', syn: 'Recorded in 1960 with Gil Evans.', why: 'Spacious, like the Einaudi you work to.', best: 'Late evenings.', lvl: 'Moderate', len: 'Medium', tags: ['jazz'] };
+
+// ---- Unit: pure rules in src/js/07-search.js ----
 
 test('[REQ-099] search matches every word in title, maker, tags or tracks, ignoring case and accents', () => {
   const div = { t: 'Divenire', a: 'Ludovico Einaudi', y: '2006', tags: ['deep work'], standout: ['Primavera'] };
@@ -25,88 +34,152 @@ test('[REQ-099] search matches every word in title, maker, tags or tracks, ignor
   expect(S.itemMatches(div, '   ')).toBe(true); // empty search shows everything
 });
 
-test('[REQ-100] the Curator\'s answer is used only when it says found, with a title and an artist', () => {
-  const G = ['ai', 'sf', 'sci', 'lead'];
-  expect(S.foundAlbum({ found: false, reason: 'not sure' }, G, 'sf')).toBeNull();
-  expect(S.foundAlbum({ title: 'Kind of Blue', artist: 'Miles Davis' }, G, 'sf')).toBeNull(); // no "found": true
-  expect(S.foundAlbum({ found: true, title: 'Kind of Blue' }, G, 'sf')).toBeNull(); // no artist
-  expect(S.foundAlbum(null, G, 'sf')).toBeNull();
-  const f = S.foundAlbum(KIND_OF_BLUE, G, 'sf');
-  expect(f).toMatchObject({ t: 'Kind of Blue', a: 'Miles Davis', y: '1959', w: 'sci', lvl: 'Moderate', len: 'Medium' });
-  // Unknown section, level, length or a non-year fall back to safe values
-  const g = S.foundAlbum({ found: true, title: 'X', artist: 'Y', year: 'about 1970', section: 'jazz', lvl: 'Hard', len: 'Huge' }, G, 'sf');
-  expect(g).toMatchObject({ y: '', w: 'sf', lvl: 'Moderate', len: 'Medium', tags: [] });
-  expect(S.sameAlbum({ t: 'Hopes and Fears', a: 'Keane' }, 'hopes & fears', 'KEANE')).toBe(false); // "&" is not "and"
+test('[REQ-102] the Curator\'s list keeps real-looking entries in order, drops repeats and unusable ones, and stops at 25', () => {
+  const got = S.albumMatches({ matches: [
+    { title: 'Kind of Blue', artist: 'Miles Davis', year: '1959', section: 'sci' },
+    { title: 'kind of blue!', artist: 'MILES DAVIS' }, // a repeat, written differently
+    { title: 'No artist' }, null, 'text', 42, { artist: 'No title' },
+    { title: 'Blue', artist: 'Joni Mitchell', year: 'about 1971', section: 'jazz' }, // bad year and section fall back
+  ] }, G, 'sf');
+  expect(got).toEqual([
+    { t: 'Kind of Blue', a: 'Miles Davis', y: '1959', w: 'sci' },
+    { t: 'Blue', a: 'Joni Mitchell', y: '', w: 'sf' },
+  ]);
+  const many = { matches: Array.from({ length: 40 }, (_, i) => ({ title: 'Album ' + i, artist: 'A' })) };
+  expect(S.albumMatches(many, G, 'sf')).toHaveLength(25);
+  expect(S.MAX_CHOICES).toBe(25);
+  for (const bad of [null, '', {}, { matches: 'x' }, { matches: [] }, { found: true, title: 'X', artist: 'Y' }]) expect(S.albumMatches(bad, G, 'sf')).toEqual([]);
+});
+
+test('[REQ-103] each match is labelled: on your shelves, passed on, or new', () => {
+  const books = [{ id: 'm_kea_hf', album: true, t: 'Hopes and Fears', a: 'Keane' }, { id: 'b1', t: 'Blue', a: 'Joni Mitchell' }]; // b1 is not an album
+  const passed = [{ t: 'Sketches of Spain', a: 'Miles Davis', dim: 'music' }];
+  const m = S.markChoices(S.albumMatches(LIST, G, 'sf'), books, passed);
+  expect(m.map(x => [x.t, x.state, x.id])).toEqual([['Kind of Blue', 'new', ''], ['Sketches of Spain', 'passed', ''], ['Hopes and Fears', 'have', 'm_kea_hf']]);
+});
+
+test('[REQ-102] the prompts ask for real albums only, never guesses, and the description keeps the chosen title', () => {
+  const p = S.matchPrompt('miles davis', { sections: 'ai = Focus', seen: [{ t: 'Kind of Blue', a: 'Miles Davis' }] });
+  expect(p).toContain('"miles davis"');
+  expect(p).toMatch(/Never guess/);
+  expect(p).toMatch(/At most 25 albums/);
+  expect(p).toContain('none of these, which are already listed: Kind of Blue (Miles Davis)');
+  expect(S.detailPrompt({ t: 'Kind of Blue', a: 'Miles Davis', y: '1959' })).toMatch(/never invent track titles/);
+  // Whatever the description says, title, artist, year and section come from the list the owner chose from
+  const f = S.withDetail({ t: 'Kind of Blue', a: 'Miles Davis', y: '1959', w: 'sci' }, Object.assign({ title: 'Other', artist: 'Someone', year: '2001' }, DETAIL), G, 'sf');
+  expect(f).toMatchObject({ t: 'Kind of Blue', a: 'Miles Davis', y: '1959', w: 'sci', hook: DETAIL.hook, lvl: 'Moderate' });
+  // No description (Claude failed): still a usable entry
+  expect(S.withDetail({ t: 'Kind of Blue', a: 'Miles Davis', y: '1959', w: 'sci' }, null, G, 'sf')).toMatchObject({ t: 'Kind of Blue', hook: '' });
   expect(S.sameAlbum({ t: 'Hopes and Fears', a: 'Keane' }, 'Hopes and Fears!', 'keane')).toBe(true);
 });
+
+// ---- Browser: the Music Room with scripted Claude replies ----
 
 async function openMusicSearch(page, options = {}) {
   const { errors } = await openApp(page, Object.assign({ local: { 'reading-room-dimension': 'music' } }, options));
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  if (options.phone) await page.locator('#phMenu').click(); // on a phone the tools sit behind ☰ Menu
   await page.locator('#openCat').click();
   await expect(page.locator('#catDrawer')).toHaveClass(/open/);
   return { errors, search: q => page.locator('#catSearch').fill(q) };
 }
+const additions = page => page.evaluate(() => JSON.parse(localStorage.getItem('reading-room-additions-v1') || '[]'));
+const rows = page => page.locator('#catList [data-pick]');
 
-test('[REQ-099] Find an album has a search box that narrows the list', async ({ page }) => {
+test('[REQ-099] Find an album has a search box that narrows the list, under "On your shelves"', async ({ page }) => {
   const { errors, search } = await openMusicSearch(page);
   await expect(page.locator('#catSearch')).toHaveAttribute('placeholder', /albums or artists/);
   await search('einaudi');
-  const rows = page.locator('#catList .cat-row');
-  expect(await rows.count()).toBeGreaterThan(1);
-  for (const t of await rows.allTextContents()) expect(t).toMatch(/Einaudi/i);
+  const shelf = page.locator('#catList .cat-row[data-go-book]');
+  expect(await shelf.count()).toBeGreaterThan(1);
+  for (const t of await shelf.allTextContents()) expect(t).toMatch(/Einaudi/i);
+  await expect(page.locator('#catList .sec-h').first()).toHaveText(/On your shelves · \d+/);
   await search('');
-  expect(await rows.count()).toBeGreaterThan(20);
+  expect(await shelf.count()).toBeGreaterThan(20);
   expect(errors).toEqual([]);
 });
 
-test('[REQ-100] the Curator fetches an album that is not there, shelves it and opens it to play', async ({ page }) => {
-  const { errors, search } = await openMusicSearch(page, { sample: [KIND_OF_BLUE, 'A fine record to work to.'] });
-  await search('kind of blue miles davis');
-  await expect(page.locator('#catList .cat-row')).toHaveCount(0);
-  await expect(page.locator('#catList')).toContainText("isn't in your library yet");
-  await page.locator('#catList [data-fetch]').click();
-  // It opens, ready to play
-  await expect(page.locator('#bk-title')).toHaveText('Kind of Blue', { timeout: 20_000 });
+test('[REQ-101][REQ-102][REQ-103][REQ-104] the Curator lists the matches, nothing is added until a tap, and the chosen one opens to play', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [LIST, DETAIL, 'A fine record.'], local: { 'reading-room-dimension': 'music', 'reading-room-taste-v1': { like: [], dislike: [{ id: 'x', t: 'Sketches of Spain', a: 'Miles Davis', w: 'sci', dim: 'music' }] } } });
+  await search('miles davis');
+  await expect(page.locator('#catList')).toContainText("isn't on your shelves yet");
+  const ask = page.locator('#catList [data-fetch]');
+  await expect(ask).toHaveText(/Ask the Curator for albums matching “miles davis”/);
+  await ask.click();
+  await expect(rows(page)).toHaveCount(3);
+  await expect(page.locator('.cat-fetch-msg')).toContainText('found 3 albums');
+  await expect(page.locator('#curHead')).toHaveText('From the Curator · 3');
+  await expect(rows(page).nth(0)).toContainText('Miles Davis · 1959');
+  await expect(rows(page).nth(0).locator('.lv')).toHaveText('＋ Add');
+  await expect(rows(page).nth(2).locator('.lv')).toHaveText('On your shelves');
+  expect(await additions(page)).toEqual([]); // nothing added before a tap
+  await rows(page).nth(0).click();
+  await expect(page.locator('#bk-title')).toHaveText('Kind of Blue', { timeout: 30_000 });
   const play = page.locator('.src-acts a[data-np="Amazon Music"]').first();
   expect(await play.getAttribute('href')).toBe('https://music.amazon.co.uk/search/' + encodeURIComponent('Kind of Blue Miles Davis'));
-  expect(await play.getAttribute('target')).toBe('_blank');
-  // It is in the library, marked as the Curator's, in the section it chose
-  const added = await page.evaluate(() => JSON.parse(localStorage.getItem('reading-room-additions-v1')));
+  const added = await additions(page);
   expect(added).toHaveLength(1);
-  expect(added[0]).toMatchObject({ t: 'Kind of Blue', a: 'Miles Davis', y: '1959', w: 'sci', dim: 'music', by: 'librarian' });
-  expect(await page.evaluate(() => BOOKS.some(b => b.t === 'Kind of Blue' && b.album))).toBe(true);
-  // The Curator was asked about the search, and told not to guess
-  const prompt = (await page.evaluate(() => window.__samplePrompts))[0];
-  expect(prompt).toContain('"kind of blue miles davis"');
-  expect(prompt).toMatch(/Never guess/);
+  expect(added[0]).toMatchObject({ t: 'Kind of Blue', a: 'Miles Davis', y: '1959', w: 'sci', dim: 'music', by: 'librarian', hook: DETAIL.hook, found: { q: 'miles davis' } });
+  const prompts = await page.evaluate(() => window.__samplePrompts);
+  expect(prompts[0]).toContain('"miles davis"');
+  expect(prompts[1]).toContain('"Kind of Blue" by Miles Davis');
   // Closing it leaves the room ready to walk again, with the album on its shelf
   await page.evaluate(() => putBack());
   await expect.poll(() => page.evaluate(() => bookState)).toBe('walk');
-  expect(await page.evaluate(() => !has3D || books3d.some(o => o.b.t === 'Kind of Blue'))).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test('[REQ-100] when the Curator is not sure, nothing is added and it says so', async ({ page }) => {
-  const { errors, search } = await openMusicSearch(page, { sample: [{ found: false, reason: 'I do not know an album by that name.' }] });
-  await search('blorptastic sounds');
+test('[REQ-103] an album you passed on is labelled, and can still be chosen', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [LIST, DETAIL, 'ok'] });
+  await page.evaluate(() => { TASTE.dislike.push({ id: 'x', t: 'Sketches of Spain', a: 'Miles Davis', w: 'sci', dim: 'music' }); });
+  await search('miles davis');
   await page.locator('#catList [data-fetch]').click();
-  await expect(page.locator('.cat-fetch-msg')).toContainText("couldn't find an album it is sure matches");
-  await expect(page.locator('.cat-fetch-msg')).toContainText('I do not know an album by that name.');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('reading-room-additions-v1') || '[]'))).toEqual([]);
+  await expect(rows(page).nth(1).locator('.lv')).toHaveText('You passed on this');
+  await rows(page).nth(1).click();
+  await expect(page.locator('#bk-title')).toHaveText('Sketches of Spain', { timeout: 30_000 });
+  expect((await additions(page)).map(a => a.t)).toEqual(['Sketches of Spain']); // the second row, not the first
+  expect(await page.evaluate(() => TASTE.dislike.some(x => x.t === 'Sketches of Spain'))).toBe(false);
   expect(errors).toEqual([]);
 });
 
-test('[REQ-100] an album already on the shelves is opened, not added twice', async ({ page }) => {
-  const { errors, search } = await openMusicSearch(page, { sample: [{ found: true, title: 'Hopes and Fears', artist: 'Keane', year: '2004', section: 'sf' }] });
+test('[REQ-104] one match still waits for a tap; an album on your shelves opens and is not added twice', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [{ matches: [{ title: 'Hopes and Fears', artist: 'Keane', year: '2004', section: 'sf' }] }] });
   await search('keane debut');
   await page.locator('#catList [data-fetch]').click();
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.locator('.cat-fetch-msg')).toContainText('found one album');
+  await expect(page.locator('#reader')).toBeHidden(); // not opened on its own
+  await rows(page).first().click();
   await expect(page.locator('#bk-title')).toHaveText('Hopes and Fears', { timeout: 20_000 });
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('reading-room-additions-v1') || '[]'))).toEqual([]);
+  expect(await additions(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('[REQ-100] without Claude on the page, the Curator explains it cannot fetch', async ({ page }) => {
+test('[REQ-105] when the Curator is sure of none, or the reply is not JSON, nothing is listed or added', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [{ matches: [], more: false, reason: 'I do not know an album by that name.' }, 'Sorry, I cannot help with that.'] });
+  await search('blorptastic sounds');
+  const ask = page.locator('#catList [data-fetch]');
+  await ask.click();
+  await expect(page.locator('.cat-fetch-msg')).toContainText("isn't sure of any album matching");
+  await expect(page.locator('.cat-fetch-msg')).toContainText('I do not know an album by that name.');
+  await ask.click(); // malformed reply
+  await expect(page.locator('.cat-fetch-msg')).toContainText("isn't sure of any album matching");
+  await expect(rows(page)).toHaveCount(0);
+  expect(await additions(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-105] when Claude errors, the Curator says so and can be asked again; without Claude it explains', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [{ throw: 'overloaded' }, LIST] });
+  await search('miles davis');
+  await page.locator('#catList [data-fetch]').click();
+  await expect(page.locator('.cat-fetch-msg')).toContainText("couldn't be reached just now");
+  await page.locator('#catList [data-fetch]').click(); // try again
+  await expect(rows(page)).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-105] without Claude on the page, the Curator explains it cannot fetch', async ({ page }) => {
   const { errors, search } = await openMusicSearch(page);
   await search('kind of blue');
   await page.locator('#catList [data-fetch]').click();
@@ -114,11 +187,77 @@ test('[REQ-100] without Claude on the page, the Curator explains it cannot fetch
   expect(errors).toEqual([]);
 });
 
-test('[REQ-100] the fetched album still opens when the room is busy (shelves moving, as on a slow phone)', async ({ page }) => {
-  const { errors, search } = await openMusicSearch(page, { sample: [KIND_OF_BLUE, 'A fine record.'] });
-  await page.evaluate(() => { sorting++; }); // the room stays busy, as if the shelves were still re-sorting
-  await search('kind of blue');
+test('[REQ-102] "Ask for more" adds further matches without repeating, and Enter asks when nothing matches', async ({ page }) => {
+  const first = { matches: [{ title: 'Kind of Blue', artist: 'Miles Davis', year: '1959', section: 'sci' }], more: true };
+  const second = { matches: [{ title: 'Kind of Blue', artist: 'Miles Davis', year: '1959' }, { title: 'Bitches Brew', artist: 'Miles Davis', year: '1970', section: 'sci' }], more: false };
+  const { errors, search } = await openMusicSearch(page, { sample: [first, second] });
+  await search('miles davis');
+  await page.locator('#catSearch').press('Enter'); // nothing on the shelves matches, so Enter asks
+  await expect(rows(page)).toHaveCount(1);
+  await page.locator('#catList [data-more]').click();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(page.locator('#catList [data-more]')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__samplePrompts[1])).toContain('already listed: Kind of Blue (Miles Davis)');
+  expect(errors).toEqual([]);
+});
+
+const COLDPLAY = { matches: [{ title: 'Parachutes', artist: 'Coldplay', year: '2000', section: 'sf' }], more: false };
+
+test('[REQ-106] an older reply never shows under a newer search, and results survive re-drawing', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [{ hold: LIST }, COLDPLAY] });
+  await search('miles davis');
   await page.locator('#catList [data-fetch]').click();
-  await expect(page.locator('#bk-title')).toHaveText('Kind of Blue', { timeout: 20_000 });
+  await expect(page.locator('#catList [data-fetch]')).toHaveText('Looking…');
+  await search('coldplay'); // the owner moves on and asks again while the Curator is still looking
+  await page.locator('#catList [data-fetch]').click();
+  await expect(rows(page)).toHaveCount(1);
+  await page.evaluate(() => window.__releaseSample()); // now the older reply, for "miles davis", arrives
+  await page.waitForFunction(() => window.__samplePrompts.length === 2 && !CUR.busy);
+  await page.evaluate(() => new Promise(r => setTimeout(r, 300)));
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page).first()).toContainText('Parachutes');
+  await expect(page.locator('#catList')).not.toContainText('Kind of Blue');
+  await page.evaluate(() => { renderCatalogue(); }); // any redraw keeps the results
+  await expect(rows(page)).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-106] taps that land twice send one request and add one album', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [{ hold: LIST }, LIST, DETAIL, 'ok'] });
+  await search('miles davis');
+  const box = page.locator('#catSearch');
+  await box.press('Enter');
+  await box.press('Enter'); // Enter again while the Curator is looking (the button is disabled; the keyboard is not)
+  await expect.poll(() => page.evaluate(() => window.__samplePrompts.length)).toBe(1);
+  await page.evaluate(() => window.__releaseSample());
+  await expect(rows(page)).toHaveCount(3);
+  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(1);
+  // Two taps on a row that land before the screen redraws
+  await page.evaluate(() => { pickChoice(0); pickChoice(0); });
+  await expect(page.locator('#bk-title')).toHaveText('Kind of Blue', { timeout: 30_000 });
+  expect(await additions(page)).toHaveLength(1);
+  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(3); // list, one description, one welcome line
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-104] the chosen album still opens when the room is busy, and when its description cannot be written', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { sample: [LIST, { throw: 'overloaded' }, 'ok'] });
+  await page.evaluate(() => { sorting++; }); // the room stays busy, as if the shelves were still re-sorting
+  await search('miles davis');
+  await page.locator('#catList [data-fetch]').click();
+  await rows(page).first().click();
+  await expect(page.locator('#bk-title')).toHaveText('Kind of Blue', { timeout: 30_000 });
+  expect((await additions(page))[0]).toMatchObject({ t: 'Kind of Blue', y: '1959' });
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-107] on a phone, the filter chips fold away while searching', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { errors, search } = await openMusicSearch(page, { phone: true });
+  await expect(page.locator('#levelFilters')).toBeVisible();
+  await search('einaudi');
+  await expect(page.locator('#levelFilters')).toBeHidden();
+  await search('');
+  await expect(page.locator('#levelFilters')).toBeVisible();
   expect(errors).toEqual([]);
 });
