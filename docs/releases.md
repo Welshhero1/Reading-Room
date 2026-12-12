@@ -4,6 +4,7 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 12 Dec 2026 | 1797037824-f344 | 041a3c4 (PRs #9, #10) | Statuses from the account now show on My list, in order [REQ-090]. Manual release check page made with screenshots | Yes (63a20d4a…) |
 | 12 Dec 2026 | 1797035130-b492 | ac1642f (PRs #5, #6, #7, #8) | My list is now the journey: Want to read + Reading now, old lists migrated. Also CI, playbook and review (no app change) | Yes (5a91c862…) |
 | 11 Dec 2026 | 1797033268-3fd0 | 37ea9ce (PRs #2, #3, #4) | Galaxy shows live book states; Finished records its date. Course modules 5 and 8; book-states design | Yes (847e5531…) |
 | 7 Dec 2026 | 1796635031-d701 | a154364 (PR #1) | Two past "coming soon" books marked out now | Yes (dc366af4…) |
