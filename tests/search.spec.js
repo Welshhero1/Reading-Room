@@ -5,6 +5,10 @@ const path = require('path');
 const vm = require('vm');
 const { openApp } = require('./helpers');
 
+// The Music Room is the heaviest room to load: on GitHub's runner these tests take about four times as long as locally
+// (opening the room alone took 40 s there), so they get two minutes each instead of the default one.
+test.describe.configure({ timeout: 120_000 });
+
 const read = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', f), 'utf8');
 const S = vm.runInContext(read('07-search.js') + '\n;({ normQ, itemMatches, sameAlbum, foundAlbum })', vm.createContext({}));
 
