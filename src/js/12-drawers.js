@@ -2,7 +2,7 @@
 /* Drawers                                                             */
 /* ================================================================== */
 const catDrawer=document.getElementById("catDrawer"),listDrawer=document.getElementById("listDrawer"),nbDrawer=document.getElementById("nbDrawer");
-let catWing="all",catLevel="all",catQ="";
+let catWing="all",catLevel="all",catQ="",catFound=0;
 const catOpen=()=>catDrawer.classList.contains("open");
 function openDrawer(d){ closeSortPop(); DRAWERS().forEach(x=>x.classList.toggle("open",x===d)); const f=d.querySelector("button"); if(f) f.focus({preventScroll:true}); }
 const DRAWERS=()=>[catDrawer,listDrawer,nbDrawer,document.getElementById("libDrawer"),document.getElementById("addDrawer")].filter(Boolean);
@@ -29,6 +29,10 @@ function renderCatalogue(){
       if(b.source) return `<button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.st)}</b><span>${esc(b.a)} · ${esc(b.cad)}</span></span><span class="lv link" style="--kc:${KINDS[b.kind].col}">${b.nb?"My notebook":KINDS[b.kind].label.replace(" channel","")}</span></button>`;
       return `<button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.st)}</b><span>${esc(b.a)} · ${esc(b.y)}</span></span><span class="lv ${own?"own":b.fresh?"fresh "+b.status:""}">${own?"★ Yours":b.fresh?(b.start?(b.w==="ai"?"Learn step "+b.rank:"Start here #"+b.rank):b.status==="coming"?"Coming "+fmtDate(b.date).replace(/ \d{4}$/,""):"New"):on?"On list":b.lvl}</span></button>`;}).join("");
   });
+  catFound=found;
+  /* while searching with no filter set, phones fold the filter chips away so results stay in view (REQ-107) */
+  catDrawer.classList.toggle("searching",!!catQ&&catWing==="all"&&catLevel==="all");
+  if(catQ&&html) html=`<div class="sec-h">On your shelves · ${found}</div>`+html;
   const extra=catQ&&typeof catSearchExtra==="function"?catSearchExtra(catQ,found):"";
   document.getElementById("catList").innerHTML=(html||(extra?"":`<p class="empty">${catQ?`Nothing on the shelves matches “${esc(catQ)}”${catWing!=="all"||catLevel!=="all"?" with those filters":""}.`:"No books match those filters."}</p>`))+extra;
 }

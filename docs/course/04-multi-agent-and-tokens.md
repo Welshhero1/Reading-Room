@@ -93,6 +93,23 @@ The same thinking shaped the earlier decisions: downloading the artifact to disk
 
 Note what we did **not** do. We did not put several agents on the split itself. The files had an order dependency recorded in `build.manifest`, so the work was tightly coupled and needed one coherent hand.
 
+### A review panel before building
+
+For the Music Room's "choose from matching albums" feature, the owner stopped a half-built prototype and asked for a review first. Four agents, each on a cheaper model and each with the same written brief, looked at the feature from one angle:
+
+- a **product manager** (what problem, for whom, what counts as done),
+- a **designer** (what the screen shows, on a phone and a desk),
+- a **developer** (how it fits the code, what can go wrong at run time),
+- a **tester** (which tests prove it, and which mistakes they must catch).
+
+They worked in parallel because the reviews did not depend on each other, and none of them edited code. The main session then read the four reports, merged the overlaps, settled the disagreements, and put three questions to the owner. Only after the owner chose ("all matching albums", "show it, I tap", "label the ones I own") did building start, with the answers written into the spec as REQ-101 to REQ-107.
+
+Three things made this worth the tokens:
+
+1. **The brief was written once and shared**, so the agents did not each have to rediscover the code.
+2. **The roles were different**, so between them the reports found problems that one view alone might miss: an old reply appearing under a newer search, a failed save losing the list, and a double tap adding an album twice.
+3. **A human decided.** The agents recommended; the owner agreed the feature before any code was kept.
+
 ## Exercise
 
 1. Ask Claude to use a subagent to find every place in `src/js` that reads from localStorage, and to return a short list. Notice how brief the reply is compared with how much was searched.
@@ -107,3 +124,4 @@ Note what we did **not** do. We did not put several agents on the split itself. 
 - Use parallel agents for independent tasks, and worktrees when they edit code at the same time.
 - Match the model to the job: strongest for architecture and hard debugging, cheaper tiers for routine work.
 - Each agent starts cold. For small or tightly coupled work, one agent is usually better.
+- Before a bigger feature, a panel of reviewers in different roles, sharing one brief, can catch problems early. People still make the decision.
