@@ -594,6 +594,7 @@ body.reader-open #holoSay{left:max(12px,env(safe-area-inset-left,0px))!important
 .cst-new{font:700 11px var(--font-ui);color:#7fe8ff;border:1px solid #7fe8ff;border-radius:999px;padding:0 6px}
 .cst-acts{margin:8px 0}
 .cst-primary{background:rgba(209,171,85,.3)!important}
+.cst-acts a.tool-btn{text-decoration:none;display:inline-flex;align-items:center}
 body.const-open .reader{z-index:70}
 body.const-open .toast{z-index:72}
 @media (max-width:640px){ .cst-card{right:8px;left:8px!important;width:auto!important;max-height:46vh} .cst-card img,.cst-cvph{width:72px} .cst-cv{float:left;margin-right:10px} .cst-find{flex-basis:100%} .cst-chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:100%} .cst-hint{display:none} .cst-kick{display:none} }

@@ -38,3 +38,6 @@ function watchLinks(b,mine){
   return out.sort((x,y)=>rank(x.svc)-rank(y.svc));
 }
 const onMyServices=(b,mine)=>watchLinks(b,mine).some(l=>l.mine);
+/* The service "Start watching" opens: one of your services, preferring one with the title's own page
+ (so the app opens on the title) to a search or home page. None if the title is not on your services. */
+function startWatchLink(b,mine){ const L=watchLinks(b,mine).filter(l=>l.mine); return L.find(l=>l.direct)||L[0]||null; }
