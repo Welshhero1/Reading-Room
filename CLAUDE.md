@@ -23,4 +23,5 @@
 - After a visible change, also look at a screenshot before publishing.
 - New behaviour or a bug fix comes with a test. Tests name the spec requirement they cover (e.g. `[REQ-012]`) once `docs/requirements.md` exists.
 - The owner is learning: explain git and workflow steps briefly as you go, and update `docs/course/`.
+- Follows the playbook in `docs/playbook/` at version 1.1.
 - British spelling in user-facing text.
