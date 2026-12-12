@@ -77,8 +77,8 @@ async function initSync(){
   },()=>{}); }catch(e){}
   try{ db.collection("journey").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const r={}; snap.docs.forEach(x=>r[x.id]=x.data()); const first=!SYNC.jready; SYNC.jready=true;
     Object.keys(JR).forEach(id=>{ if(!(id in r)){ if(first||("journey/"+id) in SYNC.q||SYNC.busy["journey/"+id]) syncPush("journey",id,JR[id]); else delete JR[id]; } });
-    Object.keys(r).forEach(id=>{ const a=r[id],b=JR[id]; if(a&&typeof a==="object"&&(!b||(+a.upd||0)>=(+b.upd||0))) JR[id]={st:["want","reading","done"].includes(a.st)?a.st:undefined,rate:Math.max(0,Math.min(5,+a.rate||0))||undefined,note:a.note?String(a.note).slice(0,1500):undefined,done:/^\d{4}-\d\d-\d\d$/.test(a.done||"")?a.done:undefined,upd:+a.upd||0}; else if(b) syncPush("journey",id,b); });
-    store.set(JR_KEY,JR); updateBrand(); if(listDrawer.classList.contains("open")) renderMyList();
+    Object.keys(r).forEach(id=>{ const a=r[id],b=JR[id]; if(a&&typeof a==="object"&&(!b||(+a.upd||0)>=(+b.upd||0))) JR[id]={st:["want","reading","done"].includes(a.st)?a.st:undefined,rate:Math.max(0,Math.min(5,+a.rate||0))||undefined,note:a.note?String(a.note).slice(0,1500):undefined,done:/^\d{4}-\d\d-\d\d$/.test(a.done||"")?a.done:undefined,since:+a.since||undefined,upd:+a.upd||0}; else if(b) syncPush("journey",id,b); });
+    store.set(JR_KEY,JR); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList();
   },()=>{}); }catch(e){}
 }
 

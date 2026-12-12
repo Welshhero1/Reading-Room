@@ -49,3 +49,20 @@ test('[REQ-072] adding to My list marks Want; Reading stays on the list; removin
   expect(s.jr.coint).toBeUndefined();
   expect(errors).toEqual([]);
 });
+
+test('[REQ-090] statuses that arrive from the account show on the list, in the order they were added', async ({ page }) => {
+  // A device with nothing saved locally, like a new phone: everything comes from the account.
+  const { errors } = await openApp(page, { db: { journey: {
+    coint: { st: 'want', since: 3, upd: 5 },
+    dune: { st: 'reading', since: 1, upd: 30 },
+    nexus: { st: 'want', since: 2, upd: 20 },
+  } } });
+  await ready(page);
+  await page.waitForFunction(() => JR.coint && JR.dune && JR.nexus, null, { timeout: 10_000 });
+  const s = await state(page);
+  expect(s.list).toEqual(['dune', 'nexus', 'coint']);
+  expect(await page.locator('#listCount').textContent()).toBe('3');
+  await page.evaluate(() => { renderMyList(); });
+  await expect(page.locator('#myList [data-rm]')).toHaveCount(2); // Want to read rows: Nexus, Co-Intelligence
+  expect(errors).toEqual([]);
+});
