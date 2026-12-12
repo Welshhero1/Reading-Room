@@ -4,6 +4,8 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 12 Dec 2026 | 1797111625-0930 | 5b5b975 (PR #15) | Galaxy "Start watching" in the Screening Room opens the title on your service (e.g. HBO Max) and marks it Watching [REQ-098] | Yes (95f8cac4…) |
+| 12 Dec 2026 | 1797096705-7b16 | 9bc5f82 (PRs #11, #12) | Screening Room: your seven streaming services with Watch on / Find on / Open buttons; UK availability checked on JustWatch; Harry Potter series and films; four BBC and ITV titles | Yes (6b4fc404…) |
 | 12 Dec 2026 | 1797037824-f344 | 041a3c4 (PRs #9, #10) | Statuses from the account now show on My list, in order [REQ-090]. Manual release check page made with screenshots | Yes (63a20d4a…) |
 | 12 Dec 2026 | 1797035130-b492 | ac1642f (PRs #5, #6, #7, #8) | My list is now the journey: Want to read + Reading now, old lists migrated. Also CI, playbook and review (no app change) | Yes (5a91c862…) |
 | 11 Dec 2026 | 1797033268-3fd0 | 37ea9ce (PRs #2, #3, #4) | Galaxy shows live book states; Finished records its date. Course modules 5 and 8; book-states design | Yes (847e5531…) |
