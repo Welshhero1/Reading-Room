@@ -9,11 +9,18 @@ function runLazy(){ const todo=books3d.filter(o=>o.lazy); if(!todo.length) retur
 /* ---------- reading journey ---------- */
 const JR_KEY="reading-room-journey-v1";
 let JR=store.get(JR_KEY,{})||{};
+/* One-off migration: the old stored reading list becomes Want (REQ-089). Then the list is always the journey's view. */
+{ const legacy=store.get("reading-room-list-v1",null);
+  if(Array.isArray(legacy)&&legacy.length){ const now=Date.now(),P=migrateList(legacy,JR,now); Object.keys(P).forEach(id=>{ JR[id]=nextJourney(JR[id],P[id],now,new Date().toISOString().slice(0,10)); }); store.set(JR_KEY,JR); }
+  if(legacy!==null&&!(Array.isArray(legacy)&&!legacy.length)) store.set("reading-room-list-v1",[]); }
+myList=listFromJourney(JR);
 const todayISO=()=>new Date().toISOString().slice(0,10);
 const daysTo=iso=>Math.ceil((new Date(iso+"T00:00:00")-Date.now())/864e5);
-function setJourney(id,patch){ const j=Object.assign({},JR[id],patch,{upd:Date.now()}); if(!j.st){ delete j.st; delete j.done; } if(!j.rate) delete j.rate; if(!j.note) delete j.note;
-  if(!j.st&&!j.rate&&!j.note){ delete JR[id]; syncDel("journey",id); } else { JR[id]=j; syncPush("journey",id,j); }
-  store.set(JR_KEY,JR); updateBrand(); if(listDrawer.classList.contains("open")) renderMyList(); }
+function setJourney(id,patch){ const j=nextJourney(JR[id],patch,Date.now(),todayISO());
+  if(!j){ delete JR[id]; syncDel("journey",id); } else { JR[id]=j; syncPush("journey",id,j); }
+  store.set(JR_KEY,JR); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList(); }
+/* Take an item off the list when it is removed from the shelves (hidden, deleted notebook or addition). */
+function leaveList(id){ if(JR[id]&&onListSt(JR[id].st)) setJourney(id,{st:""}); }
 function journeyHTML(b){ const j=JR[b.id]||{},st=j.st||"";
   const btn=(k,l)=>`<button type="button" class="jst ${st===k?"on":""}" data-jst="${k}" aria-pressed="${st===k}">${l}</button>`;
   return `<div class="journey"><h2>Your reading</h2><div class="jrow">${btn("want","Want to read")}${btn("reading","Reading now")}${btn("done","Finished")}</div>
@@ -39,7 +46,7 @@ function journeySummary(){ const ids=Object.keys(JR).filter(id=>BY_ID[id]),by=k=
   const row=(id,tag)=>{ const b=BY_ID[id],j=JR[id]; return `<button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.st)}</b><span>${esc(b.a)}${j.rate?" · "+"★".repeat(j.rate):""}</span></span><span class="lv">${tag}</span></button>`; };
   if(now.length) h+=`<div class="group-h" style="--wc:var(--brass)">Reading now</div>`+now.map(id=>row(id,"Reading")).join("");
   if(done.length) h+=`<div class="group-h" style="--wc:#4f9e66">Finished</div>`+done.sort((a,b)=>(JR[b].done||"").localeCompare(JR[a].done||"")).slice(0,12).map(id=>row(id,JR[id].done?fmtDate(JR[id].done).replace(/ \d{4}$/,""):"Done")).join("");
-  if(myList.length) h+=`<div class="group-h" style="--wc:#b3122a">On your list</div>`;
+  if(by("want").length) h+=`<div class="group-h" style="--wc:#b3122a">Want to read</div>`;
   return h; }
 { const _rm=renderMyList; renderMyList=function(){ _rm(); try{ const el=document.getElementById("myList"); if(Object.keys(JR).length||myList.length) el.insertAdjacentHTML("afterbegin",journeySummary()); }catch(e){} }; }
 { const _ub=updateBrand; updateBrand=function(){ _ub(); try{ const n=Object.keys(JR).filter(id=>JR[id].st==="done").length; if(n) document.getElementById("brandLine").insertAdjacentHTML("beforeend",` · <b>${n}</b> finished`); }catch(e){} }; }
@@ -55,14 +62,14 @@ function syncFlush(key){ if(!SYNC.db||SYNC.busy[key]||!(key in SYNC.q)) return; 
   Promise.resolve().then(()=>job===null?ref.delete():ref.set(job)).catch(()=>{}).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
 function syncPush(col,id,data){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=JSON.parse(JSON.stringify(data)); setTimeout(()=>syncFlush(col+"/"+id),500); }
 function syncDel(col,id){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=null; setTimeout(()=>syncFlush(col+"/"+id),500); }
-{ const _sl=saveList; saveList=function(){ _sl(); if(SYNC.mute||!SYNC.live) return; SYNC.dirtyList=true; if(SYNC.ready) syncPush("state","list",{ids:myList.slice(0,400)}); }; }
 { const _so=setOwned; setOwned=function(id,v){ _so(id,v); SYNC.dirtyOwned=true; if(SYNC.ready) syncPush("state","owned",{map:ownOverrides}); }; }
 async function initSync(){
   let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db"); }catch(e){} if(!db) return; SYNC.db=db;
   try{ db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d={}; snap.docs.forEach(x=>d[x.id]=x.data()); const first=!SYNC.ready; SYNC.ready=true;
     const rl=d.list&&Array.isArray(d.list.ids)?d.list.ids.filter(id=>typeof id==="string"&&id.length<64):null;
-    if(first&&(SYNC.dirtyList||(!rl&&myList.length))) syncPush("state","list",{ids:myList.slice(0,400)});
-    else if(rl&&JSON.stringify(rl)!==JSON.stringify(myList)){ myList=rl; SYNC.mute=true; try{ saveList(); if(listDrawer.classList.contains("open")) renderMyList(); if(has3D&&scene) refreshRibbons(); }finally{ SYNC.mute=false; } }
+    // The account's old stored list (from before 12 Dec 2026): migrate it into the journey once, then delete it,
+    // so a stale copy can never bring back items removed since (REQ-089).
+    if(rl){ const P=migrateList(rl,JR,Date.now()); Object.keys(P).forEach(id=>setJourney(id,P[id])); syncDel("state","list"); }
     const ro=d.owned&&d.owned.map&&typeof d.owned.map==="object"?d.owned.map:null;
     if(first&&(SYNC.dirtyOwned||(!ro&&Object.keys(ownOverrides).length))) syncPush("state","owned",{map:ownOverrides});
     else if(ro){ const ids=new Set([...Object.keys(ro),...Object.keys(ownOverrides)]),ch=[]; ids.forEach(id=>{ const a=id in ro?!!ro[id]:undefined,b=id in ownOverrides?!!ownOverrides[id]:undefined; if(a!==b){ if(a===undefined) delete ownOverrides[id]; else ownOverrides[id]=a; ch.push(id); } });
