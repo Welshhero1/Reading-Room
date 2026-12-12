@@ -68,7 +68,21 @@ const SCREEN={titles:[
 {id:"s_ban",w:"lead",t:"Black Mirror: Bandersnatch",a:"Charlie Brooker; David Slade (director)",y:"2018",form:"Interactive",cert:"15",lvl:"Moderate",len:"Short",tags:["choose your path","tech","Netflix"],hook:`A standalone interactive film where the viewer chooses what happens next.`,syn:`A young programmer in 1984 adapts a book into a video game. Viewers pick between options at key moments.`,why:`The best-known mainstream experiment in branching narrative.`,best:`A curious, playful evening.`,like:["s_bm","s_dev","s_hon"],watch:"Bandersnatch",yt:"Bandersnatch official trailer"},
 {id:"s_sq",w:"lead",t:"Squid Game",a:"Hwang Dong-hyuk",y:"2021–2025",form:"Series",cert:"18",lvl:"Moderate",len:"Medium",tags:["Korean","international hit","thriller"],hook:`A Korean survival-game drama that became a global phenomenon.`,syn:`Indebted contestants play children's games for a vast prize, with deadly stakes.`,why:`A sign that subtitled series can break out worldwide through word of mouth and social media.`,best:`Viewers happy with subtitles.`,like:["s_kdh","s_dsi","s_ado"],watch:"Squid Game",yt:"Squid Game official trailer"},
 {id:"s_kdh",w:"lead",t:"KPop Demon Hunters",a:"Maggie Kang and Chris Appelhans",y:"2025",form:"Film",cert:"PG",lvl:"Light",len:"Short",tags:["animation","K-pop","Netflix"],hook:`An animated musical about a girl group who secretly hunt demons.`,syn:`The film turned its songs and fan-made content into a global social-media hit.`,why:`A good example of music, memes and streaming reinforcing each other.`,best:`A light, bright evening.`,like:["s_dsi","s_sq","s_db"],watch:"KPop Demon Hunters",yt:"KPop Demon Hunters official trailer"},
-{id:"s_dsi",w:"lead",t:"Demon Slayer: Kimetsu no Yaiba – Infinity Castle",a:"Haruo Sotozaki; Ufotable",y:"2025",form:"Film",cert:"15",lvl:"Moderate",len:"Long",tags:["anime","international","cinema"],hook:`An anime film that reached the IMDb Top 250 listing by January 2026.`,syn:`It continues the story of a young demon slayer in an epic showdown.`,why:`Shows anime's reach as fans share clips and reactions across social media.`,best:`Anime fans or the curious.`,like:["s_kdh","s_sq","s_rs"],watch:"Demon Slayer Infinity Castle",yt:"Demon Slayer Infinity Castle trailer"}
+{id:"s_dsi",w:"lead",t:"Demon Slayer: Kimetsu no Yaiba – Infinity Castle",a:"Haruo Sotozaki; Ufotable",y:"2025",form:"Film",cert:"15",lvl:"Moderate",len:"Long",tags:["anime","international","cinema"],hook:`An anime film that reached the IMDb Top 250 listing by January 2026.`,syn:`It continues the story of a young demon slayer in an epic showdown.`,why:`Shows anime's reach as fans share clips and reactions across social media.`,best:`Anime fans or the curious.`,like:["s_kdh","s_sq","s_rs"],watch:"Demon Slayer Infinity Castle",yt:"Demon Slayer Infinity Castle trailer"},
+/* Harry Potter films, added 12 Dec 2026. Availability (HBO Max and ITVX) comes from the SCREEN_ON table below (JustWatch UK, 12 Dec 2026); UK news agrees (britbrief.co.uk, potterish.com). IMDb ratings as shown on each film's JustWatch UK page, 12 Dec 2026. */
+{id:"s_hp1",w:"ai",t:"Harry Potter and the Philosopher's Stone",a:"Chris Columbus",y:"2001",form:"Film",cert:"PG",aud:{src:"IMDb",score:77},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`An orphaned boy learns on his eleventh birthday that he is a wizard, and a place is waiting for him at Hogwarts.`,syn:`Harry leaves his unkind aunt and uncle for a school of magic, where he makes his first real friends. A guarded secret deep inside the castle draws the three of them into danger.`,why:`Where it all starts: the world, the friendships and the music that the rest of the series builds on.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp2","s_hpser"],watch:"Harry Potter and the Philosopher's Stone 2001",yt:"Harry Potter and the Philosopher's Stone trailer",on:["HBO Max"]},
+{id:"s_hp2",w:"ai",t:"Harry Potter and the Chamber of Secrets",a:"Chris Columbus",y:"2002",form:"Film",cert:"PG",aud:{src:"IMDb",score:75},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Pupils are being found turned to stone, and a voice only Harry can hear is moving through the walls.`,syn:`Harry's second year begins with a warning not to return. As attacks spread, the school's oldest legend looks less like a story.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp3","s_hpser"],watch:"Harry Potter and the Chamber of Secrets 2002",yt:"Harry Potter and the Chamber of Secrets trailer",on:["HBO Max"]},
+{id:"s_hp3",w:"ai",t:"Harry Potter and the Prisoner of Azkaban",a:"Alfonso Cuarón",y:"2004",form:"Film",cert:"PG",aud:{src:"IMDb",score:80},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`A notorious prisoner has escaped, and everyone believes he is coming for Harry.`,syn:`Harry's third year is shadowed by the guards of a wizard prison and a man said to have betrayed his parents. The film darkens the series and gives it a new look.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp4","s_hpser"],watch:"Harry Potter and the Prisoner of Azkaban 2004",yt:"Harry Potter and the Prisoner of Azkaban trailer",on:["HBO Max"]},
+{id:"s_hp4",w:"ai",t:"Harry Potter and the Goblet of Fire",a:"Mike Newell",y:"2005",form:"Film",cert:"12A",aud:{src:"IMDb",score:77},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Harry is entered into a deadly tournament that he never asked to join.`,syn:`Three schools compete in a contest of dangerous tasks, and Harry is chosen as an unexpected fourth champion. The final task changes the wizarding world.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp5","s_hpser"],watch:"Harry Potter and the Goblet of Fire 2005",yt:"Harry Potter and the Goblet of Fire trailer",on:["HBO Max"]},
+{id:"s_hp5",w:"ai",t:"Harry Potter and the Order of the Phoenix",a:"David Yates",y:"2007",form:"Film",cert:"12A",aud:{src:"IMDb",score:75},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`The Ministry refuses to believe Voldemort has returned, so Harry and his friends train in secret.`,syn:`A new teacher takes control of Hogwarts and silences anyone who disagrees. Harry gathers pupils to learn to defend themselves.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp6","s_hpser"],watch:"Harry Potter and the Order of the Phoenix 2007",yt:"Harry Potter and the Order of the Phoenix trailer",on:["HBO Max"]},
+{id:"s_hp6",w:"ai",t:"Harry Potter and the Half-Blood Prince",a:"David Yates",y:"2009",form:"Film",cert:"12A",aud:{src:"IMDb",score:76},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Dumbledore takes Harry into the past to understand the enemy they must defeat.`,syn:`Between lessons and teenage romance, Harry studies memories of the young Tom Riddle. An old textbook with handwritten notes gives him an edge.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp7","s_hpser"],watch:"Harry Potter and the Half-Blood Prince 2009",yt:"Harry Potter and the Half-Blood Prince trailer",on:["HBO Max"]},
+{id:"s_hp7",w:"ai",t:"Harry Potter and the Deathly Hallows – Part 1",a:"David Yates",y:"2010",form:"Film",cert:"12A",aud:{src:"IMDb",score:77},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Harry, Ron and Hermione leave school behind to hunt for the pieces of Voldemort's soul.`,syn:`With the Ministry fallen, the three friends are on the run across Britain. The search tests their friendship as much as their courage.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp8","s_hpser"],watch:"Harry Potter and the Deathly Hallows – Part 1 2010",yt:"Harry Potter and the Deathly Hallows – Part 1 trailer",on:["HBO Max"]},
+{id:"s_hp8",w:"ai",t:"Harry Potter and the Deathly Hallows – Part 2",a:"David Yates",y:"2011",form:"Film",cert:"12A",aud:{src:"IMDb",score:81},lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`The battle for Hogwarts brings the story to its end.`,syn:`Harry returns to the castle for the last confrontation. Old loyalties are revealed and every thread of the series comes together.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp7","s_hpser"],watch:"Harry Potter and the Deathly Hallows – Part 2 2011",yt:"Harry Potter and the Deathly Hallows – Part 2 trailer",on:["HBO Max"]},
+/* BBC iPlayer and ITVX additions, 12 Dec 2026: availability and IMDb ratings from each title's JustWatch UK page (12 Dec 2026). */
+{id:"s_mrbates",w:"sf",t:"Mr Bates vs The Post Office",a:"Gwyneth Hughes (writer)",y:"2024",form:"Series",lvl:"Moderate",len:"Medium",tags:["true story","injustice","technology failure"],aud:{src:"IMDb",score:84},hook:`Sub-postmasters are blamed for missing money that a faulty computer system invented, and one man refuses to accept it.`,syn:`Hundreds of sub-postmasters are accused of theft and false accounting after a new IT system reports shortfalls. Alan Bates spends years gathering them together to prove the system, not the people, was wrong.`,why:`A powerful drama about what happens when an organisation trusts its technology more than its people.`,best:`Anyone who leads teams or runs systems that people depend on.`,like:["s_che","s_suc"],watch:"Mr Bates vs The Post Office 2024",yt:"Mr Bates vs The Post Office trailer"},
+{id:"s_capt",w:"sf",t:"The Capture",a:"Ben Chanan",y:"2019",form:"Series",lvl:"Moderate",len:"Long",tags:["deepfakes","surveillance","thriller"],aud:{src:"IMDb",score:80},hook:`CCTV footage shows a soldier committing a crime he says never happened, and a detective starts to doubt what the cameras see.`,syn:`A detective investigates an abduction caught on camera in London. The deeper she goes, the more she suspects the footage itself has been altered.`,why:`A gripping British thriller about deepfakes and who controls the evidence.`,best:`Fans of tense, twisty thrillers with real ideas about technology.`,like:["s_mrr","s_bm"],watch:"The Capture 2019",yt:"The Capture BBC trailer"},
+{id:"s_aicf",w:"sci",t:"AI Confidential with Hannah Fry",a:"Hannah Fry",y:"2026",form:"Docuseries",lvl:"Light",len:"Medium",tags:["AI","everyday life","explainer"],aud:{src:"IMDb",score:74},hook:`The mathematician Hannah Fry looks at how artificial intelligence is already changing real people's lives.`,syn:`A short BBC series that follows real stories of AI at work, at home and in public life. It explains what the technology does and what it gets wrong.`,why:`Clear, human and up to date: a good way into the AI debate.`,best:`Anyone who wants to understand AI without the hype.`,like:["s_ago","s_tg"],watch:"AI Confidential with Hannah Fry",yt:"AI Confidential with Hannah Fry BBC"},
+{id:"s_pe3",w:"sci",t:"Planet Earth III",a:"David Attenborough (narrator)",y:"2023",form:"Docuseries",lvl:"Light",len:"Medium",tags:["natural history","wildlife","stunning"],aud:{src:"IMDb",score:91},hook:`The BBC's landmark natural history series returns, with animals adapting to a fast-changing planet.`,syn:`Each episode explores a different habitat, from coasts and oceans to cities. It shows how wildlife is surviving, and sometimes thriving, as the world changes.`,why:`Breathtaking filming, and the story of how nature responds to us.`,best:`Everyone; perfect for a family evening.`,like:["s_pe2","s_bp2"],watch:"Planet Earth III 2023",yt:"Planet Earth III trailer"},
 ],fresh:[
 {id:"f_ai1",w:"ai",t:"The Further Mis-Adventures of Cliff Booth",a:"David Fincher",y:"2026",form:"Film",lvl:"Moderate",len:"Medium",tags:["crime","1970s","Tarantino script"],fresh:true,rank:1,date:"2026-11-25",status:"coming",when:"Coming 25 Nov 2026 (US cinemas); Netflix 23 Dec",hook:`Fincher directs a Tarantino-scripted follow-up set in 1977.`,syn:`The film is set in 1977 and has Cliff Booth at its centre. It follows an earlier film from the same writer.`,why:`A big director-writer pairing arriving on the big screen first.`,buzz:`Fincher and Tarantino together, with a cinema window before Netflix.`,best:`Film fans.`,watch:"The Further Mis-Adventures of Cliff Booth",yt:"The Further Mis-Adventures of Cliff Booth trailer"},
 {id:"f_ai2",w:"ai",t:"Godzilla Minus Zero",a:"Takashi Yamazaki",y:"2026",form:"Film",lvl:"Moderate",len:"Medium",tags:["monster","Japanese","war"],fresh:true,rank:2,date:"2026-11-06",status:"out",when:"Out 6 Nov 2026 (US date)",hook:`The sequel to the acclaimed Godzilla Minus One.`,syn:`Godzilla faces the American military and Ghidorah amid themes of war's lasting damage.`,why:`Follows an award-winning, audience-loved original.`,buzz:`Fans of the first film are keen to see if it matches.`,best:`Monster-movie fans.`,watch:"Godzilla Minus Zero",yt:"Godzilla Minus Zero trailer"},
@@ -118,6 +132,8 @@ try{ SCREEN.titles.push({id:"s_kip",w:"sci",t:"Kipchoge: The Last Milestone",a:"
   like:["s_pe2"],watch:"Kipchoge The Last Milestone",yt:"Kipchoge The Last Milestone trailer"});
   if(!OWNED_DEFAULT.includes("s_kip")) OWNED_DEFAULT.push("s_kip"); }catch(e){}
 const FRESH_SCREEN=[
+/* Harry Potter series: premieres 25 Dec 2026 on HBO Max UK, episodes 1-2 at 08:00 then Mondays to 8 Feb 2027 (selectra.co.uk 3 Dec 2026; deseret.com 1 Dec 2026, citing Variety and Deadline). */
+{id:"s_hpser",w:"sf",t:"Harry Potter",a:"Francesca Gardiner",y:"2026",form:"Series",lvl:"Light",len:"Long",tags:["fantasy","family","new adaptation"],fresh:true,rank:1,date:"2026-12-25",status:"coming",when:"Coming 25 Dec 2026 · HBO Max",hook:`HBO's new adaptation of the books, one season per novel, starting with the Philosopher's Stone.`,syn:`An orphaned boy learns he is a wizard and starts at Hogwarts. Season one adapts the first book across eight episodes.`,why:`A fresh, longer telling with room for the parts the films left out.`,buzz:`Episodes one and two arrive at 8am on Christmas Day, then one a week until 8 February.`,best:`Families and fans who want to revisit Hogwarts afresh.`,like:["s_hp1"],watch:"Harry Potter HBO series",yt:"Harry Potter HBO series trailer",on:["HBO Max"]},
  {
   "id": "f_ai1",
   "w": "ai",
@@ -295,7 +311,7 @@ const FRESH_SCREEN=[
    "sequel"
   ],
   "fresh": true,
-  "rank": 1,
+  "rank": 2,
   "date": "2026-11-25",
   "status": "coming",
   "when": "Coming 25 Nov 2026",
@@ -322,7 +338,7 @@ const FRESH_SCREEN=[
    "return"
   ],
   "fresh": true,
-  "rank": 2,
+  "rank": 3,
   "date": "2026-11-11",
   "status": "out",
   "when": "Out 11 Nov 2026",
@@ -349,7 +365,7 @@ const FRESH_SCREEN=[
    "Netflix"
   ],
   "fresh": true,
-  "rank": 3,
+  "rank": 4,
   "date": "2026-11-03",
   "status": "out",
   "when": "Out 3 Nov 2026",
@@ -376,7 +392,7 @@ const FRESH_SCREEN=[
    "Netflix"
   ],
   "fresh": true,
-  "rank": 4,
+  "rank": 5,
   "date": "2026-11-26",
   "status": "coming",
   "when": "Coming 26 Nov 2026",
@@ -396,7 +412,7 @@ const FRESH_SCREEN=[
   "y": "2026",
   "form": "Series",
   "fresh": true,
-  "rank": 5,
+  "rank": 6,
   "date": "2026-12-17",
   "lvl": "Moderate",
   "len": "Medium",
@@ -663,37 +679,68 @@ const FRESH_SCREEN=[
 ;try{ if(Array.isArray(FRESH_SCREEN)&&FRESH_SCREEN.length) SCREEN.fresh=FRESH_SCREEN; }catch(e){}
 
 
-/* UK streaming availability (screensearch.co.uk / service listings, checked 16 Nov 2026) */
-// availability checked 16 Nov 2026; streaming catalogues change often
-const SCREEN_ON={ "s_arr":{on:["Netflix"],url:{}},
-"s_int":{on:["Netflix","Prime Video"],url:{}},
-"s_inc":{on:["Netflix","Prime Video"],url:{}},
-"s_dn2":{on:["Netflix"],url:{}},
-"s_pri":{on:["Netflix"],url:{}},
-"s_pre":{on:["Netflix"],url:{}},
-"s_br49":{on:["Prime Video"],url:{}},
-"s_brb":{on:["Netflix"],url:{}},
-"s_ado":{on:["Netflix"],url:{}},
-"s_bm":{on:["Netflix"],url:{}},
-"s_sq":{on:["Netflix"],url:{}},
-"s_kdh":{on:["Netflix"],url:{}},
-"s_dsi":{on:["Netflix"],url:{}},
-"s_dts":{on:["Netflix"],url:{}},
-"s_opl":{on:["Netflix"],url:{}},
-"s_ldn":{on:["Netflix"],url:{}},
-"s_oct":{on:["Netflix"],url:{}},
-"s_lop":{on:["Netflix"],url:{}},
-"s_sd":{on:["Netflix"],url:{}},
-"s_din":{on:["Netflix"],url:{}},
-"f_sci1":{on:["Netflix"],url:{}},
-"s_and":{on:["Disney+"],url:{}},
-"s_fs":{on:["Disney+"],url:{}},
-"s_sev":{on:["Apple TV+"],url:{}},
-"s_slh":{on:["Apple TV+"],url:{}},
-"s_sil":{on:["Apple TV+"],url:{}},
-"s_fam":{on:["Apple TV+"],url:{}},
-"s_fnd":{on:["Apple TV+"],url:{}},
-"s_bp2":{on:["BBC iPlayer"],url:{}} };
+/* UK streaming availability, checked 12 Dec 2026 on each title's JustWatch UK page (subscription or free offers only).
+ Services tracked: Netflix, Prime Video, Apple TV, Disney+, HBO Max, BBC iPlayer, ITVX. Apple TV counts only with a link to the title itself
+ (JustWatch's other Apple TV offers are channel add-ons). url: the title's own page on that service, as JustWatch links it.
+ Titles not found on JustWatch (YouTube channels, podcasts, live events, unreleased) have no entry. Replaces the 16 Nov 2026 table. */
+const SCREEN_ON={
+"s_arr":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/80117799"}},
+"s_br49":{on:["Prime Video"],url:{"Prime Video":"https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.c5d0912f-4e6c-46f0-9f52-bdf1f17e2841"}},
+"s_int":{on:["Netflix","Prime Video","HBO Max"],url:{"Netflix":"https://www.netflix.com/title/70305903","Prime Video":"https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.002e9637-838c-46be-ab16-e3afdcb578fe","HBO Max":"https://www.hbomax.com/gb/en/movie/aa5b9295-8f9c-44f5-809b-3f2b84badfbf"}},
+"s_her":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/70278933"}},
+"s_inc":{on:["Netflix","Prime Video","Apple TV","HBO Max"],url:{"Netflix":"https://www.netflix.com/title/70131314","Prime Video":"https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.04a9f72c-f9c8-c4d1-f97b-6d7ad986a51f","Apple TV":"https://tv.apple.com/gb/movie/inception/umc.cmc.6loas01ow0w4lkatxxloz7a6e","HBO Max":"https://www.hbomax.com/gb/en/movie/14552c93-d318-4563-a00b-343df7e35d0b"}},
+"s_pri":{on:["ITVX"],url:{"ITVX":"https://www.itv.com/watch/prisoners/10a7362a0001B"}},
+"s_pre":{on:["HBO Max"],url:{"HBO Max":"https://www.hbomax.com/gb/en/movie/ac5e7cf1-3087-4208-a5f0-199e80b1dc30"}},
+"s_dn2":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81602836"}},
+"s_1917":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81140931"}},
+"s_aln":{on:["Disney+"],url:{"Disney+":"https://www.disneyplus.com/browse/entity-27389b6b-bf27-45a6-afdf-cef0fe723cff"}},
+"s_sev":{on:["Apple TV"],url:{"Apple TV":"https://tv.apple.com/gb/episode/good-news-about-hell/umc.cmc.s80mx1ic96pu6ewupz8pfasf?showId=umc.cmc.1srk2goyh2q2zdxcx605w8vtx"}},
+"s_slh":{on:["Apple TV","Prime Video"],url:{"Apple TV":"https://tv.apple.com/gb/episode/failures-contagious/umc.cmc.72legmwolm5ytctyq637r6x0?showId=umc.cmc.2szz3fdt71tl1ulnbp8utgq5o","Prime Video":"https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.6bfbde87-5fff-4b2d-9358-81c4dfeddf30"}},
+"s_sil":{on:["Apple TV"],url:{"Apple TV":"https://tv.apple.com/gb/episode/freedom-day/umc.cmc.4v3gat04y129mm0smdu6ea3dh?showId=umc.cmc.3yksgc857px0k0rqe5zd4jice"}},
+"s_fam":{on:["Apple TV"],url:{"Apple TV":"https://tv.apple.com/gb/episode/red-moon/umc.cmc.58f7yvuesckz5c6bnprcgkb8s?showId=umc.cmc.6wsi780sz5tdbqcf11k76mkp7"}},
+"s_fnd":{on:["Apple TV"],url:{"Apple TV":"https://tv.apple.com/gb/episode/the-emperors-peace/umc.cmc.74vnbednu4gmixy6d5imxxqs5?showId=umc.cmc.5983fipzqbicvrve6jdfep4x3"}},
+"s_bm":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/70264888"}},
+"s_and":{on:["Disney+"],url:{"Disney+":"https://www.disneyplus.com/browse/entity-faba988a-a9f5-45f2-a074-0775a7d6f67a"}},
+"s_dev":{on:["Disney+"],url:{"Disney+":"https://www.disneyplus.com/browse/entity-fd2f6cc3-dafc-4741-ae2e-d86494f3ca51"}},
+"s_suc":{on:["HBO Max"],url:{"HBO Max":"https://www.hbomax.com/gb/en/show/a8484031-f244-4661-9fb7-0932bd1ba872/s1/e1-celebration/e457df99-f817-4646-b64c-8ce7afaeb405"}},
+"s_svl":{on:["HBO Max"],url:{"HBO Max":"https://www.hbomax.com/gb/en/show/b4583939-e39f-4b5c-822d-5b6cc186172d/s1/e1-minimum-viable-product/a42fb42c-2f91-4f09-8ccc-4ea75d348792"}},
+"s_hcf":{on:["ITVX"],url:{"ITVX":"https://www.itv.com/watch/halt-and-catch-fire/10a6681/10a6681a0001"}},
+"s_ado":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81756069"}},
+"s_wir":{on:["HBO Max"],url:{"HBO Max":"https://www.hbomax.com/gb/en/show/1bc3aff5-0d6a-4c0b-8ed0-5716ca30ab3b/s1/e1-target/2bc897ae-593e-489e-be2e-639857ca874a"}},
+"s_brb":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/70143836"}},
+"s_bp2":{on:["BBC iPlayer"],url:{"BBC iPlayer":"https://www.bbc.co.uk/iplayer/episode/p04thmv7"}},
+"s_opl":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/80049832"}},
+"s_ldn":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/80203144"}},
+"s_dts":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/80204890"}},
+"s_oct":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81045007"}},
+"s_lop":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/80216393"}},
+"s_ica":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/80168079"}},
+"s_sd":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81254224"}},
+"s_fs":{on:["Disney+"],url:{"Disney+":"https://www.disneyplus.com/browse/entity-5bc87ba3-cda0-4f46-b81c-4c3ea170e9d1"}},
+"s_tg":{on:["Prime Video"],url:{"Prime Video":"https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.f2f55cd3-18ae-4cb7-8afb-9402e03e9939"}},
+"s_din":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81612719"}},
+"s_mfm":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/82672789"}},
+"s_sq":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81040344"}},
+"s_kdh":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/82154641"}},
+"s_dsi":{on:["Netflix","Prime Video","Disney+"],url:{"Netflix":"https://www.netflix.com/title/82723106","Prime Video":"https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.cf16c3ee-07f4-4987-87d6-8329d6116776","Disney+":"https://www.disneyplus.com/browse/entity-b8b65a37-0205-4771-bd07-24b5c4406034"}},
+"s_hp1":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-philosophers-stone/2a6677","HBO Max":"https://www.hbomax.com/gb/en/movie/4b990c5d-38ab-4daf-8092-2617cbc6d062"}},
+"s_hp2":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-chamber-of-secrets/2a6682","HBO Max":"https://www.hbomax.com/gb/en/movie/48674b82-9076-4080-a40c-379efad5eb89"}},
+"s_hp3":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-prisoner-of-azkaban/2a6674","HBO Max":"https://www.hbomax.com/gb/en/movie/73553a76-1658-45f6-9e26-1b9c4443b0d6"}},
+"s_hp4":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-goblet-of-fire/2a6684","HBO Max":"https://www.hbomax.com/gb/en/movie/d2e9ff29-e71d-4eae-9a4b-7cd0e00236ea"}},
+"s_hp5":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-order-of-the-phoenix/2a6683","HBO Max":"https://www.hbomax.com/gb/en/movie/25768909-39b8-4cb2-a39f-e059460f7add"}},
+"s_hp6":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-half-blood-prince/2a6681","HBO Max":"https://www.hbomax.com/gb/en/movie/cba1d85a-5ef4-4ba3-b537-1d24554fe85c"}},
+"s_hp7":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-deathly-hallows-part-one/2a6685","HBO Max":"https://www.hbomax.com/gb/en/movie/2c394a2d-7d1d-481d-a420-76ee1bee01a7"}},
+"s_hp8":{on:["ITVX","HBO Max"],url:{"ITVX":"https://www.itv.com/watch/harry-potter-and-the-deathly-hallows-part-two/1a7265","HBO Max":"https://www.hbomax.com/gb/en/movie/1890c8c5-2f40-4140-a363-064428201826"}},
+"f_sf1":{on:["Prime Video"],url:{"Prime Video":"https://watch.amazon.co.uk/detail?gti=amzn1.dv.gti.0e966bc5-aa69-4ee8-a6e1-ee97f3c1dc5c"}},
+"f_sf5":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81088875"}},
+"f_sf4":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/81991076"}},
+"f_sci2":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/83018004"}},
+"f_sci3":{on:["HBO Max"],url:{"HBO Max":"https://www.hbomax.com/gb/en/movie/2dc4a8bd-4f87-4c30-82ee-99aa44364e08"}},
+"f_sci_bas":{on:["Netflix"],url:{"Netflix":"https://www.netflix.com/title/82820725"}},
+"s_mrbates":{on:["ITVX"],url:{"ITVX":"https://www.itv.com/watch/mr-bates-vs-the-post-office/10a0469/10a0469a0001"}},
+"s_capt":{on:["BBC iPlayer"],url:{"BBC iPlayer":"https://www.bbc.co.uk/iplayer/episode/m00085sv"}},
+"s_aicf":{on:["BBC iPlayer"],url:{"BBC iPlayer":"https://www.bbc.co.uk/iplayer/episode/m002q76d"}},
+"s_pe3":{on:["BBC iPlayer"],url:{"BBC iPlayer":"https://www.bbc.co.uk/iplayer/episode/m001txdt"}} };
 
 ;(function(){ try{ [].concat(SCREEN.titles||[],SCREEN.fresh||[]).forEach(t=>{ const a=SCREEN_ON[t.id]; if(a&&Array.isArray(a.on)&&a.on.length){ t.on=a.on.slice(); if(a.url&&Object.keys(a.url).length) t.onUrl=a.url; } }); }catch(e){} })();
 
