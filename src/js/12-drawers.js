@@ -2,7 +2,7 @@
 /* Drawers                                                             */
 /* ================================================================== */
 const catDrawer=document.getElementById("catDrawer"),listDrawer=document.getElementById("listDrawer"),nbDrawer=document.getElementById("nbDrawer");
-let catWing="all",catLevel="all";
+let catWing="all",catLevel="all",catQ="";
 const catOpen=()=>catDrawer.classList.contains("open");
 function openDrawer(d){ closeSortPop(); DRAWERS().forEach(x=>x.classList.toggle("open",x===d)); const f=d.querySelector("button"); if(f) f.focus({preventScroll:true}); }
 const DRAWERS=()=>[catDrawer,listDrawer,nbDrawer,document.getElementById("libDrawer"),document.getElementById("addDrawer")].filter(Boolean);
@@ -17,20 +17,25 @@ function chips(el,items,current,set){
 function renderCatalogue(){
   chips(document.getElementById("wingFilters"),[["all","All shelves"]].concat(GENRES.map(g=>[g,DIM!=="books"?WINGS[g].name:({ai:"AI",sf:"Science Fiction",sci:"Science",lead:"Leadership & DevOps"})[g]])),catWing,v=>catWing=v);
   chips(document.getElementById("levelFilters"),[["all","Any level"],["Light","Light"],["Moderate","Moderate"],["Demanding","Demanding"],["fresh","New & latest","freshchip"],["links","Links & notebooks","linkchip"],["gold","★ Golden only","goldchip"],["st_reading","Reading now","stchip"],["st_done","Finished","stchip"],["st_want","Want to read","stchip"]],catLevel,v=>catLevel=v);
-  let html="";
+  let html="",found=0;
   GENRES.forEach(w=>{
     if(catWing!=="all"&&catWing!==w) return;
     const grpRank=b=>b.source?2:b.fresh?0:1;
-    const rows=BOOKS.filter(b=>b.w===w&&!b.inSeries&&(catLevel==="all"||(catLevel==="gold"?ownTouch(b):catLevel==="fresh"?b.fresh:catLevel==="links"?b.source:catLevel.indexOf("st_")===0?((JR[b.id]||{}).st===catLevel.slice(3)):b.lvl===catLevel))).sort((x,y)=>grpRank(x)-grpRank(y)||(x.source?(x.nb?-1:x.rank)-(y.nb?-1:y.rank):x.fresh?x.rank-y.rank:0));
-    if(!rows.length) return;
+    const rows=BOOKS.filter(b=>b.w===w&&!b.inSeries&&itemMatches(b,catQ)&&(catLevel==="all"||(catLevel==="gold"?ownTouch(b):catLevel==="fresh"?b.fresh:catLevel==="links"?b.source:catLevel.indexOf("st_")===0?((JR[b.id]||{}).st===catLevel.slice(3)):b.lvl===catLevel))).sort((x,y)=>grpRank(x)-grpRank(y)||(x.source?(x.nb?-1:x.rank)-(y.nb?-1:y.rank):x.fresh?x.rank-y.rank:0));
+    if(!rows.length) return; found+=rows.length;
     html+=`<div class="group-h" style="--wc:${WINGS[w].color}">${WINGS[w].name} · ${rows.length}</div>`;
     html+=rows.map(b=>{const own=isOwned(b.id),on=myList.includes(b.id);
       if(b.series){ const ov=ownedVols(b); return `<button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.t)}</b><span>${esc(b.a)} · ${b.vols.length} books · ${esc(b.y)}</span></span><span class="lv ${ov.length?"own":""}">${ov.length?(ov.length===b.vols.length?"★ All yours":"★ Book "+ov.map(v=>v.n).join(", ")):"Series"}</span></button>`; }
       if(b.source) return `<button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.st)}</b><span>${esc(b.a)} · ${esc(b.cad)}</span></span><span class="lv link" style="--kc:${KINDS[b.kind].col}">${b.nb?"My notebook":KINDS[b.kind].label.replace(" channel","")}</span></button>`;
       return `<button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.st)}</b><span>${esc(b.a)} · ${esc(b.y)}</span></span><span class="lv ${own?"own":b.fresh?"fresh "+b.status:""}">${own?"★ Yours":b.fresh?(b.start?(b.w==="ai"?"Learn step "+b.rank:"Start here #"+b.rank):b.status==="coming"?"Coming "+fmtDate(b.date).replace(/ \d{4}$/,""):"New"):on?"On list":b.lvl}</span></button>`;}).join("");
   });
-  document.getElementById("catList").innerHTML=html||`<p class="empty">No books match those filters.</p>`;
+  const extra=catQ&&typeof catSearchExtra==="function"?catSearchExtra(catQ,found):"";
+  document.getElementById("catList").innerHTML=(html||(extra?"":`<p class="empty">${catQ?`Nothing on the shelves matches “${esc(catQ)}”${catWing!=="all"||catLevel!=="all"?" with those filters":""}.`:"No books match those filters."}</p>`))+extra;
 }
+{ const cs=document.getElementById("catSearch");
+  cs.placeholder=({music:"Search albums or artists",screen:"Search films, series or directors",games:"Search games or studios"})[DIM]||"Search titles and authors";
+  cs.addEventListener("input",()=>{ catQ=cs.value.trim(); renderCatalogue(); });
+  cs.addEventListener("keydown",e=>{ if(e.key==="Escape"&&cs.value){ e.stopPropagation(); cs.value=""; catQ=""; renderCatalogue(); } }); }
 document.getElementById("catList").addEventListener("click",e=>{ const r=e.target.closest("[data-go-book]"); if(!r) return; closeDrawers(); visitBook(BY_ID[r.dataset.goBook]); });
 function renderMyList(){
   const el=document.getElementById("myList"),ft=document.getElementById("listFooter");
