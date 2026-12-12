@@ -470,6 +470,7 @@ body.reading .holo-say{z-index:16;max-width:min(430px,calc(100vw - 16px))}
 .svc-chips{display:flex;flex-wrap:wrap;gap:6px}
 .svc-chip{font:700 12.5px var(--font-ui);border:1px solid rgba(60,40,20,.35);border-radius:99px;padding:5px 11px;color:#24170e;text-decoration:none;background:rgba(255,255,255,.55)}
 .svc-chip:hover{background:#fff}
+.svc-chip.mine{background:#24170e;color:#f6ead2;border-color:#24170e}.svc-chip.mine:hover{background:#3a281a}
 .svc-chip.plain{background:transparent;color:#5a4632}
 /* ---- Games Room ---- */
 .gmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}

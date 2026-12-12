@@ -68,7 +68,16 @@ const SCREEN={titles:[
 {id:"s_ban",w:"lead",t:"Black Mirror: Bandersnatch",a:"Charlie Brooker; David Slade (director)",y:"2018",form:"Interactive",cert:"15",lvl:"Moderate",len:"Short",tags:["choose your path","tech","Netflix"],hook:`A standalone interactive film where the viewer chooses what happens next.`,syn:`A young programmer in 1984 adapts a book into a video game. Viewers pick between options at key moments.`,why:`The best-known mainstream experiment in branching narrative.`,best:`A curious, playful evening.`,like:["s_bm","s_dev","s_hon"],watch:"Bandersnatch",yt:"Bandersnatch official trailer"},
 {id:"s_sq",w:"lead",t:"Squid Game",a:"Hwang Dong-hyuk",y:"2021–2025",form:"Series",cert:"18",lvl:"Moderate",len:"Medium",tags:["Korean","international hit","thriller"],hook:`A Korean survival-game drama that became a global phenomenon.`,syn:`Indebted contestants play children's games for a vast prize, with deadly stakes.`,why:`A sign that subtitled series can break out worldwide through word of mouth and social media.`,best:`Viewers happy with subtitles.`,like:["s_kdh","s_dsi","s_ado"],watch:"Squid Game",yt:"Squid Game official trailer"},
 {id:"s_kdh",w:"lead",t:"KPop Demon Hunters",a:"Maggie Kang and Chris Appelhans",y:"2025",form:"Film",cert:"PG",lvl:"Light",len:"Short",tags:["animation","K-pop","Netflix"],hook:`An animated musical about a girl group who secretly hunt demons.`,syn:`The film turned its songs and fan-made content into a global social-media hit.`,why:`A good example of music, memes and streaming reinforcing each other.`,best:`A light, bright evening.`,like:["s_dsi","s_sq","s_db"],watch:"KPop Demon Hunters",yt:"KPop Demon Hunters official trailer"},
-{id:"s_dsi",w:"lead",t:"Demon Slayer: Kimetsu no Yaiba – Infinity Castle",a:"Haruo Sotozaki; Ufotable",y:"2025",form:"Film",cert:"15",lvl:"Moderate",len:"Long",tags:["anime","international","cinema"],hook:`An anime film that reached the IMDb Top 250 listing by January 2026.`,syn:`It continues the story of a young demon slayer in an epic showdown.`,why:`Shows anime's reach as fans share clips and reactions across social media.`,best:`Anime fans or the curious.`,like:["s_kdh","s_sq","s_rs"],watch:"Demon Slayer Infinity Castle",yt:"Demon Slayer Infinity Castle trailer"}
+{id:"s_dsi",w:"lead",t:"Demon Slayer: Kimetsu no Yaiba – Infinity Castle",a:"Haruo Sotozaki; Ufotable",y:"2025",form:"Film",cert:"15",lvl:"Moderate",len:"Long",tags:["anime","international","cinema"],hook:`An anime film that reached the IMDb Top 250 listing by January 2026.`,syn:`It continues the story of a young demon slayer in an epic showdown.`,why:`Shows anime's reach as fans share clips and reactions across social media.`,best:`Anime fans or the curious.`,like:["s_kdh","s_sq","s_rs"],watch:"Demon Slayer Infinity Castle",yt:"Demon Slayer Infinity Castle trailer"},
+/* Harry Potter films, added 12 Dec 2026. On HBO Max UK per UK news coverage (britbrief.co.uk, potterish.com, thetvcave.com; HBO Max UK launched 26 Mar 2026); not checked on HBO Max itself, which was blocked from the build session. No score verified, so none given. */
+{id:"s_hp1",w:"ai",t:"Harry Potter and the Philosopher's Stone",a:"Chris Columbus",y:"2001",form:"Film",cert:"PG",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`An orphaned boy learns on his eleventh birthday that he is a wizard, and a place is waiting for him at Hogwarts.`,syn:`Harry leaves his unkind aunt and uncle for a school of magic, where he makes his first real friends. A guarded secret deep inside the castle draws the three of them into danger.`,why:`Where it all starts: the world, the friendships and the music that the rest of the series builds on.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp2","s_hpser"],watch:"Harry Potter and the Philosopher's Stone 2001",yt:"Harry Potter and the Philosopher's Stone trailer",on:["HBO Max"]},
+{id:"s_hp2",w:"ai",t:"Harry Potter and the Chamber of Secrets",a:"Chris Columbus",y:"2002",form:"Film",cert:"PG",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Pupils are being found turned to stone, and a voice only Harry can hear is moving through the walls.`,syn:`Harry's second year begins with a warning not to return. As attacks spread, the school's oldest legend looks less like a story.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp3","s_hpser"],watch:"Harry Potter and the Chamber of Secrets 2002",yt:"Harry Potter and the Chamber of Secrets trailer",on:["HBO Max"]},
+{id:"s_hp3",w:"ai",t:"Harry Potter and the Prisoner of Azkaban",a:"Alfonso Cuarón",y:"2004",form:"Film",cert:"PG",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`A notorious prisoner has escaped, and everyone believes he is coming for Harry.`,syn:`Harry's third year is shadowed by the guards of a wizard prison and a man said to have betrayed his parents. The film darkens the series and gives it a new look.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp4","s_hpser"],watch:"Harry Potter and the Prisoner of Azkaban 2004",yt:"Harry Potter and the Prisoner of Azkaban trailer",on:["HBO Max"]},
+{id:"s_hp4",w:"ai",t:"Harry Potter and the Goblet of Fire",a:"Mike Newell",y:"2005",form:"Film",cert:"12A",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Harry is entered into a deadly tournament that he never asked to join.`,syn:`Three schools compete in a contest of dangerous tasks, and Harry is chosen as an unexpected fourth champion. The final task changes the wizarding world.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp5","s_hpser"],watch:"Harry Potter and the Goblet of Fire 2005",yt:"Harry Potter and the Goblet of Fire trailer",on:["HBO Max"]},
+{id:"s_hp5",w:"ai",t:"Harry Potter and the Order of the Phoenix",a:"David Yates",y:"2007",form:"Film",cert:"12A",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`The Ministry refuses to believe Voldemort has returned, so Harry and his friends train in secret.`,syn:`A new teacher takes control of Hogwarts and silences anyone who disagrees. Harry gathers pupils to learn to defend themselves.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp6","s_hpser"],watch:"Harry Potter and the Order of the Phoenix 2007",yt:"Harry Potter and the Order of the Phoenix trailer",on:["HBO Max"]},
+{id:"s_hp6",w:"ai",t:"Harry Potter and the Half-Blood Prince",a:"David Yates",y:"2009",form:"Film",cert:"12A",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Dumbledore takes Harry into the past to understand the enemy they must defeat.`,syn:`Between lessons and teenage romance, Harry studies memories of the young Tom Riddle. An old textbook with handwritten notes gives him an edge.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp7","s_hpser"],watch:"Harry Potter and the Half-Blood Prince 2009",yt:"Harry Potter and the Half-Blood Prince trailer",on:["HBO Max"]},
+{id:"s_hp7",w:"ai",t:"Harry Potter and the Deathly Hallows – Part 1",a:"David Yates",y:"2010",form:"Film",cert:"12A",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`Harry, Ron and Hermione leave school behind to hunt for the pieces of Voldemort's soul.`,syn:`With the Ministry fallen, the three friends are on the run across Britain. The search tests their friendship as much as their courage.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp8","s_hpser"],watch:"Harry Potter and the Deathly Hallows – Part 1 2010",yt:"Harry Potter and the Deathly Hallows – Part 1 trailer",on:["HBO Max"]},
+{id:"s_hp8",w:"ai",t:"Harry Potter and the Deathly Hallows – Part 2",a:"David Yates",y:"2011",form:"Film",cert:"12A",lvl:"Light",len:"Medium",tags:["fantasy","family","Harry Potter"],hook:`The battle for Hogwarts brings the story to its end.`,syn:`Harry returns to the castle for the last confrontation. Old loyalties are revealed and every thread of the series comes together.`,why:`Part of the eight-film story; best watched in order.`,best:`Families, fans and anyone revisiting Hogwarts before the new series.`,like:["s_hp7","s_hpser"],watch:"Harry Potter and the Deathly Hallows – Part 2 2011",yt:"Harry Potter and the Deathly Hallows – Part 2 trailer",on:["HBO Max"]},
 ],fresh:[
 {id:"f_ai1",w:"ai",t:"The Further Mis-Adventures of Cliff Booth",a:"David Fincher",y:"2026",form:"Film",lvl:"Moderate",len:"Medium",tags:["crime","1970s","Tarantino script"],fresh:true,rank:1,date:"2026-11-25",status:"coming",when:"Coming 25 Nov 2026 (US cinemas); Netflix 23 Dec",hook:`Fincher directs a Tarantino-scripted follow-up set in 1977.`,syn:`The film is set in 1977 and has Cliff Booth at its centre. It follows an earlier film from the same writer.`,why:`A big director-writer pairing arriving on the big screen first.`,buzz:`Fincher and Tarantino together, with a cinema window before Netflix.`,best:`Film fans.`,watch:"The Further Mis-Adventures of Cliff Booth",yt:"The Further Mis-Adventures of Cliff Booth trailer"},
 {id:"f_ai2",w:"ai",t:"Godzilla Minus Zero",a:"Takashi Yamazaki",y:"2026",form:"Film",lvl:"Moderate",len:"Medium",tags:["monster","Japanese","war"],fresh:true,rank:2,date:"2026-11-06",status:"out",when:"Out 6 Nov 2026 (US date)",hook:`The sequel to the acclaimed Godzilla Minus One.`,syn:`Godzilla faces the American military and Ghidorah amid themes of war's lasting damage.`,why:`Follows an award-winning, audience-loved original.`,buzz:`Fans of the first film are keen to see if it matches.`,best:`Monster-movie fans.`,watch:"Godzilla Minus Zero",yt:"Godzilla Minus Zero trailer"},
@@ -118,6 +127,8 @@ try{ SCREEN.titles.push({id:"s_kip",w:"sci",t:"Kipchoge: The Last Milestone",a:"
   like:["s_pe2"],watch:"Kipchoge The Last Milestone",yt:"Kipchoge The Last Milestone trailer"});
   if(!OWNED_DEFAULT.includes("s_kip")) OWNED_DEFAULT.push("s_kip"); }catch(e){}
 const FRESH_SCREEN=[
+/* Harry Potter series: premieres 25 Dec 2026 on HBO Max UK, episodes 1-2 at 08:00 then Mondays to 8 Feb 2027 (selectra.co.uk 3 Dec 2026; deseret.com 1 Dec 2026, citing Variety and Deadline). */
+{id:"s_hpser",w:"sf",t:"Harry Potter",a:"Francesca Gardiner",y:"2026",form:"Series",lvl:"Light",len:"Long",tags:["fantasy","family","new adaptation"],fresh:true,rank:1,date:"2026-12-25",status:"coming",when:"Coming 25 Dec 2026 · HBO Max",hook:`HBO's new adaptation of the books, one season per novel, starting with the Philosopher's Stone.`,syn:`An orphaned boy learns he is a wizard and starts at Hogwarts. Season one adapts the first book across eight episodes.`,why:`A fresh, longer telling with room for the parts the films left out.`,buzz:`Episodes one and two arrive at 8am on Christmas Day, then one a week until 8 February.`,best:`Families and fans who want to revisit Hogwarts afresh.`,like:["s_hp1"],watch:"Harry Potter HBO series",yt:"Harry Potter HBO series trailer",on:["HBO Max"]},
  {
   "id": "f_ai1",
   "w": "ai",
@@ -295,7 +306,7 @@ const FRESH_SCREEN=[
    "sequel"
   ],
   "fresh": true,
-  "rank": 1,
+  "rank": 2,
   "date": "2026-11-25",
   "status": "coming",
   "when": "Coming 25 Nov 2026",
@@ -322,7 +333,7 @@ const FRESH_SCREEN=[
    "return"
   ],
   "fresh": true,
-  "rank": 2,
+  "rank": 3,
   "date": "2026-11-11",
   "status": "out",
   "when": "Out 11 Nov 2026",
@@ -349,7 +360,7 @@ const FRESH_SCREEN=[
    "Netflix"
   ],
   "fresh": true,
-  "rank": 3,
+  "rank": 4,
   "date": "2026-11-03",
   "status": "out",
   "when": "Out 3 Nov 2026",
@@ -376,7 +387,7 @@ const FRESH_SCREEN=[
    "Netflix"
   ],
   "fresh": true,
-  "rank": 4,
+  "rank": 5,
   "date": "2026-11-26",
   "status": "coming",
   "when": "Coming 26 Nov 2026",
@@ -396,7 +407,7 @@ const FRESH_SCREEN=[
   "y": "2026",
   "form": "Series",
   "fresh": true,
-  "rank": 5,
+  "rank": 6,
   "date": "2026-12-17",
   "lvl": "Moderate",
   "len": "Medium",
