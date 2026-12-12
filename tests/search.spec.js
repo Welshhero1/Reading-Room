@@ -76,6 +76,10 @@ test('[REQ-100] the Curator fetches an album that is not there, shelves it and o
   const prompt = (await page.evaluate(() => window.__samplePrompts))[0];
   expect(prompt).toContain('"kind of blue miles davis"');
   expect(prompt).toMatch(/Never guess/);
+  // Closing it leaves the room ready to walk again, with the album on its shelf
+  await page.evaluate(() => putBack());
+  await expect.poll(() => page.evaluate(() => bookState)).toBe('walk');
+  expect(await page.evaluate(() => !has3D || books3d.some(o => o.b.t === 'Kind of Blue'))).toBe(true);
   expect(errors).toEqual([]);
 });
 

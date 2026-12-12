@@ -150,12 +150,12 @@ function musicUI(){
 function catSearchExtra(q,n){ if(DIM!=="music"||normQ(q).length<2) return "";
   return `<div class="cat-fetch">${n?`<p class="hint">Not the one you wanted?</p>`:`<p class="empty">“${esc(q)}” isn't in your library yet.</p>`}<button type="button" class="tool-btn cst-primary" data-fetch="1">🎧 Ask the Curator to find “${esc(q)}”</button><p class="cat-fetch-msg" role="status" aria-live="polite"></p></div>`; }
 let criticBusy=false;
-/* Open an album for sure. The room ignores "go to it" while its camera moves or a shelf re-sorts (as it does just after an
-   album is added), so wait for it to settle; if it stays busy, open the album's pages directly, as for an album off the shelves. */
-async function openAlbumNow(b){ if(!b) return; const idle=()=>!has3D||(bookState==="walk"&&!cam.moving&&!sorting)||bookState==="read";
-  for(let k=0;k<20&&!idle();k++) await new Promise(r=>setTimeout(r,200));
-  try{ await visitBook(b); }catch(e){ console.warn("open album",e); }
-  if(readingBook!==b){ if(has3D&&bookState!=="read"){ bookState="read"; activeBook=null; } readingBook?switchBook(b):showReader(b); } }
+/* Open an album straight away, so Play is one tap away. The camera's flight to a shelf takes several seconds and is
+   ignored while a shelf re-sorts (as it does just after an album is added), so the album's pages open directly,
+   as they do for an album that is not on a shelf. It is still on its shelf afterwards. */
+async function openAlbumNow(b){ if(!b) return;
+  if(readingBook){ switchBook(b); return; }
+  if(has3D){ bookState="read"; activeBook=null; } showReader(b); }
 async function criticFetch(q,btn){ if(criticBusy) return; const msg=btn&&btn.parentNode.querySelector(".cat-fetch-msg"),say=t=>{ if(msg) msg.textContent=t; };
   if(!LIB.sample){ say("The Curator can't reach Claude from here, so it can't fetch albums. Open the Music Room on claude.ai, or use Add your own."); return; }
   criticBusy=true; if(btn) btn.disabled=true; say(`The Curator is looking for “${q}”…`); HOLO.thinking=true;
