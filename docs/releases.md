@@ -4,6 +4,7 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 12 Dec 2026 | 1797115966-b76b | 99058f0 (PR #16) | Search in Find a book/album/title/game [REQ-099]; in the Music Room the Curator fetches a missing album, shelves it and opens it [REQ-100] | Yes (521dd446…) |
 | 12 Dec 2026 | 1797111625-0930 | 5b5b975 (PR #15) | Galaxy "Start watching" in the Screening Room opens the title on your service (e.g. HBO Max) and marks it Watching [REQ-098] | Yes (95f8cac4…) |
 | 12 Dec 2026 | 1797096705-7b16 | 9bc5f82 (PRs #11, #12) | Screening Room: your seven streaming services with Watch on / Find on / Open buttons; UK availability checked on JustWatch; Harry Potter series and films; four BBC and ITV titles | Yes (6b4fc404…) |
 | 12 Dec 2026 | 1797037824-f344 | 041a3c4 (PRs #9, #10) | Statuses from the account now show on My list, in order [REQ-090]. Manual release check page made with screenshots | Yes (63a20d4a…) |
