@@ -9,7 +9,7 @@ const ROOMS={books:{name:"The Reading Room",icon:"📚",guide:"Librarian",gIcon:
 /* Where to watch: links come from watchLinks() in 06-watch.js. Your services first; a known title page plays from there, otherwise the service's search. */
 function svcChips(b){ const L=watchLinks(b),mine=L.filter(l=>l.mine),other=L.filter(l=>!l.mine);
   if(!L.length) return `<p class="svc-line">On your services: <span class="svc-none">not listed, so check JustWatch</span></p>`;
-  const a=l=>`<a class="svc-chip${l.mine?" mine":""}" data-svc="${esc(l.svc)}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.direct?"Opens this title on "+l.svc:"Searches "+l.svc+" for this title")}">${l.mine?(l.direct?"▶ Watch on ":"Find on "):""}${esc(l.svc)} <span aria-hidden="true">↗</span></a>`;
+  const a=l=>`<a class="svc-chip${l.mine?" mine":""}" data-svc="${esc(l.svc)}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.how==="title"?"Opens this title on "+l.svc:l.how==="search"?"Searches "+l.svc+" for this title":"Opens "+l.svc+"; search there for this title")}">${l.mine?({title:"▶ Watch on ",search:"Find on ",home:"Open "})[l.how]:""}${esc(l.svc)} <span aria-hidden="true">↗</span></a>`;
   return (mine.length?`<p class="svc-line">On your services:</p><div class="svc-chips">${mine.map(a).join("")}</div>`:`<p class="svc-line">On your services: <span class="svc-none">not on yours</span></p>`)
     +(other.length?`<p class="svc-line">Also on:</p><div class="svc-chips">${other.map(a).join("")}</div>`:""); }
 const SCREEN_SUB={ai:"CINEMA · CLASSICS · NEW RELEASES",sf:"BOX SETS WORTH YOUR TIME",sci:"DOCUMENTARIES & TRUE STORIES",lead:"NEW WAYS TO WATCH"};

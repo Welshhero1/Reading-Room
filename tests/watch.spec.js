@@ -22,9 +22,14 @@ test.describe('[REQ-093] each service links to the title page if known, otherwis
     expect(n).toMatchObject({ url: 'https://www.netflix.com/title/123', direct: true, mine: true });
   });
   test('with no title page, the link searches that service for the title', () => {
+    const n = W.watchLinks({ t: 'Dune', watch: 'Dune Part Two 2024', on: ['BBC iPlayer'] })[0];
+    expect(n).toMatchObject({ how: 'search', direct: false });
+    expect(n.url).toBe(W.SERVICES['BBC iPlayer'].search + encodeURIComponent('Dune Part Two 2024'));
+  });
+  test('a service with no public search opens its home page instead of a broken search', () => {
     const h = W.watchLinks(b).find(l => l.svc === 'HBO Max');
-    expect(h.direct).toBe(false);
-    expect(h.url).toBe(W.SERVICES['HBO Max'].search + encodeURIComponent('Dune Part Two 2024'));
+    expect(h).toMatchObject({ how: 'home', url: W.SERVICES['HBO Max'].home });
+    ['Disney+', 'HBO Max', 'ITVX'].forEach(s => expect(W.SERVICES[s].search, s).toBeUndefined());
   });
   test('your services come first, in your order', () => {
     expect(W.watchLinks(b).map(l => l.svc)).toEqual(['Netflix', 'HBO Max']);
@@ -42,6 +47,8 @@ test('[REQ-094] a title page link is used only if it is https and on that servic
   expect(W.svcLinkOk('Netflix', 'https://netflix.com.evil.example/title/1')).toBe(false); // look-alike host
   expect(W.svcLinkOk('Netflix', 'https://www.bbc.co.uk/iplayer')).toBe(false); // another service's site
   expect(W.svcLinkOk('Netflix', 'javascript:alert(1)')).toBe(false);
+  expect(W.svcLinkOk('Apple TV', 'https://tv.apple.com/channel/tvs.sbd.4000?at=1')).toBe(false); // a channel, not the title
+  expect(W.svcLinkOk('Disney+', 'https://www.disneyplus.com/en-gb')).toBe(false); // a home page, not the title
   const bad = W.watchLinks({ t: 'T', on: ['Netflix'], links: { Netflix: 'https://evil.example/' } })[0];
   expect(bad.direct).toBe(false); // falls back to the service's search
 });
@@ -77,8 +84,8 @@ test('[REQ-093] a title page in the Screening Room links to your services', asyn
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
   await page.evaluate(() => showReader(BY_ID.s_hp1));
   const hbo = page.locator('.svc-chip.mine[data-svc="HBO Max"]');
-  await expect(hbo).toHaveText(/Find on HBO Max/);
-  expect(await hbo.getAttribute('href')).toMatch(/^https:\/\/play\.hbomax\.com\//);
+  await expect(hbo).toHaveText(/Open HBO Max/);
+  expect(await hbo.getAttribute('href')).toBe('https://play.hbomax.com/');
   expect(await hbo.getAttribute('target')).toBe('_blank');
   expect(await hbo.getAttribute('rel')).toContain('noopener');
   // A known title page plays from there: give one and the button says Watch
