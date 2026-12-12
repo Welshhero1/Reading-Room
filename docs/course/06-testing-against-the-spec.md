@@ -60,6 +60,20 @@ Claude Code is good at writing tests. The human's job is to check that the test 
 
 The cure is the red step. If you have never seen a test fail, you do not yet know it can.
 
+### Mutation checks: prove the test can catch the bug
+
+The red step proves a new test can fail once. A **mutation check** goes further: after the fix is in, deliberately break the code again, in exactly the way the test is meant to catch, and run the suite. If nothing fails, the test is not protecting you. Put the code back and confirm it passes.
+
+You do not need a tool for this. Ask Claude: "break X on purpose, show me the test fail, then restore it." In this project every fix since the galaxy work has had one, and twice it found a weak test (see below).
+
+### Manual and visual checks: what automated tests cannot see
+
+Automated tests check what someone thought to write down. A person looking at the real screens notices what nobody wrote down. The two work together:
+
+- **A manual release check** is a short script a person follows on real devices after a publish: what to do, what you should see, Pass or Fail. It covers what tests cannot reach, such as your real account, two devices syncing, and how it looks on a phone.
+- **Screenshots of every step** make the check easy to follow, and taking them is itself a test. If a screenshot does not match the instruction, either the app or the instruction is wrong.
+- **Every manual finding becomes an automated test** before it is fixed, so it cannot come back.
+
 ### Test doubles
 
 A test double is a stand-in for something the test cannot or should not use for real. Two matter here.
@@ -76,22 +90,37 @@ Two roles follow from everything above.
 
 ## What we did in this project
 
-**The framework.** We use Playwright Test (`@playwright/test` 1.63). `npm test` first runs `./build.sh`, so the tests always check a fresh build, then runs the suite. Tests live in `tests/`:
+**The framework.** We use Playwright Test (`@playwright/test` 1.63). `npm test` first runs `./build.sh`, so the tests always check a fresh build, then runs the suite. GitHub runs the same command on every pull request (Module 9). Tests live in `tests/`:
 
-- `build.spec.js`: `dist/index.html` must be byte-identical to `original/index.html`, compared by sha256.
-- `smoke.spec.js`: the app starts with no JavaScript errors, the 3D room is drawn, the dock is visible, and a screenshot is saved.
-- `data.spec.js`: unit tests. It loads `src/js/00-books-data.js` in a Node `vm` sandbox and checks the `BOOKS` data directly, with no browser. REQ-012 ids are unique. REQ-013 each book has a title and author. REQ-014 the bookcase is `ai`/`sf`/`sci`/`lead`. REQ-015 links have a kind and an https url. REQ-016 `lvl` and `len` use the agreed vocabulary. REQ-017 every id in `like[]` exists. REQ-018 dates, status and rank are valid. REQ-019 no stale "coming" entries.
+| File | Kind | What it checks |
+|---|---|---|
+| `build.spec.js` | Build | `dist/index.html` is exactly the manifest's files joined in order. (The first version compared it byte for byte with the original download; we retired that once we started changing the app on purpose.) |
+| `smoke.spec.js` | E2E | The app starts with no JavaScript errors, the 3D room is drawn and the dock is visible. |
+| `data.spec.js` | Unit | The book data: unique ids, titles and authors, sections, links, vocabulary, dates (REQ-012 to REQ-019). |
+| `book-state.spec.js` | Unit | The rules for Want / Reading / Finished and My list, in `src/js/05-book-state.js` (REQ-072, 085, 088, 089). |
+| `reading-list.spec.js` | E2E | Old lists migrate without loss; statuses from the account show on the list (REQ-089, 090). |
+| `galaxy-states.spec.js` | E2E | The galaxy always shows current statuses (REQ-078, 087, 088). |
+| `watch.spec.js` | Unit, data, E2E | Streaming services, title links and the Screening Room data (REQ-091 to 097). |
 
-**The offline helper.** `tests/helpers.js` serves the built page at a pretend address using `page.route`. The page comes from `dist/`, Three.js r128 from `node_modules`, and everything else is aborted, so there is no internet.
+**Test doubles in use.** `tests/helpers.js` serves the built page at a pretend address with no internet: the page from `dist/`, Three.js from `node_modules`, everything else blocked. `openApp(page, { local, db })` can also fill browser storage and start a **fake account database**, so we can test sync between devices without a real account.
 
-**The requirements list.** We handed the specification document to a helper agent running a cheaper model. It produced `docs/requirements.md`: 70 requirements. Of these, 58 are implemented, 5 partly, 3 changed and 4 not found. By test level: E2E 37, Unit 26, Manual 5, Visual 2. It also raised 10 questions for the owner, for example that the specification says the collection has 226 entries but the code has 232. Using a cheaper model for this reading-and-listing job is a sensible way to spend effort. The owner then reviews the result.
+**The requirements list.** A helper agent on a cheaper model turned the specification into `docs/requirements.md`, with each requirement's test level and status, and questions for the owner. It now runs to REQ-097. Each test names the requirements it covers in its title, so a failing test points straight at the promise it protects.
 
-**Two real lessons from the first run.**
+**Lessons from the first run.** REQ-018 failed on 17 learning-path entries with status `start`: the code was right and the requirement was incomplete, so we fixed the requirement. Tests find gaps in the specification, not only bugs in the code. REQ-019 failed on two out-of-date "coming soon" books: we marked it `test.fail()` until the owner decided, and then fixed the data.
 
-1. **REQ-018 failed on 17 learning-path entries with status `start`.** The code was right; the requirement was incomplete. We amended the requirement and the test together. Tests find gaps in the specification, not only bugs in the code.
-2. **REQ-019 fails** because two "coming" entries, `f_rising` and `f_bigmath`, are past their dates. The app hides this by flipping them to "out" at load time. Whether the data should be corrected is the owner's decision, so we marked the test with `test.fail()`. The suite stays green, the issue stays visible, and Playwright will flag it the moment the problem is fixed, prompting us to remove the marker.
+**Mutation checks that earned their keep.**
 
-**Result.** 11 tests, all passing, in about 13 seconds. That is fast enough to run before every commit without anyone grumbling.
+1. *The galaxy.* The first "red" run for the galaxy tests failed only because a test hook was missing, which proves nothing. We removed the real fix instead, and all three tests failed for the right reason.
+2. *List order.* A migration test passed by luck: the order came out right even though the code ignored the saved order. Hardening the test (applying the items in reverse) made it fail; then we fixed the rule.
+3. *Streaming links.* Letting any website through as a "title link" made the REQ-094 test fail, so the "service's own site only" rule is protected.
+
+**The manual check that found what 28 tests missed.** After the list change was published, we wrote a step-by-step release check for the owner, with a screenshot of every step. Taking the screenshots exposed three problems:
+
+- On a device with nothing saved, the list said "Nothing here yet" while the summary above it said "2 want to read". Statuses arriving from the account were never turned back into the list. All 28 tests passed, because none started from an empty device. We wrote a failing test (REQ-090), fixed it, mutation-checked both halves of the fix, and republished before the owner ran the check.
+- The written instruction said Reading list was on the top bar. It is in the More menu. The screenshot showed it at once.
+- On a phone the Menu button sits half off screen, and the phone menu has no route to the list. This was already in the original page, so it went on the backlog instead of being mixed into the fix.
+
+**Result.** 41 tests, all passing, in under a minute, on every pull request.
 
 ## Exercise
 
@@ -106,7 +135,8 @@ Do this on the real project, with Claude running the commands.
 
 ## Key takeaways
 
-- "Claude says it works" is a claim. A passing test is evidence.
+- "Claude says it works" is a claim. A passing test is evidence, and a mutation check proves the test is worth having.
+- Automated tests check what someone wrote down; a person with screenshots finds what nobody wrote down. Turn every manual finding into a test.
 - Specification leads to requirements, then tests, then code. Each test names its REQ id, and the requirements list names its tests.
 - Keep most tests at the cheap, fast, stable end of the pyramid. List Manual tests openly.
 - Write the failing test first. Watch it fail. A test that cannot fail is worthless.

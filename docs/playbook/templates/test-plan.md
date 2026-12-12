@@ -19,7 +19,7 @@
 | Performance | Playwright timings | <load time, file size budget: <value>> | Every PR / release | | |
 | AI behaviour (fake) | Fake model | <success, malformed, timeout, refusal> | Every PR | | |
 | AI eval (real model) | Eval set of <20-50> requests | <scored against the real model> | Prompt change / release | | |
-| Manual | Checklist below | <what automation cannot judge> | Each release | | |
+| Manual | Checklist below, run from `release-check.md` | <what automation cannot judge> | Each release | | |
 
 ## Manual checks (per release)
 

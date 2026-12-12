@@ -2,7 +2,7 @@
 
 A practical standard for apps built with Claude Code and for artifacts published on claude.ai. It is project-agnostic: it assumes nothing about your app.
 
-**Version 1.0, 12 December 2026.** When a project adopts this playbook, record the version in its `CLAUDE.md`, so later changes to the playbook can be applied deliberately.
+**Version 1.1, 12 December 2026.** When a project adopts this playbook, record the version in its `CLAUDE.md`, so later changes to the playbook can be applied deliberately. What changed in each version is listed at the end, in section 9.
 
 ## 1. Purpose and how to use it
 
@@ -21,7 +21,7 @@ Give Claude this file and the `templates/` folder, then ask:
 
 > Read README.md and the templates. Assess this project against the checklist and the maturity levels, using templates/project-assessment.md. Show evidence for every score. Then propose the next three pull requests, smallest and highest-value first.
 
-Templates: `CLAUDE.md`, `pull_request_template.md`, `requirements.md`, `test-plan.md`, `ci-github-actions.yml`, `project-assessment.md` (all in `templates/`).
+Templates: `CLAUDE.md`, `pull_request_template.md`, `requirements.md`, `test-plan.md`, `release-check.md`, `ci-github-actions.yml`, `project-assessment.md` (all in `templates/`).
 
 ## 2. Principles
 
@@ -82,7 +82,7 @@ Test pyramid, most to fewest:
 | Visual | Playwright screenshots | Layout has not regressed | Manual look at screenshots | Baselines compared in CI |
 | Accessibility | axe via Playwright | No new violations | Run once, record result | Zero serious violations enforced in CI |
 | Performance | Playwright timings, size budget | Load time and bundle size within budget | Record file size | Budget enforced in CI |
-| Manual | Checklist | Things automation cannot judge | Listed in the test plan | Run before each release, result recorded |
+| Manual | Illustrated checklist | Things automation cannot judge: feel, wording, real devices | Listed in the test plan | Run before each release from a guide with screenshots and Pass/Fail; result recorded |
 
 Rules that apply to all levels:
 
@@ -91,6 +91,9 @@ Rules that apply to all levels:
 - **Test doubles for runtimes.** Artifact capabilities (Claude calls, account database, speech) and external services are stubbed. Tests do not call the real model or database.
 - **Offline and deterministic.** No network, no clock or random dependence without a fixed seed or fake.
 - **Test the current build.** Tests run against a fresh build, never a stale one.
+- **Fresh device as well as warm device.** Test a first visit with no browser storage and only the account data. Bugs hide where a developer's own browser is already full of data.
+- **Known issues are written as tests marked "expected to fail"** (for example Playwright's `test.fail()`), so the suite tells you the day one is fixed.
+- **Look at the screen.** After any visible change, take a screenshot at phone and desktop sizes and look at it before release. Tests check what you asked; a look catches what you did not think to ask.
 
 ### 4.4 Code review
 
@@ -106,6 +109,7 @@ Rules that apply to all levels:
 |---|---|
 | GitHub Actions runs the full test suite on every PR and push to `main` | Failure artifacts (reports, traces) uploaded |
 | Red CI is not merged | Branch protection on `main`: PR required, CI required, no force-push |
+| Claude reads the CI result itself before calling a PR ready | Claude subscribes to the PR, so CI results and reviews reach it without polling |
 
 Template: `templates/ci-github-actions.yml`.
 
@@ -164,6 +168,22 @@ Template: `templates/ci-github-actions.yml`.
 | Subagents (cheaper models) for independent research or drafting; one agent for tightly coupled code; parallel agents only on separate files | Lower cost without conflicts |
 | Review agent output before committing | Agents are confident and sometimes wrong |
 | Setup script so sessions start ready | No time lost on environment |
+| Agents explore and draft; scripts do repeatable lookups | A script gives the same answer each run and can be re-run next month; an agent cannot |
+| Cloud network stays limited; allow the fewest hosts needed, one at a time, and never unrestricted for convenience | A session that can reach anything can leak anything |
+| A hook commits and pushes stray work before a cloud session ends | Cloud containers are recycled; unpushed work is lost |
+
+### 4.12 Research and external data
+
+Applies whenever facts from outside the project (availability, prices, dates, ratings, links) go into the app.
+
+| Minimum | Good |
+|---|---|
+| Every fact records its source and the date it was checked | Source URL kept per entry; a re-check date is planned |
+| Agents are told: never guess; write "unconfirmed"; record the source; never construct a link or ID you did not see | Unconfirmed items are listed for the owner, not silently dropped |
+| Structured primary sources (data embedded in the page, an API) are preferred to search snippets | Snippets used only as leads |
+| Matches are verified, not only results: name, year and type must agree; a missing field rejects the match | Match rules are in a script with its own small test |
+| Output is read by a person (or Claude, with the person) before it reaches the app | A sample is checked by hand against the source |
+| Data rules are tests (known names, links on the right site), each mutation-checked | The lookup script lives in the repository and can be re-run |
 
 ## 5. Artifacts specifically
 
@@ -247,7 +267,7 @@ Every refactor PR must show unchanged behaviour: the tests pass before and after
 - [ ] Full test suite passes on that build
 - [ ] sha256 of build recorded
 - [ ] Published to staging; smoke check passed
-- [ ] Manual checks from the test plan done
+- [ ] Manual checks from the test plan done, from the illustrated guide, on a phone as well as a computer; results recorded
 - [ ] Published to production from files on disk
 - [ ] Live sha256 equals build sha256
 - [ ] Release log entry added (date, sha256, changes)
@@ -273,5 +293,17 @@ Every refactor PR must show unchanged behaviour: the tests pass before and after
 | Pasting large files through chat | Truncation, corruption, token cost | Download and publish files directly |
 | Refactor mixed with behaviour change | Cannot tell what caused a regression | Separate PRs; prove the refactor changes nothing |
 | Trusting "published successfully" | The call may succeed while the content is wrong or stale | Compare the live sha256 and run the smoke check |
+| Letting an agent fill in facts it could not find | Confident fiction ships to every user | "Unconfirmed beats guessed"; record sources; test the data rules |
+| Building links or IDs from a pattern | They look right and often go nowhere | Use only links seen on the source; otherwise fall back to the service's home page |
+| Matching on name alone | A film and a series with the same name get swapped | Require year and type to agree; reject when a field is missing |
+| Sending more agents at a repeatable lookup | Different answers each run; costly | Write a deterministic script once the method is clear |
+| Testing only on the developer's own browser | Stored data hides first-visit bugs | Test a fresh device with only the account data |
 
 Example (The Reading Room): one published artifact, taken from level 0 using section 6.
+
+## 9. Version history
+
+| Version | Date | Changes |
+|---|---|---|
+| 1.0 | 12 Dec 2026 | First version. |
+| 1.1 | 12 Dec 2026 | Testing: fresh-device tests, known issues as expected-to-fail tests, look at screenshots, illustrated manual release check (template `templates/release-check.md`). CI: Claude reads the result itself. Working with Claude Code: agents vs scripts, limited cloud network, stop hook. New section 4.12 on research and external data. Five new anti-patterns. |

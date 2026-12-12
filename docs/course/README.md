@@ -19,41 +19,48 @@ Every lesson has the same shape: a goal, why it matters, the concepts, what we a
 | 3 | [Working with Claude Code](03-claude-code.md) | Written |
 | 4 | [Multi-agent work and token economy](04-multi-agent-and-tokens.md) | Written |
 | 5 | [GitHub, branches and pull requests](05-branches-and-pull-requests.md) | Written |
-| 6 | Testing against the specification | In progress (smoke tests in place) |
-| 7 | Refactoring safely | Coming as we go |
+| 6 | [Testing against the specification](06-testing-against-the-spec.md) | Written; updated 12 Dec with mutation checks and manual release checks |
+| 7 | Refactoring safely | To be written with the first real refactor (removing dead "vNN" layers) |
 | 8 | [Releasing and publishing the artifact](08-releasing-and-publishing.md) | Written |
-| 9 | Automation (hooks, CI) | Coming as we go |
+| 9 | [Automation: CI, branch protection and the cloud environment](09-automation.md) | Written |
+| 10 | [Research agents and data you can trust](10-research-and-data.md) | Written |
 
-Modules 5 to 9 will be written as the project reaches them, so each one uses a real piece of work as its example rather than a hypothetical.
+Each module uses a real piece of work from this project as its example rather than a hypothetical.
 
-## Where the project stands
+## Where the project stands (12 Dec 2026)
 
-- The app was one 1.2 MB `index.html` of about 10,000 lines, grown through roughly 60 patch versions.
-- Step 1 is done: the file is now split into `src/html`, `src/css/styles.css` and 30 files in `src/js`, and `build.sh` rebuilds `dist/index.html` from them. The rebuild is byte-for-byte identical to the original, proved by matching sha256 hashes.
-- `original/index.html` is kept as the baseline.
-- Next: a git repository on GitHub, publishing `dist/` back to the same artifact, then gradual cleanup.
+- **Source:** the 1.2 MB single page is split into `src/` (HTML, CSS and about 30 JavaScript files) and rebuilt into `dist/index.html` by `build.sh`. The first split was proved byte-identical to the original; the app has since been changed on purpose.
+- **GitHub:** every change goes through a pull request (13 so far). GitHub runs the tests on each one.
+- **Specification:** `docs/requirements.md` lists requirements REQ-001 to REQ-097, each with its test level and status.
+- **Tests:** 41 automated tests (unit, data and browser), under a minute, plus a manual release check with screenshots for things only a person on real devices can check.
+- **Releases:** published from `main` after merge, the live file checked against the build by its fingerprint (sha256), and every publish logged in `docs/releases.md`.
+- **Features since the move to Code:** book states that agree everywhere (Want, Reading, Finished; My list = Want + Reading), the galaxy updating live, and the Screening Room linked to your streaming services with checked UK availability.
+- **Next:** branch protection on `main`, a setup script for faster sessions, the phone menu fix, the visible Want · Reading · Finished redesign, and the first refactor (Module 7).
 
 ## Daily workflow cheat sheet
 
-The loop is: **plan, small change, verify, commit, publish.**
+The loop is: **plan, test first, small change, verify, review, merge, publish, check.**
 
 | Step | What you do | What to check |
 |---|---|---|
-| 1. Start clean | Begin a fresh session for one task. Make sure the latest work is pulled from GitHub. | Does `git status` show a clean tree? |
-| 2. Plan | State the goal, constraints and definition of done. For anything big, ask for a plan first and read it. | Does the plan touch only what you expect? |
-| 3. Small change | Let Claude make one focused change. | Is the diff small enough to read? |
-| 4. Build | Run `build.sh` to produce `dist/index.html`. | Does it build without errors? |
-| 5. Verify | Ask for a screenshot or a check of the affected room. Compare with the baseline where behaviour should be unchanged. | Does it look and behave as intended? |
-| 6. Commit | One commit per idea, with a message saying what and why. | Does `git log --oneline` read like a story? |
-| 7. Push | Push to GitHub before the session ends. | Is the work on the remote? |
-| 8. Publish | When happy, publish `dist/` to the artifact. | Does the live page load and work? |
+| 1. Start clean | One task per session. Claude pulls the latest `main` and starts a branch. | Is the tree clean and the branch new? |
+| 2. Plan | State the goal, constraints and definition of done. For anything big, ask for a plan or a design note first. | Does the plan touch only what you expect? Which requirements does it change? |
+| 3. Test first | A test that names the requirement, seen failing. | Did it fail for the right reason? |
+| 4. Small change | One focused change until the test passes. | Is the diff small enough to read? |
+| 5. Verify | `npm test` (it builds first), a mutation check, and a screenshot of anything visible. | All green? Did breaking the fix make the test fail? Does it look right? |
+| 6. Pull request | Push the branch and open a pull request with what, why and how it was tested. | Did GitHub's "Tests / test" check go green? |
+| 7. Review and merge | You read it and say "merge" (or merge on GitHub). | Do you understand what you are accepting? |
+| 8. Publish | From `main`: publish `dist/index.html`, check the live fingerprint matches, log it in `docs/releases.md`. | Live sha256 = build sha256? |
+| 9. Check | Run the manual release check on your devices. | Every step Pass? Any Fail becomes a test before the fix. |
 
-### Five habits worth keeping
+### Seven habits worth keeping
 
-- [ ] One task per session.
-- [ ] Read the diff before accepting it.
-- [ ] Prove behaviour unchanged when refactoring (hashes, screenshots).
-- [ ] Commit small, commit often, push before you stop.
+- [ ] One task per session, one purpose per commit.
+- [ ] Read the diff (or the pull request summary) before accepting it.
+- [ ] Never trust a test you have not seen fail.
+- [ ] Look at the real screens, not just the test results.
+- [ ] Unconfirmed beats guessed: every fact in the data says where it came from and when.
+- [ ] Push before you stop; publish only from `main`.
 - [ ] Keep large files out of the chat; point Claude at them on disk.
 
 ## Conventions
