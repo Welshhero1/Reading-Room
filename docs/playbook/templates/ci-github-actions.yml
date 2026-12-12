@@ -1,0 +1,42 @@
+# Save as .github/workflows/ci.yml
+# Runs the full test suite on every pull request and on every push to main.
+# After adding it, protect main (Settings > Branches) and require the "test" check.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node version comes from .nvmrc so local and CI agree.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Clean, reproducible install from package-lock.json.
+      - run: npm ci
+
+      # Browser plus system libraries for Playwright. Chromium only, to keep CI fast.
+      - run: npx playwright install --with-deps chromium
+
+      # The test script should build first so tests never run against a stale build.
+      - run: npm test
+
+      # Keep reports and traces when something fails, so the failure can be diagnosed.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-diagnostics
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

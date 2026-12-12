@@ -59,3 +59,8 @@ The loop is: **plan, small change, verify, commit, publish.**
 ## Conventions
 
 British spelling is used throughout. Commands appear in `code font`. Where Claude runs a command for you in the cloud setup, the lesson still shows it so that you can read and understand what was done.
+
+## Beyond this project
+
+- [The playbook](../playbook/README.md): the standards from this course, written for any app or artifact, with templates.
+- [Best-practice review, December 2026](../review-2026-12.md): how this project measured up, and the roadmap.
