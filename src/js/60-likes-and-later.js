@@ -11,7 +11,7 @@ const ROOM_TASTE={books:"AI, science fiction, science, leadership and DevOps boo
   screen:"films, series and documentaries with strong audience scores, science fiction, smart drama, tech and science; new forms of video; streams on Netflix, Prime Video, Disney+, Apple TV+, UK broadcasters and YouTube",games:"PS5 games (rarely PC): strategy and systems, story worlds and science fiction, calm puzzle games, co-op and new forms; also football"};
 const ROOM_NOUN={books:"book",music:"album",screen:"title",games:"game"};
 function tasteSave(){ store.set(TASTE_KEY,TASTE); store.set(HIDE_KEY,HIDDEN); try{ syncPush("state","taste",{like:TASTE.like.slice(-300),dislike:TASTE.dislike.slice(-300),hidden:HIDDEN.slice(-600)}); }catch(e){} }
-function hideNow(id){ const b=BY_ID[id]; if(!b) return; const i=BOOKS.indexOf(b); if(i>=0) BOOKS.splice(i,1); delete BY_ID[id]; myList=myList.filter(x=>x!==id); try{ saveList(); }catch(e){}
+function hideNow(id){ const b=BY_ID[id]; if(!b) return; try{ leaveList(id); }catch(e){} const i=BOOKS.indexOf(b); if(i>=0) BOOKS.splice(i,1); delete BY_ID[id];
   if(!has3D||!scene||!cases.ai) return; const o=books3d.find(x=>x.b===b); if(!o) return; const g=o.caseKey,c=cases[g],key=grpOf(b);
   if(!key){ c.books=c.books.filter(x=>x!==o); c.order=c.order.filter(x=>x!==o); } disposeBookObj(o);
   try{ if(key) sortSpecial(g,key,c.sp[key].mode,false); else layoutCase(c,false); }catch(e){ console.warn("relayout",e); } updateBrand(); if(catOpen()) renderCatalogue(); }

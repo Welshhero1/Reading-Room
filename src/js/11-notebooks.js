@@ -45,7 +45,7 @@ async function nbCall(fn){ try{ await fn(); return true; }catch(e){
 async function nbSave(n){ nbList=nbList.filter(x=>x.id!==n.id).concat([n]); saveNbLocal(); applyNotebooks();
   if(nbDb) await nbCall(()=>nbDb.collection("notebooks").doc(n.id).set({title:n.title,url:n.url,w:n.w,note:n.note,added:n.added})); }
 async function removeNotebook(id,title){
-  nbList=nbList.filter(x=>x.id!==id); saveNbLocal(); myList=myList.filter(x=>x!=="nb_"+id); saveList(); applyNotebooks();
+  nbList=nbList.filter(x=>x.id!==id); saveNbLocal(); leaveList("nb_"+id); applyNotebooks();
   toast(`Removed "${title||"notebook"}" from your reading room. It's still safe in NotebookLM.`);
   if(nbDb) await nbCall(()=>nbDb.collection("notebooks").doc(id).delete());
 }

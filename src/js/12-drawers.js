@@ -34,8 +34,8 @@ function renderCatalogue(){
 document.getElementById("catList").addEventListener("click",e=>{ const r=e.target.closest("[data-go-book]"); if(!r) return; closeDrawers(); visitBook(BY_ID[r.dataset.goBook]); });
 function renderMyList(){
   const el=document.getElementById("myList"),ft=document.getElementById("listFooter");
-  if(!myList.length){ el.innerHTML=`<p class="empty">Nothing here yet. Take a book off a shelf and choose <b>Add to my reading list</b>. Books on your list get a red ribbon bookmark on the shelf.</p>`; ft.innerHTML=""; return; }
-  el.innerHTML=myList.filter(id=>BY_ID[id]).map(id=>{const b=BY_ID[id];return `<div class="list-row"><button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.st)}</b><span>${esc(b.a)} · ${WINGS[b.w].short}${isOwned(b.id)?" · ★ on your shelf":""}</span></span><span></span></button><button class="rm" data-rm="${b.id}" aria-label="Remove ${esc(b.st)}">Remove</button></div>`;}).join("");
+  if(!myList.length){ el.innerHTML=`<p class="empty">Nothing here yet. Take a book off a shelf and choose <b>Want to read</b> or <b>Reading now</b>. Books on your list get a red ribbon bookmark on the shelf.</p>`; ft.innerHTML=""; return; }
+  el.innerHTML=myList.filter(id=>BY_ID[id]&&(JR[id]||{}).st==="want").map(id=>{const b=BY_ID[id];return `<div class="list-row"><button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.st)}</b><span>${esc(b.a)} · ${WINGS[b.w].short}${isOwned(b.id)?" · ★ on your shelf":""}</span></span><span></span></button><button class="rm" data-rm="${b.id}" aria-label="Remove ${esc(b.st)}">Remove</button></div>`;}).join("");
   ft.innerHTML=`<button class="tool-btn" id="copyList">Copy list</button>`;
   document.getElementById("copyList").onclick=async()=>{
     const text=myList.filter(id=>BY_ID[id]).map((id,i)=>{const b=BY_ID[id]; return b.source?`${i+1}. ${b.t} (${KINDS[b.kind].label}): ${b.url}`:`${i+1}. ${b.t} by ${b.a}${isOwned(id)?" (own a copy)":""}`;}).join("\n");

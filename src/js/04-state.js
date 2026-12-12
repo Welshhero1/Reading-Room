@@ -77,13 +77,15 @@ function updateBrand(){ const ids=new Set([...OWNED_DEFAULT,...Object.keys(ownOv
   try{ window.dispatchEvent(new Event("bookstates")); }catch(e){} }
 
 /* reading list */
-let myList=store.get("reading-room-list-v1",[]).filter(id=>typeof id==="string"&&id.length<64);
-function saveList(){ store.set("reading-room-list-v1",myList); document.getElementById("listCount").textContent=myList.filter(id=>BY_ID[id]||/^nb_/.test(id)).length; }
+/* My list is not stored on its own any more: it is every item marked Want or Reading (05-book-state.js).
+   myList is that view, recalculated by saveList() whenever the journey changes. The old stored list is migrated once (31-…). */
+let myList=[];
+function saveList(){ myList=listFromJourney(JR); document.getElementById("listCount").textContent=myList.filter(id=>BY_ID[id]||/^nb_/.test(id)).length; }
 function toggleList(id){
-  const i=myList.indexOf(id);
-  if(i>=0){ myList.splice(i,1); toast(`Removed "${BY_ID[id].st}" from your reading list`); }
-  else { myList.push(id); toast(`Added "${BY_ID[id].st}" to your reading list`); }
-  saveList(); renderMyList(); if(catOpen()) renderCatalogue(); refreshRibbons();
+  const was=(JR[id]||{}).st, name=BY_ID[id]?BY_ID[id].st:"it";
+  setJourney(id,toggleListPatch(JR[id]));
+  toast(onListSt(was)?(was==="reading"?`Removed "${name}" from your list, and stopped reading it`:`Removed "${name}" from your list`):`Added "${name}" to your list as want to read`);
+  renderMyList(); if(catOpen()) renderCatalogue();
 }
 let toastTimer;
 function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"),2600); }
