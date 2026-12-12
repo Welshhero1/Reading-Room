@@ -680,3 +680,8 @@ body.const-open #holoSay{display:none!important}
 #constel a.cst-play.play-main{background:linear-gradient(#f2cf6b,#c99a35);color:#1a1206;border-color:#f2cf6b;font-weight:700}
 #reader a.golink.play-main{font-size:1.05em;font-weight:700}
 #reader a.np-alt{display:block;margin-top:8px;font-size:.85em;opacity:.75;color:inherit}
+.cat-search{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;border:1px solid rgba(209,171,85,.45);background:rgba(0,0,0,.25);color:#f3dfae;font-size:15px}
+.cat-search::placeholder{color:#b9a988}
+.cat-fetch{padding:6px 8px 18px}.cat-fetch .empty{padding:14px 6px 10px}.cat-fetch .hint{margin:14px 6px 8px;color:#b9a988;font-size:13px}
+.cat-fetch .tool-btn{white-space:normal;text-align:left}.cat-fetch .tool-btn[disabled]{opacity:.6;cursor:wait}
+.cat-fetch-msg{margin:10px 6px 0;color:#e8d6ad;font-size:13px;line-height:1.5}.cat-fetch-msg:empty{display:none}

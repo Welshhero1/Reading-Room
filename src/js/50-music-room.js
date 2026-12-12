@@ -144,3 +144,39 @@ function musicUI(){
   const hide=()=>{ if(!has3D) return; if(!cases.ai||!cases.ai.decor){ setTimeout(hide,300); return; } /* v42: rooms now have their own props, so they stay visible */ }; hide();
 }
 
+/* Search, then fetch (12 Dec 2026): when a search in Find an album finds nothing (or not the one), the Curator can fetch
+   the album asked for. It names one real album it is sure of, never a guess. The album is shelved as a Curator addition
+   (saved to the account like Add your own), then opened, so Play is one tap away. */
+function catSearchExtra(q,n){ if(DIM!=="music"||normQ(q).length<2) return "";
+  return `<div class="cat-fetch">${n?`<p class="hint">Not the one you wanted?</p>`:`<p class="empty">“${esc(q)}” isn't in your library yet.</p>`}<button type="button" class="tool-btn cst-primary" data-fetch="1">🎧 Ask the Curator to find “${esc(q)}”</button><p class="cat-fetch-msg" role="status" aria-live="polite"></p></div>`; }
+let criticBusy=false;
+/* Open an album straight away, so Play is one tap away. The camera's flight to a shelf takes several seconds and is
+   ignored while a shelf re-sorts (as it does just after an album is added), so the album's pages open directly,
+   as they do for an album that is not on a shelf. It is still on its shelf afterwards. */
+async function openAlbumNow(b){ if(!b) return;
+  if(readingBook){ switchBook(b); return; }
+  if(has3D){ bookState="read"; activeBook=null; } showReader(b); }
+async function criticFetch(q,btn){ if(criticBusy) return; const msg=btn&&btn.parentNode.querySelector(".cat-fetch-msg"),say=t=>{ if(msg) msg.textContent=t; };
+  if(!LIB.sample){ say("The Curator can't reach Claude from here, so it can't fetch albums. Open the Music Room on claude.ai, or use Add your own."); return; }
+  criticBusy=true; if(btn) btn.disabled=true; say(`The Curator is looking for “${q}”…`); HOLO.thinking=true;
+  const secs=GENRES.map(g=>`${g} = ${WINGS[g].name} (${MUSIC_SUB[g].toLowerCase()})`).join("; ");
+  const prompt=`You are the Curator, the music guide who keeps a private record collection. The listener searched their shelves for "${q}" and it is not there. Find the ONE real album that best answers that search, so it can be added to their library.
+The search may name an album, an artist, a song or a style. For a song, choose the album it first appeared on. For an artist, choose their most acclaimed album unless the search says which.
+Rules: only an album you are certain exists and is already released, with its correct artist and year. Never guess or invent. If you are not sure what they mean, or not sure the album exists, reply {"found":false,"reason":"one short sentence"} instead. Never invent track titles and never quote lyrics. British English, plain text.
+Their taste, for the "why": ${(typeof ROOM_TASTE==="object"&&ROOM_TASTE.music)||"modern classical, British anthems and international music"}.
+Sections, choose the best fit: ${secs}.
+Reply with JSON only: {"found":true,"title":"","artist":"","year":"","section":"ai|sf|sci|lead","hook":"one sentence","syn":"2 to 3 sentences on the album","why":"1 to 2 sentences on why it suits them","best":"who or when it suits","lvl":"Light|Moderate|Demanding","len":"Short|Medium|Long","tags":["",""]}`;
+  let v=null,failed=false;
+  try{ const s=LIB.sample; v=typeof s.json==="function"?await s.json(prompt,{modelTier:"default",cache:false}):JSON.parse(String((await s(prompt,{modelTier:"default",cache:false})).text||"").replace(/^[^{]*/,"").replace(/[^}]*$/,"")); }
+  catch(e){ failed=true; if(e&&e.code==="not_granted") LIB.sample=null; console.warn("critic fetch",e); }
+  HOLO.thinking=false; criticBusy=false; if(btn) btn.disabled=false;
+  const f=foundAlbum(v,GENRES,"sf");
+  if(!f){ say(failed?"The Curator couldn't be reached just now. Try again in a moment.":`The Curator couldn't find an album it is sure matches “${q}”${v&&v.reason?`: ${String(v.reason).slice(0,160)}`:"."} Try the artist and the album's name.`); return; }
+  const have=BOOKS.find(b=>b.album&&sameAlbum(b,f.t,f.a));
+  if(have){ toast(`"${have.st||have.t}" is already on your shelves`); closeDrawers(); await openAlbumNow(have); return; }
+  const a=cleanAdd(Object.assign({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:"book",note:`Found by the Curator for your search “${q}”.`,by:"librarian",dim:"music",added:Date.now()},f));
+  if(!a){ say("The Curator found it but couldn't shelve it. Try again."); return; }
+  await addSave(a); const nb=BY_ID["u_"+a.id];
+  toast(`Added to your library: "${a.t}" by ${a.a}`); closeDrawers();
+  if(nb){ await openAlbumNow(nb); try{ holoSay(`I've fetched ${a.t} by ${a.a} for you. ${f.why||""}`,{long:true}); }catch(e){} } }
+document.getElementById("catList").addEventListener("click",e=>{ const b=e.target.closest("[data-fetch]"); if(b) criticFetch(catQ,b); });

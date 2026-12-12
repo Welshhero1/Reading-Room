@@ -7,8 +7,18 @@ const URL = 'https://reading-room.test/';
 
 // A stand-in for the artifact runtime's account database (window.claude.use("db")), for tests only.
 // It holds { collection: { id: data } }, sends snapshots like the real one, and records what the app writes.
-function fakeRuntime(initial) {
-  const data = JSON.parse(JSON.stringify(initial || {}));
+// It can also stand in for Claude calls (window.claude.use("sample")): each call returns the next scripted reply,
+// as text, and records the prompt in window.__samplePrompts. A reply { throw: 'code' } fails the call with that error code.
+function fakeRuntime(opts) {
+  const data = JSON.parse(JSON.stringify(opts.db || {}));
+  const replies = (opts.sample || []).slice();
+  window.__samplePrompts = [];
+  const sample = async prompt => {
+    window.__samplePrompts.push(prompt);
+    const r = replies.length ? replies.shift() : { found: false, reason: 'no scripted reply' };
+    if (r && r.throw) { const e = new Error(r.throw); e.code = r.throw; throw e; }
+    return { text: typeof r === 'string' ? r : JSON.stringify(r) };
+  };
   const subs = {};
   const snap = col => ({ metadata: { fromCache: false }, docs: Object.entries(data[col] || {}).map(([id, v]) => ({ id, data: () => JSON.parse(JSON.stringify(v)) })) });
   const tell = col => (subs[col] || []).forEach(cb => setTimeout(() => cb(snap(col)), 0));
@@ -24,13 +34,14 @@ function fakeRuntime(initial) {
     }),
   };
   window.__fakeDb = data;
-  window.claude = Object.assign(window.claude || {}, { use: async what => (what === 'db' ? db : null) });
+  window.claude = Object.assign(window.claude || {}, { use: async what => (what === 'db' && opts.db ? db : what === 'sample' && opts.sample ? sample : null) });
 }
 
-// options.local: browser storage to seed before the page loads; options.db: start the fake account database with this content.
+// options.local: browser storage to seed before the page loads; options.db: start the fake account database with this content;
+// options.sample: scripted replies for Claude calls, in order (objects are sent as JSON text).
 async function openApp(page, options = {}) {
   if (options.local) await page.addInitScript(local => { for (const [k, v] of Object.entries(local)) localStorage.setItem(k, JSON.stringify(v)); }, options.local);
-  if (options.db) await page.addInitScript(fakeRuntime, options.db);
+  if (options.db || options.sample) await page.addInitScript(fakeRuntime, { db: options.db || null, sample: options.sample || null });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {

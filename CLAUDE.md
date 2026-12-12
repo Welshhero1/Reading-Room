@@ -18,7 +18,7 @@
 - Small commits, one purpose each, clear messages.
 - Large files: grep for the part you need and read only that range; don't read whole data files.
 - Prefer editing the existing code over adding another "vNN" layer that overrides it.
-- Run `npm test` before every commit; it rebuilds first. Tests serve the page offline: Three.js from node_modules, fonts and network blocked. `openApp(page, { local, db })` in `tests/helpers.js` can seed browser storage and start a fake account database.
+- Run `npm test` before every commit; it rebuilds first. Tests serve the page offline: Three.js from node_modules, fonts and network blocked. `openApp(page, { local, db, sample })` in `tests/helpers.js` can seed browser storage, start a fake account database, and script Claude's replies (`sample`, recorded in `window.__samplePrompts`).
 - Book-state rules live in `src/js/05-book-state.js` (pure, unit-tested). My list is a view of the journey (Want + Reading), never stored on its own.
 - After a visible change, also look at a screenshot before publishing.
 - New behaviour or a bug fix comes with a test. Tests name the spec requirement they cover (e.g. `[REQ-012]`) once `docs/requirements.md` exists.
