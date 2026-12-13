@@ -1,9 +1,10 @@
-// The Atrium: the arrival hall (REQ-140 to REQ-149). The pure rules (no browser).
+// The Atrium: the arrival hall (REQ-140 to REQ-149). Pure rules first (no browser), then a few browser tests.
 process.env.TZ = 'Europe/London';
 const { test, expect } = require('@playwright/test');
 const vm = require('vm');
 const fs = require('fs');
 const path = require('path');
+const { openApp } = require('./helpers');
 
 const src = fs.readFileSync(path.join(__dirname, '../src/js/08b-atrium-rules.js'), 'utf8');
 const A = vm.runInContext(src + '\n;({ ATR, atrDayKey, atrShouldArrive, atrOnGo, atrRoomCounts, atrLately, atrSince, atrCue, atrDoneCue, atrGreeting, atrDateLine, atrParseLine })', vm.createContext({}));
@@ -94,3 +95,118 @@ test.describe('[REQ-144] the Curator\'s line names only titles from the shelves'
   });
 });
 
+// ---------- in the browser ----------
+test.describe.configure({ timeout: 120_000 });
+test.use({ timezoneId: 'Europe/London' });
+const DAY = new Date('2026-12-13T08:40:00Z'); // 08:40 in London
+const T = DAY.getTime();
+const JOURNEY = {
+  coint: { st: 'reading', since: T - 11 * D, upd: T - 1 * D }, // a book (this room)
+  m_ein_div: { st: 'reading', since: T - 3 * D, upd: T - 2 * D }, // an album
+  g_gta6: { st: 'reading', since: T - 12 * D, upd: T - 5 * D }, // a game
+  nexus: { st: 'reading', since: T - 20 * D, upd: T - 6 * D },
+  alignment: { st: 'reading', since: T - 25 * D, upd: T - 7 * D }, // a third book: over the limit
+  s_arr: { st: 'reading', since: T - 60 * D, upd: T - 40 * D }, // a film untouched for 40 days
+  superintel: { st: 'done', done: '2026-12-09', upd: T - 4 * D },
+};
+async function open(page, options = {}) {
+  await page.clock.setFixedTime(options.time || DAY);
+  const local = Object.assign({ 'reading-room-dimension': 'books', 'rotunda-atrium-auto': true }, options.local || {});
+  const { errors } = await openApp(page, Object.assign({}, options, { local }));
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  return errors;
+}
+const LINE = 'A quiet Sunday for [[Co-Intelligence]], with [[Divenire]] playing underneath.';
+
+test('[REQ-140] [REQ-141] [REQ-142] [REQ-144] [REQ-145] the first open of the day arrives in the Atrium, and nothing changes until you choose', async ({ page }) => {
+  const errors = await open(page, { local: { 'reading-room-journey-v1': JOURNEY }, db: {}, sample: [LINE] });
+  const atr = page.locator('#atrium');
+  await expect(atr).toBeVisible({ timeout: 10_000 });
+  expect(await page.evaluate(() => [window.__placeOpen, JSON.parse(localStorage.getItem('rotunda-atrium-day'))])).toEqual(['atrium', '2026-12-13']);
+  await expect(page.locator('#atrTitle')).toHaveText('Good morning');
+  await expect(atr.locator('.atr-greet p').first()).toContainText('Sunday 13 December · 08:40');
+  await expect(page.locator('[data-atr-back]')).toBeFocused();
+  // On the go: newest first, two per room; the film untouched for 40 days and the third book are not shown
+  const rows = atr.locator('.atr-og .atr-row');
+  await expect(rows).toHaveCount(4);
+  expect(await rows.evaluateAll(r => r.map(x => x.dataset.atrItem))).toEqual(['coint', 'm_ein_div', 'g_gta6', 'nexus']);
+  await expect(rows.nth(0).locator('.atr-where')).toHaveText('Here');
+  await expect(rows.nth(1).locator('.atr-where')).toHaveText('Music Room');
+  await expect(rows.nth(1).locator('.atr-cue')).toHaveText('Listening since Thursday');
+  await expect(atr.locator('.atr-lf [data-atr-item]')).toHaveText(/Superintelligence.*Read · 9 Dec/);
+  // the doors: this room is ringed; the others count what is on the go there
+  await expect(atr.locator('.atr-door.cur')).toHaveAttribute('data-atr-room', 'books');
+  await expect(atr.locator('.atr-door[data-atr-room="music"] small')).toHaveText('1 on the go');
+  await expect(atr.locator('.atr-door[data-atr-room="screen"] small')).toHaveText('Nothing yet');
+  await expect(atr.locator('.atr-foot')).toContainText('Tomorrow you\'ll arrive here again');
+  // the Curator's line, with tappable titles; kept for the day and shared through the account
+  await expect(page.locator('#atrLine')).toHaveText(LINE.replace(/\[\[|\]\]/g, ''), { timeout: 10_000 });
+  await expect(page.locator('#atrLine [data-atr-item]')).toHaveCount(2);
+  const prompt = await page.evaluate(() => window.__samplePrompts.find(p => p.includes('Curator of the Rotunda')));
+  expect(prompt).toContain('[[Co-Intelligence]]');
+  expect(prompt).not.toContain('Arrival'); // untouched for 40 days: not offered
+  await expect.poll(() => page.evaluate(() => window.__fakeDb.state && window.__fakeDb.state.atrium), { timeout: 5000 }).toEqual({ day: '2026-12-13', text: LINE });
+  // every target is at least 44 px tall
+  const small = await atr.locator('button').evaluateAll(bs => bs.filter(b => b.offsetParent && !b.classList.contains('atr-title') && b.getBoundingClientRect().height < 44).map(b => b.className));
+  expect(small).toEqual([]);
+  // looking changes nothing in the journey or the library
+  const before = await page.evaluate(() => [localStorage.getItem('reading-room-journey-v1'), localStorage.getItem('reading-room-owned-v1'), JSON.stringify(JR)]);
+  await page.keyboard.press('Tab'); await page.mouse.wheel(0, 400); await page.waitForTimeout(300);
+  expect(await page.evaluate(() => [localStorage.getItem('reading-room-journey-v1'), localStorage.getItem('reading-room-owned-v1'), JSON.stringify(JR)])).toEqual(before);
+  await page.keyboard.press('Escape');
+  await expect(atr).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-146] [REQ-147] the Atrium button and the More menu reopen it; items and doors lead on through the existing paths', async ({ page }) => {
+  const errors = await open(page, { local: { 'reading-room-journey-v1': JOURNEY, 'rotunda-atrium-day': '2026-12-13' } });
+  await page.waitForTimeout(800);
+  await expect(page.locator('#atrium')).toHaveCount(0); // later the same day: straight into the last room
+  const btn = page.locator('#rotKicker #atriumBtn');
+  await expect(btn).toHaveText(/Atrium/i);
+  expect((await btn.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.querySelector('#morePop > *').dataset.placeOpen)).toBe('atrium');
+  // a registered place appears in the Places list
+  await page.evaluate(() => placeRegister({ id: 'test', name: 'Test Place', icon: '✶', blurb: 'For the tests', open() {}, close() {} }));
+  await btn.click();
+  await expect(page.locator('#atrium')).toBeVisible();
+  await expect(page.locator('#atrium .atr-foot')).toHaveCount(0); // opened by hand: no note about tomorrow
+  await expect(page.locator('#atrium .atr-pl [data-place-open="test"]')).toContainText('Test Place');
+  await page.evaluate(() => { window.__went = []; goRoom = r => window.__went.push(r); }); // stands in for the door walk and reload
+  await page.locator('#atrium .atr-row[data-atr-item="m_ein_div"]').click(); // an album: through the Music Room's door
+  await expect.poll(() => page.evaluate(() => window.__went)).toEqual(['music']);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-open-on-arrival')).id)).toBe('m_ein_div');
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  await page.evaluate(() => placeOpen('atrium'));
+  await page.locator('#atrium .atr-door[data-atr-room="games"]').click();
+  expect(await page.evaluate(() => window.__went)).toEqual(['music', 'games']);
+  await page.evaluate(() => placeOpen('atrium'));
+  await page.locator('#atrium .atr-row[data-atr-item="coint"]').click(); // this room: opens here, no door
+  await expect(page.locator('#bk-title')).toContainText('Co-Intelligence', { timeout: 30_000 });
+  expect(await page.evaluate(() => [window.__went.length, window.__placeOpen])).toEqual([2, null]);
+  await page.evaluate(() => { hideReader(); placeOpen('atrium'); });
+  await page.locator('#atrium [data-atr-back]').click();
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-148] quiet states: nothing on the go, Claude unavailable, and offline', async ({ page, context }) => {
+  const errors = await open(page, { local: { 'rotunda-atrium-day': '2026-12-13' }, sample: [{ throw: 'unavailable' }] });
+  await page.evaluate(() => placeOpen('atrium'));
+  const atr = page.locator('#atrium');
+  await expect(atr.locator('.atr-empty')).toContainText('Nothing on the go yet');
+  await expect(atr.locator('.atr-lf')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.__samplePrompts.filter(p => p.includes('Curator of the Rotunda')).length)).toBe(1);
+  await page.waitForTimeout(300);
+  await expect(page.locator('#atrCur')).toBeHidden(); // Claude is down: no line, no error
+  await expect(atr.locator('.atr-chip')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await context.setOffline(true);
+  await page.evaluate(() => placeOpen('atrium'));
+  await expect(atr.locator('.atr-chip')).toHaveText('Offline · everything on your shelves is still here');
+  await expect(atr.locator('.atr-wx')).toHaveCount(0);
+  await expect(page.locator('#atrCur')).toBeHidden();
+  expect(await page.evaluate(() => window.__samplePrompts.filter(p => p.includes('Curator of the Rotunda')).length)).toBe(1); // not asked offline
+  await context.setOffline(false);
+  expect(errors).toEqual([]);
+});

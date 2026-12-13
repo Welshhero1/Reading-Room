@@ -196,7 +196,15 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 
 | ID | Requirement | Priority | Test | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-140 | (reserved for the Atrium) | | | Planned | |
+| REQ-140 | The Atrium opens by itself, over the paused room, on the first open of each day once the room has loaded; a day starts at 4 am. Later that day the Rotunda opens straight into the last room. It stays shut when the page opened to show one item. | Must | Unit + E2E | Implemented | Added 13 Dec (owner: front door; 4 am) |
+| REQ-141 | On the go lists everything marked Reading in all four rooms, most recently touched first, at most two per room, each with its maker and a cue in the room's words ("Reading since 2 Dec", "Listening since Thursday") and "Here" or that room's small door. Items untouched for 30 days drop off On the go but stay in the journey. | Must | Unit + E2E | Implemented | Added 13 Dec (owner: 30 days) |
+| REQ-142 | Lately finished shows what was finished in the last 14 days, newest first ("Watched · 9 Dec"). | Must | Unit + E2E | Implemented | Added 13 Dec |
+| REQ-143 | Under the skylight: a greeting for the time of day, the date and time, and the weather mood at the windows; the skylight shows the time of day and the weather. | Should | Unit + E2E | Implemented | Added 13 Dec |
+| REQ-144 | One line from the Curator, made once a day, kept, and the same on every device (the account's state/atrium document). It may name only titles from the catalogue, and those titles can be tapped to open them; a reply naming anything else is not shown. Offline or without Claude there is no line and no error. | Must | Unit + E2E | Implemented | Added 13 Dec |
+| REQ-145 | Looking round the Atrium changes nothing in the journey or the library. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-146 | The four room doors (the last room ringed, "You were here"; the others count what is on the go there) lead through the existing door walk; items open with open-anywhere (here, or through their room's door); Places lists the registered places. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-147 | Getting back: the room plate's "THE ROTUNDA" label is a 44 px Atrium button (desktop: "ATRIUM" in the label's caps), and the Atrium is first in the ⋯ More menu. Escape or the room button closes it, back into the room (or its galaxy, if that was open). | Must | E2E | Implemented | Added 13 Dec |
+| REQ-148 | Quiet states: with nothing on the go, a gentle note and no Lately finished; offline, a grey "Offline · everything on your shelves is still here" chip, no weather and no Curator line. Phone: one column; desktop: two columns. Every target is at least 44 px. | Must | E2E | Implemented | Added 13 Dec |
 
 ## Threads (REQ-150 to REQ-159)
 
