@@ -70,3 +70,34 @@ function harbourNear(x,z){ let best=null;
   HARBOUR_ISLES.forEach(I=>{ const d=Math.hypot(x-I.x,z-I.z)-I.r; if(d<26&&(!best||d<best.d)) best={room:I.room,name:I.name,d}; });
   const h=Math.hypot(x-HARBOUR_HOME.x,z-HARBOUR_HOME.z)-HARBOUR_HOME.r; if(h<20&&(!best||h<best.d)) best={room:"home",name:HARBOUR_HOME.name,d:h};
   return best; }
+
+/* ---------- This week's lights (REQ-129 and REQ-130) ---------- */
+const HARBOUR_PER_ISLE=10;                                   // ten lights round each island
+const HARBOUR_KINDS=["buoy","jetty","beach"];                // a buoy, a jetty lantern, a light washed up on the beach
+/* A number in [0,1) from a string, the same every time: the week's draw is seeded by the week, so it lasts all week. */
+function harbourHash(str){ let h=2166136261>>>0; for(let i=0;i<str.length;i++) h=Math.imul(h^str.charCodeAt(i),16777619)>>>0;
+  h=Math.imul(h^h>>>15,h|1); h^=h+Math.imul(h^h>>>7,h|61); return ((h^h>>>14)>>>0)/4294967296; }
+function harbourRng(str){ let s=Math.floor(harbourHash(str)*4294967296)>>>0;
+  return ()=>{ s=(s+0x6D2B79F5)>>>0; let t=s; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+/* This week's lights: up to ten per room, drawn from the whole catalogue by the week. items = [{id,dim,t,mine,…}];
+   o.status(id) says where you are with it (anything but "none" is already yours or passed, so it is left out);
+   o.keep = ids answered this week, which stay out there (lit gold or put out) until Monday. Never pads a short room. */
+function harbourPicks(items,week,o){ o=o||{}; const per=o.per||HARBOUR_PER_ISLE,status=o.status||(()=>"none"),keep=new Set(o.keep||[]),out=[];
+  HARBOUR_ISLES.forEach(I=>{ (items||[]).filter(b=>b&&b.id&&b.t&&b.dim===I.room&&!b.mine&&(keep.has(b.id)||status(b.id)==="none"))
+    .map(b=>({b,k:harbourHash(week+"|"+b.id)})).sort((x,y)=>x.k-y.k).slice(0,per).forEach(s=>out.push({id:s.b.id,room:I.room})); });
+  return out; }
+/* Where each light sits: round its island on open water, never on land, with room between lights.
+   Returns the picks with {x,z,kind}. A beach light sits just off the sand, a jetty lantern a little out, a buoy further. */
+function harbourPlace(picks,week){ const out=[];
+  HARBOUR_ISLES.forEach(I=>{ const mine=picks.filter(p=>p.room===I.room),n=mine.length,rnd=harbourRng(week+"|place|"+I.room),a0=rnd()*Math.PI*2,c=HARBOUR_BOAT.clear;
+    mine.forEach((p,k)=>{ const kind=HARBOUR_KINDS[(k+Math.floor(rnd()*3))%3],r=I.r+c+(kind==="beach"?1:kind==="jetty"?3:7+rnd()*5);
+      let spot=null;
+      for(let t=0;t<24&&!spot;t++){ const a=a0+(k+.5*(rnd()-.5))/Math.max(1,n)*Math.PI*2+t*.16*(t%2?1:-1),x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r;
+        if(!harbourShore(x,z).hit&&out.every(q=>Math.hypot(q.x-x,q.z-z)>5)&&HARBOUR_ISLES.every(J=>J===I||Math.hypot(J.x-x,J.z-z)-J.r>Math.hypot(I.x-x,I.z-z)-I.r+4)) spot={x,z}; }
+      if(!spot){ const a=a0+k/Math.max(1,n)*Math.PI*2; spot={x:I.x+Math.cos(a)*(r+10),z:I.z+Math.sin(a)*(r+10)}; const s=harbourShore(spot.x,spot.z); if(s.hit) return; }
+      out.push(Object.assign({},p,spot,{kind})); }); });
+  return out; }
+/* The point beside a light where the boat comes alongside: 4 m off it on open water, on the side you come from,
+   or else on the seaward side (away from its island). */
+function harbourAlongside(L,from){ const I=harbourIsle(L.room)||{x:0,z:0},off=(x,z)=>{ const d=Math.hypot(x,z)||1; return {x:L.x+x/d*4,z:L.z+z/d*4}; };
+  const c=[off(from.x-L.x,from.z-L.z),off(L.x-I.x,L.z-I.z)].find(p=>!harbourShore(p.x,p.z).hit); return c||harbourTarget(L.x,L.z); }
