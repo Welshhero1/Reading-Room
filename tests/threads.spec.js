@@ -355,6 +355,8 @@ test('[REQ-157] [REQ-158] from empty: Ask the Curator for three, and three theme
   await page.locator('[data-th="ask3"]').click();
   await expect(page.locator('#threads .th-prop')).toHaveCount(3);
   await expect(page.locator('#threads .th-sec.cur')).toHaveText('From the Curator · 3 this week');
+  await expect(page.locator('[data-th="ask3"]')).toHaveCount(0); // hidden while proposals are showing
+  await expect(page.locator('#threads .th-empty [data-th="new"]')).toBeVisible();
   expect(await page.evaluate(() => window.__samplePrompts[0])).toContain('Propose 3 threads');
   await page.locator('[data-th="new"]').click();
   await expect(page.locator('#threads .th-opt')).toHaveCount(3);
@@ -381,10 +383,12 @@ test('[REQ-159] when the Curator fails: what is stored still shows, the resting 
   await page.evaluate(() => placeOpen('threads'));
   await expect(page.locator('#threads .th-prop')).toContainText('Stored this week'); // from browser storage, no call
   expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0);
-  await page.locator('[data-th="ask3"]').click(); // fails
+  await expect(page.locator('[data-th="ask3"]')).toHaveCount(0); // hidden while a proposal is showing
+  await page.evaluate(() => thAskProps(3)); // fails
   await expect(page.locator('#threads .th-rest')).toHaveCount(0); // the stored one still shows instead
   await expect(page.locator('#threads .th-prop')).toHaveCount(1);
   await page.locator('[data-th-notnow]').click();
+  await expect(page.locator('[data-th="ask3"]')).toBeVisible(); // back once none are showing and there are still no threads
   await page.locator('[data-th="ask3"]').click(); // a reply that is not usable
   await expect(page.locator('#threads .th-rest')).toContainText('The Curator is resting just now');
   await expect(page.locator('#threads .th-rest')).toContainText('Thread this still works: choose the four yourself, and the note can wait until later.');
