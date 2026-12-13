@@ -1,1 +1,94 @@
-/* The Atrium (71-atrium.js). Reserved for the Atrium builder. */
+/* The Atrium (71-atrium.js): a calm 2D arrival hall over the paused room. Room colours only on dots, rings and labels. */
+#atrium{position:fixed;inset:0;z-index:62;overflow-y:auto;overscroll-behavior:contain;color:#efe3cc;opacity:0;transition:opacity .25s ease;
+  background:repeating-radial-gradient(circle at 50% 135%,rgba(209,171,85,.045) 0 1px,transparent 1px 58px),radial-gradient(ellipse 90% 40% at 50% 0%,rgba(110,130,150,.2),transparent 70%),radial-gradient(ellipse 80% 40% at 50% 100%,rgba(209,171,85,.07),transparent 70%),var(--night,#120c09)}
+#atrium.on{opacity:1}
+#atrium.leaving{opacity:.45}
+.atr-in{max-width:1240px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 24px)}
+.atr-ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.atr-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 16px 0 20px;position:relative;z-index:2}
+.atr-kick{font:700 11px var(--font-ui);letter-spacing:.3em;color:var(--brass)}
+.atr-kick b{display:none;color:#f1d58e}
+.atr-back,.atr-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 16px;border-radius:999px;border:1px solid rgba(209,171,85,.5);background:rgba(209,171,85,.1);color:#f3dfae;font:600 14px var(--font-ui);white-space:nowrap;cursor:pointer}
+.atr-back:hover,.atr-pill:hover{background:rgba(209,171,85,.2)}
+.atr-dk{display:none}
+.atr-sky{display:block;width:100%;max-width:560px;height:auto;margin:-6px auto 0}
+.atr-greet{text-align:center;margin-top:-34px;position:relative;padding:0 18px}
+.atr-greet h2{margin:0;font:600 34px/1.1 var(--font-display);color:#f1d58e;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.atr-greet p{margin:7px 0 0;font-size:13.5px;color:#d2c2a2}
+.atr-wx{color:#a9c1d6}
+.atr-chip{display:inline-flex;align-items:center;gap:7px;margin-top:6px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);border-radius:999px;padding:6px 12px;font-size:12.5px;color:#d2c2a2}
+.atr-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#8d7c60}
+.atr-cur{margin:14px 16px 0;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;background:rgba(24,15,11,.86);border:1px solid rgba(209,171,85,.35);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.atr-cur[hidden]{display:none}
+.atr-ava{width:38px;height:38px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 78%,#f2d2b8 0 26%,transparent 27%),radial-gradient(circle at 50% 46%,#f2d2b8 0 22%,transparent 23%),radial-gradient(circle at 50% 30%,#c4502a 0 40%,transparent 41%),#3a2416;box-shadow:0 0 0 1.5px rgba(95,211,240,.7),0 0 12px rgba(95,211,240,.35)}
+.atr-k{font:700 10.5px var(--font-ui);letter-spacing:.2em;color:var(--brass);display:block;margin-bottom:3px}
+.atr-cur q{quotes:none;font:italic 17px/1.4 var(--font-display);color:#f4ecd9}
+.atr-title{all:unset;cursor:pointer;color:#f2cf6b;font-style:normal;text-decoration:underline dotted;text-underline-offset:3px;padding:10px 0;margin:-10px 0}
+.atr-title:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.atr-sh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 20px 6px}
+.atr-sh h3{margin:0;font:600 22px var(--font-display);color:#f1d58e}
+.atr-sh small{font-size:12.5px;color:#a8977a}
+.atr-og,.atr-lf,.atr-pl{list-style:none;margin:0;padding:0 8px}
+.atr-row,.atr-place{display:flex;gap:12px;align-items:center;width:100%;min-height:66px;padding:7px 10px;border:0;border-bottom:1px solid rgba(209,171,85,.1);border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.atr-og li:last-child .atr-row,.atr-pl li:last-child .atr-place{border-bottom:0}
+.atr-row:hover,.atr-place:hover,.atr-fin:hover,.atr-door:hover .atr-arch{background:rgba(209,171,85,.07)}
+.atr-row.going,.atr-fin.going{background:color-mix(in srgb,var(--rc) 14%,transparent);outline:1.5px solid color-mix(in srgb,var(--rc) 60%,transparent)}
+.atr-cv{display:block;width:42px;height:60px;margin:0 7px;flex:none;border-radius:3px;overflow:hidden;padding:4px;background:linear-gradient(160deg,var(--c) 0%,color-mix(in srgb,var(--c) 40%,#0d0806) 100%);box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08);font:600 7px/1.1 var(--font-display);color:rgba(255,255,255,.88);text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
+.atr-cv-music{width:54px;height:54px;margin:0 1px}
+.atr-cv-games{width:56px;height:40px;margin:0}
+.atr-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.atr-t{font:600 18px/1.2 var(--font-display);color:#f4ecd9;overflow:hidden;text-overflow:ellipsis}
+.atr-m{font-size:12.5px;color:#b8a688;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atr-cue,.atr-d{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#e6d6b6;margin-top:4px}
+.atr-cue::before,.atr-d::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--rc);flex:none}
+.atr-where{display:flex;flex-direction:column;align-items:center;gap:2px;width:60px;flex:none;font:600 10.5px/1.15 var(--font-ui);color:var(--rc);text-align:center}
+.atr-where.here{color:#a8977a}
+.atr-lf{display:flex;gap:14px;padding:4px 20px 0;overflow-x:auto}
+.atr-fin{display:flex;flex-direction:column;align-items:flex-start;width:124px;min-height:44px;padding:6px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.atr-fin .atr-cv{margin:0}
+.atr-fin .atr-t{font-size:14.5px;margin-top:7px}
+.atr-fin .atr-d{font-size:11.5px;white-space:nowrap}
+.atr-doors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 16px 0}
+.atr-door{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.atr-arch{width:100%;height:112px;border-radius:999px 999px 6px 6px;display:grid;place-items:center;background:radial-gradient(ellipse 70% 60% at 50% 35%,color-mix(in srgb,var(--rc) 30%,transparent),transparent 75%),linear-gradient(#24170f,#160e0a);border:1.5px solid color-mix(in srgb,var(--rc) 70%,transparent);box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.4)}
+.atr-arch .atr-ic{width:26px;height:26px;color:var(--rc);stroke-width:1.6}
+.atr-door.cur .atr-arch{box-shadow:inset 0 0 0 4px rgba(0,0,0,.35),0 0 0 2px var(--night,#120c09),0 0 0 3.5px var(--rc),0 0 22px color-mix(in srgb,var(--rc) 40%,transparent)}
+.atr-door b{font:600 13px/1.15 var(--font-ui);color:#f4ecd9;text-align:center}
+.atr-door small{font-size:11px;color:#a8977a;text-align:center;margin-top:-4px}
+.atr-door.cur small{color:var(--rc)}
+.atr-tile{width:48px;height:48px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:22px;border:1px solid rgba(209,171,85,.35);background:rgba(209,171,85,.08)}
+.atr-place .atr-ic{color:#8d7c60}
+.atr-empty{margin:4px 16px 0;padding:20px 18px;border:1.5px dashed rgba(209,171,85,.35);border-radius:14px;text-align:center}
+.atr-empty h4{margin:0 0 6px;font:600 20px var(--font-display);color:#f1d58e}
+.atr-empty p{margin:0;font-size:13.5px;line-height:1.5;color:#c9b99b}
+.atr-foot{text-align:center;font-size:12px;color:#8d7c60;margin:22px 30px 10px;line-height:1.45}
+#atrium button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+/* the room plate: "THE ROTUNDA" becomes the Atrium button */
+#rotKicker .atr-pill{gap:7px;padding:0 14px 0 12px;font:700 13px var(--font-ui);letter-spacing:.06em;border-color:rgba(209,171,85,.6);background:rgba(209,171,85,.14);pointer-events:auto}
+@media (min-width:761px) and (min-height:501px){
+  #rotKicker .atr-pill{text-transform:uppercase;letter-spacing:.3em;font-size:10.5px;padding:0 12px 0 10px}
+  .atr-kick b{display:inline}
+  .atr-ph{display:none}.atr-dk{display:inline}
+  .atr-top{padding:18px 28px 0 32px}
+  .atr-sky{max-width:500px;margin-top:-34px}
+  .atr-greet{margin-top:-40px}
+  .atr-greet h2{font-size:42px}
+  .atr-cur{max-width:760px;margin:12px auto 0}
+  .atr-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:44px;padding:0 44px;margin-top:10px}
+  .atr-sh{margin:14px 2px 8px}
+  .atr-og{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0}
+  .atr-og .atr-row{border:1px solid rgba(209,171,85,.18);background:rgba(255,255,255,.025);min-height:78px}
+  .atr-og li:last-child .atr-row{border-bottom:1px solid rgba(209,171,85,.18)}
+  .atr-lf,.atr-doors,.atr-pl{padding:0}
+  .atr-doors{gap:14px}
+  .atr-arch{height:104px}
+}
+@media (prefers-reduced-motion:reduce){ #atrium{transition:none} }
+
+/* The name in the greeting, and asking for it once */
+.atr-greet h2 .atr-name{font:inherit;color:inherit;background:none;border:0;padding:0 2px;min-height:44px;cursor:pointer;text-shadow:inherit;border-bottom:1px dotted rgba(241,213,142,.35)}
+.atr-ask{background:none;border:0;color:#d1ab55;font:600 13px var(--font-ui);text-decoration:underline dotted;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}
+.atr-nameform{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:10px auto 0;max-width:360px}
+.atr-nameform label{width:100%;font:600 13px var(--font-ui);color:#d2c2a2}
+.atr-nameform input{flex:1 1 160px;min-height:44px;border-radius:10px;border:1px solid rgba(209,171,85,.5);background:rgba(18,12,9,.85);color:#f4ecd9;font:16px var(--font-ui);padding:0 12px}
+.atr-name:focus-visible,.atr-ask:focus-visible,.atr-nameform input:focus-visible{outline:2px solid #f2cf6b;outline-offset:2px}
