@@ -6,7 +6,7 @@ const path = require('path');
 const { openApp } = require('./helpers');
 
 const src = fs.readFileSync(path.join(__dirname, '../src/js/08a-island-rules.js'), 'utf8');
-const M = vm.runInContext(src + '\n;({ HARBOUR_ISLES, HARBOUR_HOME, HARBOUR_START, HARBOUR_SEA, HARBOUR_BOAT, isoWeek, harbourShore, harbourTarget, sailStep, harbourNear, harbourCamera })', vm.createContext({}));
+const M = vm.runInContext(src + '\n;({ HARBOUR_ISLES, HARBOUR_HOME, HARBOUR_START, HARBOUR_SEA, HARBOUR_BOAT, isoWeek, harbourShore, harbourTarget, sailStep, harbourNear, harbourCamera, harbourPicks, harbourPlace, harbourAlongside, HARBOUR_KINDS })', vm.createContext({}));
 const clear = M.HARBOUR_BOAT.clear;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const sail = (b, secs, dt = 1 / 30) => { const path = [b]; for (let t = 0; t < secs; t += dt) { b = M.sailStep(b, dt); path.push(b); } return path; };
@@ -108,6 +108,151 @@ test.describe('[REQ-123] sailing: gentle, never faster than 5 m/s, and it simply
   });
 });
 
+/* a pretend catalogue: n items per room */
+const items = n => ['books', 'music', 'screen', 'games'].flatMap(d => Array.from({ length: n }, (_, i) => ({ id: d + i, dim: d, t: 'T' + i })));
+const byRoom = picks => picks.reduce((m, p) => (m[p.room] = (m[p.room] || 0) + 1, m), {});
+
+test.describe('[REQ-129] this week\'s lights: ten per room from the catalogue, the same all week, new on Monday', () => {
+  test('the same week always draws the same lights; the next week draws others', () => {
+    const a = M.harbourPicks(items(60), '2026-W50'), b = M.harbourPicks(items(60), '2026-W50'), c = M.harbourPicks(items(60), '2026-W51');
+    expect(a).toEqual(b);
+    expect(byRoom(a)).toEqual({ books: 10, music: 10, screen: 10, games: 10 });
+    const same = c.filter(p => a.some(q => q.id === p.id)).length; expect(same).toBeLessThan(15);
+  });
+  test('anything already yours or passed is left out, in any status, and so are your own additions', () => {
+    const all = items(12).concat([{ id: 'u_mine', dim: 'books', t: 'Mine', mine: true }]);
+    const status = id => ({ books0: 'want', books1: 'doing', books2: 'done', books3: 'passed', books4: 'owned' })[id] || 'none';
+    const p = M.harbourPicks(all, '2026-W50', { status });
+    ['books0', 'books1', 'books2', 'books3', 'books4', 'u_mine'].forEach(id => expect(p.some(x => x.id === id)).toBe(false));
+    expect(byRoom(p).books).toBe(7); // only seven left: fewer lights, never padded with your own
+    expect(byRoom(p).music).toBe(10);
+  });
+  test('one you answered this week stays out there until Monday, and the others do not move', () => {
+    const before = M.harbourPicks(items(60), '2026-W50'), kept = before[3].id;
+    const after = M.harbourPicks(items(60), '2026-W50', { status: id => id === kept ? 'want' : 'none', keep: [kept] });
+    expect(after).toEqual(before);
+  });
+});
+
+test.describe('[REQ-130] the lights sit round their own island, on open water, as buoys, jetty lanterns and beach lights', () => {
+  for (const wk of ['2026-W50', '2026-W51', '2027-W01', '2027-W26']) test(`week ${wk}`, () => {
+    const L = M.harbourPlace(M.harbourPicks(items(60), wk), wk);
+    expect(L.length).toBe(40);
+    L.forEach(l => {
+      expect(M.harbourShore(l.x, l.z).hit).toBe(null); // never on land
+      const I = M.HARBOUR_ISLES.find(i => i.room === l.room), near = M.HARBOUR_ISLES.reduce((a, b) => dist(a, l) - a.r < dist(b, l) - b.r ? a : b);
+      expect(near.room).toBe(l.room); expect(dist(l, I)).toBeLessThan(I.r + 30);
+      expect(M.HARBOUR_KINDS).toContain(l.kind);
+      const t = M.harbourAlongside(l, M.HARBOUR_START); expect(M.harbourShore(t.x, t.z).hit).toBe(null); expect(dist(t, l)).toBeLessThan(9);
+    });
+    L.forEach((a, i) => L.slice(i + 1).forEach(b => expect(dist(a, b)).toBeGreaterThan(5)));
+    expect(new Set(L.map(l => l.kind)).size).toBe(3);
+    expect(M.harbourPlace(M.harbourPicks(items(60), wk), wk)).toEqual(L);
+  });
+});
+
+/* ---------- lights and cards in the app: one page load with an account database ---------- */
+test.describe('the Harbour\'s lights and cards', () => {
+  test.describe.configure({ mode: 'serial', timeout: 120_000 });
+  let page, errors;
+  const ev = (f, a) => page.evaluate(f, a);
+  const jr = () => ev(() => JSON.parse(localStorage.getItem('reading-room-journey-v1') || '{}'));
+  const card = page => page.locator('#island .isl-card');
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    ({ errors } = await openApp(page, { db: {}, local: { 'reading-room-dimension': 'books', 'rotunda-harbour-welcome-v2': true,
+      'reading-room-journey-v1': { coint: { st: 'reading', upd: 1 } }, 'rotunda-harbour-week-v1': { week: '2001-W01', seen: ['nexus'] } } }));
+    await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+    await ev(() => placeOpen('island'));
+  });
+  test.afterAll(async () => { await page.close(); });
+
+  test('[REQ-131] forty lights, none of them yours, each a 44 px target you can reach with Tab; a new week starts afresh', async () => {
+    const L = await ev(() => __island.lights());
+    expect(L.length).toBe(40);
+    expect(await ev(ids => ids.filter(id => catStatus(id) !== 'none'), L.map(l => l.id))).toEqual([]);
+    expect(L.some(l => l.id === 'coint')).toBe(false);
+    expect(L.every(l => l.state === 'lit')).toBe(true);
+    await expect(page.locator('#island .isl-light')).toHaveCount(40);
+    const box = await page.locator('#island .isl-light').first().boundingBox(); expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('#island .isl-found')).toHaveText('Found 0 of 40 this week'); // last week's answers are gone
+    expect(await page.locator('#island .isl-light').first().getAttribute('aria-label')).toMatch(/not found yet$/); // unfound titles are never named
+    await page.locator('#island .isl-cv').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#island .isl-light').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    const s = await ev(() => __island.state());
+    expect(s.heading).toBe(L[0].id); expect(s.target).not.toBe(null);
+    await ev(() => __island.sailTo(0, 20)); // a tap elsewhere: no longer heading for it
+    expect((await ev(() => __island.state())).heading).toBe(null);
+    expect(errors).toEqual([]);
+  });
+
+  test('[REQ-132] alongside a light its card opens: where, title, maker, the choices and the small print; Escape closes it', async () => {
+    const L = (await ev(() => __island.lights())).find(l => l.room === 'music');
+    await ev(id => __island.goLight(id), L.id);
+    const c = await ev(id => catGet(id), L.id);
+    await expect(card(page)).toBeVisible();
+    await expect(card(page).locator('.isl-ck')).toHaveText(new RegExp('^Song Holm · (a buoy|a jetty lantern|on the beach)$'));
+    await expect(card(page).locator('h2')).toHaveText(c.t);
+    await expect(card(page).locator('.isl-by')).toContainText(c.a);
+    await expect(card(page).locator('.isl-acts button')).toHaveText(['Want to hear', 'Not for me', 'Leave it']);
+    await expect(card(page).locator('.isl-small')).toHaveText(/^Leave it and the (buoy|lantern|beach light) stays lit until Sunday\.$/);
+    await expect(card(page).locator('.isl-keep')).toBeFocused();
+    for (const b of await card(page).locator('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('#island .isl-found')).toHaveText('Found 1 of 40 this week');
+    await page.keyboard.press('Escape');
+    await expect(card(page)).toBeHidden();
+    expect(await ev(() => __island.state().open)).toBe(true); // Escape closed the card, not the Harbour
+    expect(errors).toEqual([]);
+  });
+
+  test('[REQ-133] Want to … adds it to Want through the journey and lights it gold; Undo puts it back', async () => {
+    const L = (await ev(() => __island.lights())).find(l => l.room === 'screen');
+    const before = await jr();
+    await ev(id => __island.goLight(id), L.id);
+    await card(page).locator('.isl-keep').click();
+    expect((await jr())[L.id].st).toBe('want');
+    expect((await ev(() => __island.lights())).find(l => l.id === L.id).state).toBe('kept');
+    await expect(card(page).locator('.isl-note')).toContainText(/^Added .+ to Want to watch in The Screening Room · Undo$/);
+    await expect.poll(() => ev(id => (window.__fakeDb.journey || {})[id] && window.__fakeDb.journey[id].st, L.id)).toBe('want');
+    await card(page).locator('.isl-undo').click();
+    expect(await jr()).toEqual(before);
+    expect((await ev(() => __island.lights())).find(l => l.id === L.id).state).toBe('lit');
+    expect(errors).toEqual([]);
+  });
+
+  test('[REQ-134] Not for me marks it passed and puts the light out; Leave it changes nothing', async () => {
+    const ls = (await ev(() => __island.lights())).filter(l => l.room === 'games'), A = ls[0], B = ls[1];
+    await ev(id => __island.goLight(id), A.id);
+    await card(page).locator('[data-act="pass"]').click();
+    expect(await ev(id => catStatus(id), A.id)).toBe('passed');
+    expect((await ev(() => __island.lights())).find(l => l.id === A.id).state).toBe('out');
+    const keys = ['reading-room-journey-v1', 'reading-room-taste-v1', 'reading-room-additions-v1'];
+    const snap = () => ev(ks => ks.map(k => localStorage.getItem(k)), keys), before = await snap();
+    await ev(id => __island.goLight(id), B.id);
+    await card(page).locator('[data-act="leave"]').click();
+    await expect(card(page)).toBeHidden();
+    expect(await snap()).toEqual(before);
+    expect((await ev(() => __island.lights())).find(l => l.id === B.id).state).toBe('lit');
+    expect(errors).toEqual([]);
+  });
+
+  test('[REQ-135] the lights you found are saved for the week, in the account and the browser, and still count after Leave', async () => {
+    const s = await ev(() => __island.state());
+    expect(s.seen.length).toBe(4); // one in each of the last three tests, two in the one before
+    await expect.poll(() => ev(() => window.__fakeDb.state && window.__fakeDb.state.harbour)).toEqual({ week: s.week, seen: s.seen });
+    expect(await ev(() => JSON.parse(localStorage.getItem('rotunda-harbour-week-v1')))).toEqual({ week: s.week, seen: s.seen });
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    await expect(page.locator('#island')).toHaveCount(0);
+    await ev(() => placeOpen('island'));
+    await expect(page.locator('#island .isl-found')).toHaveText('Found 4 of 40 this week');
+    const L = await ev(() => __island.lights());
+    expect(L.map(l => l.state).sort()).toEqual(Array(39).fill('lit').concat(['out']).sort()); // the passed one is still out there, dark
+    expect(errors).toEqual([]);
+  });
+});
+
 /* ---------- in the browser: one page load for the desktop, one for a phone with reduced motion ---------- */
 test.describe('the Harbour in the app', () => {
   test.describe.configure({ mode: 'serial', timeout: 120_000 });
@@ -128,6 +273,8 @@ test.describe('the Harbour in the app', () => {
     expect(await page.evaluate(() => window.__placeOpen)).toBe('island');
     await expect(page.locator('#island .isl-welcome')).toBeVisible();
     await expect(page.locator('#island .isl-welcome h2')).toHaveText('Welcome to the Harbour');
+    await expect(page.locator('#island .isl-welcome')).toContainText('Ten lights round each island, new every Monday. Nothing is added to your shelves unless you choose to keep it.'); // [REQ-136]
+    await expect(page.locator('#island .isl-welcome')).toContainText('press Tab then Enter, to sail alongside');
     await expect(page.locator('#island .isl-label')).toHaveCount(4); // the islands are named on the first visit
     await expect(page.locator('#island .isl-cast')).toBeFocused();
     const roomFrames = () => page.evaluate(() => renderer.info.render.frame);
@@ -135,7 +282,7 @@ test.describe('the Harbour in the app', () => {
     await page.locator('#island .isl-cast').click();
     await expect(page.locator('#island .isl-welcome')).toBeHidden();
     await expect(page.locator('#island .isl-label')).toHaveCount(0);
-    expect(await page.evaluate(k => localStorage.getItem(k), 'rotunda-harbour-welcome-v1')).toBe('true');
+    expect(await page.evaluate(k => localStorage.getItem(k), 'rotunda-harbour-welcome-v2')).toBe('true');
     await expect(page.locator('#island .isl-t')).toHaveText('Leaving the Rotunda');
     await page.locator('#island .isl-leave').click();
     await expect(page.locator('#island')).toHaveCount(0);
@@ -196,7 +343,7 @@ test.describe('the Harbour in the app', () => {
 test('[REQ-126] on a phone the pixel ratio is capped at 1.5, and with reduced motion the sea is still and drawing rests', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  const { errors } = await openApp(page, { local: { 'reading-room-dimension': 'music', 'rotunda-harbour-welcome-v1': true } });
+  const { errors } = await openApp(page, { local: { 'reading-room-dimension': 'music', 'rotunda-harbour-welcome-v2': true } });
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
   await page.evaluate(() => placeOpen('island'));
   await expect(page.locator('#island .isl-welcome')).toBeHidden();
