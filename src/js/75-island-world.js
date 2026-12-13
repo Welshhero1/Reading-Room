@@ -120,6 +120,19 @@ function harbourWorld(canvas,o){
     const b=landmarks.books; b.beamMesh.material.opacity=night>.5?.09:0; b.beam.visible=night>.5;
     wx.L.visible=wet&&!o.reduce; wx.L.material.color.set(sky.weather==="snow"?0xffffff:0xcfdcf0); }
 
+  /* This week's lights (REQ-131): a small lamp and a soft glow each, in the room's colour; gold once kept, out once
+     passed. Shared geometry; one material per colour. lamp height by kind: a buoy, a jetty lantern on a post, a beach light. */
+  const LH={buoy:2.4,jetty:3.6,beach:1};
+  const lampG=new T.SphereGeometry(.75,8,6),buoyG=new T.ConeGeometry(1.1,2,8),postG=new T.CylinderGeometry(.18,.22,3.6,5),mats={},hmats={};
+  const lampM=c=>mats[c]||(mats[c]=new T.MeshBasicMaterial({color:c}));
+  const haloM=c=>hmats[c]||(hmats[c]=new T.SpriteMaterial({map:gtex,color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.85}));
+  const lights=new Map(),lightGroup=new T.Group(); S.add(lightGroup);
+  function setLights(list){ list.forEach((L,i)=>{ const g=new T.Group(); g.position.set(L.x,0,L.z); g.userData.ph=i*1.7; lightGroup.add(g);
+      if(L.kind==="buoy") add(g,buoyG,mat(COL[L.room]),0,.6,0); else if(L.kind==="jetty") add(g,postG,mat(0x5a4636),0,1.6,0);
+      const lamp=add(g,lampG,lampM(COL[L.room]),0,LH[L.kind],0),h=new T.Sprite(haloM(COL[L.room])); h.position.set(0,LH[L.kind],0); h.scale.set(7,7,1); g.add(h);
+      lights.set(L.id,{g,lamp,h,room:L.room}); }); }
+  function lightState(id,st){ const o=lights.get(id); if(!o) return; const c=st==="kept"?COL.gold:st==="out"?"#3b4148":COL[o.room];
+    o.lamp.material=lampM(c); o.h.material=haloM(c); o.h.visible=st!=="out"; }
   /* the camera: above and behind the boat, about 40 degrees down (46 on a phone), looking north over the islands */
   const cam=Object.assign({x:HARBOUR_START.x,z:HARBOUR_START.z-30},harbourCamera(1.6));
   function setSize(w,h){ R.setSize(w,h,false); const a=w/Math.max(1,h); C.aspect=a; const f=harbourCamera(a); C.fov=f.fov; Object.assign(cam,{dist:f.dist,pitch:f.pitch,lead:f.lead}); C.updateProjectionMatrix(); setSky({}); }
@@ -131,6 +144,7 @@ function harbourWorld(canvas,o){
   function frame(now,boatState,still){ const t=now/1000,dt=Math.min(.1,lastT?(now-lastT)/1000:.016); lastT=now;
     if(!still){ const p=seaG.attributes.position.array; for(let i=0;i<p.length;i+=3){ const x=seaBase[i],z=seaBase[i+2]; p[i+1]=Math.sin(x*.09+t*.9)*.28+Math.cos(z*.11+t*.7)*.22; } seaG.attributes.position.needsUpdate=true; seaG.computeVertexNormals(); }
     const bob=still?0:Math.sin(t*1.6)*.12; boat.position.set(boatState.x,bob,boatState.z); boat.rotation.set(still?0:Math.sin(t*1.1)*.03,-boatState.h,still?0:Math.sin(t*1.3)*.04);
+    if(!still) lightGroup.children.forEach(g=>{ g.position.y=Math.sin(t*1.4+g.userData.ph)*.25; });
     if(landmarks.books.beam.visible&&!still) landmarks.books.beam.rotation.y=t*.5;
     if(wx.L.visible){ const p=wx.pos,fall=(sky.weather==="snow"?2:22)*dt; for(let i=0;i<wx.N;i++){ const j=i*6; let y=p[j+1]-fall*(.7+wx.seed[i]*.6); if(y<0) y+=40; p[j+1]=y; p[j+4]=y-(sky.weather==="snow"?.25:1.4); }
       wx.L.position.set(cam.x,0,cam.z); wx.L.geometry.attributes.position.needsUpdate=true; }
@@ -145,5 +159,5 @@ function harbourWorld(canvas,o){
     S.traverse(x=>{ if(x.geometry) gs.add(x.geometry); if(x.material){ ms.add(x.material); if(x.material.map) ts.add(x.material.map); } });
     gs.forEach(g=>g.dispose()); ms.forEach(m=>m.dispose()); ts.forEach(t=>t.dispose());
     const left={geometries:R.info.memory.geometries,textures:R.info.memory.textures}; R.dispose(); try{ R.forceContextLoss(); }catch(e){} return left; }
-  return {cam,setSize,setSky,frame,seaAt,toScreen,dispose,get frames(){ return frames; },get sky(){ return Object.assign({},sky); },info:()=>R.info,ratio:()=>R.getPixelRatio()};
+  return {cam,setSize,setSky,setLights,lightState,lightTop:L=>LH[L.kind]||2,frame,seaAt,toScreen,dispose,get frames(){ return frames; },get sky(){ return Object.assign({},sky); },info:()=>R.info,ratio:()=>R.getPixelRatio()};
 }
