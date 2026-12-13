@@ -77,6 +77,10 @@ function threadProposalPrompt(cands,n,avoid){ const key={books:"book",music:"alb
     (avoid&&avoid.length?`Do not repeat these themes: ${avoid.map(t=>`"${t}"`).join(", ")}.\n\n`:"")+
     `Reply with JSON only, no other text: {"threads":[{"title":"a short theme, at most 6 words","note":"one warm sentence, at most 25 words, on why these four belong together","book":"id","album":"id","screen":"id","game":"id"}]}. British spelling.`; }
 function threadJSON(text){ const s=String(text||""),i=s.indexOf("{"),j=s.lastIndexOf("}"); if(i<0||j<i) return null; try{ return JSON.parse(s.slice(i,j+1)); }catch(e){ return null; } }
+/* A long title cut at its colon for compact lines ("AI Snake Oil: What Artificial Intelligence Can Do…" → "AI Snake Oil").
+   Short titles stay whole ("Dune: Part Two"), and so does one with nothing before the colon. Full titles stay in the viewer and aria labels. */
+function threadShortTitle(s){ const t=String(s||"").replace(/\s+/g," ").trim(),i=t.indexOf(":"); if(t.length<=24||i<2) return t;
+  return t.slice(0,i).trim()||t; }
 const threadLine=(s,max)=>{ let t=threadNoteClean(s); if(t.length>max) t=t.slice(0,max).replace(/\s+\S*$/,"")+"…"; return t; };
 /* The Curator's reply, checked strictly: each proposal needs a theme and one real item of the right room for each of the
    four, none passed; otherwise it is dropped. Returns at most n {id,title,note,items} (items in room order). */
