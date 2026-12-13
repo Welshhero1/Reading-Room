@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Constellation: a calm voyage through the Rotunda's sky (design mockup)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --night:#120c09; --panel:rgba(24,15,11,.86); --brass:#d1ab55; --brass-deep:#8a6a2a; --gold:#f2cf6b;
+  --parchment:#f4ecd9; --ink:#2b1d12; --space:#07060b;
+  --books:#f0a383; --music:#6fd0e8; --screen:#c3a3ff; --games:#8edc9a;
+  --display:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#1a120d;color:var(--parchment);font-family:var(--ui);}
+.page{width:1440px;margin:0 auto;padding:48px 80px 80px;}
+h1{font-family:var(--display);font-weight:500;color:var(--gold);font-size:40px;margin:0 0 6px;letter-spacing:.01em}
+.lede{font-size:17px;line-height:1.55;max-width:1080px;color:#e9dfc8;margin:0 0 10px}
+.lede b{color:var(--gold);font-weight:600}
+.legend{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:#cdbf9f;margin:18px 0 34px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+h2{font-family:var(--display);font-weight:500;font-size:24px;color:var(--parchment);margin:44px 0 6px}
+.cap{font-size:14px;color:#bfae8c;margin:0 0 14px;max-width:1100px;line-height:1.5}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.fig{display:flex;flex-direction:column;gap:10px;width:390px}
+.fig.wide{width:1280px}
+.label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.label b{color:var(--gold);font-weight:700;margin-right:6px}
+.note{font-size:13px;line-height:1.45;color:#bba987}
+.frame{position:relative;overflow:hidden;background:var(--space);border-radius:28px;box-shadow:0 0 0 1px rgba(209,171,85,.35),0 18px 50px rgba(0,0,0,.55)}
+.phone{width:390px;height:844px}
+.desk{width:1280px;height:800px;border-radius:14px}
+.frame svg.sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud > *{pointer-events:auto}
+
+/* HUD pieces */
+.top{position:absolute;left:0;right:0;top:0;padding:14px 14px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn{font-family:var(--ui);font-size:14px;font-weight:600;color:var(--parchment);background:rgba(18,12,9,.72);border:1px solid rgba(209,171,85,.45);border-radius:22px;min-height:44px;min-width:44px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn.gold{background:linear-gradient(#e7c463,#c89c3e);color:#21160c;border-color:#f2cf6b}
+.btn.ghost{background:transparent}
+.btn.sq{padding:0;width:44px}
+.ttl{text-align:center;line-height:1.1}
+.ttl .t{font-family:var(--display);font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass)}
+.ttl .s{font-size:12px;color:#cbbd9c;margin-top:4px}
+.chips{position:absolute;left:0;right:0;top:70px;display:flex;justify-content:center;gap:4px;padding:0 6px}
+.chip{min-height:44px;min-width:44px;justify-content:center;padding:0 10px;border-radius:22px;border:1px solid rgba(244,236,217,.2);background:rgba(10,8,12,.6);font-size:13px;color:#e6dcc4;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(242,207,107,.12)}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 14px 22px}
+.readout{background:var(--panel);border:1px solid rgba(209,171,85,.3);border-radius:18px;padding:12px 14px;backdrop-filter:blur(6px)}
+.ro-k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.ro-t{font-family:var(--display);font-size:21px;color:var(--parchment);margin:3px 0 2px}
+.ro-s{font-size:13.5px;color:#cbbd9c;line-height:1.4}
+.ctrls{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}
+.thrust{width:84px;height:84px;border-radius:50%;border:1.5px solid rgba(242,207,107,.7);background:radial-gradient(circle at 50% 40%,rgba(242,207,107,.28),rgba(18,12,9,.7) 70%);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;color:var(--gold);line-height:1.15}
+.sheet{background:rgba(22,14,10,.94);border:1px solid rgba(209,171,85,.35);border-radius:22px 22px 0 0;padding:16px 18px 24px;margin:0 -14px -22px}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:rgba(244,236,217,.25);margin:-6px auto 12px}
+.kick{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.h{font-family:var(--display);font-size:26px;line-height:1.15;color:var(--parchment);margin:6px 0 2px}
+.by{font-size:14px;color:#cdbf9f}
+.p{font-family:var(--display);font-size:16.5px;line-height:1.45;color:#eadfca;margin:10px 0 12px}
+.p em{color:var(--gold);font-style:italic}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:12.5px;color:#a8977a;margin-top:10px;line-height:1.4}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 12px}
+.it{display:flex;gap:8px;align-items:center;font-size:13px;color:#e6dcc4;background:rgba(244,236,217,.05);border-radius:10px;padding:7px 8px;line-height:1.2}
+.it i{width:9px;height:9px;border-radius:50%;flex:none}
+.it span small{display:block;color:#a8977a;font-size:11.5px}
+.cover{width:62px;height:92px;border-radius:4px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.toast{position:absolute;left:14px;right:14px;top:132px;background:var(--panel);border:1px solid rgba(142,220,154,.5);border-radius:18px;padding:12px 14px}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:rgba(244,236,217,.05);border-radius:12px;padding:9px 10px}
+.stat b{display:block;font-family:var(--display);font-size:22px;color:var(--gold);font-weight:500}
+.stat span{font-size:11.5px;color:#bba987}
+.log{list-style:none;margin:10px 0 0;padding:0}
+.log li{display:flex;gap:10px;padding:9px 0;border-top:1px solid rgba(244,236,217,.08);font-size:13.5px;line-height:1.35;color:#e6dcc4}
+.log li time{flex:none;width:44px;color:#a8977a;font-size:12px;padding-top:1px}
+.log li i{width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px}
+.kbd{font-size:12.5px;color:#a8977a}
+.kbd kbd{font-family:var(--ui);font-size:11.5px;border:1px solid rgba(244,236,217,.25);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin:0 2px;color:#e6dcc4}
+.side{position:absolute;right:20px;top:150px;width:280px;background:var(--panel);border:1px solid rgba(209,171,85,.28);border-radius:16px;padding:14px 16px}
+.curline{font-family:var(--display);font-style:italic;font-size:15.5px;line-height:1.45;color:#eadfca}
+.minimap{width:100%;height:120px;border-radius:10px;background:rgba(0,0,0,.35);margin-top:12px;position:relative;overflow:hidden}
+table.cmp{border-collapse:collapse;font-size:14px;margin-top:8px;width:1280px}
+table.cmp th,table.cmp td{text-align:left;padding:9px 12px;border-bottom:1px solid rgba(209,171,85,.2);vertical-align:top;line-height:1.45}
+table.cmp th{color:var(--brass);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+table.cmp td:first-child{color:var(--gold);font-family:var(--display);font-size:16px;width:200px}
+.optb{width:390px;height:520px;border-radius:20px}
+@media (prefers-reduced-motion:no-preference){ .pulse{animation:pulse 3s ease-in-out infinite} @keyframes pulse{50%{opacity:.55}} }
+</style>
+</head>
+<body>
+<div class="page">
+<h1>The Constellation: a voyage through your whole sky</h1>
+<p class="lede">One sky for the whole Rotunda: <b>four galaxies, one per room</b>, around a warm <b>home port</b> that holds whatever you have on the go. You pilot a small lantern-lit skiff through it, at your own pace: <b>chart</b> the star systems (themes), <b>discover</b> stars you haven't started, <b>light constellations</b> (Threads) by visiting their four stars, and follow each month's Exhibition as a <b>voyage</b>. No combat, no fuel, no timers, no scores. Your chart simply fills in over the months.</p>
+<p class="lede" style="color:#cbbd9c">How it fits with the Island: <b>the Island is this week's fresh finds, close to home, on foot</b>. <b>The sky is your whole catalogue, charted over time, and the links between things.</b> Lights you Keep on the Island arrive in the sky as new stars. The sky never shows this week's Island lights, so the two places never repeat each other.</p>
+<div class="legend">
+  <span><i style="background:var(--books)"></i>Books (the Reading Room)</span>
+  <span><i style="background:var(--music)"></i>Music (the Music Room)</span>
+  <span><i style="background:var(--screen)"></i>Screen (the Screening Room)</span>
+  <span><i style="background:var(--games)"></i>Games (the Games Room)</span>
+  <span><i style="background:var(--gold);box-shadow:0 0 0 2px #120c09,0 0 0 3px var(--gold)"></i>Gold ring: yours (owned)</span>
+  <span><i style="background:#6b6470"></i>Grey haze: an uncharted system</span>
+</div>
+
+<h2>1 · The sky from the skiff (desktop, 1280 × 800)</h2>
+<p class="cap">The main state. You start near home port, facing whichever galaxy you came from (here the Reading Room). The four galaxies sit on the same compass as the Island's four regions. Labels are calm: galaxy names always, system names only when near, titles only for the star you're aiming at. One of your constellations glows; a Curator's proposal shows as a faint dotted figure.</p>
+<div class="fig wide">
+  <div class="label"><b>1</b>Cockpit view, whole Rotunda sky · desktop</div>
+  <div class="frame desk" id="f-desk">
+    <div class="hud">
+      <div class="top" style="padding:18px 20px 0">
+        <span class="btn">✕ Dock · back to the Reading Room</span>
+        <div class="ttl"><div class="t">The Constellation</div><div class="s">Home port · 4 things on the go</div></div>
+        <span style="display:flex;gap:8px"><span class="btn ghost" style="min-width:230px;justify-content:flex-start;color:#a8977a;font-weight:400">⌕ Find a star</span><span class="btn">Chart <span class="kbd"><kbd>M</kbd></span></span></span>
+      </div>
+      <div class="chips" style="top:78px">
+        <span class="chip on">✦ All</span><span class="chip"><i style="background:var(--books)"></i>Books</span><span class="chip"><i style="background:var(--music)"></i>Music</span><span class="chip"><i style="background:var(--screen)"></i>Screen</span><span class="chip"><i style="background:var(--games)"></i>Games</span><span class="chip">More filters ▾</span>
+      </div>
+      <div class="side">
+        <div class="kick">Your chart</div>
+        <div class="stat" style="margin-top:8px"><div><b>19<span style="font-size:14px;color:#bba987"> / 64</span></b><span>systems charted</span></div><div><b>231</b><span>stars seen of 541</span></div></div>
+        <div class="stat" style="margin-top:8px"><div><b>3</b><span>constellations lit</span></div><div><b>1</b><span>proposed by the Curator</span></div></div>
+        <div class="minimap" id="mini"></div>
+        <div class="kick" style="margin-top:14px">The Curator</div>
+        <p class="curline" style="margin:6px 0 0">“A faint figure has appeared between Arrival and Outer Wilds. Visit its four stars if you're curious.”</p>
+      </div>
+      <div class="bottom" style="padding:0 20px 20px;display:flex;align-items:flex-end;justify-content:space-between">
+        <div class="readout" style="width:430px">
+          <div class="ro-k">Ahead · uncharted</div>
+          <div class="ro-t">A system in the Music galaxy</div>
+          <div class="ro-s">14 stars, 9 you haven't started. Fly through its heart to chart it.</div>
+          <div class="acts" style="margin-top:10px"><span class="btn gold">Fly there</span><span class="btn">⌂ Home port</span></div>
+        </div>
+        <div class="kbd" style="text-align:right;line-height:2">Drag to steer · hold <kbd>W</kbd> or <kbd>Space</kbd> to glide · click a star to fly there<br><kbd>M</kbd> chart · <kbd>H</kbd> home port · <kbd>/</kbd> find · <kbd>Esc</kbd> dock</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>2 · On a phone (390 × 844)</h2>
+<p class="cap">Drag anywhere to steer. Hold the round button to glide. Tap any star or label to fly there on autopilot (the easiest way; tap the sky to take the helm back). Every control is at least 44 px and within thumb reach.</p>
+<div class="row">
+  <div class="fig">
+    <div class="label"><b>2</b>Cockpit, whole sky · phone</div>
+    <div class="frame phone" id="f-phone">
+      <div class="hud">
+        <div class="top"><span class="btn sq">✕</span><div class="ttl"><div class="t">Constellation</div><div class="s">Home port · 4 on the go</div></div><span class="btn">Chart</span></div>
+        <div class="chips"><span class="chip on">All</span><span class="chip"><i style="background:var(--books)"></i>Books</span><span class="chip"><i style="background:var(--music)"></i>Music</span><span class="chip"><i style="background:var(--screen)"></i>Screen</span><span class="chip"><i style="background:var(--games)"></i>Games</span></div>
+        <div class="bottom">
+          <div class="readout"><div class="ro-k">Ahead · uncharted</div><div class="ro-t">A system in the Music galaxy</div><div class="ro-s">14 stars, 9 you haven't started.</div></div>
+          <div class="ctrls"><span class="btn">⌂ Home</span><span class="btn gold">Fly there</span><span class="thrust">Hold<br>to glide</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">The four galaxy names are the only labels at this distance. Stars are colour-coded by room; gold rings are things you own.</div>
+  </div>
+
+  <div class="fig">
+    <div class="label"><b>3</b>Charting a new system</div>
+    <div class="frame phone" id="f-chart">
+      <div class="hud">
+        <div class="top"><span class="btn sq">✕</span><div class="ttl"><div class="t">Music galaxy</div><div class="s">Charting…</div></div><span class="btn">Chart</span></div>
+        <div class="toast" style="top:76px;border-color:rgba(111,208,232,.5)">
+          <div class="kick" style="color:var(--music)">Charting · 9 of 14 stars</div>
+          <div class="ro-t" style="font-size:24px">Piano Nebula</div>
+          <div class="ro-s">Modern classical piano. Einaudi, Richter and friends: piano and strings for flowing, focused hours.</div>
+        </div>
+        <div class="bottom">
+          <div class="readout"><div class="ro-k">Charted when you reach the heart</div><div class="ro-s" style="margin-top:4px">9 stars here you haven't started. Tap one to look closer; it's logged as seen, nothing else changes.</div></div>
+          <div class="ctrls"><span class="btn">⌂ Home</span><span class="btn">Keep gliding</span><span class="thrust">Hold<br>to glide</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">Uncharted systems are a grey haze with no name. Gliding through one sweeps a ring of light across it: stars take their colour and titles, and the system's name is inked on your chart.</div>
+  </div>
+
+  <div class="fig">
+    <div class="label"><b>4</b>Discovering a star · its card</div>
+    <div class="frame phone" id="f-disc">
+      <div class="hud">
+        <div class="top"><span class="btn sq">✕</span><div class="ttl"><div class="t">Books galaxy</div><div class="s">Aliens & strange worlds</div></div><span class="btn">Chart</span></div>
+        <div class="bottom">
+          <div class="sheet">
+            <div class="grab"></div>
+            <div style="display:flex;gap:14px">
+              <div class="cover" style="background:linear-gradient(160deg,#3d5a3a,#17251a);display:flex;align-items:flex-end;padding:6px;font-family:var(--display);font-size:10px;color:#e8e0c8">Children of Time</div>
+              <div><div class="kick">✦ New to you · Aliens &amp; strange worlds</div><div class="h">Children of Time</div><div class="by">Adrian Tchaikovsky · 2015 · Books</div></div>
+            </div>
+            <p class="p">Humanity's last ark meets a world it never meant to make. <em>Nearest stars: Project Hail Mary, The Three-Body Problem.</em></p>
+            <div class="acts"><span class="btn gold">+ My list</span><span class="btn">Not now</span><span class="btn">Open in the Reading Room</span></div>
+            <div class="small">Logged as seen. Nothing else changes until you choose.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note">A star you haven't started flares softly as you pass. Tap it: the skiff slows and the card rises. “Open in…” goes through that room's door (the usual page change).</div>
+  </div>
+
+  <div class="fig">
+    <div class="label"><b>5</b>A constellation lights up (a Thread)</div>
+    <div class="frame phone" id="f-const">
+      <div class="hud">
+        <div class="top"><span class="btn sq">✕</span><div class="ttl"><div class="t">Constellation</div><div class="s">4 of 4 stars visited</div></div><span class="btn">Chart</span></div>
+        <div class="bottom">
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="kick">✦ Constellation lit · proposed by the Curator</div>
+            <div class="h">Talking to strangers</div>
+            <div class="items">
+              <div class="it"><i style="background:var(--books)"></i><span>Project Hail Mary<small>Andy Weir</small></span></div>
+              <div class="it"><i style="background:var(--music)"></i><span>Arrival (score)<small>Jóhann Jóhannsson</small></span></div>
+              <div class="it"><i style="background:var(--screen)"></i><span>Arrival<small>Denis Villeneuve</small></span></div>
+              <div class="it"><i style="background:var(--games)"></i><span>Outer Wilds<small>Mobius Digital</small></span></div>
+            </div>
+            <p class="p" style="margin-top:0;font-size:15.5px">“Four ways of learning to understand something utterly unlike you, slowly, by listening.”</p>
+            <div class="acts"><span class="btn gold">Keep this thread</span><span class="btn">Not for me</span><span class="btn">Open thread</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note">Your own Threads are already lit (gold lines, named). The Curator's proposals are faint dotted figures; visit all four stars and the lines catch light, then you choose. “Not for me” lets the figure fade.</div>
+  </div>
+
+  <div class="fig">
+    <div class="label"><b>6</b>An Exhibition as a voyage · stop 3 of 8</div>
+    <div class="frame phone" id="f-exh">
+      <div class="hud">
+        <div class="top"><span class="btn">Leave voyage</span><div class="ttl"><div class="t">Winter Light</div><div class="s">December exhibition</div></div><span class="btn sq">⏸</span></div>
+        <div class="toast" style="top:76px;padding:8px 14px;border-color:rgba(242,207,107,.4);display:flex;justify-content:space-between;align-items:center"><span class="ro-s">Autopilot on · tap the sky to take the helm</span><span class="kick">3 / 8</span></div>
+        <div class="bottom">
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="kick">Stop 3 · Music · Piano Nebula</div>
+            <div class="h">Divenire</div><div class="by">Ludovico Einaudi · 2006</div>
+            <p class="p">Einaudi at his most expansive. Listen for the moment the strings arrive: <em>winter light is like this, slow, then suddenly everywhere.</em></p>
+            <div class="acts"><span class="btn">‹ Previous</span><span class="btn gold">Next stop ›</span><span class="btn">▶ Listen</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note">The show's route is a dashed line of numbered waypoints across the galaxies. The skiff flies between stops on its own; the Curator's wall text is the card. Voice can read it later.</div>
+  </div>
+
+  <div class="fig">
+    <div class="label"><b>7</b>A star arrives from the Island</div>
+    <div class="frame phone" id="f-island">
+      <div class="hud">
+        <div class="top"><span class="btn sq">✕</span><div class="ttl"><div class="t">Games galaxy</div><div class="s">Home port · 4 on the go</div></div><span class="btn">Chart</span></div>
+        <div class="toast">
+          <div class="kick" style="color:var(--games)">✦ Arrived from the Island</div>
+          <div class="ro-t">The Witness</div>
+          <div class="ro-s">Thekla · 2016. You kept it at the Games Arcade on Thursday. It has settled in <b style="color:#e6dcc4">Puzzles</b>, a system you haven't charted yet.</div>
+          <div class="acts" style="margin-top:10px"><span class="btn gold">Fly there</span><span class="btn">Later</span></div>
+        </div>
+        <div class="bottom">
+          <div class="readout"><div class="ro-k">From the Island this week</div><div class="ro-s" style="margin-top:4px">3 kept · each one now a star in your sky. This week's other lights stay on the Island.</div></div>
+          <div class="ctrls"><span class="btn">⌂ Home</span><span class="btn">Island ↗</span><span class="thrust">Hold<br>to glide</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">Keeping a light on the Island sends a slow comet up from the horizon (the Island's direction) to the star's home system, where it settles with a green ring for a week.</div>
+  </div>
+
+  <div class="fig">
+    <div class="label"><b>8</b>The star chart and log</div>
+    <div class="frame phone" id="f-map">
+      <div class="hud">
+        <div class="top"><span class="btn">‹ Back to the skiff</span><div class="ttl"><div class="t">Your chart</div></div><span class="btn sq">⌕</span></div>
+        <div class="chips" style="top:66px"><span class="chip on">All</span><span class="chip"><i style="background:var(--books)"></i>Books</span><span class="chip"><i style="background:var(--music)"></i>Music</span><span class="chip"><i style="background:var(--screen)"></i>Screen</span><span class="chip"><i style="background:var(--games)"></i>Games</span></div>
+        <div class="bottom">
+          <div class="sheet" style="padding-top:14px">
+            <div class="stat"><div><b>19 / 64</b><span>systems charted</span></div><div><b>231</b><span>of 541 stars seen</span></div><div><b>3</b><span>constellations lit</span></div></div>
+            <div class="kick" style="margin-top:14px">Ship's log</div>
+            <ul class="log">
+              <li><time>Today</time><i style="background:var(--music)"></i><span>Charted <b>Piano Nebula</b> · 9 new stars seen</span></li>
+              <li><time>Today</time><i style="background:var(--gold)"></i><span>Lit <b>Talking to strangers</b> · kept as a thread</span></li>
+              <li><time>Thu</time><i style="background:var(--games)"></i><span><b>The Witness</b> arrived from the Island</span></li>
+              <li><time>1 Dec</time><i style="background:var(--brass)"></i><span>Set out on <b>Winter Light</b> · 2 of 8 stops</span></li>
+            </ul>
+            <div class="small">Tap any system on the chart to fly there. The chart is also a plain list for screen readers and keyboards.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="note">A flat map, read like the Island's journal: charted systems are named and coloured, uncharted ones are hazy with a “?”. Your recent route is a faint dotted trail.</div>
+  </div>
+
+  <div class="fig">
+    <div class="label"><b>9</b>Per-medium filter · Music</div>
+    <div class="frame phone" id="f-filter">
+      <div class="hud">
+        <div class="top"><span class="btn sq">✕</span><div class="ttl"><div class="t">Constellation</div><div class="s">Showing Music</div></div><span class="btn">Chart</span></div>
+        <div class="chips"><span class="chip">All</span><span class="chip"><i style="background:var(--books)"></i>Books</span><span class="chip on"><i style="background:var(--music)"></i>Music</span><span class="chip"><i style="background:var(--screen)"></i>Screen</span><span class="chip"><i style="background:var(--games)"></i>Games</span></div>
+        <div class="bottom">
+          <div class="readout"><div class="ro-k" style="color:var(--music)">Music galaxy · the Music Room</div><div class="ro-t">16 systems, 5 charted</div><div class="ro-s">148 stars · 22 yours · 9 new this month. The other galaxies dim but stay in place, so you never lose your bearings.</div></div>
+          <div class="ctrls"><span class="btn">More filters</span><span class="btn gold">Set course</span><span class="thrust">Hold<br>to glide</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">Choosing a medium swings the skiff to face that galaxy and dims the rest to a whisper. “More filters” holds today's Yours / New / Reading / My list / mood and length.</div>
+  </div>
+</div>
+
+<h2>How the two games differ</h2>
+<table class="cmp">
+  <tr><th></th><th>The Island (ground)</th><th>The Constellation (sky)</th></tr>
+  <tr><td>What's there</td><td>This week's 40 fresh lights, close to home: things not yet started, owned or passed. Plus a Curator's find at each landmark.</td><td>Your whole catalogue, every room, as it stands: everything you have, want, finished or haven't started. No new titles ever appear here except via the Island.</td></tr>
+  <tr><td>The rhythm</td><td>Weekly. Lights change every week; walk, find, Keep or Not for me.</td><td>Slow and cumulative. The chart fills in over months; constellations stay lit; nothing resets.</td></tr>
+  <tr><td>What you do</td><td>Walk (keys, drag, thumb joystick) and find.</td><td>Glide (drag to steer, hold to glide, tap to fly there), chart, follow links between things.</td></tr>
+  <tr><td>What it's about</td><td>Surprise: “what's new for me?”</td><td>Shape: “how do the things I love connect?”</td></tr>
+  <tr><td>The bridge</td><td colspan="2">Keep a light on the Island, and it arrives in the sky as a new star. The Island's journal links to “see where your finds landed”; the sky's log records arrivals. Neither shows the other's unfinished business.</td></tr>
+</table>
+
+<h2>Option B · four separate skies you jump between</h2>
+<p class="cap">The alternative to one shared sky: each room keeps its own galaxy (today's Constellation, one per room), and a jump map links them. Simpler to build and lighter on a phone, but a Thread's lines can't cross the sky, so constellations become a list rather than a shape. I recommend against it.</p>
+<div class="fig">
+  <div class="label"><b>B</b>Option B · jump map</div>
+  <div class="frame optb" id="f-optb">
+    <div class="hud">
+      <div class="top"><span class="btn sq">✕</span><div class="ttl"><div class="t">Jump to a galaxy</div></div><span class="btn sq" style="visibility:hidden">·</span></div>
+      <div class="bottom"><div class="readout"><div class="ro-s">Tap a galaxy to jump. Each opens on its own, like today's Constellation, with the home port at its centre.</div></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ---------- a small, seeded model of the Rotunda sky ---------- */
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const R=rng(20261213);
+const MED={
+  books:{c:"#f0a383",name:"Books",room:"The Reading Room",cx:-310,cy:-210,base:0.4,n:11},
+  music:{c:"#6fd0e8",name:"Music",room:"The Music Room",cx:310,cy:-210,base:2.2,n:9},
+  screen:{c:"#c3a3ff",name:"Screen",room:"The Screening Room",cx:310,cy:250,base:4.0,n:8},
+  games:{c:"#8edc9a",name:"Games",room:"The Games Room",cx:-310,cy:250,base:5.6,n:7}
+};
+const SYSN={
+  books:["Robots","Space Opera","Aliens","Dystopias","How AI Works","Agents","Risk","Power","AI at Work","DevOps","Teams","Influence","Mind & Body","Life","Cosmos","Sharp Thinking"],
+  music:["Piano Nebula","Score Cluster","Ambient Drift","Duo Binary","Heartstrings","Stadium Sky","Northern Light","Swagger","Sahel Arc","Saudade","Raga Ring","Pop Orbit","Session Stars","Reimagined","Highland","Cymru"],
+  screen:["Far Futures","Mind Games","Crime Capers","Human Drama","Power Plays","Tech Tales","Sci-fi Sagas","Strange Worlds","Our Planet","Endurance","Big Ideas","True Stories","Live Events","Explainers","Pocket Formats","Global Hits"],
+  games:["Empires","Builders","Tycoons","Tactics","Open Worlds","Epic RPGs","Mysteries","Cinematic","Cosy","Puzzles","Deduction","Arcade","Creators","Crafting","Party","Live Service"]
+};
+const CHARTED=new Set(["Robots","Space Opera","Aliens","AI at Work","Agents","Teams","Cosmos","DevOps","Score Cluster","Ambient Drift","Northern Light","Heartstrings","Strange Worlds","Crime Capers","Sci-fi Sagas","Mind Games","Mysteries","Open Worlds","Cinematic"]);
+const NAMED={
+  "Aliens":["Project Hail Mary","Children of Time","The Three-Body Problem"],
+  "Space Opera":["Dune"],
+  "Robots":["All Systems Red"],
+  "Score Cluster":["Arrival (score)","Interstellar (score)"],
+  "Piano Nebula":["Divenire","The Blue Notebooks","Una Mattina","In a Time Lapse","The Summer Portraits","Sleep"],
+  "Strange Worlds":["Arrival"],
+  "Sci-fi Sagas":["Dune: Part Two","Blade Runner 2049"],
+  "Crime Capers":["Slow Horses","Prisoners"],
+  "Mysteries":["Outer Wilds","Return of the Obra Dinn"],
+  "Puzzles":["The Witness","The Talos Principle 2"],
+  "Cinematic":["007 First Light","Detroit: Become Human"],
+  "Open Worlds":["Grand Theft Auto VI"]
+};
+const ONTHEGO=["Dune","Slow Horses","007 First Light","The Blue Notebooks"];
+const systems=[],stars=[],byTitle={};
+for(const m in MED){
+  const g=MED[m];
+  SYSN[m].forEach((name,i)=>{
+    const a=g.base+i*0.66, r=34+i*9.6;
+    const sx=g.cx+Math.cos(a)*r, sy=g.cy+Math.sin(a)*r*0.92;
+    const sys={m,name,x:sx,y:sy,charted:CHARTED.has(name),stars:[]};
+    systems.push(sys);
+    const n=g.n+Math.floor(R()*5)-2, names=NAMED[name]||[];
+    for(let k=0;k<n;k++){
+      const ang=R()*6.283, rr=Math.sqrt(R())*13+ (k===0?0:2);
+      const st={m,sys,x:sx+Math.cos(ang)*rr,y:sy+Math.sin(ang)*rr,b:.6+R()*.9,owned:R()<.17,title:names[k]||null,k};
+      if(st.title&&ONTHEGO.includes(st.title)){ st.orbit=true; }
+      sys.stars.push(st); stars.push(st); if(st.title) byTitle[st.title]=st;
+    }
+  });
+}
+// on-the-go items orbit the core
+ONTHEGO.forEach((t,i)=>{ const s=byTitle[t]; const a=-1.9+i*1.57; s.x=Math.cos(a)*44; s.y=Math.sin(a)*30; s.owned=true; });
+byTitle["Children of Time"].owned=false; byTitle["The Witness"].owned=false;
+const sysBy=n=>systems.find(s=>s.name===n);
+const dust=[]; for(let i=0;i<420;i++) dust.push({x:R(),y:R(),r:R()*.9+.2,o:R()*.35+.08});
+
+/* ---------- projection: a soft perspective over the galactic disc ---------- */
+function proj(c,W,H){
+  return (wx,wy)=>{
+    const t=(wy-c.y)*c.z;
+    if(c.flat) return {x:W/2+(wx-c.x)*c.z, y:H*c.hy+t, s:1};
+    const K=H*2.3; let s=1/(1-Math.min(t,K*.62)/K); s=Math.max(.3,Math.min(s,2.8));
+    return {x:W/2+(wx-c.x)*c.z*s, y:H*c.hy+t*c.tilt*s, s};
+  };
+}
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+let uid=0;
+function sky(el,o){
+  const W=el.clientWidth,H=el.clientHeight,P=proj(o.cam,W,H),id="s"+(uid++);
+  const dim=m=>o.only&&o.only!==m;
+  const out=[];
+  out.push(`<svg class="sky" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+   <radialGradient id="${id}bg" cx="50%" cy="${o.cam.hy*100}%" r="80%"><stop offset="0" stop-color="#1b1320"/><stop offset=".55" stop-color="#0b0910"/><stop offset="1" stop-color="#050408"/></radialGradient>
+   <radialGradient id="${id}core"><stop offset="0" stop-color="#fff6dc"/><stop offset=".12" stop-color="#f7d98a" stop-opacity=".95"/><stop offset=".4" stop-color="#d1ab55" stop-opacity=".28"/><stop offset="1" stop-color="#d1ab55" stop-opacity="0"/></radialGradient>
+   ${Object.keys(MED).map(m=>`<radialGradient id="${id}n${m}"><stop offset="0" stop-color="${MED[m].c}" stop-opacity=".30"/><stop offset="1" stop-color="${MED[m].c}" stop-opacity="0"/></radialGradient><radialGradient id="${id}g${m}"><stop offset="0" stop-color="${MED[m].c}" stop-opacity=".14"/><stop offset="1" stop-color="${MED[m].c}" stop-opacity="0"/></radialGradient>`).join("")}
+   <radialGradient id="${id}u"><stop offset="0" stop-color="#8a8496" stop-opacity=".22"/><stop offset="1" stop-color="#8a8496" stop-opacity="0"/></radialGradient>
+   <radialGradient id="${id}flare"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#f2cf6b" stop-opacity=".35"/><stop offset="1" stop-color="#f2cf6b" stop-opacity="0"/></radialGradient>
+   <filter id="${id}blur"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs><rect width="${W}" height="${H}" fill="url(#${id}bg)"/>`);
+  dust.forEach(d=>out.push(`<circle cx="${(d.x*W).toFixed(1)}" cy="${(d.y*H).toFixed(1)}" r="${d.r.toFixed(2)}" fill="#fff" opacity="${(d.o*.7).toFixed(2)}"/>`));
+  // galaxy glows
+  for(const m in MED){ const g=MED[m],p=P(g.cx,g.cy),rad=230*o.cam.z*p.s; out.push(`<ellipse cx="${p.x}" cy="${p.y}" rx="${rad}" ry="${rad*(o.cam.flat?0.92:o.cam.tilt)}" fill="url(#${id}g${m})" opacity="${dim(m)?.25:1}"/>`); }
+  // system nebulae
+  systems.forEach(s=>{ const p=P(s.x,s.y),rad=Math.max(6,26*o.cam.z*p.s); const fill=(s.charted||o.lit&&o.lit(s))?`url(#${id}n${s.m})`:`url(#${id}u)`; out.push(`<ellipse cx="${p.x}" cy="${p.y}" rx="${rad}" ry="${rad*(o.cam.flat?1:o.cam.tilt+.15)}" fill="${fill}" opacity="${dim(s.m)?.15:1}"/>`); });
+  // core
+  { const p=P(0,0),rad=110*o.cam.z*p.s; out.push(`<ellipse cx="${p.x}" cy="${p.y}" rx="${rad}" ry="${rad*.8}" fill="url(#${id}core)"/>`);
+    out.push(`<ellipse cx="${p.x}" cy="${p.y}" rx="${44*o.cam.z*p.s}" ry="${30*o.cam.z*p.s*(o.cam.flat?1:o.cam.tilt+.1)}" fill="none" stroke="#f2cf6b" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 4"/>`);
+    out.push(`<circle cx="${p.x}" cy="${p.y}" r="${Math.max(2.5,5*o.cam.z*p.s)}" fill="#fff8e6"/>`); }
+  if(o.under) out.push(o.under(P,W,H,id));
+  // stars
+  stars.forEach(st=>{
+    const p=P(st.x,st.y); if(p.x<-20||p.x>W+20||p.y<-20||p.y>H+20) return;
+    const lit=st.orbit||st.sys.charted||(o.lit&&o.lit(st.sys,st));
+    let r=Math.max(.7,(st.b*1.15+(st.title?.5:0))*Math.min(2.6,o.cam.z*p.s*(o.starScale||1)));
+    let col=lit?MED[st.m].c:"#9a93a6", op=lit?.95:.42;
+    if(dim(st.m)){ op=.12; }
+    if(st.owned&&lit){ col="#f2cf6b"; }
+    out.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r*2.6).toFixed(1)}" fill="${col}" opacity="${(op*.16).toFixed(2)}"/>`);
+    out.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(2)}" fill="${col}" opacity="${op}"/>`);
+    if(st.owned&&lit&&!dim(st.m)&&r>1.3) out.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(r+2.2).toFixed(1)}" fill="none" stroke="#f2cf6b" stroke-opacity=".6" stroke-width=".8"/>`);
+  });
+  if(o.over) out.push(o.over(P,W,H,id));
+  // labels
+  const placed=[];
+  const lab=(x,y,txt,style)=>{ if(x<8||x>W-8||y<8||y>H-8) return; if(placed.some(q=>Math.abs(q[0]-x)<style.w&&Math.abs(q[1]-y)<style.h)) return; placed.push([x,y]); out.push(`<text x="${x}" y="${y}" text-anchor="${style.anchor||"middle"}" font-family="${style.font||'Iowan Old Style,Palatino Linotype,Georgia,serif'}" font-size="${style.size}" fill="${style.fill}" ${style.extra||""} opacity="${style.op||1}" style="paint-order:stroke" stroke="#07060b" stroke-width="3" stroke-opacity=".8">${esc(txt)}</text>`); };
+  (o.titles||[]).forEach(t=>{ const tt=typeof t==="string"?{t}:t; const st=byTitle[tt.t]; const p=P(st.x,st.y); const end=tt.end||p.x>W-120; lab(p.x+(end?-10:10)+(tt.dx||0),p.y+4+(tt.dy||0),tt.t,{size:o.titleSize||13,fill:"#f4ecd9",anchor:end?"end":"start",w:0,h:0,font:"system-ui,sans-serif"}); });
+  if(o.sysLabels) systems.forEach(s=>{ if(!o.sysLabels(s)) return; const p=P(s.x,s.y); const c=s.charted||(o.lit&&o.lit(s)); lab(p.x,p.y-16*Math.min(1.6,o.cam.z*p.s)-4,c?s.name:"?",{size:c?12.5:11,fill:c?MED[s.m].c:"#9a93a6",w:c?70:14,h:12,font:"system-ui,sans-serif",extra:c?'letter-spacing=".04em"':'font-style="italic"',op:dim(s.m)?.25:(c?.95:.55)}); });
+  if(o.galaxyLabels!==false) for(const m in MED){ const g=MED[m],p=P(g.cx,g.cy+ (o.cam.flat?-150:-120)); if(o.only&&o.only!==m&&o.galaxyLabels!=="all") continue; lab(p.x,p.y,g.name.toUpperCase(),{size:o.galSize||15,fill:MED[m].c,extra:'letter-spacing=".32em"',w:10,h:10,op:dim(m)?.35:.95}); if(o.roomLabels) lab(p.x,p.y+16,g.room,{size:12,fill:"#cbbd9c",w:10,h:10,font:"system-ui,sans-serif",extra:'font-style="italic"',op:dim(m)?.35:.8}); }
+  if(o.coreLabel){ const p=P(0,0); out.push(`<text x="${p.x}" y="${p.y+o.coreLabel}" text-anchor="middle" font-family="Iowan Old Style,Georgia,serif" font-size="12" letter-spacing=".28em" fill="#f2cf6b" style="paint-order:stroke" stroke="#07060b" stroke-width="3">HOME PORT</text>`); }
+  if(o.ship) out.push(ship(W,H,o.ship));
+  out.push(`</svg>`);
+  el.insertAdjacentHTML("afterbegin",out.join(""));
+}
+function ship(W,H,s){
+  const x=W/2,y=H-s.bottom,k=s.k||1;
+  return `<g transform="translate(${x},${y}) scale(${k})">
+   <path d="M0,-6 C-26,40 -60,120 -90,200" stroke="#f2cf6b" stroke-opacity=".0" fill="none"/>
+   <ellipse cx="0" cy="34" rx="7" ry="40" fill="#f2cf6b" opacity=".10"/>
+   <ellipse cx="0" cy="20" rx="3" ry="18" fill="#fff3cf" opacity=".22"/>
+   <path d="M0,-26 L17,10 L6,6 L0,14 L-6,6 L-17,10 Z" fill="#2a1d12" stroke="#d1ab55" stroke-width="1.4"/>
+   <path d="M0,-18 L5,2 L-5,2 Z" fill="#d1ab55" opacity=".7"/>
+   <circle cx="0" cy="-4" r="3.2" fill="#fff0c2"/><circle cx="0" cy="-4" r="11" fill="#f2cf6b" opacity=".25"/>
+  </g>`;
+}
+function line(a,b,P,attrs){ const p=P(a.x,a.y),q=P(b.x,b.y); return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" ${attrs}/>`; }
+function figure(titles,P,attrs){ let s=""; for(let i=0;i<titles.length-1;i++) s+=line(byTitle[titles[i]],byTitle[titles[i+1]],P,attrs); return s; }
+const STRANGERS=["Project Hail Mary","Arrival (score)","Arrival","Outer Wilds"];
+const MACHINES=["All Systems Red","Interstellar (score)","Blade Runner 2049","Detroit: Become Human"];
+function figLabel(titles,P,txt,col,size,dy,seg){ let ps=titles.map(t=>P(byTitle[t].x,byTitle[t].y)); if(seg!=null) ps=[ps[seg],ps[seg+1]]; const x=ps.reduce((a,p)=>a+p.x,0)/ps.length,y=ps.reduce((a,p)=>a+p.y,0)/ps.length+(dy||0); return `<text x="${x}" y="${y}" text-anchor="middle" font-family="Iowan Old Style,Georgia,serif" font-style="italic" font-size="${size}" fill="${col}" style="paint-order:stroke" stroke="#07060b" stroke-width="4">${esc(txt)}</text>`; }
+
+/* ---------- 1 desktop ---------- */
+sky(document.getElementById("f-desk"),{cam:{x:115,y:60,z:1.0,tilt:.6,hy:.56},starScale:1.25,roomLabels:true,coreLabel:34,galSize:17,
+  sysLabels:s=>["Space Opera","Aliens","Robots","Score Cluster","Strange Worlds","Mysteries","Piano Nebula","Crime Capers","Cinematic"].includes(s.name),
+  under:(P)=>figure(MACHINES,P,'stroke="#f2cf6b" stroke-opacity=".45" stroke-width="1.2"')+figure(STRANGERS,P,'stroke="#f4ecd9" stroke-opacity=".32" stroke-width="1" stroke-dasharray="3 6"'),
+  over:(P)=>figLabel(MACHINES,P,"Machines with feelings","#f2cf6b",15,-10,0)+figLabel(STRANGERS,P,"a faint figure · proposed by the Curator","#cbbd9c",13,22,2)+(()=>{const s=sysBy("Piano Nebula"),p=P(s.x,s.y);return `<circle cx="${p.x}" cy="${p.y}" r="30" fill="none" stroke="#6fd0e8" stroke-opacity=".7" stroke-dasharray="4 5"/><path d="M${p.x-36},${p.y} h-10 M${p.x+36},${p.y} h10 M${p.x},${p.y-36} v-10 M${p.x},${p.y+36} v10" stroke="#6fd0e8" stroke-opacity=".7"/>`;})(),
+  ship:{bottom:90,k:1.25}});
+// minimap
+sky(document.getElementById("mini"),{cam:{x:0,y:20,z:.12,flat:true,hy:.5},galaxyLabels:false,starScale:6,
+  over:(P)=>{const p=P(0,330);return `<path d="M${P(0,0).x},${P(0,0).y} l0,-3" /><polygon points="${P(0,0).x},${P(0,0).y+10} ${P(0,0).x-4},${P(0,0).y+17} ${P(0,0).x+4},${P(0,0).y+17}" fill="#f2cf6b"/>`;}});
+
+/* ---------- 2 phone sky ---------- */
+sky(document.getElementById("f-phone"),{cam:{x:0,y:30,z:.4,tilt:.66,hy:.46},starScale:1.7,coreLabel:26,galSize:13,
+  under:(P)=>figure(MACHINES,P,'stroke="#f2cf6b" stroke-opacity=".4" stroke-width="1"'),
+  over:(P)=>{const s=sysBy("Piano Nebula"),p=P(s.x,s.y);return `<circle cx="${p.x}" cy="${p.y}" r="18" fill="none" stroke="#6fd0e8" stroke-opacity=".75" stroke-dasharray="3 4"/>`;},
+  ship:{bottom:250,k:1}});
+
+/* ---------- 3 charting ---------- */
+{ const s=sysBy("Piano Nebula"); const half=new Set(s.stars.slice(0,9));
+  sky(document.getElementById("f-chart"),{cam:{x:s.x,y:s.y+6,z:4.4,tilt:.7,hy:.55},galaxyLabels:false,starScale:.62,
+   lit:(sys,st)=>sys===s&&(!st||half.has(st)),
+   titles:["Divenire","Una Mattina",{t:"In a Time Lapse",dy:16},"Sleep"],titleSize:13.5,
+   over:(P)=>{const p=P(s.x,s.y),r=96;return `<ellipse cx="${p.x}" cy="${p.y}" rx="${r}" ry="${r*.72}" fill="none" stroke="#6fd0e8" stroke-opacity=".25" stroke-width="1"/>
+     <path d="M${p.x+r},${p.y} A${r},${r*.72} 0 1 0 ${p.x-r*.5},${p.y+r*.72*.866}" fill="none" stroke="#6fd0e8" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".85"/>
+     <ellipse cx="${p.x}" cy="${p.y}" rx="${r*.55}" ry="${r*.4}" fill="none" stroke="#6fd0e8" stroke-opacity=".18" stroke-dasharray="2 5"/>`;},
+   ship:{bottom:240,k:1}}); }
+
+/* ---------- 4 discovery ---------- */
+{ const s=sysBy("Aliens"),t=byTitle["Children of Time"];
+  sky(document.getElementById("f-disc"),{cam:{x:s.x,y:s.y+2,z:7.5,tilt:.72,hy:.3},galaxyLabels:false,starScale:.45,
+   titles:[{t:"Children of Time",dx:10,dy:24},"Project Hail Mary",{t:"The Three-Body Problem",dy:-6}],titleSize:14,
+   over:(P,W,H,id)=>{const p=P(t.x,t.y),q=P(byTitle["Project Hail Mary"].x,byTitle["Project Hail Mary"].y),w=P(byTitle["The Three-Body Problem"].x,byTitle["The Three-Body Problem"].y);
+     return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="#f0a383" stroke-opacity=".35"/><line x1="${p.x}" y1="${p.y}" x2="${w.x}" y2="${w.y}" stroke="#f0a383" stroke-opacity=".35"/>
+     <circle cx="${p.x}" cy="${p.y}" r="34" fill="url(#${id}flare)" class="pulse"/><path d="M${p.x-26},${p.y} H${p.x+26} M${p.x},${p.y-26} V${p.y+26}" stroke="#fff6dc" stroke-opacity=".55" stroke-width="1"/>
+     <circle cx="${p.x}" cy="${p.y}" r="16" fill="none" stroke="#f2cf6b" stroke-opacity=".8" stroke-width="1.2"/>`;}}); }
+
+/* ---------- 5 constellation lit ---------- */
+sky(document.getElementById("f-const"),{cam:{x:0,y:-10,z:.4,tilt:.66,hy:.3},galSize:12,starScale:1.7,
+  under:(P,W,H,id)=>figure(STRANGERS,P,'stroke="#f2cf6b" stroke-opacity=".25" stroke-width="7" stroke-linecap="round"')+figure(STRANGERS,P,'stroke="#fff1c4" stroke-opacity=".95" stroke-width="1.6"')+figure(MACHINES,P,'stroke="#f2cf6b" stroke-opacity=".28" stroke-width="1"'),
+  over:(P,W,H,id)=>STRANGERS.map(t=>{const p=P(byTitle[t].x,byTitle[t].y);return `<circle cx="${p.x}" cy="${p.y}" r="12" fill="url(#${id}flare)"/><circle cx="${p.x}" cy="${p.y}" r="3.4" fill="#fff8e6"/>`;}).join("")+figLabel(STRANGERS,P,"Talking to strangers","#f2cf6b",19,-34),
+  titles:STRANGERS,titleSize:11.5});
+
+/* ---------- 6 exhibition voyage ---------- */
+{ const route=["Sleep","Interstellar (score)","Divenire","Arrival","Outer Wilds","Children of Time","The Witness","Dune: Part Two"];
+  const cur=byTitle["Divenire"];
+  sky(document.getElementById("f-exh"),{cam:{x:cur.x-40,y:cur.y+40,z:1.25,tilt:.64,hy:.36},galSize:12,
+    sysLabels:s=>s.name==="Piano Nebula",
+    lit:(s)=>s.name==="Piano Nebula",
+    under:(P)=>figure(route,P,'stroke="#f2cf6b" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="6 6"'),
+    over:(P,W,H,id)=>route.map((t,i)=>{const p=P(byTitle[t].x,byTitle[t].y),c=t==="Divenire";return `<circle cx="${p.x}" cy="${p.y}" r="${c?15:10}" fill="${c?"rgba(242,207,107,.18)":"#120c09"}" stroke="#f2cf6b" stroke-width="${c?1.6:1}" stroke-opacity="${i<2||c?.95:.6}"/><text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-family="system-ui" font-size="${c?12:10.5}" font-weight="700" fill="#f2cf6b">${i<2?"✓":i+1}</text>`;}).join("")+(()=>{const p=P(cur.x,cur.y);return `<circle cx="${p.x}" cy="${p.y}" r="42" fill="url(#${id}flare)" opacity=".7"/>`;})(),
+    titles:["Divenire"],titleSize:14,ship:{bottom:390,k:.9}}); }
+
+/* ---------- 7 island arrival ---------- */
+{ const s=sysBy("Puzzles"),t=byTitle["The Witness"];
+  sky(document.getElementById("f-island"),{cam:{x:s.x+10,y:s.y-30,z:1.9,tilt:.64,hy:.52},only:"games",galaxyLabels:"games",galSize:13,starScale:.9,
+   sysLabels:x=>x.m==="games"&&x.charted,
+   titles:["The Witness"],titleSize:14,
+   over:(P,W,H,id)=>{const p=P(t.x,t.y);return `<path d="M-10,${H-150} C${p.x*.2},${H-260} ${p.x-90},${p.y+120} ${p.x},${p.y}" fill="none" stroke="#8edc9a" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 7"/>
+      <path d="M${p.x-60},${p.y+70} Q${p.x-25},${p.y+26} ${p.x},${p.y}" fill="none" stroke="#c9f5d0" stroke-opacity=".7" stroke-width="2"/>
+      <circle cx="${p.x}" cy="${p.y}" r="30" fill="url(#${id}flare)"/><circle cx="${p.x}" cy="${p.y}" r="13" fill="none" stroke="#8edc9a" stroke-width="1.6"/><circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#f4ffef"/>
+      <text x="14" y="${H-160}" font-family="system-ui" font-size="11" letter-spacing=".14em" fill="#8edc9a" opacity=".85">FROM THE ISLAND ↗</text>`;},
+   ship:{bottom:255,k:.9}}); }
+
+/* ---------- 8 chart ---------- */
+sky(document.getElementById("f-map"),{cam:{x:0,y:20,z:.38,flat:true,hy:.335},galSize:11,starScale:1.6,coreLabel:24,galaxyLabels:false,
+  sysLabels:s=>true,
+  under:(P)=>{ const trail=[[0,0],[-60,-90],[-200,-170],sysBy("Aliens"),[-40,-140],[120,-200],sysBy("Piano Nebula")].map(a=>Array.isArray(a)?P(a[0],a[1]):P(a.x,a.y)); return `<polyline points="${trail.map(p=>p.x+","+p.y).join(" ")}" fill="none" stroke="#f4ecd9" stroke-opacity=".35" stroke-dasharray="1 4" stroke-width="1.4"/>`+figure(MACHINES,P,'stroke="#f2cf6b" stroke-opacity=".5" stroke-width=".9"')+figure(STRANGERS,P,'stroke="#f2cf6b" stroke-opacity=".5" stroke-width=".9"');},
+  lit:(s)=>s.name==="Piano Nebula",
+  over:(P)=>{const p=P(sysBy("Piano Nebula").x,sysBy("Piano Nebula").y);return `<polygon points="${p.x},${p.y-7} ${p.x-5},${p.y+4} ${p.x+5},${p.y+4}" fill="#f2cf6b"/>`;}});
+
+/* ---------- 9 filter ---------- */
+sky(document.getElementById("f-filter"),{cam:{x:300,y:-190,z:1.45,tilt:.66,hy:.42},only:"music",galSize:14,galaxyLabels:false,starScale:1,
+  sysLabels:s=>s.m==="music",ship:{bottom:250,k:.9}});
+
+/* ---------- B option ---------- */
+(function(){ const el=document.getElementById("f-optb"),W=390,H=520; const g=[["books",95,160],["music",295,160],["screen",295,320],["games",95,320]];
+  let s=`<svg class="sky" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#07060b"/>`;
+  s+=`<path d="M95,160 L295,160 L295,320 L95,320 Z" fill="none" stroke="#f4ecd9" stroke-opacity=".2" stroke-dasharray="3 6"/>`;
+  g.forEach(([m,x,y])=>{ const c=MED[m].c; s+=`<circle cx="${x}" cy="${y}" r="58" fill="${c}" opacity=".07"/>`; for(let i=0;i<90;i++){const a=R()*6.28,r=Math.sqrt(R())*48; s+=`<circle cx="${x+Math.cos(a)*r}" cy="${y+Math.sin(a)*r*.8}" r="${R()*1.3+.4}" fill="${c}" opacity="${.4+R()*.5}"/>`;} s+=`<text x="${x}" y="${y+78}" text-anchor="middle" font-family="Georgia,serif" font-size="12" letter-spacing=".3em" fill="${c}">${MED[m].name.toUpperCase()}</text>`; });
+  el.insertAdjacentHTML("afterbegin",s+"</svg>"); })();
+</script>
+</body>
+</html>

@@ -15,6 +15,18 @@ Prepared 13 Dec 2026 by the project manager (Claude). It draws on four specialis
 - **Reviews:** each pull request comes to the owner as soon as it is ready.
 - **Designs first:** design agents produce a design for each place (Island, Atrium, Threads and Exhibitions). The owner approves it before it is built.
 
+## Design decisions (13 Dec 2026)
+The four designs are in `docs/designs/` (each has `design.md` and a self-contained `mockup.html`). Sample titles, wall texts and Curator lines in the mockups are invented and not approved copy.
+
+| Design | Owner's answers | Still open (recommendation) |
+|---|---|---|
+| Atrium | A "day" starts at **4 am** | A hand-set progress note (leave out of v1); drop items untouched 30 days from On the go (yes) |
+| Island | Unsure find falls back to **"From your shelves"**; unanswered lights **clear on Monday** | Camera: first person (recommended) or lantern-bearer |
+| Threads and Exhibitions | Concept approved ("love the concept") | Show length (monthly, longer over holidays); passed items in proposals (no); desktop wall (sideways) |
+| Constellation | Not yet reviewed | Whole design; passed items (hide); open facing the room's galaxy; keep charting; one room palette everywhere |
+
+Builders start on a design only once its open questions are answered or the owner accepts the recommendations.
+
 ## For the builders (agents)
 - **Use the foundation:** `catAll()`, `catByDim(dim)`, `catGet(id)`, `catDim(id)`, `catStatus(id)` (03b-catalogue.js); `placeRegister({id,name,icon,blurb,open,close,onKey})`, `placeOpen(id)`, `placeClose()` (62-places.js); `openItemAnywhere(id)` and `arrivingWithItem()` (63-open-item.js).
 - **Your files only:**
