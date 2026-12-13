@@ -7,8 +7,13 @@ on:
     branches: [main]
 jobs:
   test:
+    # The suite is split into three parts that run side by side, so each stays well under the time limit.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,12 +22,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test   # builds dist/ first (tests/global-setup.js), then runs every test
+      - run: npm test -- --shard=${{ matrix.shard }}/3   # builds dist/ first (tests/global-setup.js), then runs this third of the tests
       - name: Keep the report and screenshots when something fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
