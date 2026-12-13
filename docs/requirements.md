@@ -210,7 +210,13 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 
 | ID | Requirement | Priority | Test | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-150 | (reserved for Threads) | | | Planned | |
+| REQ-150 | A thread is one book, one album, one film or series and one game, all from the owner's own catalogue (every id must be in it), never anything they passed on ("Not for me"), with a theme. Threads and exhibitions share one shape: {id, kind thread or show, title, note, items, by, created}. Titles shown always come from the catalogue, never from the Curator's text. | Must | Unit | Implemented | Added 13 Dec (threads slice 1) |
+| REQ-151 | Threads is a place (⋯ More menu, Rooms). Its home shows Your threads as cards: the title, "1 of 4 finished", and four covers hanging on the thread's coloured string, each with its status in that room's words and a shape as well as a colour. With none: "No threads yet", how to start one, and Start with a theme. | Must | Unit + E2E | Implemented | Added 13 Dec |
+| REQ-152 | One thread opens on parchment: who made it, the title, progress and the date it was started, the note ("Why these belong together"), and four rows (medium and room, title, maker and year, status). Tapping a row opens the item in its own room (here, or through that room's door). An item no longer in the catalogue is shown gently. Reopening Threads returns to the thread you left from. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-153 | "Thread this" sits in the reader under the status, for anything in the catalogue. Step 1: name the theme. Step 2: the starting item is fixed and the owner chooses one from each other room by searching that room's catalogue (passed items are never offered). Once all four are chosen the Curator writes a short note (Claude, from the four catalogue entries); the owner can ask again or edit it themselves. Saved as one small document (state/threads) with a copy in browser storage. Making or viewing threads never changes the journey or the shelves. | Must | Unit + E2E | Implemented | Added 13 Dec |
+| REQ-154 | The ⋯ menu on a thread: Rename, Edit the note, Delete thread (asks for a second tap). Escape closes the menu or the editor first, then goes back. | Must | E2E | Implemented | Added 13 Dec (Swap and "Ask the Curator to rewrite" come in slice 2) |
+| REQ-155 | When the Curator is unavailable (no Claude, an error or 30 s without a reply) the thread still saves, showing "No note yet". | Must | E2E | Implemented | Added 13 Dec |
+| REQ-156 | Threads follow the account: a newer copy in the account database replaces the one here (and is kept in browser storage); a newer copy here is sent up. | Must | E2E | Implemented | Added 13 Dec |
 
 ## Exhibitions (REQ-160 to REQ-169)
 
