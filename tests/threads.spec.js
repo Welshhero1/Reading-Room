@@ -6,7 +6,7 @@ const path = require('path');
 const { openApp } = require('./helpers');
 
 const src = fs.readFileSync(path.join(__dirname, '../src/js/08c-threads-rules.js'), 'utf8');
-const R = vm.runInContext(src + '\n;({ THREAD_DIMS, threadShape, threadProblems, threadValid, threadOrder, threadProgress, threadStatus, threadsClean, threadNoteClean, threadNotePrompt, threadColour })', vm.createContext({}));
+const R = vm.runInContext(src + '\n;({ THREAD_DIMS, threadShape, threadProblems, threadValid, threadOrder, threadProgress, threadStatus, threadsClean, threadNoteClean, threadNotePrompt, threadColour, threadWeek, threadCandidates, threadProposalPrompt, threadProposalsParse, threadThemePrompt, threadThemesParse, threadWeekClean, threadPropsShown })', vm.createContext({}));
 
 // A small pretend catalogue for the rules.
 const DIM = { b1: 'books', b2: 'books', a1: 'music', f1: 'screen', g1: 'games', g2: 'games' };
@@ -76,10 +76,11 @@ test.describe('Threads in the app', () => {
   test.describe.configure({ mode: 'serial', timeout: 120_000 });
   let page, errors;
   const JOURNEY = { coint: { st: 'done', done: '2026-11-01', upd: 1 }, m_ein_div: { st: 'reading', upd: 1 } };
+  const THEMES = { themes: [{ title: 'Minds at work', line: 'x' }] };
   const NOTE = 'Four ways of thinking alongside a machine, each one a little stranger than the last.';
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    ({ errors } = await openApp(page, { db: {}, sample: [NOTE, { throw: 'overloaded' }],
+    ({ errors } = await openApp(page, { db: {}, sample: [THEMES, NOTE, { throw: 'overloaded' }, { throw: 'overloaded' }, { throw: 'overloaded' }],
       local: { 'reading-room-dimension': 'books', 'reading-room-holo': 'off', 'reading-room-journey-v1': JOURNEY,
         'reading-room-taste-v1': { like: [], dislike: [{ id: 's_dn2', t: 'Dune: Part Two', a: 'Denis Villeneuve', w: 'sf', dim: 'screen' }] } } }));
     await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
@@ -119,8 +120,8 @@ test.describe('Threads in the app', () => {
     await expect(page.locator('[data-th-pick="s_dn2"]')).toHaveCount(0);
     await page.locator('[data-th-swap="screen"]').click();
     await expect(page.locator('.th-dnote p')).toHaveText(NOTE);
-    expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(1);
-    expect(await page.evaluate(() => window.__samplePrompts[0])).toContain('Arrival');
+    expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(2); // theme ideas, then the note
+    expect(await page.evaluate(() => window.__samplePrompts[1])).toContain('Arrival');
     await page.locator('[data-th="save"]').click();
     await expect(page.locator('#threads .th-ptitle')).toHaveText('Thinking machines');
     await expect(page.locator('#threads .th-psub')).toContainText('1 of 4 finished');
@@ -144,6 +145,7 @@ test.describe('Threads in the app', () => {
     await expect(card).toContainText('Thinking machines');
     await expect(card).toContainText('1 of 4 finished');
     await expect(card.locator('.th-chip')).toHaveText(['Read', 'Listening', 'Not yet', 'Not yet']);
+    await expect(page.locator('#threads .th-rest')).toContainText('The Curator is resting just now'); // the week's proposals failed: calm, nothing made up
     await card.click();
     await page.evaluate(() => { window.__went = []; goRoom = r => window.__went.push(r); });
     await page.locator('[data-th-item="s_arr"]').click();
@@ -203,5 +205,192 @@ test('[REQ-156] threads saved on another device show here, and unknown items are
   await expect(page.locator('.th-ptitle')).toHaveText('From the laptop');
   await expect(page.locator('.th-irow.gone')).toHaveText('No longer in the Rotunda');
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('rotunda-threads-v1'))).list[0].id).toBe('tx');
+  expect(errors).toEqual([]);
+});
+
+// ---------- slice 2: the Curator proposes threads ----------
+const E = (id, dim, t) => ({ id, dim, t, a: 'Maker', y: '2020' });
+const SHELF = [E('b1', 'books', 'Book One'), E('b2', 'books', 'Book Two'), E('a1', 'music', 'Album One'), E('f1', 'screen', 'Film One'),
+  E('g1', 'games', 'Game One'), E('g2', 'games', 'Game Passed')];
+const P = (o) => Object.assign({ title: 'Long walks', note: 'Four journeys.', book: 'b1', album: 'a1', screen: 'f1', game: 'g1' }, o);
+
+test.describe('[REQ-157] the Curator proposes threads only from your own shelves', () => {
+  test('a new week (and so a new pair) begins each Monday', () => {
+    expect(R.threadWeek(new Date(2026, 11, 13))).toBe('2026-W50'); // Sunday
+    expect(R.threadWeek(new Date(2026, 11, 14))).toBe('2026-W51'); // Monday
+    expect(R.threadWeek(new Date(2027, 0, 1))).toBe('2026-W53');
+  });
+  test('the prompt lists your shelves by id and never anything you passed on', () => {
+    const c = R.threadCandidates(SHELF, statusOf, [], '2026-W51');
+    expect(c.games.map(e => e.id)).toEqual(['g1']);
+    const p = R.threadProposalPrompt(c, 2, ['First contact']);
+    expect(p).toContain('b1 | Book One | Maker | 2020');
+    expect(p).toContain('Propose 2 threads');
+    expect(p).toContain('"First contact"');
+    expect(p).not.toContain('g2');
+    expect(p).not.toContain('Game Passed');
+  });
+  test('things already on a thread are left out while the room has enough others; what you know comes first', () => {
+    const many = ['x1', 'x2', 'x3', 'x4', 'x5'].map(id => E(id, 'books', id));
+    expect(R.threadCandidates(many, statusOf, ['x1'], 'w').books.map(e => e.id)).not.toContain('x1');
+    expect(R.threadCandidates(SHELF, statusOf, ['b1'], 'w').books.map(e => e.id)).toEqual(['b1', 'b2']); // too few others: kept, known first
+  });
+  test('the reply is checked strictly: an unknown id, the wrong room or a passed item drops that proposal', () => {
+    const reply = JSON.stringify({ threads: [P({ book: 'nope' }), P({ album: 'f1' }), P({ game: 'g2' }), P({ title: '' }), P({ title: '"Kept"' }), P({ title: 'Twice' })] });
+    const got = R.threadProposalsParse('Here you are: ' + reply, dimOf, statusOf, 3, '2026-W51');
+    expect(got).toEqual([{ id: got[0].id, title: 'Kept', note: 'Four journeys.', items: ['b1', 'a1', 'f1', 'g1'] }]); // the same four twice count once
+    expect(R.threadProposalsParse('not json', dimOf, statusOf, 2)).toEqual([]);
+    expect(R.threadProposalsParse(JSON.stringify({ threads: [P(), P({ book: 'b2' }), P({ book: 'b2', title: 'x' })] }), dimOf, statusOf, 2).length).toBe(2);
+  });
+  test('only ids are kept, so titles shown come from the catalogue, not the Curator\'s text', () => {
+    const [p] = R.threadProposalsParse(JSON.stringify({ threads: [P({ book_title: 'An Invented Book' })] }), dimOf, statusOf, 2, 'w');
+    expect(JSON.stringify(p)).not.toContain('Invented');
+    expect(Object.keys(p)).toEqual(['id', 'title', 'note', 'items']);
+  });
+  test('a week\'s saved proposals: another week\'s are dropped; hidden, kept and since-passed ones are not shown', () => {
+    const doc = { week: '2026-W51', props: [{ id: 'p1', title: 'A', note: '', items: ['b1', 'a1', 'f1', 'g1'] }, { id: 'p2', title: 'B', note: '', items: ['b2', 'a1', 'f1', 'g1'] },
+      { id: 'p3', title: 'C', note: '', items: ['b1', 'a1', 'f1', 'g2'] }, { id: 'p4', title: 'D', items: ['b1'] }], hidden: ['p2'], kept: [], upd: 3 };
+    expect(R.threadWeekClean(doc, '2026-W52').props).toEqual([]);
+    const W = R.threadWeekClean(doc, '2026-W51');
+    expect(W.props.map(p => p.id)).toEqual(['p1', 'p2', 'p3']);
+    expect(R.threadPropsShown(W, dimOf, statusOf).map(p => p.id)).toEqual(['p1']);
+  });
+});
+
+test.describe('[REQ-158] three theme ideas for step 1', () => {
+  test('the prompt starts from the item; the reply gives at most three distinct themes', () => {
+    expect(R.threadThemePrompt(E('f1', 'screen', 'Arrival'), [])).toContain('"Arrival"');
+    const t = R.threadThemesParse('{"themes":[{"title":"Second chances","line":"One more go."},{"title":"second chances"},{"title":"London after dark"},{"title":""},{"title":"Spies"},{"title":"Four"}]}');
+    expect(t).toEqual([{ title: 'Second chances', line: 'One more go.' }, { title: 'London after dark', line: '' }, { title: 'Spies', line: '' }]);
+    expect(R.threadThemesParse('sorry')).toEqual([]);
+  });
+});
+
+test.describe('[REQ-157] proposals in the app', () => {
+  test.describe.configure({ mode: 'serial', timeout: 120_000 });
+  let page, errors;
+  const MON = new Date('2026-12-14T10:00:00');
+  const MINE = [{ id: 'tm', kind: 'thread', title: 'Thinking machines', note: '', noteBy: '', items: ['coint', 'm_ein_div', 's_arr', 'g_gta6'], by: 'you', created: 1 }];
+  const JOURNEY = { nexus: { st: 'done', done: '2026-11-01', upd: 1 } };
+  const PROPS = { threads: [
+    { title: 'Networks of minds', note: 'Four ways information shapes us.', book: 'nexus', album: 'm_ein_mat', screen: 's_exm', game: 'g_civ7' },
+    { title: 'Passed on', note: 'x', book: 'anyone', album: 'm_ein_tl', screen: 's_dn2', game: 'g_cs' }, // holds a passed film: dropped
+    { title: 'Building worlds', note: 'Patient building, near and far.', book: 'snake', album: 'm_ein_sp', screen: 's_int', game: 'g_sat' }] };
+  const before = () => page.evaluate(() => [localStorage.getItem('reading-room-journey-v1'), localStorage.getItem('reading-room-taste-v1')]);
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.clock.setFixedTime(MON);
+    ({ errors } = await openApp(page, { db: {}, sample: [PROPS],
+      local: { 'reading-room-dimension': 'books', 'reading-room-holo': 'off', 'reading-room-journey-v1': JOURNEY, 'rotunda-threads-v1': { list: MINE, upd: 1 },
+        'reading-room-taste-v1': { like: [], dislike: [{ id: 's_dn2', t: 'Dune: Part Two', a: 'Denis Villeneuve', w: 'sf', dim: 'screen' }] } } }));
+    await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  });
+  test.afterAll(async () => { await page.close(); });
+
+  test('this week\'s pair appear under Your threads, dashed and cyan, titles from the catalogue; the prompt holds nothing passed', async () => {
+    const was = await before();
+    await page.evaluate(() => placeOpen('threads'));
+    await expect(page.locator('#threads .th-sec.cur')).toHaveText('From the Curator · 2 this week');
+    const cards = page.locator('#threads .th-prop');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0)).toContainText('Networks of minds');
+    await expect(cards.nth(0).locator('.th-pnote')).toHaveText('Four ways information shapes us.');
+    await expect(cards.nth(0).locator('.th-pnames')).toContainText('Nexus: A Brief History of Information Networks');
+    await expect(cards.nth(0).locator('.th-pnames')).toContainText('Ex Machina');
+    expect(await cards.nth(0).evaluate(el => getComputedStyle(el).borderTopStyle)).toBe('dashed');
+    const prompts = await page.evaluate(() => window.__samplePrompts);
+    expect(prompts.length).toBe(1);
+    expect(prompts[0]).not.toContain('s_dn2');
+    expect(prompts[0]).toContain('nexus | Nexus');
+    // cached for the week, in the account and here: closing and opening again asks nothing new
+    await expect.poll(() => page.evaluate(() => (window.__fakeDb.state && window.__fakeDb.state['threads-week'] || {}).week)).toBe('2026-W51');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => placeOpen('threads'));
+    await expect(page.locator('#threads .th-prop')).toHaveCount(2);
+    expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(1);
+    expect(await before()).toEqual(was);
+  });
+
+  test('Not now hides a proposal for the week; Keep makes it one of your threads, made by the Curator', async () => {
+    const was = await before();
+    await page.locator('#threads .th-prop').nth(1).locator('[data-th-notnow]').click();
+    await expect(page.locator('#threads .th-prop')).toHaveCount(1);
+    await expect(page.locator('#threads .th-sec.cur')).toHaveText('From the Curator · 1 this week');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-threads-week-v1')).hidden.length)).toBe(1);
+    expect(await page.evaluate(() => TH.list.length)).toBe(1); // nothing kept yet
+    expect(await before()).toEqual(was);
+    await page.locator('#threads [data-th-keep]').click();
+    await expect(page.locator('#threads .th-prop')).toHaveCount(0);
+    await expect(page.locator('#threads .th-card')).toHaveCount(2);
+    await expect(page.locator('#threads .th-card').first()).toContainText('Networks of minds');
+    await expect.poll(() => page.evaluate(() => (window.__fakeDb.state.threads || { list: [] }).list.length)).toBe(2);
+    expect(await page.evaluate(() => window.__fakeDb.state.threads.list[0])).toMatchObject({ title: 'Networks of minds', by: 'curator', noteBy: 'curator',
+      note: 'Four ways information shapes us.', items: ['nexus', 'm_ein_mat', 's_exm', 'g_civ7'] });
+    expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(1); // no new call
+    expect(await before()).toEqual(was); // keeping a thread never changes the journey or the shelves
+    expect(errors).toEqual([]);
+  });
+
+  test('a fresh visit the same week asks nothing new: the week\'s proposals come from storage', async () => {
+    await page.reload();
+    await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+    await page.evaluate(() => placeOpen('threads'));
+    await expect(page.locator('#threads .th-card')).toHaveCount(1); // the seeded thread (storage is seeded again on reload)
+    await expect(page.locator('#threads .th-rest')).toHaveCount(0);
+    expect(await page.evaluate(() => [window.__samplePrompts.length, TH.wk.week, TH.wk.props.length])).toEqual([0, '2026-W51', 2]);
+  });
+});
+
+test('[REQ-157] [REQ-158] from empty: Ask the Curator for three, and three theme ideas in step 1', async ({ page }) => {
+  const THREE = { threads: [
+    { title: 'One', note: 'a', book: 'nexus', album: 'm_ein_mat', screen: 's_exm', game: 'g_civ7' },
+    { title: 'Two', note: 'b', book: 'snake', album: 'm_ein_sp', screen: 's_int', game: 'g_sat' },
+    { title: 'Three', note: 'c', book: 'coint', album: 'm_ein_div', screen: 's_arr', game: 'g_cs' }] };
+  const THEMES = { themes: [{ title: 'Second chances', line: 'One more go.' }, { title: 'London after dark' }, { title: 'Spies at the end of their tether' }] };
+  const { errors } = await openApp(page, { db: {}, sample: [THREE, THEMES], local: { 'reading-room-dimension': 'books', 'reading-room-holo': 'off' } });
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await page.evaluate(() => placeOpen('threads'));
+  await expect(page.locator('#threads h3')).toHaveText('No threads yet');
+  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0); // with no threads, nothing is asked until you ask
+  await page.locator('[data-th="ask3"]').click();
+  await expect(page.locator('#threads .th-prop')).toHaveCount(3);
+  await expect(page.locator('#threads .th-sec.cur')).toHaveText('From the Curator · 3 this week');
+  expect(await page.evaluate(() => window.__samplePrompts[0])).toContain('Propose 3 threads');
+  await page.locator('[data-th="new"]').click();
+  await expect(page.locator('#threads .th-opt')).toHaveCount(3);
+  await expect(page.locator('#threads .th-opt').first()).toContainText('Second chances');
+  await expect(page.locator('[data-th="next"]')).toBeDisabled();
+  await page.locator('#threads .th-opt').nth(1).click();
+  await expect(page.locator('#threads .th-opt').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#thTheme')).toHaveValue('London after dark');
+  await page.locator('#thTheme').fill('My own theme'); // typing your own replaces the choice
+  await expect(page.locator('#threads .th-opt').nth(1)).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#threads .th-opt').nth(0).click();
+  await page.locator('[data-th="next"]').click();
+  await expect(page.locator('#threads .th-sh')).toHaveText('Second chances');
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-159] when the Curator fails: what is stored still shows, the resting line, nothing invented', async ({ page }) => {
+  const now = new Date('2026-12-16T10:00:00');
+  await page.clock.setFixedTime(now);
+  const week = { week: '2026-W51', props: [{ id: 'pz', title: 'Stored this week', note: 'Kept from Monday.', items: ['nexus', 'm_ein_mat', 's_exm', 'g_civ7'] }], hidden: [], kept: [], upd: 5 };
+  const { errors } = await openApp(page, { db: {}, sample: [{ throw: 'overloaded' }, 'not json at all', { throw: 'overloaded' }],
+    local: { 'reading-room-dimension': 'books', 'reading-room-holo': 'off', 'rotunda-threads-week-v1': week } });
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await page.evaluate(() => placeOpen('threads'));
+  await expect(page.locator('#threads .th-prop')).toContainText('Stored this week'); // from browser storage, no call
+  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0);
+  await page.locator('[data-th="ask3"]').click(); // fails
+  await expect(page.locator('#threads .th-rest')).toHaveCount(0); // the stored one still shows instead
+  await expect(page.locator('#threads .th-prop')).toHaveCount(1);
+  await page.locator('[data-th-notnow]').click();
+  await page.locator('[data-th="ask3"]').click(); // a reply that is not usable
+  await expect(page.locator('#threads .th-rest')).toContainText('The Curator is resting just now');
+  await expect(page.locator('#threads .th-rest')).toContainText('Thread this still works: choose the four yourself, and the note can wait until later.');
+  await expect(page.locator('#threads .th-prop')).toHaveCount(0);
+  await page.locator('[data-th="new"]').click(); // theme ideas fail too: name it yourself
+  await expect(page.locator('#threads .th-crest')).toHaveText('The Curator is resting: name the theme yourself.');
+  await expect(page.locator('#threads .th-opt')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

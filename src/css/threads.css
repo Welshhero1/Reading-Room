@@ -110,4 +110,27 @@ textarea.th-in{resize:vertical;line-height:1.45}
 /* in the reader */
 .th-this-row{margin:8px 0 2px}
 .th-this{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+/* the Curator's proposals and suggestions: cyan always marks the Curator */
+.th-sec.cur{color:#7fd8ee;margin-top:22px}
+.th-card.th-prop{border:1.5px dashed rgba(127,216,238,.5);background:rgba(127,216,238,.04);cursor:default}
+.th-card.th-prop:hover{border-color:rgba(127,216,238,.75);background:rgba(127,216,238,.06)}
+.th-pnote{margin:4px 0 0;font-family:var(--font-body);font-style:italic;font-size:15px;line-height:1.4;color:#cfeef6}
+.th-pnames{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:#d9caa9}
+.th-pacts{display:flex;gap:8px;margin-top:10px}
+.th-pacts .th-btn{flex:1}
+.th-stack{display:grid;gap:10px;max-width:320px;margin:16px auto 0}
+.th-rest{display:flex;gap:12px;padding:14px;border:1px dashed rgba(127,216,238,.35);border-radius:12px;background:rgba(127,216,238,.03);color:#d9caa9;font-size:14px;line-height:1.5}
+.th-rest h4{margin:0 0 4px;font-family:var(--font-display);font-size:19px;color:#cfeef6}
+.th-rest p{margin:4px 0 0}
+.th-rest b{color:#e9dcc0}
+.th-holo{color:#7fd8ee;font-size:20px;text-shadow:0 0 10px #7fd8ee}
+.th-or{text-align:center;color:#9d8d70;font-size:13px;margin:12px 0 -8px}
+.th-opts{display:grid;gap:6px}
+.th-opt{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 12px;text-align:left;border:1px solid rgba(127,216,238,.25);border-radius:10px;background:rgba(127,216,238,.03)}
+.th-opt b{display:block;font-family:var(--font-display);font-size:17px;color:#f6e7c4}
+.th-opt small{display:block;font-size:12.5px;color:#bfae8e;margin-top:2px}
+.th-opt[aria-pressed="true"]{border-color:#7fd8ee;background:rgba(127,216,238,.09)}
+.th-radio{flex:none;position:relative;width:16px;height:16px;margin-top:3px;border-radius:50%;border:1.5px solid rgba(127,216,238,.6)}
+.th-opt[aria-pressed="true"] .th-radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#7fd8ee}
+.th-crest{margin:10px 0 0;color:#9fc6cf}
 @media (prefers-reduced-motion:reduce){.th-place *{transition:none!important;animation:none!important}}
