@@ -8,12 +8,21 @@
 const TH_KEY="rotunda-threads-v1";
 const TH_ROOM_COL={books:"var(--room-books,#ff8a5c)",music:"var(--room-music,#3fd0c0)",screen:"var(--room-screen,#b08cff)",games:"var(--room-games,#7fd87a)"};
 const TH=(()=>{ const s=store.get(TH_KEY,null)||{}; return {list:threadsClean(s.list),upd:+s.upd||0,el:null,view:"home",open:null,draft:null,menu:false,edit:"",armed:false,pending:null,noteSeq:0}; })();
+/* The Curator's proposals for this week (slice 2): state/threads-week {week, props, hidden, kept, upd}, with a copy here,
+   asked for once a week (only once there is a thread of your own) or when the owner asks for three. */
+const TH_WK_KEY="rotunda-threads-week-v1",thWeekNow=()=>threadWeek(new Date());
+TH.wk=threadWeekClean(store.get(TH_WK_KEY,null),thWeekNow()); TH.prop="idle"; TH.propTried="";
+function thWk(){ const wk=thWeekNow(); if(TH.wk.week!==wk){ TH.wk=threadWeekClean(null,wk); TH.prop="idle"; } return TH.wk; }
+function thWkSave(){ TH.wk.upd=Date.now(); store.set(TH_WK_KEY,TH.wk); try{ syncPush("state","threads-week",TH.wk); }catch(e){} }
 function thSave(){ TH.upd=Date.now(); const doc={list:TH.list,upd:TH.upd}; store.set(TH_KEY,doc); try{ syncPush("state","threads",doc); }catch(e){} }
 /* The account copy wins when it is newer; a newer copy here is sent up. */
 (async()=>{ for(let k=0;k<40&&!SYNC.db;k++) await new Promise(r=>setTimeout(r,500)); if(!SYNC.db) return;
   try{ SYNC.db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d=snap.docs.find(x=>x.id==="threads"),v=d?d.data()||{}:null,u=v?+v.upd||0:-1;
     if(u>TH.upd){ TH.list=threadsClean(v.list); TH.upd=u; store.set(TH_KEY,{list:TH.list,upd:u}); if(TH.el&&TH.view!=="make"&&!TH.edit) thRender(); }
-    else if(u<TH.upd||(!v&&TH.list.length)) syncPush("state","threads",{list:TH.list,upd:TH.upd}); },()=>{}); }catch(e){} })();
+    else if(u<TH.upd||(!v&&TH.list.length)) syncPush("state","threads",{list:TH.list,upd:TH.upd});
+    const w=snap.docs.find(x=>x.id==="threads-week"),wv=w?threadWeekClean(w.data()||{},thWk().week):null;
+    if(wv&&wv.upd>TH.wk.upd){ TH.wk=wv; store.set(TH_WK_KEY,wv); if(TH.el&&TH.view==="home") thRender(false); }
+    else if(TH.wk.upd&&(!wv||wv.upd<TH.wk.upd)) syncPush("state","threads-week",TH.wk); },()=>{}); }catch(e){} })();
 const thById=id=>TH.list.find(t=>t.id===id)||null;
 const thDate=ms=>new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"long"});
 function thCover(e,dim){ return `<span class="th-cov d-${dim}${e?"":" empty"}" style="--rc:${TH_ROOM_COL[dim]}" aria-hidden="true"><b>${esc(e?e.t.slice(0,34):"")}</b></span>`; }
@@ -22,11 +31,37 @@ const THREAD_PATH=`<svg viewBox="0 0 400 16" preserveAspectRatio="none" aria-hid
 function thCard(t){ const p=threadProgress(t.items,catStatus);
   const slots=t.items.map(id=>{ const e=catGet(id),dim=e?e.dim:"books"; return `<span class="th-slot"><i class="th-pin"></i><i class="th-hang"></i>${thCover(e,dim)}${thChip(id,dim)}</span>`; }).join("");
   return `<button type="button" class="th-card" data-th-open="${esc(t.id)}" style="--th:${threadColour(t.id)}" aria-label="${esc(t.title)}, ${p.text}"><span class="th-top"><b class="th-ct">${esc(t.title)}</b><span class="th-prog">${p.text}</span></span><span class="th-strip">${THREAD_PATH}${slots}</span></button>`; }
+/* A proposal: dashed and cyan, the four hanging on the string, their titles from the catalogue, Keep and Not now. */
+function thPropCard(p){ const es=p.items.map(catGet),names=es.map(e=>e?e.t:"").join(" · ");
+  const slots=p.items.map((id,i)=>{ const e=es[i],dim=e?e.dim:"books"; return `<span class="th-slot"><i class="th-pin"></i><i class="th-hang"></i>${thCover(e,dim)}${thChip(id,dim)}</span>`; }).join("");
+  return `<article class="th-card th-prop" style="--th:#7fd8ee" aria-label="From the Curator: ${esc(p.title)}"><span class="th-top"><b class="th-ct">${esc(p.title)}</b></span>${p.note?`<p class="th-pnote">${esc(p.note)}</p>`:""}
+    <span class="th-strip">${THREAD_PATH}${slots}</span><p class="th-pnames">${esc(names)}</p>
+    <div class="th-pacts"><button type="button" class="th-btn pri" data-th-keep="${esc(p.id)}">Keep</button><button type="button" class="th-btn" data-th-notnow="${esc(p.id)}">Not now</button></div></article>`; }
+const TH_REST=`<div class="th-rest" role="status"><span class="th-holo" aria-hidden="true">✦</span><div><h4>The Curator is resting just now</h4><p>New proposals will be back when the Curator is. Your threads and their notes are all here.</p><p><b>Thread this still works:</b> choose the four yourself, and the note can wait until later.</p></div></div>`;
+function thPropsHTML(){ const shown=threadPropsShown(thWk(),catDim,catStatus);
+  if(shown.length) return `<div class="th-sec cur"><span>From the Curator · ${shown.length} this week</span></div><div class="th-cards">${shown.map(thPropCard).join("")}</div>`;
+  if(TH.prop==="busy") return `<div class="th-sec cur"><span>From the Curator</span></div><p class="th-none th-cwait" role="status">The Curator is choosing from your shelves…</p>`;
+  return TH.prop==="rest"?`<div class="th-sec cur"><span>From the Curator</span></div>${TH_REST}`:""; }
+async function thAskProps(n){ if(TH.prop==="busy") return; const wk=thWk().week; TH.propTried=wk;
+  if(!LIB.sample){ TH.prop="rest"; thRender(false); return; }
+  TH.prop="busy"; thRender(false);
+  const cands=threadCandidates(catAll(),catStatus,TH.list.flatMap(t=>t.items),wk),avoid=TH.list.map(t=>t.title).concat(TH.wk.props.map(p=>p.title)).slice(0,20);
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000); let got=[];
+  try{ const r=await LIB.sample(threadProposalPrompt(cands,n,avoid),{signal:ctl.signal,cache:false,modelTier:"default"}); got=threadProposalsParse(r&&r.text,catDim,catStatus,n,wk); }
+  catch(e){ if(e&&e.code==="not_granted") LIB.sample=null; console.warn("thread proposals",e); } finally{ clearTimeout(tm); }
+  const W=thWk(); if(got.length&&W.week===wk){ const have=new Set(W.props.map(p=>p.id)); W.props=W.props.concat(got.filter(p=>!have.has(p.id))).slice(-6); thWkSave(); }
+  TH.prop=got.length?"idle":"rest"; if(TH.el&&TH.view==="home") thRender(false); }
+/* Once a week, when you have a thread of your own and nothing has come this week yet (not again on every open). */
+function thMaybeAsk(){ const W=thWk(); if(TH.list.length&&!W.props.length&&TH.prop!=="busy"&&TH.propTried!==W.week) thAskProps(2); }
+function thKeep(pid){ const W=thWk(),p=W.props.find(x=>x.id===pid); if(!p) return;
+  const t={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:"thread",title:p.title,note:p.note,noteBy:p.note?"curator":"",items:threadOrder(p.items,catDim),by:"curator",created:Date.now()};
+  const bad=threadProblems(t,catDim,catStatus); if(bad.length){ toast(bad[0]); return; }
+  TH.list=threadsClean([threadShape(t)].concat(TH.list)); thSave(); W.kept.push(pid); thWkSave(); thRender(); toast(`Kept the thread “${t.title}”`); }
 function thHead(back,label,mid){ return `<div class="th-hd"><button type="button" class="th-pill" data-th="${back}">‹ ${label}</button>${mid}<button type="button" class="th-x" data-th="close" aria-label="Close Threads">×</button></div>`; }
 function thHomeHTML(){ const n=TH.list.length;
   const body=n?`<div class="th-sec"><span>Your threads · ${n}</span><button type="button" class="th-act" data-th="new">Start a thread</button></div><div class="th-cards">${TH.list.map(thCard).join("")}</div>`
-    :`<div class="th-empty"><h3>No threads yet</h3><p>A thread ties one book, one album, one film or series and one game together by a theme, with a note from the Curator on why they belong.</p><p>To start one, open anything you love and tap <b>Thread this</b>.</p><button type="button" class="th-btn pri" data-th="new">Start with a theme</button><p class="th-small">Threads are only ever made from things on your own shelves.</p></div>`;
-  return `<div class="th-panel">${thHead("close","Room",`<h2 class="th-ttl" tabindex="-1" data-th-focus>Threads</h2>`)}${body}</div>`; }
+    :`<div class="th-empty"><h3>No threads yet</h3><p>A thread ties one book, one album, one film or series and one game together by a theme, with a note from the Curator on why they belong.</p><p>To start one, open anything you love and tap <b>Thread this</b>.</p><div class="th-stack"><button type="button" class="th-btn pri" data-th="ask3"${TH.prop==="busy"?" disabled":""}>Ask the Curator for three</button><button type="button" class="th-btn" data-th="new">Start with a theme</button></div><p class="th-small">Threads are only ever made from things on your own shelves.</p></div>`;
+  return `<div class="th-panel">${thHead("close","Room",`<h2 class="th-ttl" tabindex="-1" data-th-focus>Threads</h2>`)}${body}${thPropsHTML()}</div>`; }
 function thViewHTML(t){ const p=threadProgress(t.items,catStatus),E=TH.edit;
   const rows=t.items.map(id=>{ const e=catGet(id); if(!e) return `<li><div class="th-irow gone">No longer in the Rotunda</div></li>`; const W=THREAD_WORDS[e.dim];
     return `<li><button type="button" class="th-irow" data-th-item="${esc(id)}"><span class="th-pinv"></span>${thCover(e,e.dim)}<span class="th-iw"><span class="th-ml" style="--rc:${TH_ROOM_COL[e.dim]}">${W.medium} · ${W.room}</span><b class="th-it">${esc(e.t)}</b><span class="th-im">${esc([e.a,e.y].filter(Boolean).join(" · "))}</span>${thChip(id,e.dim)}</span><span class="th-chev" aria-hidden="true">›</span></button></li>`; }).join("");
@@ -50,6 +85,7 @@ function thMakeHTML(){ const D=TH.draft,s=D.start&&catGet(D.start);
     return `<div class="th-panel th-make">${thHead(s?"close":"home",s?"Back":"Threads",`<span class="th-step">Step 1 of 2</span>`)}<h2 class="th-sh" tabindex="-1" data-th-focus>Thread this</h2>
       <p class="th-lede">${s?`Starting from <b>${esc(s.t)}</b>. A thread ties it to one ${list} from your shelves.`:`A thread ties one ${list} together by a theme, all from your shelves.`}</p>
       <label class="th-fl" for="thTheme">Name the theme yourself</label><input id="thTheme" class="th-in" maxlength="80" placeholder="e.g. Second chances" value="${esc(D.title)}" autocomplete="off">
+      ${thThemesHTML(D)}
       <button type="button" class="th-btn pri wide" data-th="next"${D.title.trim()?"":" disabled"}>Next: one from each room</button></div>`; }
   const rows=THREAD_DIMS.map(d=>{ const id=D.picks[d],e=id&&catGet(id),W=THREAD_WORDS[d],fixed=id&&id===D.start,open=D.pick===d;
     const btn=fixed?`<span class="th-tag">Fixed</span>`:`<button type="button" class="th-swap" data-th-swap="${d}" aria-expanded="${open}">${open?"Close":e?"Swap":"Choose"}</button>`;
@@ -62,15 +98,27 @@ function thMakeHTML(){ const D=TH.draft,s=D.start&&catGet(D.start);
     <p class="th-lede">One from each room, all from your own shelves.</p>${rows}
     ${all?`<div class="th-dnote"><div class="th-curlab">${D.noteBy==="you"||D.noteEdit?"Your note":"The Curator's note"}</div>${note}<div class="th-links">${D.noteEdit?"":`<button type="button" data-th="rewrite"${D.noteState==="busy"?" disabled":""}>${D.note?"Rewrite":"Ask the Curator"}</button><button type="button" data-th="mynote">Edit it myself</button>`}</div></div>`:""}
     <div class="th-stick"><button type="button" class="th-btn pri wide" data-th="save"${all?"":" disabled"}>Save thread</button></div></div>`; }
+/* Step 1: three theme ideas from the Curator, fetched when the sheet opens. Typing your own replaces the choice. */
+function thThemesHTML(D){ const head=`<div class="th-or">or</div><div class="th-sec cur"><span>The Curator suggests</span></div>`;
+  if(D.themeState==="busy") return head+`<p class="th-none" role="status">The Curator is thinking of themes…</p>`;
+  if(D.themeState!=="done") return `<p class="th-none th-crest">The Curator is resting: name the theme yourself.</p>`;
+  return head+`<div class="th-opts">${D.themes.map((t,i)=>`<button type="button" class="th-opt" data-th-theme="${i}" aria-pressed="${D.title===t.title}"><i class="th-radio" aria-hidden="true"></i><span><b>${esc(t.title)}</b>${t.line?`<small>${esc(t.line)}</small>`:""}</span></button>`).join("")}</div>`; }
+async function thAskThemes(D){ if(!LIB.sample){ D.themeState="rest"; return; } D.themeState="busy";
+  const s=D.start&&catGet(D.start),known=s?[]:catAll().filter(e=>["doing","done"].includes(catStatus(e.id))).slice(0,8);
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000); let got=[];
+  try{ const r=await LIB.sample(threadThemePrompt(s,known),{signal:ctl.signal,cache:false,modelTier:"default"}); got=threadThemesParse(r&&r.text); }
+  catch(e){ if(e&&e.code==="not_granted") LIB.sample=null; console.warn("thread themes",e); } finally{ clearTimeout(tm); }
+  if(TH.draft!==D) return; D.themes=got; D.themeState=got.length?"done":"rest"; if(D.step===1&&TH.view==="make") thRender(false); }
 function thRender(focusSel){ if(!TH.el) return; const a=document.activeElement,mine=a&&TH.el.contains(a)&&a!==TH.el;
   const keep=mine?{sel:a.id?"#"+a.id:a.dataset.thSwap?`[data-th-swap="${a.dataset.thSwap}"]`:a.dataset.th?`[data-th="${a.dataset.th}"]`:"",id:a.id,pos:a.id?a.selectionEnd:null}:null;
   if(TH.view==="thread"&&!thById(TH.open)) TH.view="home";
   TH.el.innerHTML=TH.view==="make"&&TH.draft?thMakeHTML():TH.view==="thread"?thViewHTML(thById(TH.open)):thHomeHTML();
   const f=(focusSel&&TH.el.querySelector(focusSel))||(keep&&keep.sel&&TH.el.querySelector(keep.sel))||(focusSel!==false&&TH.el.querySelector("[data-th-focus]"));
-  if(f){ try{ f.focus({preventScroll:true}); if(keep&&f.id===keep.id&&typeof keep.pos==="number") f.setSelectionRange(keep.pos,keep.pos); }catch(e){} } }
-function thStart(startId){ const D={start:startId||null,title:"",picks:{},step:1,note:"",noteBy:"",noteState:"idle",noteEdit:false,pick:null,q:""};
+  if(f){ try{ f.focus({preventScroll:true}); if(keep&&f.id===keep.id&&typeof keep.pos==="number") f.setSelectionRange(keep.pos,keep.pos); }catch(e){} }
+  if(TH.view==="home") thMaybeAsk(); }
+function thStart(startId){ const D={start:startId||null,title:"",picks:{},step:1,note:"",noteBy:"",noteState:"idle",noteEdit:false,pick:null,q:"",themes:[],themeState:"idle"};
   if(startId&&catDim(startId)) D.picks[catDim(startId)]=startId; else D.start=null;
-  TH.draft=D; TH.view="make"; TH.menu=false; TH.edit=""; thRender("#thTheme"); }
+  TH.draft=D; TH.view="make"; TH.menu=false; TH.edit=""; const ask=thAskThemes(D); thRender("#thTheme"); return ask; }
 async function thAskNote(){ const D=TH.draft; if(!D||!THREAD_DIMS.every(d=>D.picks[d])) return; const my=++TH.noteSeq;
   if(!LIB.sample){ D.noteState="none"; thRender(false); return; }
   D.noteState="busy"; thRender(false);
@@ -88,12 +136,16 @@ function thClick(e){ const q=s=>e.target.closest(s);
   const o=q("[data-th-open]"); if(o){ TH.view="thread"; TH.open=o.dataset.thOpen; TH.menu=false; TH.edit=""; TH.armed=false; thRender(); return; }
   const it=q("[data-th-item]"); if(it){ openItemAnywhere(it.dataset.thItem); return; }
   const D=TH.draft,sw=q("[data-th-swap]"); if(sw&&D){ const d=sw.dataset.thSwap; D.pick=D.pick===d?null:d; D.q=""; thRender(D.pick?"#thSearch":`[data-th-swap="${d}"]`); return; }
+  const kp=q("[data-th-keep]"); if(kp){ thKeep(kp.dataset.thKeep); return; }
+  const nn=q("[data-th-notnow]"); if(nn){ const W=thWk(); if(!W.hidden.includes(nn.dataset.thNotnow)) W.hidden.push(nn.dataset.thNotnow); thWkSave(); thRender(); return; }
+  const tt=q("[data-th-theme]"); if(tt&&D){ const th=D.themes[+tt.dataset.thTheme]; if(th){ D.title=th.title; thRender(`[data-th-theme="${tt.dataset.thTheme}"]`); } return; }
   const pk=q("[data-th-pick]"); if(pk&&D){ const id=pk.dataset.thPick,d=catDim(id); if(!d||catStatus(id)==="passed") return; const was=D.picks[d]; D.picks[d]=id; D.pick=null; D.q="";
     thRender(`[data-th-swap="${d}"]`); if(was!==id&&!D.noteEdit&&D.noteBy!=="you") thAskNote(); return; }
   const b=q("[data-th]"); if(!b) return; const a=b.dataset.th,t=thById(TH.open);
   if(a==="close") return placeClose();
   if(a==="home"){ TH.view="home"; TH.draft=null; TH.noteSeq++; TH.menu=false; TH.edit=""; thRender(); return; }
-  if(a==="new") return thStart(null);
+  if(a==="new"){ thStart(null); return; }
+  if(a==="ask3"){ thAskProps(3); return; }
   if(a==="next"&&D){ D.title=(document.getElementById("thTheme")||{}).value||D.title; if(!D.title.trim()) return; D.step=2; thRender(); if(!D.note&&!D.noteEdit) thAskNote(); return; }
   if(a==="back"&&D){ D.step=1; D.pick=null; thRender("#thTheme"); return; }
   if(a==="rewrite"&&D){ D.noteBy=""; thAskNote(); return; }
@@ -108,7 +160,8 @@ function thClick(e){ const q=s=>e.target.closest(s);
   if(a==="delete"){ if(!TH.armed){ TH.armed=true; thRender("[data-th=delete]"); return; }
     TH.list=TH.list.filter(x=>x!==t); thSave(); TH.view="home"; TH.menu=false; TH.armed=false; thRender(); toast(`Deleted the thread “${t.title}”`); } }
 function thInput(e){ const D=TH.draft; if(!D) return;
-  if(e.target.id==="thTheme"){ D.title=e.target.value; const n=TH.el.querySelector("[data-th=next]"); if(n) n.disabled=!D.title.trim(); }
+  if(e.target.id==="thTheme"){ D.title=e.target.value; const n=TH.el.querySelector("[data-th=next]"); if(n) n.disabled=!D.title.trim();
+    TH.el.querySelectorAll("[data-th-theme]").forEach(b=>b.setAttribute("aria-pressed",String((D.themes[+b.dataset.thTheme]||{}).title===D.title))); }
   if(e.target.id==="thSearch"&&D.pick){ D.q=e.target.value; const r=document.getElementById("thResults"); if(r) r.innerHTML=thResultsHTML(D.pick,D.q); }
   if(e.target.id==="thMyNote") D.note=e.target.value; }
 function threadThis(id){ if(PLACES.current==="threads"){ thStart(id); return; } TH.pending=id||null; placeOpen("threads"); }
