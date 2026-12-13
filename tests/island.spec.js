@@ -349,7 +349,7 @@ test.describe('the Harbour\'s chip, journal and chart', () => {
     expect(errors).toEqual([]);
   });
 
-  test('[REQ-138] the journal: dates, counts, a bar per island, rows for the found only; a row reopens its card', async () => {
+  test('[REQ-138] the journal: dates, counts, a bar per island, rows for the found only; a row sails alongside its light and opens its card', async () => {
     const ls = await ev(() => __island.lights()); keep = ls.find(l => l.room === 'games'); pass = ls.find(l => l.room === 'screen');
     await ev(id => __island.goLight(id), keep.id); await page.locator('#island .isl-card .isl-keep').click(); await page.keyboard.press('Escape');
     await ev(id => __island.goLight(id), pass.id); await page.locator('#island .isl-card [data-act="pass"]').click(); await page.keyboard.press('Escape');
@@ -367,10 +367,22 @@ test.describe('the Harbour\'s chip, journal and chart', () => {
     await expect(J.locator('.isl-out')).toContainText('36 lights still out there');
     await noneIn('#island .isl-journal');
     expect(await snap()).toEqual(before); // looking changes nothing
-    await J.locator(`[data-row="${keep.id}"]`).click();
+    await J.locator(`[data-row="${keep.id}"]`).click(); // a row sails alongside its light, and the card opens on arrival
     await expect(J).toBeHidden();
+    const sailing = await ev(() => __island.state());
+    expect([sailing.heading, sailing.fast, sailing.card]).toEqual([keep.id, 3, null]);
+    await expect.poll(() => ev(() => __island.state().card && __island.state().card.id), { timeout: 60_000 }).toBe(keep.id);
     await expect(page.locator('#island .isl-card h2')).toHaveText(await ev(id => catGet(id).t, keep.id));
+    const L = (await ev(() => __island.lights())).find(l => l.id === keep.id), b = await ev(() => __island.state());
+    expect(Math.hypot(b.x - L.x, b.z - L.z)).toBeLessThan(12); // alongside it, not where the boat was
     await page.keyboard.press('Escape');
+    await page.locator('#island .isl-top [data-panel="journal"]').click(); // with reduced motion: straight alongside
+    await ev(() => { ISLAND.reduce = true; });
+    await J.locator(`[data-row="${pass.id}"]`).click();
+    expect(await ev(() => [__island.state().heading, __island.state().card && __island.state().card.id])).toEqual([null, pass.id]);
+    await ev(() => { ISLAND.reduce = false; });
+    await page.keyboard.press('Escape');
+    await ev(() => __island.sailTo(HARBOUR_START.x, HARBOUR_START.z)); // back to the start, clear of the lights, for the chart
     await page.locator('#island .isl-cv').focus(); await page.keyboard.press('j');
     await expect(J).toBeVisible(); await page.keyboard.press('Escape'); await expect(J).toBeHidden();
     expect(await ev(() => __island.state().open)).toBe(true);

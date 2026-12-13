@@ -216,7 +216,7 @@ function islandJournal(){ const I=ISLAND,g=harbourLog(I.lights,I.week.seen,islan
 function islandJournalClick(e){ const I=ISLAND,t=e.target;
   if(t.closest("[data-close]")||t===e.currentTarget) return islandPanel(null);
   if(t.closest("[data-chart]")) return islandPanel("chart");
-  const r=t.closest("[data-row]"); if(r){ I.panelFrom=null; islandPanel(null); islandCardOpen(r.dataset.row); } }
+  const r=t.closest("[data-row]"); if(r) islandSailThere(r.dataset.row); } /* a row sails alongside its light, and the card opens on arrival */
 /* A light's words on the chart: unfound lights say where they are, never what. */
 function islandMarkWords(L){ const I=ISLAND,st=islandLightState(L.id),found=I.week.seen.includes(L.id),c=catGet(L.id),b=I.boat,d=Math.hypot(L.x-b.x,L.z-b.z);
   return {isle:harbourIsle(L.room).name,kind:HARBOUR_KIND[L.kind][0],title:found&&c?c.t:"",state:!found?"not found yet":st==="kept"?"kept":st==="out"?"not for me":"seen",
@@ -257,7 +257,7 @@ function islandMark(id){ const I=ISLAND,pop=I.el.querySelector(".isl-pop"),L=id&
   pop.style.left=Math.max(6,Math.min(map.width-pop.offsetWidth-6,r.x-map.x-pop.offsetWidth/2))+"px";
   pop.style.top=(r.y-map.y>map.height/2?r.y-map.y-pop.offsetHeight-12:r.y-map.y+r.height+12)+"px";
   try{ pop.querySelector("button").focus({preventScroll:true}); }catch(e){} }
-/* Sail there from the chart: three times the speed; with reduced motion, straight to alongside. */
+/* Sail there from the chart or a journal row: three times the speed; with reduced motion, straight to alongside. */
 function islandSailThere(id){ const I=ISLAND; I.panelFrom=null; islandPanel(null); try{ I.el.querySelector(".isl-cv").focus({preventScroll:true}); }catch(e){} islandGoLight(id,I.reduce,3); }
 
 placeRegister({id:"island",name:"The Harbour",icon:"⛵",blurb:"Sail out to four small islands, one for each room",open:islandOpen,close:islandClose,onKey:islandKey});
