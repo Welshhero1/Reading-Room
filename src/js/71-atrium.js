@@ -96,10 +96,10 @@ function atrPlate(){ const k=document.getElementById("rotKicker"); if(!k||docume
   k.textContent=""; const b=document.createElement("button"); b.type="button"; b.id="atriumBtn"; b.className="atr-pill"; b.title="The Atrium: what you're in the middle of, in every room"; b.dataset.placeOpen="atrium";
   b.innerHTML=atrIc("dome")+"<span>Atrium</span>"; k.appendChild(b); }
 function atrMenuFirst(){ try{ placesMenus(); }catch(e){} const pop=document.getElementById("morePop"),b=pop&&pop.querySelector('[data-place-open="atrium"]'); if(b) pop.prepend(b); }
-/* The front door: the Atrium on the first open of each day, once the room has loaded. Later that day the Rotunda opens
-   straight into the last room. In automated tests it waits to be asked (rotunda-atrium-auto), so other tests see the room. */
+/* The front door (REQ-170): the Atrium on the first open of each day on this device, once the room has loaded. Later that
+   day the Rotunda opens straight into the last room. The day is remembered in browser storage (rotunda-atrium-day), so the
+   tests seed it to today (tests/helpers.js) to stay in the room, and leave it out to arrive here. */
 function atrArrive(){ atrPlate(); atrMenuFirst();
-  if(navigator.webdriver&&!store.get("rotunda-atrium-auto",false)) return;
   const now=Date.now(); if(PLACES.current||!atrShouldArrive(store.get(ATR_KEY.day,""),now,arrivingWithItem())) return;
   store.set(ATR_KEY.day,atrDayKey(now)); ATRIUM.auto=true; if(!placeOpen("atrium")) ATRIUM.auto=false; }
 /* Wait for the room to finish loading, however long that takes (a slow phone can need well over 30 seconds). */

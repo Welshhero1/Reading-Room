@@ -119,8 +119,8 @@ const JOURNEY = {
 };
 async function open(page, options = {}) {
   await page.clock.setFixedTime(options.time || DAY);
-  const local = Object.assign({ 'reading-room-dimension': 'books', 'rotunda-atrium-auto': true }, options.local || {});
-  const { errors } = await openApp(page, Object.assign({}, options, { local }));
+  const local = Object.assign({ 'reading-room-dimension': 'books' }, options.local || {});
+  const { errors } = await openApp(page, Object.assign({ atrium: true }, options, { local })); // atrium: arrive as on the day's first open
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
   return errors;
 }
@@ -241,4 +241,25 @@ test('[REQ-149] a name saved on another device greets you here too', async ({ pa
   await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('#atrTitle')).toHaveText('Good morning, Chris');
   await expect(page.locator('#atrium [data-atr-ask]')).toHaveCount(0);
+});
+
+test('[REQ-170] opening the app arrives in the Atrium once a day: not again the same day, and again after 4 am the next day', async ({ page }) => {
+  const errors = await open(page, { local: { 'reading-room-journey-v1': JOURNEY } });
+  await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-atrium-day')))).toBe('2026-12-13');
+  await page.keyboard.press('Escape');
+  await page.reload(); // a second open the same day: straight into the room
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await page.waitForTimeout(1200);
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  await page.clock.setFixedTime(new Date('2026-12-14T03:30:00Z')); // 3:30 am the next morning still belongs to the 13th
+  await page.reload();
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await page.waitForTimeout(1200);
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  await page.clock.setFixedTime(new Date('2026-12-14T07:00:00Z')); // after 4 am: a new day, the Atrium again
+  await page.reload();
+  await expect(page.locator('#atrium')).toBeVisible({ timeout: 45_000 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-atrium-day')))).toBe('2026-12-14');
+  expect(errors).toEqual([]);
 });

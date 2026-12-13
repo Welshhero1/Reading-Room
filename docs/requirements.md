@@ -211,7 +211,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-138 | The journal, "This week's log" (J or Journal): the week's dates ("7 to 13 December"), found N of M, kept K, "New lights arrive on Monday", a bar per island, and each island folding open to the lights found (title, kind of light, Want to … in gold, Seen or Not for me); a row reopens its card. Lights not yet found are only counted ("36 lights still out there"), never named. Opening it changes nothing. | Must | Unit + E2E | Implemented | Added 13 Dec, Harbour slice 2b |
 | REQ-139 | The chart (C or Chart): a flat paper chart, north up, with the islands, the Rotunda, the boat and a mark per light (dot not found, ring seen or passed, gold kept), each reachable with Tab and Enter; a mark's note ("Song Holm · a buoy · not found yet · a short sail north-east") has Sail there, which sails alongside at three times the speed (with reduced motion, straight there). Nearest light picks the nearest mark; Show as a list gives the same lights as rows. Unfound marks never name a title; Escape closes the note, then the chart; opening it changes nothing. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 2b |
 
-## The Atrium (REQ-140 to REQ-149)
+## The Atrium (REQ-140 to REQ-149, then REQ-170 on: its own block was full)
 
 | ID | Requirement | Priority | Test | Status | Notes |
 |---|---|---|---|---|---|
@@ -225,6 +225,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-147 | Getting back: the room plate's "THE ROTUNDA" label is a 44 px Atrium button (desktop: "ATRIUM" in the label's caps), and the Atrium is first in the ⋯ More menu. Escape or the room button closes it, back into the room (or its galaxy, if that was open). | Must | E2E | Implemented | Added 13 Dec |
 | REQ-148 | Quiet states: with nothing on the go, a gentle note and no Lately finished; offline, a grey "Offline · everything on your shelves is still here" chip, no weather and no Curator line. Phone: one column; desktop: two columns. Every target is at least 44 px. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-149 | The greeting uses the owner's name ("Good morning, Chris") once they have given it. The Atrium asks once, "What should I call you?"; the name is kept in browser storage and the account (`state/profile`), never in the code, so every device greets the same way. Tapping the name changes it. | Must | Unit + E2E | Implemented | Added 13 Dec (owner asked for their name) |
+| REQ-170 | The Atrium is the front door: opening the app arrives there on the first open of each day on this device (a day starts at 4 am), in every browser, with no exception for automated ones; a second open the same day goes straight into the last room. | Must | E2E | Implemented | Added 13 Dec (Atrium as the arrival hall). The tests tell the page the owner has already arrived today, unless a test asks to arrive. |
 
 ## Threads (REQ-150 to REQ-159)
 
