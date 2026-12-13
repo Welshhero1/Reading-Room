@@ -1,1 +1,30 @@
-/* The Island (75-island-world.js, 76-island.js). Reserved for the Island builder. */
+/* The Island, as the Harbour (75-island-world.js, 76-island.js): opens over the room like the Constellation.
+   Dark panels, brass, serif headings; room colours from --room-*; gold only for what is yours. */
+#island{position:fixed;inset:0;z-index:65;background:#0b1222;opacity:0;transition:opacity .45s ease;color:#f4ecd9;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none}
+#island.on{opacity:1}
+#island .isl-cv{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;cursor:crosshair}
+#island .isl-cv:focus-visible{box-shadow:inset 0 0 0 2px var(--brass,#d1ab55)}
+.isl-plate{position:absolute;top:max(14px,env(safe-area-inset-top,0px));left:14px;background:rgba(24,15,11,.86);border:1px solid rgba(209,171,85,.35);border-radius:14px;padding:9px 14px 10px;pointer-events:none;max-width:calc(100% - 140px)}
+.isl-k{font-size:10.5px;letter-spacing:.18em;color:var(--brass,#d1ab55);font-weight:700;text-transform:uppercase}
+.isl-t{font-family:var(--font-display,Georgia,serif);font-size:21px;color:#f4ecd9;margin-top:2px;line-height:1.15}
+.isl-top{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:14px;display:flex;gap:10px}
+.isl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;background:rgba(24,15,11,.86);border:1px solid rgba(209,171,85,.45);color:#f4ecd9;font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.isl-btn:hover,.isl-btn:focus-visible{border-color:var(--brass,#d1ab55);color:#fff6df}
+.isl-kbd{display:inline-block;font-size:11px;border:1px solid rgba(244,236,217,.45);border-radius:4px;padding:0 5px;line-height:16px;color:#e9dcc0;font-weight:600}
+.isl-welcome{position:absolute;left:18px;bottom:18px;width:min(400px,calc(100% - 28px));background:rgba(24,15,11,.9);border:1px solid rgba(209,171,85,.45);border-radius:16px;padding:18px 20px;backdrop-filter:blur(8px)}
+.isl-welcome[hidden]{display:none}
+.isl-welcome h2{font-family:var(--font-display,Georgia,serif);font-size:24px;color:#f4ecd9;margin:0 0 10px;font-weight:600}
+.isl-welcome ul{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:9px;font-size:14.5px;line-height:1.4;color:#eadfc6}
+.isl-welcome li{display:flex;gap:10px;align-items:flex-start}
+.isl-welcome li i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1px solid rgba(209,171,85,.6);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;color:var(--brass,#d1ab55)}
+.isl-cast{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--brass,#d1ab55);background:linear-gradient(#e2c07a,#b98f3c);color:#2b1d12;font-weight:700;font-size:15.5px;cursor:pointer}
+.isl-cast:focus-visible{outline:2px solid #f4ecd9;outline-offset:2px}
+.isl-phone .isl-welcome{left:14px;right:14px;width:auto;bottom:max(18px,env(safe-area-inset-bottom,0px))}
+.isl-labels{position:absolute;inset:0;pointer-events:none}
+.isl-label{position:absolute;transform:translate(-50%,-100%);font:700 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(12,10,8,.6);border-bottom:2px solid var(--c);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.isl-ripples{position:absolute;inset:0;pointer-events:none}
+.isl-ripple{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid rgba(244,236,217,.8);border-radius:50%;animation:islRipple .9s ease-out forwards}
+@keyframes islRipple{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+.isl-no3d{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:16px;color:#eadfc6}
+.isl-no3d[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){ #island{transition:none} .isl-ripple{display:none} }

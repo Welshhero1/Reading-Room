@@ -190,7 +190,14 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 
 | ID | Requirement | Priority | Test | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-120 | (reserved for the Island) | | | Planned | |
+| REQ-120 | The Harbour's week starts on Monday (ISO weeks, the year of the week's Thursday), so its lights can change each Monday. | Must | Unit | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-121 | The Harbour has four small islands, one per room (the Library Rock, Song Holm, Picture Pier, Arcade Isle), with their landmarks in the room colours, around the Rotunda's harbour, open channels between them, a calm sail (under 25 seconds) from the harbour mouth. | Must | Unit | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-122 | The boat never crosses land: a point on an island, its pier, the Rotunda's headland or beyond the open sea is moved to the nearest open water; a tap on an island sails to its shore. | Must | Unit | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-123 | Sailing is gentle: top speed 5 m/s, wide turns, it stops where you tapped; ↑ sails on, ← → steer, ↓ eases off; it slides along a shore it glances and simply stops at one it meets head on. | Must | Unit | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-124 | The Harbour appears in the ⋯ More menu and the hall's places, opens over the paused room, shows "Welcome to the Harbour" (with Cast off) on the first visit only, remembered in browser storage; Leave or Escape returns to the room. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-125 | Tapping or clicking the water sails the boat there; the arrow keys steer, sail on and ease off; the place plate says where you are. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-126 | The Harbour is kind to a phone: pixel ratio at most 1.5, it draws only while something moves (with reduced motion, no swell or camera drift, so it rests), and Leave disposes of the whole 3D scene. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-127 | Sailing about the Harbour changes nothing in the journey or the library. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 1 |
 
 ## The Atrium (REQ-140 to REQ-149)
 
