@@ -287,3 +287,20 @@ test('[REQ-171] the menu\'s Atrium entry is the way to choose a room: its doors 
   expect(await page.evaluate(() => window.__placeOpen)).toBe(null);
   expect(errors).toEqual([]);
 });
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test('[REQ-171] the way back to the Atrium stays in the phone menu after it is opened, and the plate leads back too', async ({ page }) => {
+    const errors = await open(page, { local: { 'rotunda-atrium-day': '2026-12-13' } });
+    await page.waitForTimeout(800);
+    await page.locator('#phMenu').click();
+    await expect(page.locator('#dimBtn')).toBeVisible(); // tapping Menu used to hide the ⋯ More entries on a phone
+    await page.locator('#dimBtn').click();
+    await expect(page.locator('#atrium')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#atrium')).toHaveCount(0);
+    await page.locator('#rotKicker #atriumBtn').click();
+    await expect(page.locator('#atrium')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

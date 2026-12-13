@@ -671,7 +671,8 @@ function moreMenu(){ const tools=document.querySelector(".tools"); if(!tools||do
   move.forEach(id=>{ const el=document.getElementById(id); if(el&&tools.contains(el)) pop.appendChild(el); });
   const bk=document.createElement("button"); bk.type="button"; bk.className="tool-btn"; bk.textContent="⤓ Copy backup"; bk.title="Copy your golden items, notes, lists and settings so nothing is lost"; bk.onclick=()=>{ backupCopy(); close(); }; pop.appendChild(bk);
   tools.append(btn,pop); tools.style.position="relative";
-  const close=()=>{ pop.hidden=true; btn.setAttribute("aria-expanded","false"); };
+  /* on a phone the menu sits inline in the sheet and stays shown, so its Atrium entry is always the way back (REQ-171) */
+  const close=()=>{ if(pop.classList.contains("inline")) return; pop.hidden=true; btn.setAttribute("aria-expanded","false"); };
   btn.onclick=e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; btn.setAttribute("aria-expanded",String(!pop.hidden)); };
   pop.addEventListener("click",e=>{ if(e.target.closest("button")&&e.target!==bk) setTimeout(close,60); });
   document.addEventListener("pointerdown",e=>{ if(!pop.hidden&&!pop.contains(e.target)&&e.target!==btn) close(); },true);
