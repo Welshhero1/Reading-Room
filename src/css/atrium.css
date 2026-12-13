@@ -84,3 +84,11 @@
   .atr-arch{height:104px}
 }
 @media (prefers-reduced-motion:reduce){ #atrium{transition:none} }
+
+/* The name in the greeting, and asking for it once */
+.atr-greet h2 .atr-name{font:inherit;color:inherit;background:none;border:0;padding:0 2px;min-height:44px;cursor:pointer;text-shadow:inherit;border-bottom:1px dotted rgba(241,213,142,.35)}
+.atr-ask{background:none;border:0;color:#d1ab55;font:600 13px var(--font-ui);text-decoration:underline dotted;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}
+.atr-nameform{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:10px auto 0;max-width:360px}
+.atr-nameform label{width:100%;font:600 13px var(--font-ui);color:#d2c2a2}
+.atr-nameform input{flex:1 1 160px;min-height:44px;border-radius:10px;border:1px solid rgba(209,171,85,.5);background:rgba(18,12,9,.85);color:#f4ecd9;font:16px var(--font-ui);padding:0 12px}
+.atr-name:focus-visible,.atr-ask:focus-visible,.atr-nameform input:focus-visible{outline:2px solid #f2cf6b;outline-offset:2px}

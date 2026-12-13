@@ -7,7 +7,7 @@ const path = require('path');
 const { openApp } = require('./helpers');
 
 const src = fs.readFileSync(path.join(__dirname, '../src/js/08b-atrium-rules.js'), 'utf8');
-const A = vm.runInContext(src + '\n;({ ATR, atrDayKey, atrShouldArrive, atrOnGo, atrRoomCounts, atrLately, atrSince, atrCue, atrDoneCue, atrGreeting, atrDateLine, atrParseLine })', vm.createContext({}));
+const A = vm.runInContext(src + '\n;({ ATR, atrDayKey, atrShouldArrive, atrOnGo, atrRoomCounts, atrLately, atrSince, atrCue, atrDoneCue, atrGreeting, atrDateLine, atrParseLine, atrGreetLine, atrCleanName })', vm.createContext({}));
 const D = 864e5;
 const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime(); // December 2026, local time
 const NOW = at(13, 8, 40); // Sunday 13 December, 08:40
@@ -75,6 +75,14 @@ test.describe('[REQ-143] the greeting under the skylight', () => {
   test('the greeting follows the hour, and the date line reads naturally', () => {
     expect([5, 11, 12, 17, 18, 23, 2].map(A.atrGreeting)).toEqual(['Good morning', 'Good morning', 'Good afternoon', 'Good afternoon', 'Good evening', 'Good evening', 'Good evening']);
     expect(A.atrDateLine(NOW)).toBe('Sunday 13 December · 08:40');
+  });
+  test('[REQ-149] your name follows the greeting when you have given one; it is tidied and kept short', () => {
+    expect(A.atrGreetLine(8, 'Chris')).toBe('Good morning, Chris');
+    expect(A.atrGreetLine(20, '')).toBe('Good evening');
+    expect(A.atrGreetLine(20, '   ')).toBe('Good evening');
+    expect(A.atrCleanName('  Chris \n  Jones <b> ')).toBe('Chris Jones b');
+    expect(A.atrCleanName('x'.repeat(50))).toHaveLength(30);
+    expect(A.atrCleanName(null)).toBe('');
   });
 });
 
@@ -209,4 +217,28 @@ test('[REQ-148] quiet states: nothing on the go, Claude unavailable, and offline
   expect(await page.evaluate(() => window.__samplePrompts.filter(p => p.includes('Curator of the Rotunda')).length)).toBe(1); // not asked offline
   await context.setOffline(false);
   expect(errors).toEqual([]);
+});
+
+test('[REQ-149] the Atrium asks once what to call you, keeps it in your account, and greets you by name on every device', async ({ page }) => {
+  await open(page, { local: { 'reading-room-journey-v1': JOURNEY }, db: {}, sample: [LINE] });
+  const atr = page.locator('#atrium');
+  await expect(atr).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#atrTitle')).toHaveText('Good morning');
+  await atr.locator('[data-atr-ask]').click();
+  const input = atr.locator('#atrNameIn');
+  await expect(input).toBeFocused();
+  await input.fill('  Chris  ');
+  await atr.locator('.atr-nameform button[type=submit]').click();
+  await expect(page.locator('#atrTitle')).toHaveText('Good morning, Chris');
+  await expect(atr.locator('[data-atr-ask]')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => [JSON.parse(localStorage.getItem('rotunda-owner-name')), window.__fakeDb.state && window.__fakeDb.state.profile && window.__fakeDb.state.profile.name])).toEqual(['Chris', 'Chris']);
+  const box = await atr.locator('.atr-name').boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+});
+
+test('[REQ-149] a name saved on another device greets you here too', async ({ page }) => {
+  await open(page, { local: { 'reading-room-journey-v1': JOURNEY }, db: { state: { profile: { name: 'Chris', upd: T } } }, sample: [LINE] });
+  await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#atrTitle')).toHaveText('Good morning, Chris');
+  await expect(page.locator('#atrium [data-atr-ask]')).toHaveCount(0);
 });

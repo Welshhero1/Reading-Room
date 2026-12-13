@@ -4,7 +4,9 @@
    what was lately finished, one line from the Curator, the four room doors and the places. The rules are in 08b.
    ===================================================================== */
 const ATR_COL={books:"var(--room-books,#ff8a5c)",music:"var(--room-music,#3fd0c0)",screen:"var(--room-screen,#b08cff)",games:"var(--room-games,#7fd87a)"};
-const ATR_KEY={day:"rotunda-atrium-day",line:"rotunda-atrium-line"};
+const ATR_KEY={day:"rotunda-atrium-day",line:"rotunda-atrium-line",name:"rotunda-owner-name"};
+function atrName(){ return atrCleanName(store.get(ATR_KEY.name,"")); }
+function atrTitleHTML(h,name){ return esc(atrGreeting(h))+(name?`, <button type="button" class="atr-name" data-atr-name title="Change the name I use">${esc(name)}</button>`:""); }
 const ATR_IC={books:'<path d="M3 5.5c3-1.2 6-1 9 1v13c-3-2-6-2.2-9-1z"/><path d="M21 5.5c-3-1.2-6-1-9 1v13c3-2 6-2.2 9-1z"/>',
   music:'<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   screen:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
@@ -32,7 +34,7 @@ function atrHTML(){ const now=Date.now(),d=new Date(now),h=d.getHours(),jr=(type
   const og=atrOnGo(jr,catGet,now),lf=og.length?atrLately(jr,catGet,now,6):[],counts=atrRoomCounts(jr,catGet,now),back=atrRoom(DIM),places=PLACES.list.filter(p=>p.id!=="atrium");
   const doors=ATR_DIMS.filter(r=>ROOMS[r]).map(r=>`<button type="button" class="atr-door${r===DIM?" cur":""}" data-atr-room="${r}" style="--rc:${ATR_COL[r]}"${r===DIM?' aria-current="true"':""}><span class="atr-arch">${atrIc(r)}</span><b>${esc(atrRoom(r))}</b><small>${r===DIM?"You were here":counts[r]?counts[r]+" on the go":"Nothing yet"}</small></button>`).join("");
   return `<div class="atr-in"><div class="atr-top"><span class="atr-kick">THE ROTUNDA<b> · ATRIUM</b></span><button type="button" class="atr-back" data-atr-back><span class="atr-ph">${esc(back)}</span><span class="atr-dk">Back to the ${esc(back)}</span>${atrIc("chev")}</button></div>
-  ${atrSky(kind,h)}<div class="atr-greet"><h2 id="atrTitle">${atrGreeting(h)}</h2><p>${esc(atrDateLine(now))}${offline?"":` · <span class="atr-wx">${esc(atrMood(kind,h))}</span>`}</p>${offline?`<p><span class="atr-chip">Offline · everything on your shelves is still here</span></p>`:""}</div>
+  ${atrSky(kind,h)}<div class="atr-greet"><h2 id="atrTitle">${atrTitleHTML(h,atrName())}</h2><p>${esc(atrDateLine(now))}${offline?"":` · <span class="atr-wx">${esc(atrMood(kind,h))}</span>`}</p>${offline?`<p><span class="atr-chip">Offline · everything on your shelves is still here</span></p>`:""}${atrName()?"":`<p class="atr-askp"><button type="button" class="atr-ask" data-atr-ask>What should I call you?</button></p>`}</div>
   <div class="atr-cur" id="atrCur" hidden><span class="atr-ava" aria-hidden="true"></span><div><span class="atr-k">THE CURATOR</span><q id="atrLine"></q></div></div>
   <div class="atr-grid"><div class="atr-col"><div class="atr-sh"><h3>On the go</h3>${og.length?`<small>${og.length} thing${og.length>1?"s":""} · newest first</small>`:""}</div>
     ${og.length?`<ul class="atr-og">${og.map(r=>atrRowHTML(r,now)).join("")}</ul>`:`<div class="atr-empty"><h4>Nothing on the go yet</h4><p>Start a book, an album, a film or a game in any room, and it will wait for you here.</p></div>`}
@@ -43,12 +45,26 @@ function atrHTML(){ const now=Date.now(),d=new Date(now),h=d.getHours(),jr=(type
 function atrOpen(){ const el=document.createElement("div"); el.id="atrium"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","atrTitle");
   el.innerHTML=atrHTML(); document.body.appendChild(el); ATRIUM.el=el; ATRIUM.going=false;
   el.addEventListener("click",atrClick); requestAnimationFrame(()=>el.classList.add("on"));
-  const b=el.querySelector("[data-atr-back]"); if(b) b.focus({preventScroll:true}); atrLine(); }
+  const b=el.querySelector("[data-atr-back]"); if(b) b.focus({preventScroll:true}); atrLine(); atrNameFromAccount(); }
+/* The name: asked once, saved in browser storage and the account (state/profile), so every device greets the same way. */
+function atrShowName(name){ const el=ATRIUM.el; if(!el) return; const t=el.querySelector("#atrTitle"); if(t) t.innerHTML=atrTitleHTML(new Date().getHours(),name);
+  const ask=el.querySelector(".atr-askp"); if(ask&&name) ask.remove(); const f=el.querySelector(".atr-nameform"); if(f) f.remove(); }
+async function atrNameFromAccount(){ if(atrName()) return; try{ if(SYNC.db){ const d=await SYNC.db.collection("state").doc("profile").get(); const v=d&&d.exists?d.data():null; const n=atrCleanName(v&&v.name); if(n&&!atrName()){ store.set(ATR_KEY.name,n); atrShowName(n); } } }catch(e){} }
+function atrSaveName(raw){ const n=atrCleanName(raw); store.set(ATR_KEY.name,n); try{ syncPush("state","profile",{name:n,upd:Date.now()}); }catch(e){} atrShowName(n);
+  if(!n&&ATRIUM.el&&!ATRIUM.el.querySelector(".atr-askp")){ const g=ATRIUM.el.querySelector(".atr-greet"); if(g) g.insertAdjacentHTML("beforeend",`<p class="atr-askp"><button type="button" class="atr-ask" data-atr-ask>What should I call you?</button></p>`); } }
+function atrAskName(){ const el=ATRIUM.el; if(!el||el.querySelector(".atr-nameform")) return; const g=el.querySelector(".atr-greet"); if(!g) return;
+  const ask=g.querySelector(".atr-askp"); if(ask) ask.remove();
+  g.insertAdjacentHTML("beforeend",`<form class="atr-nameform"><label for="atrNameIn">What should I call you?</label><input id="atrNameIn" maxlength="30" autocomplete="given-name" value="${esc(atrName())}"><button type="submit" class="atr-back">Save</button><button type="button" class="atr-back" data-atr-namex>Not now</button></form>`);
+  const f=g.querySelector(".atr-nameform"),i=f.querySelector("input"); i.focus();
+  f.addEventListener("submit",e=>{ e.preventDefault(); atrSaveName(i.value); });
+  i.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); f.remove(); atrShowName(atrName()); if(!atrName()) atrSaveName(""); } }); }
 function atrClose(){ const el=ATRIUM.el; ATRIUM.el=null; ATRIUM.lineSeq++; if(el) el.remove();
   const g=ATRIUM.galaxy&&!ATRIUM.going; ATRIUM.galaxy=false; ATRIUM.auto=false; if(g) setTimeout(()=>{ try{ constOpen(); }catch(e){} },60); }
 function atrClick(e){ const t=e.target.closest("button,a"); if(!t) return;
   if(t.dataset.placeOpen){ ATRIUM.going=true; return; } /* the registry opens the place (62-places.js) */
   if(t.hasAttribute("data-atr-back")){ placeClose(); return; }
+  if(t.hasAttribute("data-atr-ask")||t.hasAttribute("data-atr-name")){ atrAskName(); return; }
+  if(t.hasAttribute("data-atr-namex")){ const f=t.closest(".atr-nameform"); if(f) f.remove(); if(!atrName()) atrSaveName(""); return; }
   const room=t.dataset.atrRoom; if(room){ ATRIUM.going=room!==DIM; placeClose(); if(room!==DIM) goRoom(room); return; }
   const id=t.dataset.atrItem; if(id){ ATRIUM.going=true; const away=catDim(id)!==DIM; t.classList.add("going"); if(away&&ATRIUM.el) ATRIUM.el.classList.add("leaving");
     setTimeout(()=>openItemAnywhere(id),reduceMotion?0:250); } }

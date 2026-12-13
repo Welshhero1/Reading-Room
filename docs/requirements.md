@@ -205,6 +205,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-146 | The four room doors (the last room ringed, "You were here"; the others count what is on the go there) lead through the existing door walk; items open with open-anywhere (here, or through their room's door); Places lists the registered places. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-147 | Getting back: the room plate's "THE ROTUNDA" label is a 44 px Atrium button (desktop: "ATRIUM" in the label's caps), and the Atrium is first in the ⋯ More menu. Escape or the room button closes it, back into the room (or its galaxy, if that was open). | Must | E2E | Implemented | Added 13 Dec |
 | REQ-148 | Quiet states: with nothing on the go, a gentle note and no Lately finished; offline, a grey "Offline · everything on your shelves is still here" chip, no weather and no Curator line. Phone: one column; desktop: two columns. Every target is at least 44 px. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-149 | The greeting uses the owner's name ("Good morning, Chris") once they have given it. The Atrium asks once, "What should I call you?"; the name is kept in browser storage and the account (`state/profile`), never in the code, so every device greets the same way. Tapping the name changes it. | Must | Unit + E2E | Implemented | Added 13 Dec (owner asked for their name) |
 
 ## Threads (REQ-150 to REQ-159)
 

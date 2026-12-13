@@ -36,6 +36,9 @@ function atrSince(ms,now){ if(!ms) return ""; const d=new Date(ms),days=Math.rou
   return "since "+d.getDate()+" "+ATR_MONTHS[d.getMonth()]; }
 const atrCue=(dim,ms,now)=>(ATR_WORDS[dim]||ATR_WORDS.books).doing+" "+atrSince(ms,now);
 const atrDoneCue=(dim,iso)=>{ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(iso||""); return (ATR_WORDS[dim]||ATR_WORDS.books).done+(m?" · "+(+m[3])+" "+ATR_MONTHS[+m[2]-1]:""); };
+/* The name the greeting uses: the owner types it once; it is kept in their account, never in the code. */
+function atrCleanName(s){ return String(s==null?"":s).replace(/[<>"`]/g,"").replace(/\s+/g," ").trim().slice(0,30); }
+function atrGreetLine(h,name){ const n=atrCleanName(name); return atrGreeting(h)+(n?", "+n:""); }
 function atrGreeting(h){ return h>=4&&h<12?"Good morning":h>=12&&h<18?"Good afternoon":"Good evening"; }
 /* "Sunday 13 December · 08:40" */
 function atrDateLine(ms){ const d=new Date(ms); return ATR_DAYS[d.getDay()]+" "+d.getDate()+" "+d.toLocaleString("en-GB",{month:"long"})+" · "+atrPad(d.getHours())+":"+atrPad(d.getMinutes()); }
