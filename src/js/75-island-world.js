@@ -120,9 +120,9 @@ function harbourWorld(canvas,o){
     const b=landmarks.books; b.beamMesh.material.opacity=night>.5?.09:0; b.beam.visible=night>.5;
     wx.L.visible=wet&&!o.reduce; wx.L.material.color.set(sky.weather==="snow"?0xffffff:0xcfdcf0); }
 
-  /* the camera: above and behind the boat, about 55 degrees down, looking north over the islands */
-  const cam={x:HARBOUR_START.x,z:HARBOUR_START.z-30,dist:150,pitch:52*Math.PI/180,lead:30};
-  function setSize(w,h){ R.setSize(w,h,false); const a=w/Math.max(1,h); C.aspect=a; C.fov=a<1?50:45; cam.dist=a<1?150+(1-a)*220:150; cam.lead=a<1?50:30; C.updateProjectionMatrix(); setSky({}); }
+  /* the camera: above and behind the boat, about 40 degrees down (46 on a phone), looking north over the islands */
+  const cam=Object.assign({x:HARBOUR_START.x,z:HARBOUR_START.z-30},harbourCamera(1.6));
+  function setSize(w,h){ R.setSize(w,h,false); const a=w/Math.max(1,h); C.aspect=a; const f=harbourCamera(a); C.fov=f.fov; Object.assign(cam,{dist:f.dist,pitch:f.pitch,lead:f.lead}); C.updateProjectionMatrix(); setSky({}); }
   setSky(Object.assign(harbourSkyNow(),o.sky||{}));
   function placeCamera(now,drift){ const sw=drift?Math.sin(now/5200)*1.6:0;
     C.position.set(cam.x+sw,Math.sin(cam.pitch)*cam.dist,cam.z+Math.cos(cam.pitch)*cam.dist); C.lookAt(cam.x+sw*.5,0,cam.z); }
