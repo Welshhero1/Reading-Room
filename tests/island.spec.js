@@ -288,6 +288,30 @@ test.describe('the Harbour\'s lights and cards', () => {
     expect(L.map(l => l.state).sort()).toEqual(Array(39).fill('lit').concat(['out']).sort()); // the passed one is still out there, dark
     expect(errors).toEqual([]);
   });
+
+  test('[REQ-134] Not for me also takes it off its room\'s shelf (the rooms\' hidden list), without asking the Curator; Undo restores it exactly', async () => {
+    const hid = () => ev(() => JSON.parse(localStorage.getItem('reading-room-hidden-v1') || '[]'));
+    const taste = () => ev(() => localStorage.getItem('reading-room-taste-v1'));
+    const ls = await ev(() => __island.lights()), B = ls.find(l => l.room === 'books' && l.state === 'lit'), G = ls.filter(l => l.room === 'games' && l.state === 'lit')[0];
+    expect(await ev(id => !!BY_ID[id] && BOOKS.some(b => b.id === id), B.id)).toBe(true); // on the shelf of the room underneath
+    const before = [await hid(), await taste()], asked = await ev(() => (window.__samplePrompts || []).length);
+    await ev(id => __island.goLight(id), G.id);
+    await card(page).locator('[data-act="pass"]').click();
+    expect(await hid()).toContain(G.id); // another room's: it leaves that room's shelf when the room next opens
+    await expect.poll(() => ev(id => ((window.__fakeDb.state || {}).taste || {}).hidden || [], G.id)).toContain(G.id);
+    await card(page).locator('.isl-undo').click();
+    expect([await hid(), await taste()]).toEqual(before);
+    await expect.poll(() => ev(id => (((window.__fakeDb.state || {}).taste || {}).hidden || []).includes(id), G.id)).toBe(false);
+    await ev(id => __island.goLight(id), B.id);
+    await card(page).locator('[data-act="pass"]').click();
+    expect(await hid()).toContain(B.id);
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    await expect(page.locator('#island')).toHaveCount(0);
+    expect(await ev(id => !!BY_ID[id] || BOOKS.some(b => b.id === id), B.id)).toBe(false); // the room underneath: off its shelf on leaving
+    expect(await ev(id => catStatus(id), B.id)).toBe('passed');
+    expect(await ev(() => (window.__samplePrompts || []).length)).toBe(asked); // no replacement asked for
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('the Harbour\'s chip, journal and chart', () => {

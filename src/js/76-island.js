@@ -58,6 +58,8 @@ function islandOpen(){ const I=ISLAND;
   islandWake(); }
 
 function islandClose(){ const I=ISLAND; if(I.raf) cancelAnimationFrame(I.raf); I.raf=0;
+  /* Lights passed in the Harbour that sit on the room underneath leave its shelf now, as the room's own Not for me does. */
+  (I.lights||[]).forEach(L=>{ if(HIDDEN.includes(L.id)&&BY_ID[L.id]&&!isOwned(L.id)&&BY_ID[L.id]!==readingBook) try{ hideNow(L.id); }catch(e){ console.warn("harbour hide",e); } });
   I.offs.forEach(f=>f()); I.offs=[]; I.keys={}; I.heading=null; I.card=null; I.panel=null; I.panelFrom=null; I.near=null; I.nearKey=""; I.mark=null; I.fast=1;
   if(I.world){ try{ I.left=I.world.dispose(); }catch(e){ console.warn("harbour",e); } I.world=null; }
   if(I.el){ I.el.remove(); I.el=null; } }
@@ -161,15 +163,21 @@ function islandCardOpen(id,note){ const I=ISLAND,L=islandLight(id),c=catGet(id),
   el.hidden=false; if(!note) try{ el.querySelector(".isl-keep").focus({preventScroll:true}); }catch(e){} }
 function islandCardClose(){ const I=ISLAND,id=I.card&&I.card.id; I.card=null; if(!I.el) return; I.el.querySelector(".isl-card").hidden=true;
   const b=id&&I.el.querySelector(`[data-light="${CSS.escape(id)}"]`); try{ (b||I.el.querySelector(".isl-cv")).focus({preventScroll:true}); }catch(e){} }
-/* Keep and Not for me go through the rooms' own journey and taste (setJourney, TASTE): the same states, the same sync. */
-function islandAnswer(id,st,passed){ const c=catGet(id); if(!c) return;
+/* Keep and Not for me go through the rooms' own journey and taste (setJourney, TASTE): the same states, the same sync.
+   Not for me also puts it on the rooms' hidden list (HIDDEN), as a room's own Not for me does, so its room's shelf drops it
+   (when that room next opens, or on leaving the Harbour if it is the room underneath); the Curator is not asked for a
+   replacement. hid: whether it is on the hidden list (default: when passed). Undo passes the hid it had before, so taste and
+   the list are restored exactly; an item already taken off the shelf underneath comes back when that room next opens. */
+function islandAnswer(id,st,passed,hid){ const c=catGet(id); if(!c) return;
   if(((JR[id]&&JR[id].st)||"")!==st) setJourney(id,{st});
   TASTE.dislike=TASTE.dislike.filter(x=>x.id!==id); if(passed) TASTE.dislike.push(passed===true?{id,t:c.t,a:c.a,w:c.w,dim:c.dim}:passed);
+  if(hid===undefined) hid=!!passed&&!isOwned(id);
+  HIDDEN=HIDDEN.filter(x=>x!==id); if(hid) HIDDEN.push(id);
   tasteSave(); const I=ISLAND; if(I.world){ I.world.lightState(id,islandLightState(id)); I.dirty=true; islandWake(); } islandLightsPlace(true); }
 function islandCardClick(e){ const I=ISLAND,b=e.target.closest("[data-act]"); if(!b||!I.card) return; const id=I.card.id,c=catGet(id),L=islandLight(id),act=b.dataset.act; if(!c||!L) return;
   if(act==="leave"){ islandCardClose(); return; }
-  if(act==="undo"){ const u=I.card.undo; if(!u) return; islandAnswer(id,u.st,u.dis); I.card.undo=null; islandCardOpen(id,`Undone: ${esc(c.t)} is as it was.`); return; }
-  if(!I.card.undo) I.card.undo={st:(JR[id]&&JR[id].st)||"",dis:TASTE.dislike.find(x=>x.id===id)||null};
+  if(act==="undo"){ const u=I.card.undo; if(!u) return; islandAnswer(id,u.st,u.dis,u.hid); I.card.undo=null; islandCardOpen(id,`Undone: ${esc(c.t)} is as it was.`); return; }
+  if(!I.card.undo) I.card.undo={st:(JR[id]&&JR[id].st)||"",dis:TASTE.dislike.find(x=>x.id===id)||null,hid:HIDDEN.includes(id)};
   const undo=` · <button type="button" class="isl-undo" data-act="undo">Undo</button>`;
   if(act==="keep"){ islandAnswer(id,"want",null); islandCardOpen(id,`Added ${esc(c.t)} to Want to ${HARBOUR_VERB[L.room]} in ${esc(harbourRoomName(c.dim))}${undo}`); }
   if(act==="pass"){ islandAnswer(id,"",true); islandCardOpen(id,`Not for me: the light is out${undo}`); }
