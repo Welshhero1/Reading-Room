@@ -21,7 +21,7 @@ The four designs are in `docs/designs/` (each has `design.md` and a self-contain
 | Design | Owner's answers |
 |---|---|
 | Atrium | Approved. A "day" starts at **4 am**. No hand-set progress note in v1. Items untouched for **30 days** drop off On the go (they stay in the journey). |
-| Island | Answers given for the walking design: **first person** camera. An unsure find falls back to **"From your shelves"**. Unanswered lights **clear on Monday**. The owner then asked for **alternative designs** (harbour, diorama, coast path): the direction is chosen from those before building. |
+| Island | **The Harbour** (`docs/designs/island-alternatives/harbour/`) chosen from four directions (walking, harbour, diorama, coast path); the owner also liked the Diorama. Sail between four small islands, one per room; tap a light to sail alongside. Chart "Sail there" sails at three times speed (reduced motion: fade). Gentle sound (waves, buoy bell) in v1, **off by default**. Curator's finds are **brass**, not gold. Unsure find falls back to **"From your shelves"**; unanswered lights **clear on Monday**. The walking design stays in `docs/designs/island/` for reference. |
 | Threads and Exhibitions | Approved. Exhibitions are **weekly** (a new show each Monday, like the Island's lights), not monthly: the "Until …" plate, archive grouping and wall copy follow. Curator proposals **never** include passed items. Desktop wall is the **sideways rail**. |
 | Constellation | Approved. **One shared sky**. Passed items are **hidden**. **Charting** stays. Built last. |
 | All | **One room palette everywhere** (rooms, Atrium, Island, sky). Gold stays "yours". Draft to be approved before builders start. |

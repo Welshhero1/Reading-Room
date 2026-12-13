@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Island, alternative: The Coast Path</title>
+<style>
+:root{
+  --night:#120c09; --panel:rgba(24,15,11,.86); --brass:#d1ab55; --gold:#ffd36e; --parch:#f4ecd9; --ink:#2b1d12;
+  --books:#ff8a5c; --music:#3fd0c0; --screen:#b08cff; --games:#7fd87a;
+  --display:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:#efe3cc;font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.page{width:1440px;padding:56px 65px 80px}
+h1{font-family:var(--display);color:#f1d58e;font-size:46px;margin:0 0 10px;font-weight:600}
+h2{font-family:var(--display);color:#f1d58e;font-size:30px;margin:64px 0 6px;font-weight:600}
+.lede{max-width:980px;font-size:17px;line-height:1.55;color:#e6d8bd;margin:0}
+.meta{font-size:13px;color:#a8977c;margin-top:10px}
+.sub{max-width:1000px;color:#cbb994;font-size:15px;line-height:1.5;margin:0 0 22px}
+.row{display:flex;gap:70px;align-items:flex-start;margin-top:26px}
+.cell{width:390px}
+.label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 10px;font-weight:700}
+.label b{color:#f2e6cc;letter-spacing:.02em;text-transform:none;font-size:14px;margin-left:6px}
+.cap{font-size:13px;line-height:1.5;color:#b9a888;margin-top:14px}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;box-shadow:0 0 0 9px #0a0705,0 0 0 10px #3a2a1c,0 24px 60px rgba(0,0,0,.6);background:#222}
+.phone>svg,.desk>svg{position:absolute;inset:0;display:block}
+.status{position:absolute;top:0;left:0;right:0;height:46px;display:flex;justify-content:space-between;align-items:center;padding:12px 30px 0;font-size:15px;font-weight:600;color:#fff;z-index:5;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.status.dark{color:var(--ink);text-shadow:none}
+.homebar{position:absolute;bottom:9px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(255,255,255,.75);z-index:9}
+.homebar.dark{background:rgba(43,29,18,.55)}
+/* HUD */
+.tag{position:absolute;z-index:6;background:var(--panel);border:1px solid rgba(209,171,85,.35);border-radius:14px;padding:9px 13px 10px;backdrop-filter:blur(4px)}
+.tag .k{font-size:10.5px;letter-spacing:.16em;color:var(--brass);font-weight:700;text-transform:uppercase}
+.tag .t{font-family:var(--display);font-size:21px;color:#f4e6c4;line-height:1.15;margin-top:2px}
+.tag .c{font-size:12.5px;color:#d8c8a6;margin-top:3px}
+.tag .c b{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;font:600 15px var(--ui);color:#f4e6c4;background:var(--panel);border:1px solid rgba(209,171,85,.45);gap:8px}
+.leave{position:absolute;top:58px;right:16px;z-index:6}
+.ctrl{position:absolute;left:0;right:0;bottom:30px;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px}
+.pad{width:68px;height:68px;border-radius:50%;background:rgba(24,15,11,.78);border:1.5px solid rgba(209,171,85,.6);display:flex;align-items:center;justify-content:center;color:#f4e6c4;font-size:26px}
+.pad.on{background:rgba(209,171,85,.32);border-color:#f2cf6b;box-shadow:0 0 0 4px rgba(242,207,107,.18)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mid .two{display:flex;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:22px;background:var(--panel);border:1px solid rgba(209,171,85,.35);font-size:13.5px;color:#eadbbb}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+kbd{font:600 11px var(--ui);border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:rgba(255,255,255,.07);color:#efe3cc}
+/* light tag on the scene */
+.ltag{position:absolute;z-index:6;transform:translateX(-50%);background:var(--parch);color:var(--ink);border-radius:10px;padding:7px 11px;font-size:12.5px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap;text-align:center}
+.ltag:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--parch)}
+.ltag b{font-weight:700}
+.ltag .s{display:block;font-size:11px;color:#6b5843}
+/* postcard sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:8;background:var(--parch);color:var(--ink);border-radius:26px 26px 0 0;padding:14px 22px 34px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:rgba(43,29,18,.25);margin:0 auto 12px}
+.edge{position:absolute;left:0;right:0;top:-1px;height:8px;border-radius:26px 26px 0 0}
+.where{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#6b5843;display:flex;align-items:center;gap:7px}
+.where i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.head{display:flex;gap:14px;margin-top:10px}
+.cover{flex:none;width:84px;height:84px;border-radius:6px;box-shadow:0 3px 8px rgba(43,29,18,.35);position:relative;overflow:hidden;font-family:var(--display);font-size:11px;color:#fff;padding:7px;line-height:1.1}
+.cover.book{height:118px;width:80px}
+.ttl{font-family:var(--display);font-size:27px;line-height:1.08;font-weight:600}
+.by{font-size:14px;color:#5c4a37;margin-top:4px}
+.hook{font-size:15px;line-height:1.45;margin:12px 0 0}
+.why{margin-top:12px;border-left:3px solid var(--brass);padding:2px 0 2px 12px}
+.why .k{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:#8a6a28}
+.why p{margin:4px 0 0;font-family:var(--display);font-style:italic;font-size:16px;line-height:1.4;color:#3a2918}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.acts .keep{grid-column:1/3}
+.pb{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:600 15.5px var(--ui);border:1.5px solid rgba(43,29,18,.35);color:var(--ink);background:transparent}
+.pb.keep{background:var(--gold);border-color:#d9a93a;box-shadow:0 2px 0 #c4932a}
+.small{font-size:12.5px;color:#6b5843;text-align:center;margin-top:12px}
+.small u{color:var(--ink)}
+.ribbon{display:inline-flex;align-items:center;gap:6px;background:#3a2a1c;color:#f0d79a;border-radius:6px;padding:5px 10px;font-size:11px;letter-spacing:.14em;font-weight:700;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;border:1.5px solid #8a6a28;color:#6a4f1c;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}
+.stamp{position:absolute;right:20px;top:20px;width:52px;height:60px;border:2px dashed #b89a5a;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:9px;letter-spacing:.1em;color:#8a6a28;text-transform:uppercase;font-weight:700;transform:rotate(4deg);text-align:center;line-height:1.2}
+/* welcome note */
+.note{position:absolute;z-index:7;left:18px;right:18px;background:var(--parch);color:var(--ink);border-radius:16px;padding:18px 20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.note h3{font-family:var(--display);font-size:24px;margin:0 0 8px;font-weight:600}
+.note p{font-size:14.5px;line-height:1.45;margin:6px 0}
+.note .pb{margin-top:12px;width:100%}
+/* paper pages */
+.paper{position:absolute;inset:0;background:var(--parch);color:var(--ink);padding:60px 22px 30px}
+.paper h3{font-family:var(--display);font-size:34px;margin:6px 0 2px;font-weight:600}
+.x{position:absolute;right:18px;top:58px;width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(43,29,18,.35);display:flex;align-items:center;justify-content:center;font-size:20px}
+.wk{font-size:14px;color:#4c3a28;line-height:1.45}
+.wk b{color:var(--ink)}
+.reg{margin-top:14px;border-top:1px solid rgba(43,29,18,.15);padding-top:10px}
+.reg .rh{min-height:40px;display:flex;justify-content:space-between;align-items:center}
+.reg .rn{font-family:var(--display);font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px}
+.reg .rn i{width:10px;height:10px;border-radius:50%}
+.reg .rc{font-size:13px;color:#6b5843}
+.it{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:2px 0}
+.it .a{font-size:14.5px;line-height:1.25}
+.it .a small{display:block;color:#6b5843;font-size:12px}
+.st{font-size:12px;font-weight:700;padding:5px 10px;border-radius:14px;white-space:nowrap}
+.st.kept{background:var(--gold);color:var(--ink)}
+.st.seen{border:1.5px solid rgba(43,29,18,.35);color:#4c3a28}
+.st.no{border:1.5px dashed rgba(43,29,18,.3);color:#7a6650}
+/* desktop */
+.desk{position:relative;width:1280px;height:800px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #3a2a1c,0 30px 70px rgba(0,0,0,.6)}
+.topbar{position:absolute;top:16px;left:16px;right:16px;z-index:6;display:flex;justify-content:space-between;align-items:flex-start}
+.topbar .r{display:flex;gap:10px}
+.sidecard{position:absolute;z-index:8;top:16px;right:16px;bottom:16px;width:420px;background:var(--parch);color:var(--ink);border-radius:20px;padding:26px 28px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.keys{position:absolute;z-index:6;left:16px;bottom:16px;display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid rgba(209,171,85,.3);border-radius:12px;padding:10px 14px;font-size:13px;color:#d8c8a6}
+.panelbox{background:#1a120d;border:1px solid rgba(209,171,85,.25);border-radius:14px;padding:18px 22px;color:#dccbaa;font-size:14px;line-height:1.55}
+.panelbox h4{font-family:var(--display);color:#f1d58e;font-size:21px;margin:0 0 8px;font-weight:600}
+.panelbox ul{margin:0;padding-left:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
+.mini{position:relative;width:420px;height:250px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #3a2a1c}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>The Island · The Coast Path</h1>
+  <p class="lede">An alternative to the walking island. Instead of a 3D world, a side-on walk along a Welsh coast path that goes all the way round the island, drawn like a picture book in sliding layers of sky, hills, hedgerow, cliff and sea. Walk left or right with one thumb. The four regions are stretches of the path, and this week's 40 lights sit in hedges, rock pools, on gates and benches. Nothing changes until you tap Keep.</p>
+  <p class="meta">Alternative design for approval · 13 December 2026 · phone 390×844, desktop 1280×800 · drawn here in flat SVG in the style the builder would use (2D only, no WebGL)</p>
+
+  <h2>On a phone</h2>
+  <p class="sub">The Rotunda always sits on the skyline, because the path circles it. Sea at the bottom, the path in the middle, fields and the landmark behind. Hold ◀ or ▶ to walk; the layers slide at different speeds.</p>
+  <div class="row">
+    <div class="cell"><p class="label">Phone <b>1 · Arrival, first visit</b></p>
+      <div class="phone" id="p1"></div>
+      <p class="cap">You start where you last stood; the first time, at the foot of the Rotunda steps in the Library Ruin, in the app's time of day. Top left shows where you are and this week's count; top right, Leave. Bottom: two big walk pads, Map and Journal, and the "Next light" chip. After "Got it" the note never comes back (it stays under Journal ▸ How it works).</p></div>
+    <div class="cell"><p class="label">Phone <b>2 · At a light, and its card</b></p>
+      <div class="phone" id="p2"></div>
+      <p class="cap">Walking past a light slows you and stops you beside it; it swells and a small tag names where it is. Tap it (or press ↑ or Enter) and the postcard rises. Keep reads as the medium: Want to read, hear, watch or play. Walk on without deciding and nothing changes.</p></div>
+    <div class="cell"><p class="label">Phone <b>3 · The Curator's find</b></p>
+      <div class="phone" id="p3"></div>
+      <p class="cap">One per stretch, every week, at the landmark: a parcel tied with string on a bench, under a brass lantern. The card has a brass edge and a stamp. If the Curator isn't sure of a real new title, the chip reads "From your shelves" and the find is something you already own but haven't started.</p></div>
+  </div>
+  <div class="row" style="margin-top:56px">
+    <div class="cell"><p class="label">Phone <b>4 · Journal (path notes)</b></p>
+      <div class="phone" id="p4"></div>
+      <p class="cap">A walker's notebook. Grouped by stretch, in the order you'd walk them. Tap a row to reopen its card; Seen things can still be kept until Sunday. Unfound lights are never named, only counted.</p></div>
+    <div class="cell"><p class="label">Phone <b>5 · Map of the loop</b></p>
+      <div class="phone" id="p5"></div>
+      <p class="cap">The whole island from above, the coast path as a ring. Tap a stretch or a light, then "Walk there": the page slides along the path (reduced motion: a cross-fade). For keyboard and screen readers the list below the map is the same thing.</p></div>
+    <div class="cell"><p class="label">Phone <b>6 · Night, rain, high tide</b></p>
+      <div class="phone" id="p6"></div>
+      <p class="cap">From the app's own clock and weather. At night the lights, the pier lamps and the picture house are the brightest things; the walker puts up an umbrella. High tide covers the rocks, so the rock-pool lights wait on the pier steps and the tideline instead.</p></div>
+  </div>
+
+  <h2>Tide and time move lights; they never hide one</h2>
+  <p class="sub">Each light has two spots: one for low tide, one for high. The tide follows the real clock (two tides a day), so the path looks different each visit, but every light can be reached at any time. No tide times or countdowns are shown, just a line in the map: "The tide's out. The rock pools are showing."</p>
+  <div class="row" style="gap:40px">
+    <div><p class="label">Games Arcade <b>Low tide, afternoon</b></p><div class="mini" id="t1"></div>
+      <p class="cap" style="width:420px">The light sits in a rock pool below the arcade.</p></div>
+    <div><p class="label">Games Arcade <b>High tide, dusk</b></p><div class="mini" id="t2"></div>
+      <p class="cap" style="width:420px">The same light waits on the slipway at the tideline.</p></div>
+  </div>
+
+  <h2>On a desktop</h2>
+  <p class="sub">The same walk, wider: you see about three times as much of the path. Arrow keys walk, Shift strides, ↑ or Enter opens the light you're standing by, N walks to the next light, M map, J journal, Esc leave. The card opens as a right-hand panel and the scene keeps breathing behind it.</p>
+  <p class="label">Desktop · 1280×800 <b>Games Arcade, low tide, a light in a rock pool</b></p>
+  <div class="desk" id="d1"></div>
+  <p class="cap">The scene shifts left a little when the panel opens so the light you're looking at stays in view. A kept light becomes a small gold lantern on the spot for the rest of the week (left, by the beach huts).</p>
+
+  <h2>For the builder</h2>
+  <div class="grid2">
+    <div class="panelbox"><h4>The layers (back to front)</h4><ul>
+      <li><b>Sky</b>: gradient, sun or moon, paper clouds. Does not move. Speed 0.</li>
+      <li><b>Far hills and the Rotunda</b>: speed 0.08. The Rotunda drifts but never leaves the skyline.</li>
+      <li><b>Fields and landmark</b>: speed 0.4. Chapel ruin, standing stones in birches, pier and picture house, arcade and helter-skelter.</li>
+      <li><b>The path</b>: speed 1. Hedges, dry-stone walls, gates, benches, stiles, fingerposts, lamps; the walker and the lights.</li>
+      <li><b>Cliff, rocks and sea</b>: speed 1.25, tide level from the clock.</li>
+      <li><b>Front grasses and spray</b>: speed 1.6, sparse.</li>
+    </ul></div>
+    <div class="panelbox"><h4>Size, speed and cost</h4><ul>
+      <li>The loop is about 24 phone-widths: six per stretch, with a gate and fingerpost between stretches. At a walk (120 px/s) the full loop takes about 80 seconds; Shift or a long press strides at twice that.</li>
+      <li>Lights at least 160 px apart; the walker eases to a stop within 24 px of one.</li>
+      <li>Canvas 2D (or CSS-transformed SVG strips), drawn from about 60 reusable shapes per stretch, tinted by four time presets plus rain. No WebGL, no physics, no 3D models.</li>
+      <li>Only the strip in view is drawn; nothing redraws while you stand still. Pixel ratio capped at 2.</li>
+      <li>Reduced motion: no parallax drift, waves and rain are still; walking moves the page in steps of a quarter-screen.</li>
+    </ul></div>
+  </div>
+</div>
+
+<script>
+const C={books:'#ff8a5c',music:'#3fd0c0',screen:'#b08cff',games:'#7fd87a',gold:'#ffd36e',brass:'#d1ab55'};
+const PAL={
+ morning:{skyT:'#9fc0d6',skyB:'#f5dcbf',sun:'#fff4d8',cloud:'#fbf2e2',far:'#a9bba6',far2:'#91a88f',field:'#a3bd78',field2:'#8aa966',hedge:'#5a8547',hedge2:'#47703a',path:'#ecdcb5',pathE:'#c9b388',cliff:'#a69380',cliff2:'#87745f',sand:'#ead5a6',rock:'#78726a',rock2:'#5e5953',sea:'#5a98ab',sea2:'#86bcc6',foam:'#f1f5ef',stone:'#dacfba',win:'#f3e2b8',dark:0},
+ day:{skyT:'#88b6d3',skyB:'#e9e6d2',sun:'#fffbe8',cloud:'#fffaf0',far:'#a2b6a0',far2:'#8aa289',field:'#9cbb6f',field2:'#83a55e',hedge:'#527f41',hedge2:'#416b35',path:'#ecdcb5',pathE:'#c9b388',cliff:'#a69380',cliff2:'#87745f',sand:'#ecd8a8',rock:'#78726a',rock2:'#5e5953',sea:'#4f93aa',sea2:'#7fb9c6',foam:'#f4f8f2',stone:'#dacfba',win:'#e9dcc0',dark:0},
+ dusk:{skyT:'#3c4870',skyB:'#f0a377',sun:'#ffd9a8',cloud:'#e8a088',far:'#6d6f80',far2:'#5b5d70',field:'#6f7b5a',field2:'#5f6b4d',hedge:'#3e5135',hedge2:'#33442d',path:'#cdb594',pathE:'#a58f70',cliff:'#7f6b63',cliff2:'#65544f',sand:'#c9a989',rock:'#55505a',rock2:'#45414a',sea:'#3f5f80',sea2:'#d79a80',foam:'#f3d3bd',stone:'#a99c96',win:'#ffd79a',dark:.2},
+ night:{skyT:'#0a1220',skyB:'#1f2e45',sun:'#e9eef5',cloud:'#2b3a52',far:'#1f2b3a',far2:'#1a2432',field:'#223225',field2:'#1d2a20',hedge:'#16241a',hedge2:'#121e16',path:'#4f4a45',pathE:'#3d3935',cliff:'#2f2c30',cliff2:'#262327',sand:'#3b3833',rock:'#24252b',rock2:'#1c1d22',sea:'#14263a',sea2:'#2c4a66',foam:'#7f93a8',stone:'#4a4a52',win:'#ffd98a',dark:.6},
+};
+let UID=0;
+function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>((s=s*16807%2147483647)-1)/2147483646;}
+function wave(w,y,amp,n,r,bottom){let pts=[];for(let i=0;i<=n;i++){pts.push([i*w/n,y-amp*(0.4+0.6*r())]);}
+ let d=`M-20,${bottom} L-20,${pts[0][1]} `;for(let i=0;i<n;i++){const a=pts[i],b=pts[i+1];const mx=(a[0]+b[0])/2;d+=`Q${a[0]},${a[1]} ${mx},${(a[1]+b[1])/2} `;}d+=`L${w+20},${pts[n][1]} L${w+20},${bottom} Z`;return d;}
+function rotunda(x,y,s,P,night){const win=night?P.win:'#efe3c4';return `<g transform="translate(${x},${y}) scale(${s})">
+ <rect x="-22" y="-26" width="44" height="26" fill="${night?'#3a3530':'#e5dac2'}"/><rect x="-25" y="-29" width="50" height="4" fill="${night?'#4a4238':'#cbb688'}"/>
+ <path d="M-20,-29 Q-20,-52 0,-54 Q20,-52 20,-29Z" fill="${night?'#6b5631':'#c9a24f'}"/><rect x="-2" y="-62" width="4" height="9" fill="${night?'#6b5631':'#c9a24f'}"/>
+ ${[-14,-5,4,13].map(i=>`<rect x="${i}" y="-21" width="4" height="10" rx="2" fill="${night?win:'#b8a47e'}"/>`).join('')}
+ <rect x="-3.5" y="-12" width="7" height="12" rx="3.5" fill="${night?win:'#a48c62'}"/></g>`;}
+function hedgeRow(w,y,P,r,trees){let s='';let x=-10;while(x<w+20){const rr=9+r()*9;s+=`<circle cx="${x}" cy="${y-rr*0.5}" r="${rr}" fill="${r()<.5?P.hedge:P.hedge2}"/>`;x+=rr*1.3;}
+ (trees||[]).forEach(t=>{s+=`<rect x="${t-3}" y="${y-58}" width="6" height="50" fill="${P.cliff2}"/><circle cx="${t}" cy="${y-62}" r="24" fill="${P.hedge2}"/><circle cx="${t-14}" cy="${y-50}" r="17" fill="${P.hedge}"/><circle cx="${t+15}" cy="${y-52}" r="18" fill="${P.hedge}"/>`;});return s;}
+function wall(w,y,P,r,x0,x1){x0=x0??-10;x1=x1??w+10;let s=`<rect x="${x0}" y="${y-16}" width="${x1-x0}" height="16" fill="${P.stone}"/>`;for(let x=x0;x<x1;x+=11){for(let k=0;k<2;k++){s+=`<rect x="${x+(k?5:0)}" y="${y-15+k*7.5}" width="${8+r()*3}" height="6" rx="2" fill="${r()<.5?P.cliff:P.cliff2}" opacity=".55"/>`;}}
+ s+=`<path d="M${x0},${y-16} ${Array.from({length:Math.ceil((x1-x0)/8)},(_, i)=>`L${x0+i*8},${y-17-(i%2)*3}`).join(' ')} L${x1},${y-16}Z" fill="${P.cliff2}" opacity=".7"/>`;return s;}
+function bench(x,y,P){return `<g fill="${P.cliff2}"><rect x="${x-24}" y="${y-14}" width="48" height="4" rx="1"/><rect x="${x-24}" y="${y-24}" width="48" height="4" rx="1"/><rect x="${x-20}" y="${y-14}" width="3" height="14"/><rect x="${x+17}" y="${y-14}" width="3" height="14"/><rect x="${x-22}" y="${y-26}" width="3" height="14"/><rect x="${x+19}" y="${y-26}" width="3" height="14"/></g>`;}
+function gate(x,y,P){let s=`<g stroke="${P.dark>.4?'#6b6155':'#8a7458'}" stroke-width="3" fill="none"><line x1="${x-2}" y1="${y}" x2="${x-2}" y2="${y-34}" stroke-width="5"/><line x1="${x+48}" y1="${y}" x2="${x+48}" y2="${y-34}" stroke-width="5"/>`;for(let i=0;i<5;i++)s+=`<line x1="${x}" y1="${y-6-i*6.5}" x2="${x+46}" y2="${y-6-i*6.5}"/>`;s+=`<line x1="${x}" y1="${y-6}" x2="${x+46}" y2="${y-32}"/></g>`;return s;}
+function post(x,y,P,labels){let s=`<rect x="${x-2.5}" y="${y-52}" width="5" height="52" fill="${P.dark>.4?'#5d544a':'#7a6247'}"/>`;labels.forEach((l,i)=>{const dir=l.d;const w=l.t.length*5.6+16;const yy=y-50+i*14;s+= dir>0?`<path d="M${x},${yy} h${w} l7,6 l-7,6 h-${w}z" fill="${P.dark>.4?'#4a4238':'#efe4cb'}" stroke="${P.cliff2}" stroke-width=".8"/><text x="${x+5}" y="${yy+9}" font-size="8.5" font-family="Georgia,serif" fill="${P.dark>.4?'#cfc4b0':'#2b1d12'}">${l.t}</text>`:`<path d="M${x},${yy} h-${w} l-7,6 l7,6 h${w}z" fill="${P.dark>.4?'#4a4238':'#efe4cb'}" stroke="${P.cliff2}" stroke-width=".8"/><text x="${x-w+3}" y="${yy+9}" font-size="8.5" font-family="Georgia,serif" fill="${P.dark>.4?'#cfc4b0':'#2b1d12'}">${l.t}</text>`;});return s;}
+function lamp(x,y,P,lit){return `${lit?`<circle cx="${x}" cy="${y-50}" r="26" fill="url(#lampglow${UID})"/>`:''}<rect x="${x-2}" y="${y-48}" width="4" height="48" fill="#2f3a3a"/><path d="M${x-7},${y-48} h14 l-3,-10 h-8z" fill="${lit?'#ffe6a6':'#3d4747'}" stroke="#2f3a3a" stroke-width="1.5"/><rect x="${x-8}" y="${y-60}" width="16" height="3" fill="#2f3a3a"/>`;}
+function hut(x,y,c,P){return `<g><path d="M${x-15},${y-30} l15,-12 l15,12z" fill="${P.dark>.4?'#3b3a40':'#f0e6d2'}"/><rect x="${x-14}" y="${y-30}" width="28" height="30" fill="${c}"/>${[0,1,2,3].map(i=>`<rect x="${x-14+i*7}" y="${y-30}" width="3.5" height="30" fill="#fff" opacity=".35"/>`).join('')}<rect x="${x-5}" y="${y-20}" width="10" height="20" fill="${P.dark>.4?'#222':'#5b4a3a'}"/></g>`;}
+function walker(x,y,P,umb,still){const coat=P.dark>.4?'#4f6075':'#5b7187';return `<g transform="translate(${x},${y})">
+ <ellipse cx="0" cy="1" rx="12" ry="3" fill="#000" opacity=".18"/>
+ ${umb?`<path d="M-20,-44 Q0,-64 20,-44 Z" fill="#2f4a5c"/><path d="M-20,-44 q5,-3 10,0 q5,-3 10,0 q5,-3 10,0 q5,-3 10,0" fill="#2f4a5c"/><line x1="4" y1="-56" x2="4" y2="-24" stroke="#222" stroke-width="1.6"/>`:''}
+ <rect x="-5" y="-14" width="4" height="14" rx="2" fill="#3a3028" transform="rotate(${still?0:-12})"/><rect x="1" y="-14" width="4" height="14" rx="2" fill="#3a3028" transform="rotate(${still?0:14})"/>
+ <path d="M-8,-12 L-6,-32 Q0,-36 6,-32 L8,-12Z" fill="${coat}"/><rect x="-6" y="-33" width="12" height="4" rx="2" fill="#b8864a"/>
+ <circle cx="0" cy="-39" r="6" fill="#e9c7a6"/><path d="M-6.5,-40 Q0,-50 6.5,-40 Z" fill="#8a3b2e"/>
+ ${umb?'':`<rect x="6" y="-30" width="3" height="12" rx="1.5" fill="${coat}"/>`}</g>`;}
+function light(x,y,c,state,id){const g=`lg${id}${c.slice(1)}`;
+ if(state==='kept')return `<g><circle cx="${x}" cy="${y}" r="18" fill="url(#${g})" opacity=".8"/><rect x="${x-5}" y="${y-6}" width="10" height="12" rx="2" fill="${C.gold}" stroke="#8a6a28" stroke-width="1.2"/><rect x="${x-3}" y="${y-10}" width="6" height="4" fill="#8a6a28"/></g>`;
+ if(state==='seen')return `<g><circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${c}" stroke-width="2" opacity=".8"/></g>`;
+ const big=state==='near';return `<g><circle cx="${x}" cy="${y}" r="${big?44:22}" fill="url(#${g})"/>${big?`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${c}" stroke-width="1.5" opacity=".7"/>`:''}<circle cx="${x}" cy="${y}" r="${big?7:4.5}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${big?9:6}" fill="${c}" opacity=".55"/></g>`;}
+function grad(id,c,o){return `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset=".45" stop-color="${c}" stop-opacity="${o*.35}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;}
+// landmarks
+function chapel(x,y,P,night){return `<g transform="translate(${x},${y})"><path d="M-34,0 V-58 L0,-92 L34,-58 V0Z" fill="${P.stone}"/><path d="M34,-58 L56,-40 V0 H34Z" fill="${P.cliff}"/><path d="M-34,-20 L-60,-12 V0 H-34Z" fill="${P.cliff}"/>
+ <path d="M-9,-2 V-52 Q0,-70 9,-52 V-2Z" fill="${night?'#ffb38f':'#5a3a2b'}"/>${night?`<circle cx="0" cy="-36" r="40" fill="url(#emb${UID})"/>`:''}
+ ${[0,1,2,3,4].map(i=>`<rect x="${-30+i*5}" y="${-14-i*2}" width="4" height="${12+i*2}" fill="${['#c96a45','#8a5a3a','#d99b63','#a5483a','#6d4a33'][i]}"/>`).join('')}
+ <path d="M-34,-58 L-20,-70 L-26,-48Z M18,-76 L34,-58 L24,-50Z" fill="${P.hedge}" opacity=".9"/><circle cx="-36" cy="-6" r="9" fill="${P.hedge}"/><circle cx="40" cy="-4" r="11" fill="${P.hedge2}"/></g>`;}
+function stones(x,y,P){let s=`<g transform="translate(${x},${y})"><ellipse cx="0" cy="-2" rx="70" ry="10" fill="${C.music}" opacity="${P.dark>.4?.35:.22}"/>`;
+ [[-80,-70],[80,-66],[-52,-80],[56,-76]].forEach(([bx,h])=>{s+=`<rect x="${bx-2}" y="${h}" width="5" height="${-h}" fill="#efebe2"/><rect x="${bx-2}" y="${h*.6}" width="5" height="2" fill="#555"/><circle cx="${bx}" cy="${h}" r="16" fill="${P.hedge}" opacity=".9"/>`;});
+ [[-48,30],[-26,38],[0,42],[24,36],[46,30]].forEach(([sx,h])=>{s+=`<path d="M${sx-7},0 L${sx-6},-${h} Q${sx},-${h+6} ${sx+6},-${h} L${sx+7},0Z" fill="${P.stone}" stroke="${P.cliff2}" stroke-width="1"/>`;});return s+'</g>';}
+function arcade(x,y,P,night){return `<g transform="translate(${x},${y})"><rect x="-70" y="-46" width="140" height="46" fill="${night?'#2e3434':'#f2e8d4'}"/>
+ ${Array.from({length:10},(_,i)=>`<path d="M${-74+i*15},-46 h15 v10 q-7.5,6 -15,0z" fill="${i%2?(night?'#bfe8bb':'#f8f3e6'):C.games}"/>`).join('')}
+ <rect x="-44" y="-74" width="88" height="22" rx="4" fill="#2b1d12"/><text x="0" y="-58" text-anchor="middle" font-size="13" letter-spacing="3" font-family="Georgia,serif" fill="${C.games}">ARCADE</text>
+ ${[-52,-26,0,26].map(i=>`<rect x="${i+4}" y="-30" width="18" height="30" fill="${night?'#ffe3a0':'#5b4a3a'}" opacity="${night?.9:.8}"/>`).join('')}</g>
+ <g transform="translate(${x+150},${y})"><path d="M-18,0 L-6,-96 h12 L18,0Z" fill="${night?'#3a3e3e':'#f1e9d8'}"/>${[0,1,2,3,4,5].map(i=>`<path d="M${-17+i*2},${-6-i*15} L${17-i*2},${-14-i*15} v5 L${-17+i*2},${-1-i*15}z" fill="${C.games}" opacity=".9"/>`).join('')}<path d="M-12,-96 L0,-114 L12,-96Z" fill="${C.games}"/></g>`;}
+function pier(x,y,len,P,night){let s=`<g>`;for(let i=0;i<=len;i+=34)s+=`<rect x="${x+i}" y="${y}" width="4" height="70" fill="${P.cliff2}"/><line x1="${x+i}" y1="${y+12}" x2="${x+i+34}" y2="${y+50}" stroke="${P.cliff2}" stroke-width="2"/>`;
+ s+=`<rect x="${x-6}" y="${y-6}" width="${len+12}" height="8" fill="${night?'#4a4038':'#8f765a'}"/>`;
+ const hx=x+len-40;s+=`<rect x="${hx-36}" y="${y-56}" width="80" height="50" fill="${night?'#2b2a33':'#efe5d2'}"/><path d="M${hx-42},${y-56} L${hx+4},${y-80} L${hx+50},${y-56}Z" fill="${night?'#3b3440':'#8f6aa0'}"/>
+ <rect x="${hx-30}" y="${y-48}" width="66" height="14" rx="3" fill="#1c1420"/><text x="${hx+3}" y="${y-37.5}" text-anchor="middle" font-size="9" letter-spacing="2" font-family="Georgia,serif" fill="${C.screen}">PICTURE HOUSE</text>
+ <rect x="${hx-6}" y="${y-28}" width="16" height="22" fill="${night?'#d7c2ff':'#5b4a5e'}"/>${night?`<circle cx="${hx+4}" cy="${y-30}" r="60" fill="url(#vio${UID})"/>`:''}`;
+ return s+'</g>';}
+function rain(w,h,r){let s='<g stroke="#cfe0ee" stroke-width="1" opacity=".45">';for(let i=0;i<Math.round(w*h/900);i++){const x=r()*w,y=r()*h,l=10+r()*12;s+=`<line x1="${x}" y1="${y}" x2="${x-3}" y2="${y+l}"/>`;}return s+'</g>';}
+function stars(w,h,r){let s='';for(let i=0;i<60;i++)s+=`<circle cx="${r()*w}" cy="${r()*h}" r="${r()*1.2+.3}" fill="#fff" opacity="${.3+r()*.6}"/>`;return s;}
+
+function scene(o){UID++;const id=UID;const{w,h}=o;const P=PAL[o.time];const r=rnd(o.seed||7);
+ const pathY=o.pathY||Math.round(h*.62), cliffB=pathY+(o.cliffH||118), tideLow=o.tide==='low';
+ const seaTop=tideLow?cliffB+Math.round(h*.1):cliffB-6, night=o.time==='night';
+ let defs=`<linearGradient id="sky${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.rain?(night?'#0d141e':'#7a8a96'):P.skyT}"/><stop offset="1" stop-color="${o.rain?(night?'#1d2733':'#b2b6b0'):P.skyB}"/></linearGradient>
+ <linearGradient id="sea${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sea2}"/><stop offset=".25" stop-color="${P.sea}"/><stop offset="1" stop-color="${night?'#0b1624':'#2f6b80'}"/></linearGradient>
+ ${grad('emb'+id,C.books,.5)}${grad('vio'+id,C.screen,.45)}${grad('lampglow'+id,'#ffe2a0',.55)}${grad('brass'+id,'#ffe9b8',.7)}
+ ${[C.books,C.music,C.screen,C.games,C.gold].map(c=>grad('lg'+id+c.slice(1),c,night?.95:.8)).join('')}
+ <filter id="grain${id}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="${id}"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .55 0"/></filter>`;
+ let s=`<rect width="${w}" height="${h}" fill="url(#sky${id})"/>`;
+ if(night&&!o.rain)s+=stars(w,h*.45,r);
+ if(!o.rain){const sx=o.sunX??w*.72, sy=o.sunY??h*.16;s+=`<circle cx="${sx}" cy="${sy}" r="${night?18:26}" fill="${P.sun}" opacity="${night?.9:.95}"/>${night?`<circle cx="${sx+7}" cy="${sy-4}" r="16" fill="${P.skyT}" opacity=".9"/>`:''}`;}
+ // clouds
+ for(let i=0;i<(o.rain?7:3);i++){const cx=r()*w, cy=h*(.08+r()*.2), cw=60+r()*90;s+=`<path d="M${cx},${cy} q${cw*.2},-${cw*.25} ${cw*.45},-6 q${cw*.2},-${cw*.22} ${cw*.45},${cw*.06} q${cw*.15},4 ${cw*.1},${cw*.12} z" fill="${o.rain?(night?'#1f2a38':'#8b969c'):P.cloud}" opacity="${o.rain?.9:.85}"/>`;}
+ // far hills + rotunda
+ const farY=pathY-(o.farLift||150);
+ s+=`<path d="${wave(w,farY+10,30,5,r,pathY)}" fill="${P.far2}" opacity=".85"/>`;
+ const rx=o.rotX??w*.5;
+ s+=`<path d="M${rx-170},${farY+40} Q${rx},${farY-30} ${rx+170},${farY+40} V${pathY} H${rx-170}Z" fill="${P.far}"/>`;
+ s+=rotunda(rx,farY+8,o.rotS||.9,P,night);
+ // fields
+ s+=`<path d="${wave(w,pathY-70,22,4,r,pathY)}" fill="${P.field2}"/><path d="${wave(w,pathY-40,14,6,r,pathY)}" fill="${P.field}"/>`;
+ // landmark (mid layer)
+ s+=(o.mid||(()=>''))(P,pathY,night,id);
+ // hedge/wall behind path
+ s+=(o.back||((P,y)=>hedgeRow(w,y-6,P,r,o.trees)))(P,pathY,r);
+ // path
+ s+=`<rect x="-10" y="${pathY-8}" width="${w+20}" height="18" fill="${P.path}"/><rect x="-10" y="${pathY-8}" width="${w+20}" height="2" fill="${P.pathE}"/>`;
+ for(let x=0;x<w;x+=26)s+=`<ellipse cx="${x+r()*10}" cy="${pathY+2+r()*4}" rx="3" ry="1.2" fill="${P.pathE}" opacity=".7"/>`;
+ // cliff
+ let cd=`M-10,${pathY+10} L${w+10},${pathY+10} L${w+10},${cliffB}`;for(let x=w+10;x>-10;x-=18)cd+=` L${x},${cliffB-r()*16}`;cd+=` L-10,${cliffB}Z`;
+ s+=`<path d="${cd}" fill="${P.cliff}"/>`;for(let i=0;i<5;i++){const yy=pathY+22+i*((cliffB-pathY-30)/5);s+=`<path d="M-10,${yy} Q${w*.3},${yy+6} ${w*.6},${yy-2} T${w+10},${yy+3}" stroke="${P.cliff2}" stroke-width="2" fill="none" opacity=".55"/>`;}
+ s+=`<path d="M-10,${pathY+10} ${Array.from({length:Math.ceil(w/14)+2},(_,i)=>`L${i*14-10},${pathY+10+(i%2)*5}`).join(' ')} L${w+10},${pathY+10}Z" fill="${P.hedge}" />`;
+ // shore
+ if(tideLow){s+=`<rect x="-10" y="${cliffB-6}" width="${w+20}" height="${seaTop-cliffB+12}" fill="${P.sand}"/>`;
+   (o.rocks||[]).forEach(([x,y2,rw])=>{s+=`<path d="M${x-rw},${y2} q${rw*.3},-${rw*.55} ${rw},-${rw*.5} q${rw*.6},0 ${rw},${rw*.5}z" fill="${P.rock}"/><path d="M${x-rw*.6},${y2} q${rw*.3},-${rw*.25} ${rw*.6},-${rw*.25}" stroke="${P.rock2}" stroke-width="2" fill="none"/>`;});
+   (o.pools||[]).forEach(([x,y2,pw])=>{s+=`<ellipse cx="${x}" cy="${y2}" rx="${pw}" ry="${pw*.28}" fill="${P.rock2}"/><ellipse cx="${x}" cy="${y2}" rx="${pw-4}" ry="${pw*.28-3}" fill="${P.sea2}"/><ellipse cx="${x-pw*.3}" cy="${y2-2}" rx="${pw*.25}" ry="1.4" fill="#fff" opacity=".5"/>`;});}
+ s+=(o.sea||(()=>''))(P,seaTop,night,id,pathY);
+ s+=`<rect x="-10" y="${seaTop}" width="${w+20}" height="${h-seaTop+10}" fill="url(#sea${id})"/><path d="M-10,${seaTop} ${Array.from({length:Math.ceil(w/20)+2},(_,i)=>`Q${i*20},${seaTop-4} ${i*20+10},${seaTop}`).join(' ')}" stroke="${P.foam}" stroke-width="2.5" fill="none" opacity=".8"/>`;
+ for(let i=0;i<Math.round(w/14);i++){const x=r()*w,y=seaTop+14+r()*(h-seaTop-20);s+=`<path d="M${x},${y} q6,-4 12,0 q6,-4 12,0" stroke="${P.sea2}" stroke-width="1.6" fill="none" opacity=".55"/>`;}
+ s+=(o.front||(()=>''))(P,seaTop,night,id,pathY);
+ // path props
+ s+=(o.props||(()=>''))(P,pathY,night,id);
+ // lights
+ (o.lights||[]).forEach(l=>{s+=light(l.x,l.y,l.c,l.s||'glow',id);});
+ if(o.walker!=null)s+=walker(o.walker,pathY+4,P,o.rain,o.still);
+ if(o.rain)s+=rain(w,h,r)+`<rect width="${w}" height="${h}" fill="#0d1a26" opacity="${night?.12:.1}"/>`;
+ s+=`<rect width="${w}" height="${h}" filter="url(#grain${id})" opacity=".35" style="mix-blend-mode:multiply"/>`;
+ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${s}</svg>`;}
+
+const $=id=>document.getElementById(id);
+const status=(t,dark)=>`<div class="status ${dark?'dark':''}"><span>${t}</span><span>●●● ▮</span></div>`;
+const hud=(k,t,c)=>`<div class="tag" style="left:16px;top:58px"><div class="k">${k}</div><div class="t">${t}</div><div class="c">${c}</div></div><div class="btn leave">Leave</div>`;
+const ctrls=(chip,on)=>`<div class="ctrl"><div class="pad ${on==='l'?'on':''}" aria-label="Walk left">◀</div><div class="mid">${chip}<div class="two"><div class="btn">Map</div><div class="btn">Journal</div></div></div><div class="pad ${on==='r'?'on':''}" aria-label="Walk right">▶</div></div>`;
+
+// 1 Arrival
+$('p1').innerHTML=scene({w:390,h:844,time:'morning',tide:'low',seed:11,pathY:380,cliffH:90,farLift:130,rotX:250,rotS:1,sunX:80,sunY:140,
+ mid:(P,y,n)=>chapel(300,y-26,P,n),
+ back:(P,y,r)=>wall(390,y-6,P,r,-10,230)+hedgeRow(390,y-6,P,r).replace(/<circle cx="(-?\d+(\.\d+)?)"/g,(m,x)=>(+x<230)?'<circle cx="-99"':m),
+ props:(P,y)=>`<path d="M60,${y-8} l-14,-60 h22 l14,60z" fill="${P.path}" opacity=".9"/>${[0,1,2,3,4].map(i=>`<rect x="${50-i*3}" y="${y-18-i*11}" width="${26}" height="3" fill="${P.pathE}"/>`).join('')}`+post(108,y-6,P,[{t:'Rotunda',d:-1},{t:'Music Glade',d:1}])+gate(320,y-6,P)+bench(250,y-6,P),
+ rocks:[[40,500,30],[250,505,26],[350,498,22]],pools:[[150,494,40],[300,510,28]],
+ lights:[{x:150,y:493,c:C.books},{x:345,y:352,c:C.books},{x:205,y:330,c:C.books},{x:384,y:330,c:C.books}],walker:170,still:true})
+ +status('08:42')+hud('The Island · Coast path','Library Ruin','Found <b>12</b> of 40 this week')
+ +`<div class="note" style="bottom:116px"><h3>Welcome to the coast path</h3><p>Hold <b>◀</b> or <b>▶</b> to walk. The path goes all the way round, so you can't get lost.</p><p>Lights sit in hedges, rock pools, on gates and benches. Walk up to one, or tap it, to see what's there.</p><p style="color:#6b5843;font-size:13px">Nothing is added to your shelves unless you keep it.</p><div class="pb keep">Got it</div></div>`
+ +ctrls('','')+'<div class="homebar"></div>';
+// hide controls behind note: show only pads
+$('p1').querySelector('.ctrl .mid').style.visibility='hidden';
+
+// 2 Light + card (Music Glade)
+$('p2').innerHTML=scene({w:390,h:844,time:'day',tide:'low',seed:23,pathY:330,cliffH:70,farLift:120,rotX:120,rotS:.8,sunX:320,sunY:110,trees:[40,350],
+ mid:(P,y)=>stones(250,y-22,P),
+ props:(P,y)=>`<g>${[0,1,2].map(i=>`<rect x="${90+i*7}" y="${y-36+i*4}" width="22" height="3" fill="#8a7458"/>`).join('')}<rect x="92" y="${y-40}" width="4" height="34" fill="#8a7458"/><rect x="112" y="${y-40}" width="4" height="34" fill="#8a7458"/></g>`,
+ rocks:[[60,450,26],[300,455,30]],pools:[[200,452,34]],
+ lights:[{x:205,y:304,c:C.music,s:'near'},{x:370,y:440,c:C.music},{x:40,y:286,c:C.music,s:'seen'}],walker:170,still:true})
+ +status('13:05')+hud('The Island · Coast path','Music Glade','Found <b>13</b> of 40 this week')
+ +`<div class="ltag" style="left:205px;top:232px"><b>A light in the hedge</b><span class="s">by the stile</span></div>`
+ +`<div class="sheet"><div class="grab"></div>
+   <div class="where"><i style="background:${C.music}"></i>Music Glade · a light</div>
+   <div class="head"><div class="cover" style="background:linear-gradient(160deg,#e9e6df,#b9c4c6)"><span style="color:#2b2b2b">DIVENIRE</span><svg width="70" height="50" style="position:absolute;left:8px;bottom:6px"><circle cx="35" cy="25" r="20" stroke="#6c7a7c" fill="none"/><circle cx="35" cy="25" r="12" stroke="#6c7a7c" fill="none"/></svg></div>
+   <div><div class="ttl">Divenire</div><div class="by">Ludovico Einaudi · 2006</div></div></div>
+   <p class="hook">Piano and orchestra that gather slowly, like weather coming in off the sea.</p>
+   <div class="why"><div class="k">Why it's here</div><p>"In your catalogue since March, not yet heard. One for a long evening with the window open."</p></div>
+   <div class="acts"><div class="pb keep">Want to hear</div><div class="pb">Not for me</div><div class="pb">Leave it</div></div>
+   <div class="small">Leave it and it stays in this hedge until Sunday.</div></div><div class="homebar dark"></div>`;
+
+// 3 Curator's find (Library Ruin)
+$('p3').innerHTML=scene({w:390,h:844,time:'day',tide:'high',seed:31,pathY:330,cliffH:70,farLift:120,rotX:300,rotS:.8,sunX:70,sunY:100,
+ mid:(P,y,n)=>chapel(110,y-24,P,n),
+ back:(P,y,r)=>wall(390,y-6,P,r),
+ props:(P,y,n,id)=>`<circle cx="236" cy="${y-62}" r="58" fill="url(#brass${id})"/><rect x="262" y="${y-74}" width="4" height="68" fill="#5d4a32"/><rect x="236" y="${y-74}" width="30" height="3" fill="#5d4a32"/><rect x="233" y="${y-71}" width="2" height="6" fill="#5d4a32"/><path d="M227,${y-65} h14 l-2,16 h-10z" fill="#ffe9b8" stroke="${C.brass}" stroke-width="2"/><rect x="226" y="${y-68}" width="16" height="4" fill="${C.brass}"/>`+bench(220,y-6,P)+`<g><rect x="206" y="${y-34}" width="30" height="20" rx="2" fill="#c9a97a" stroke="#8a6a3a"/><line x1="221" y1="${y-34}" x2="221" y2="${y-14}" stroke="${C.books}" stroke-width="2.5"/><line x1="206" y1="${y-24}" x2="236" y2="${y-24}" stroke="${C.books}" stroke-width="2.5"/><path d="M221,${y-34} q-7,-7 -9,0 M221,${y-34} q7,-7 9,0" stroke="${C.books}" stroke-width="2" fill="none"/></g>`,
+ lights:[{x:340,y:300,c:C.books,s:'kept'},{x:40,y:308,c:C.books,s:'seen'}],walker:160,still:true})
+ +status('14:20')+hud('The Island · Coast path','Library Ruin','Found <b>14</b> of 40 · 1 of 4 finds')
+ +`<div class="ltag" style="left:221px;top:200px"><b>The Curator's find</b><span class="s">on the bench by the chapel</span></div>`
+ +`<div class="sheet"><div class="edge" style="background:${C.brass}"></div><div class="grab"></div>
+   <div class="stamp">Coast<br>path<br>✦<br>wk 50</div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-right:70px"><span class="ribbon">✦ The Curator's find</span><span class="pill">New to your shelves</span></div>
+   <div class="head"><div class="cover book" style="background:linear-gradient(170deg,#2e3b2a,#6f5a2a)"><span style="font-size:10.5px">CHILDREN<br>OF TIME</span><svg width="60" height="50" style="position:absolute;left:10px;bottom:8px"><circle cx="30" cy="25" r="14" fill="#d7b25a"/><g stroke="#2b1d12" stroke-width="1.5"><line x1="16" y1="16" x2="44" y2="34"/><line x1="16" y1="34" x2="44" y2="16"/><line x1="12" y1="25" x2="48" y2="25"/></g></svg></div>
+   <div><div class="where"><i style="background:${C.books}"></i>Library Ruin</div><div class="ttl" style="margin-top:4px">Children of Time</div><div class="by">Adrian Tchaikovsky · 2015</div></div></div>
+   <p class="hook">Humanity's last ark meets a new kind of mind, over thousands of years.</p>
+   <div class="why"><div class="k">Left here for you</div><p>"You kept Project Hail Mary and Dune. This is the patient, strange middle ground between them."</p></div>
+   <div class="acts"><div class="pb keep">Want to read · add to the Library</div><div class="pb">Not for me</div><div class="pb">Leave it</div></div>
+   <div class="small">Doesn't look right? <u>Tell the Curator</u></div></div><div class="homebar dark"></div>`;
+
+// 4 Journal
+const strip=`<svg width="346" height="46" style="display:block;margin:12px 0 2px"><rect x="0" y="18" width="346" height="10" rx="5" fill="#e3d6bb"/>
+ ${[[C.books,0,5],[C.music,86.5,4],[C.screen,173,3],[C.games,259.5,2]].map(([c,x,n])=>`<rect x="${x+2}" y="18" width="82.5" height="10" rx="5" fill="${c}" opacity=".25"/>${Array.from({length:10},(_, i)=>`<circle cx="${x+10+i*7.6}" cy="23" r="${i<n?3.2:2.2}" fill="${i<n?c:'#b9a888'}"/>`).join('')}`).join('')}
+ <text x="2" y="44" font-size="10.5" fill="#6b5843">Library Ruin</text><text x="88" y="44" font-size="10.5" fill="#6b5843">Music Glade</text><text x="175" y="44" font-size="10.5" fill="#6b5843">Cinema Pier</text><text x="261" y="44" font-size="10.5" fill="#6b5843">Games Arcade</text>
+ <path d="M30,4 l4,6 h-8z" fill="#2b1d12"/><text x="38" y="11" font-size="10" fill="#2b1d12">you</text></svg>`;
+const it=(a,b,st,cls)=>`<div class="it"><div class="a">${a}<small>${b}</small></div><span class="st ${cls}">${st}</span></div>`;
+$('p4').innerHTML=`<div class="paper">${status('16:25',true)}<div class="x">✕</div>
+ <div class="where" style="margin-top:6px">The Island · path notes</div><h3>Journal</h3>
+ <div class="wk">7 to 13 December · found <b>14 of 40</b> · kept <b>5</b><br>New lights arrive on Monday; anything seen but not decided on clears then.</div>${strip}
+ <div class="reg"><div class="rh"><div class="rn"><i style="background:${C.books}"></i>Library Ruin</div><div class="rc">5 of 10 ▾</div></div>
+  ${it('✦ Children of Time','Curator\'s find · New to your shelves','Want to read','kept')}${it('Dune','Frank Herbert · in the gorse by the gate','Want to read','kept')}${it('Project Hail Mary','Andy Weir · in a rock pool','Seen','seen')}</div>
+ <div class="reg"><div class="rh"><div class="rn"><i style="background:${C.music}"></i>Music Glade</div><div class="rc">4 of 10 ▾</div></div>
+  ${it('Divenire','Ludovico Einaudi · in the hedge by the stile','Want to hear','kept')}</div>
+ <div class="reg"><div class="rh"><div class="rn"><i style="background:${C.screen}"></i>Cinema Pier</div><div class="rc">3 of 10 · Arrival, Prisoners… ▸</div></div></div>
+ <div class="reg"><div class="rh"><div class="rn"><i style="background:${C.games}"></i>Games Arcade</div><div class="rc">2 of 10 · 007 First Light… ▸</div></div></div>
+ <div style="margin-top:12px;border:1.5px solid rgba(43,29,18,.25);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px"><b style="font-family:var(--display);font-size:20px">26</b> lights and 2 finds still along the path</span><span class="pb" style="padding:0 12px;min-height:44px;font-size:14px">Walk to the next</span></div>
+ <div style="font-size:11px;letter-spacing:.14em;font-weight:700;color:#6b5843;margin-top:14px">EARLIER WEEKS</div>
+ <div class="it" style="font-size:14px"><span>30 Nov to 6 Dec</span><span style="color:#6b5843">found 31 of 40 · kept 6 ▸</span></div>
+ </div><div class="homebar dark"></div>`;
+
+// 5 Map
+function mapSvg(){const cx=173,cy=170,R=128;let s=`<svg width="346" height="290" viewBox="0 0 346 340">
+ <defs><radialGradient id="mapsea"><stop offset=".6" stop-color="#cfe0dc"/><stop offset="1" stop-color="#b6d0cf"/></radialGradient></defs>
+ <rect width="346" height="340" rx="16" fill="url(#mapsea)"/>
+ ${Array.from({length:14},(_,i)=>`<path d="M${20+i*23},${i%2?24:316} q6,-4 12,0 q6,-4 12,0" stroke="#8fb5b5" fill="none" stroke-width="1.4"/>`).join('')}
+ <path d="M${cx},${cy-150} C${cx+110},${cy-158} ${cx+160},${cy-70} ${cx+150},${cy+10} C${cx+152},${cy+110} ${cx+80},${cy+158} ${cx-6},${cy+150} C${cx-100},${cy+156} ${cx-160},${cy+90} ${cx-150},${cy} C${cx-158},${cy-90} ${cx-90},${cy-148} ${cx},${cy-150}Z" fill="#c9bd8f" stroke="#8a7458" stroke-width="2"/>
+ <path d="M${cx},${cy-138} C${cx+100},${cy-144} ${cx+144},${cy-64} ${cx+138},${cy+8} C${cx+140},${cy+100} ${cx+74},${cy+144} ${cx-6},${cy+138} C${cx-92},${cy+142} ${cx-146},${cy+84} ${cx-138},${cy} C${cx-144},${cy-82} ${cx-84},${cy-136} ${cx},${cy-138}Z" fill="#a9bd84"/>`;
+ const q=[[C.books,-180,-90,'Library Ruin'],[C.music,-90,0,'Music Glade'],[C.screen,0,90,'Cinema Pier'],[C.games,90,180,'Games Arcade']];
+ q.forEach(([c,a0,a1])=>{const p=(a)=>[cx+R*Math.cos(a*Math.PI/180),cy+R*Math.sin(a*Math.PI/180)];const[x0,y0]=p(a0),[x1,y1]=p(a1);s+=`<path d="M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}" stroke="${c}" stroke-width="9" fill="none" opacity=".55" stroke-linecap="round"/>`;});
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R}" stroke="#7a6247" stroke-width="2" stroke-dasharray="5 5" fill="none"/>`;
+ s+=`<g transform="translate(${cx},${cy+18})">${rotunda(0,0,1.1,PAL.day,false)}</g><text x="${cx}" y="${cy+34}" text-anchor="middle" font-size="10" font-family="Georgia,serif" fill="#2b1d12">The Rotunda</text>`;
+ // lights on ring
+ const found={0:5,1:4,2:3,3:2};q.forEach(([c,a0],qi)=>{for(let i=0;i<10;i++){const a=(a0+5+i*8.6)*Math.PI/180;const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+  if(i<found[qi])s+= (qi==0&&i<2)||(qi==1&&i==0)||(qi==2&&i==0)||(qi==3&&i==0)?`<circle cx="${x}" cy="${y}" r="4.5" fill="${C.gold}" stroke="#8a6a28"/>`:`<circle cx="${x}" cy="${y}" r="3.6" fill="#f4ecd9" stroke="${c}" stroke-width="2"/>`;
+  else s+=`<circle cx="${x}" cy="${y}" r="7" fill="${c}" opacity=".3"/><circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/>`;}
+  const am=(a0+45)*Math.PI/180;const fx=cx+(R-26)*Math.cos(am),fy=cy+(R-26)*Math.sin(am);s+=`<g transform="translate(${fx},${fy})"><rect x="-7" y="-7" width="14" height="14" rx="2" fill="#3a2a1c" transform="rotate(45)"/><text x="0" y="4" text-anchor="middle" font-size="11" fill="#f0d79a">✦</text></g>`;});
+ // labels
+ s+=`<g font-family="Georgia,serif" font-size="12.5" fill="#2b1d12" font-weight="600"><text x="16" y="26">Library Ruin</text><text x="250" y="26">Music Glade</text><text x="250" y="328">Cinema Pier</text><text x="16" y="328">Games Arcade</text></g>`;
+ // you
+ const ya=-160*Math.PI/180;const yx=cx+R*Math.cos(ya),yy=cy+R*Math.sin(ya);s+=`<circle cx="${yx}" cy="${yy}" r="11" fill="#2b1d12"/><path d="M${yx-4},${yy+4} l4,-9 l4,9z" fill="#f4ecd9" transform="rotate(80 ${yx} ${yy})"/>`;
+ return s+'</svg>';}
+const stretch=(c,n,f,find,sel)=>`<div class="it" style="border-top:1px solid rgba(43,29,18,.14);${sel?'background:rgba(209,171,85,.16);margin:0 -10px;padding:2px 10px;border-radius:10px':''}"><div class="a" style="display:flex;gap:9px;align-items:center"><i style="width:10px;height:10px;border-radius:50%;background:${c};display:inline-block"></i><span><b style="font-family:var(--display);font-size:17px">${n}</b><small>${f}</small></span></div><span class="pb" style="min-height:44px;padding:0 12px;font-size:13.5px;${sel?'background:#2b1d12;color:#f4ecd9;border-color:#2b1d12':''}">Walk there</span></div>`;
+$('p5').innerHTML=`<div class="paper">${status('16:26',true)}<div class="x">✕</div>
+ <div class="where" style="margin-top:6px">The Island</div><h3>The coast path</h3>
+ <div class="wk">You're in the Library Ruin. The tide's out.</div>
+ <div style="margin-top:12px">${mapSvg()}</div>
+ <div style="display:flex;gap:14px;font-size:12px;color:#4c3a28;margin:8px 0 6px;flex-wrap:wrap"><span>● not found yet</span><span>○ seen</span><span style="color:#8a6a28">■ kept</span><span>✦ Curator's find</span></div>
+ ${stretch(C.books,'Library Ruin','5 of 10 found · find kept','',false)}${stretch(C.music,'Music Glade','4 of 10 found · find still there','',true)}${stretch(C.screen,'Cinema Pier','3 of 10 found · find still there','',false)}${stretch(C.games,'Games Arcade','2 of 10 found · find seen','',false)}
+ <div class="small" style="text-align:left">Keyboard: <b>Tab</b> moves between stretches and lights, <b>Enter</b> walks there.</div>
+ </div><div class="homebar dark"></div>`;
+
+// 6 Night rain Cinema Pier high tide
+$('p6').innerHTML=scene({w:390,h:844,time:'night',tide:'high',rain:true,seed:41,pathY:470,cliffH:110,rotX:90,rotS:.9,
+ back:(P,y,r)=>`${[30,80,130].map((x,i)=>`<rect x="${x-20}" y="${y-60}" width="44" height="52" fill="${['#2b3140','#2f2b36','#283238'][i]}"/><path d="M${x-24},${y-60} l22,-18 l22,18z" fill="#1d2129"/><rect x="${x-10}" y="${y-48}" width="10" height="12" fill="${i==1?'#ffd98a':'#3a3a42'}"/><rect x="${x+6}" y="${y-48}" width="10" height="12" fill="#ffd98a" opacity=".85"/>`).join('')}`+hedgeRow(390,y-6,P,r).replace(/<circle cx="(-?\d+(\.\d+)?)"/g,(m,x)=>(+x<160)?'<circle cx="-99"':m),
+ sea:(P,seaTop,n,id,py)=>pier(200,py+40,170,P,true),
+ props:(P,y,n,id)=>lamp(230,y-6,P,true)+lamp(262,y+34,P,true)+`<g>${[0,1,2].map(i=>`<rect x="${172+i*14}" y="${y-18}" width="12" height="12" fill="none" stroke="#6b6155" stroke-width="1.5"/>`).join('')}</g>`,
+ lights:[{x:230,y:414,c:C.screen,s:'glow'},{x:262,y:452,c:C.screen},{x:30,y:400,c:C.screen,s:'kept'}],walker:150})
+ +status('21:40')+hud('Coast path · night, rain','Cinema Pier','Found <b>14</b> of 40 this week')
+ +`<div class="ltag" style="left:230px;top:350px"><b>A light on the lamp post</b><span class="s">tap to look</span></div>`
+ +ctrls(`<div class="chip"><span class="dot" style="background:${C.screen}"></span>Next light · 40 paces ▸</div>`,'r')+'<div class="homebar"></div>';
+
+// tide minis
+const arcadeMini=(time,tide)=>scene({w:420,h:250,time,tide,seed:55,pathY:140,cliffH:50,farLift:80,rotX:330,rotS:.6,sunX:60,sunY:40,
+ mid:(P,y,n)=>`<g transform="translate(0,0) scale(1)">${arcade(140,y-16,P,n)}</g>`,
+ props:(P,y)=>hut(330,y-6,'#e9897a',P)+hut(370,y-6,'#7fb3c9',P),
+ rocks:[[90,222,24],[260,226,20]],pools:[[180,222,36]],
+ sea:(P,st)=>tide==='high'?`<path d="M60,${st+6} L120,${st-30} L140,${st-30} L80,${st+6}Z" fill="${P.stone}"/>`:'',
+ lights:[tide==='low'?{x:180,y:221,c:C.games}:{x:110,y:188,c:C.games}],walker:250});
+$('t1').innerHTML=arcadeMini('day','low');$('t2').innerHTML=arcadeMini('dusk','high');
+
+// desktop
+$('d1').innerHTML=scene({w:1280,h:800,time:'day',tide:'low',seed:77,pathY:480,cliffH:100,farLift:170,rotX:430,rotS:1.2,sunX:120,sunY:130,
+ mid:(P,y,n)=>arcade(400,y-24,P,n),
+ props:(P,y)=>hut(150,y-6,'#e9897a',P)+hut(190,y-6,'#7fb3c9',P)+hut(230,y-6,'#f2d28a',P)+bench(620,y-6,P)+post(720,y-6,P,[{t:'Library Ruin',d:1},{t:'Cinema Pier',d:-1}])+lamp(60,y-6,P,false),
+ rocks:[[90,630,40],[250,640,30],[560,636,34],[770,628,28]],pools:[[400,634,64],[680,646,40]],
+ lights:[{x:400,y:632,c:C.games,s:'near'},{x:260,y:452,c:C.games,s:'kept'},{x:620,y:450,c:C.games},{x:680,y:645,c:C.games},{x:30,y:446,c:C.games,s:'seen'}],walker:360,still:true})
+ +`<div class="topbar"><div class="tag" style="position:static"><div class="k">The Island · Coast path</div><div class="t">Games Arcade</div><div class="c">Found <b>15</b> of 40 this week</div></div>
+   <div class="r"><div class="btn">Map <kbd>M</kbd></div><div class="btn">Journal <kbd>J</kbd></div><div class="btn">Leave <kbd>Esc</kbd></div></div></div>`
+ +`<div class="ltag" style="left:400px;top:540px"><b>A light in a rock pool</b><span class="s">below the arcade steps</span></div>`
+ +`<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> walk</span><span><kbd>Shift</kbd> stride</span><span><kbd>↑</kbd> look closer</span><span><kbd>N</kbd> next light</span></div>`
+ +`<div class="sidecard" style="top:92px"><div class="where"><i style="background:${C.games}"></i>Games Arcade · a light</div>
+   <div class="head" style="margin-top:14px"><div class="cover" style="width:110px;height:110px;background:linear-gradient(160deg,#f1e3a6,#86b36a)"><span style="color:#2b1d12">THE WITNESS</span><svg width="90" height="60" style="position:absolute;left:10px;bottom:8px"><path d="M10,50 h20 v-20 h20 v-20 h30" stroke="#2b1d12" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="10" cy="50" r="6" fill="#2b1d12"/></svg></div>
+   <div><div class="ttl" style="font-size:32px">The Witness</div><div class="by">Thekla · 2016</div></div></div>
+   <p class="hook" style="font-size:16px">An island of line puzzles that teaches you its language without a single word.</p>
+   <div class="why"><div class="k">Why it's here</div><p>"Bought in 2023 and never started. A quiet island to walk on a slow Sunday."</p></div>
+   <div class="acts" style="margin-top:22px"><div class="pb keep">Want to play <kbd style="color:#2b1d12;border-color:rgba(43,29,18,.4);margin-left:8px">K</kbd></div><div class="pb">Not for me</div><div class="pb">Leave it</div></div>
+   <div class="small">Leave it and it stays in this pool until Sunday. <kbd style="color:#2b1d12;border-color:rgba(43,29,18,.4)">Esc</kbd> closes.</div></div>`;
+</script>
+</body>
+</html>
