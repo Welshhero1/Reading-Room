@@ -6,7 +6,7 @@ const path = require('path');
 const { openApp } = require('./helpers');
 
 const src = fs.readFileSync(path.join(__dirname, '../src/js/08a-island-rules.js'), 'utf8');
-const M = vm.runInContext(src + '\n;({ HARBOUR_ISLES, HARBOUR_HOME, HARBOUR_START, HARBOUR_SEA, HARBOUR_BOAT, isoWeek, harbourShore, harbourTarget, sailStep, harbourNear, harbourCamera, harbourPicks, harbourPlace, harbourAlongside, HARBOUR_KINDS })', vm.createContext({}));
+const M = vm.runInContext(src + '\n;({ HARBOUR_ISLES, HARBOUR_HOME, HARBOUR_START, HARBOUR_SEA, HARBOUR_BOAT, isoWeek, harbourShore, harbourTarget, sailStep, harbourNear, harbourCamera, harbourPicks, harbourPlace, harbourAlongside, HARBOUR_KINDS, harbourCompass, harbourFar, harbourNearest, harbourWeekRange, harbourLog })', vm.createContext({}));
 const clear = M.HARBOUR_BOAT.clear;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const sail = (b, secs, dt = 1 / 30) => { const path = [b]; for (let t = 0; t < secs; t += dt) { b = M.sailStep(b, dt); path.push(b); } return path; };
@@ -152,6 +152,43 @@ test.describe('[REQ-130] the lights sit round their own island, on open water, a
 });
 
 /* ---------- lights and cards in the app: one page load with an account database ---------- */
+test.describe('[REQ-137] the nearest light: the closest one not yet found, with its direction in words', () => {
+  test('the compass points in words, north up', () => {
+    expect([[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]].map(([x, z]) => M.harbourCompass(x, z)))
+      .toEqual(['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west']);
+    expect(M.harbourCompass(10, -40)).toBe('north'); // within 22.5 degrees of north
+    expect(M.harbourCompass(30, -40)).toBe('north-east');
+    expect([M.harbourFar(20), M.harbourFar(60), M.harbourFar(120)]).toEqual(['a short sail', 'a sail', 'a long sail']);
+  });
+  test('found and answered lights are skipped; none left gives null', () => {
+    const L = [{ id: 'a', room: 'music', x: 10, z: 0 }, { id: 'b', room: 'books', x: -20, z: 0 }, { id: 'c', room: 'games', x: 0, z: -30 }, { id: 'd', room: 'screen', x: 0, z: 50 }];
+    const at = { x: 0, z: 0 };
+    expect(M.harbourNearest(L, at, [], () => 'lit')).toEqual({ id: 'a', room: 'music', d: 10, dir: 'east', far: 'a short sail' });
+    expect(M.harbourNearest(L, at, ['a'], () => 'lit').id).toBe('b');
+    expect(M.harbourNearest(L, at, ['a'], id => id === 'b' ? 'kept' : 'lit')).toMatchObject({ id: 'c', dir: 'north' });
+    expect(M.harbourNearest(L, at, ['a', 'b'], id => id === 'c' ? 'out' : 'lit')).toMatchObject({ id: 'd', dir: 'south', far: 'a sail' });
+    expect(M.harbourNearest(L, at, ['a', 'b', 'c', 'd'])).toBe(null);
+  });
+});
+
+test.describe('[REQ-138] the week\'s log: dates, found, kept, and a row for each light found', () => {
+  test('the week runs Monday to Sunday, in words', () => {
+    expect(M.harbourWeekRange(new Date(2026, 11, 13))).toBe('7 to 13 December');
+    expect(M.harbourWeekRange(new Date(2026, 11, 7))).toBe('7 to 13 December');
+    expect(M.harbourWeekRange(new Date(2026, 11, 2))).toBe('30 November to 6 December');
+    expect(M.harbourWeekRange(new Date(2027, 0, 1))).toBe('28 December to 3 January');
+  });
+  test('counts per island, kept only of this week\'s lights, and rows only for the found', () => {
+    const L = [{ id: 'a', room: 'books', kind: 'buoy' }, { id: 'b', room: 'books', kind: 'jetty' }, { id: 'c', room: 'books', kind: 'beach' }, { id: 'd', room: 'music', kind: 'buoy' }, { id: 'e', room: 'games', kind: 'beach' }];
+    const st = { a: 'kept', b: 'out', d: 'kept' };
+    const g = M.harbourLog(L, ['a', 'b', 'd', 'x'], id => st[id] || 'lit', new Date(2026, 11, 13));
+    expect([g.range, g.found, g.total, g.kept, g.out]).toEqual(['7 to 13 December', 3, 5, 2, 2]);
+    expect(g.isles.map(i => [i.room, i.found, i.total])).toEqual([['books', 2, 3], ['music', 1, 1], ['screen', 0, 0], ['games', 0, 1]]);
+    expect(g.isles[0].rows).toEqual([{ id: 'a', kind: 'buoy', state: 'want' }, { id: 'b', kind: 'jetty', state: 'no' }]);
+    expect(JSON.stringify(g)).not.toMatch(/"(c|e)"/); // the unfound are counted, never listed
+  });
+});
+
 test.describe('the Harbour\'s lights and cards', () => {
   test.describe.configure({ mode: 'serial', timeout: 120_000 });
   let page, errors;
@@ -249,6 +286,102 @@ test.describe('the Harbour\'s lights and cards', () => {
     await expect(page.locator('#island .isl-found')).toHaveText('Found 4 of 40 this week');
     const L = await ev(() => __island.lights());
     expect(L.map(l => l.state).sort()).toEqual(Array(39).fill('lit').concat(['out']).sort()); // the passed one is still out there, dark
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('the Harbour\'s chip, journal and chart', () => {
+  test.describe.configure({ mode: 'serial', timeout: 120_000 });
+  let page, errors, keep, pass, seen;
+  const ev = (f, a) => page.evaluate(f, a);
+  const keys = ['reading-room-journey-v1', 'reading-room-taste-v1', 'reading-room-additions-v1'];
+  const snap = () => ev(ks => ks.map(k => localStorage.getItem(k)), keys);
+  const unfoundTitles = () => ev(() => __island.lights().filter(l => !__island.state().seen.includes(l.id)).map(l => catGet(l.id).t).filter(t => t && t.length > 3));
+  const noneIn = async (sel) => { const text = await page.locator(sel).evaluate(el => el.textContent + ' ' + [...el.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label')).join(' '));
+    for (const t of await unfoundTitles()) expect(text.includes(t), t).toBe(false); };
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    ({ errors } = await openApp(page, { db: {}, local: { 'reading-room-dimension': 'books', 'rotunda-harbour-welcome-v2': true } }));
+    await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+    await ev(() => placeOpen('island'));
+  });
+  test.afterAll(async () => { await page.close(); });
+
+  test('[REQ-137] the chip names the nearest light; a tap (or N) sails alongside it', async () => {
+    const n = await ev(() => __island.nearest()), name = await ev(r => harbourIsle(r).name, n.room);
+    const chip = page.locator('#island .isl-chip');
+    await expect(chip).toHaveText(new RegExp(`^Nearest light · ${name} · ${n.dir}\\s*N$`));
+    expect((await chip.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await chip.click();
+    expect((await ev(() => __island.state())).heading).toBe(n.id);
+    await expect.poll(() => ev(() => __island.state().card && __island.state().card.id), { timeout: 60_000 }).toBe(n.id);
+    await page.keyboard.press('Escape');
+    const m = await ev(() => __island.nearest());
+    expect(m.id).not.toBe(n.id); // the one just found is no longer the nearest
+    await page.locator('#island .isl-cv').focus(); await page.keyboard.press('n');
+    expect((await ev(() => __island.state())).heading).toBe(m.id);
+    await ev(id => __island.goLight(id), m.id); await page.keyboard.press('Escape');
+    seen = [n.id, m.id];
+    expect(errors).toEqual([]);
+  });
+
+  test('[REQ-138] the journal: dates, counts, a bar per island, rows for the found only; a row reopens its card', async () => {
+    const ls = await ev(() => __island.lights()); keep = ls.find(l => l.room === 'games'); pass = ls.find(l => l.room === 'screen');
+    await ev(id => __island.goLight(id), keep.id); await page.locator('#island .isl-card .isl-keep').click(); await page.keyboard.press('Escape');
+    await ev(id => __island.goLight(id), pass.id); await page.locator('#island .isl-card [data-act="pass"]').click(); await page.keyboard.press('Escape');
+    const before = await snap();
+    await page.locator('#island .isl-top [data-panel="journal"]').click();
+    const J = page.locator('#island .isl-journal');
+    await expect(J).toBeVisible(); await expect(J.locator('[data-close]')).toBeFocused();
+    await expect(J.locator('h2')).toHaveText("This week's log");
+    await expect(J.locator('.isl-week').first()).toHaveText(/^\d+ (\w+ )?to \d+ \w+ · found 4 of 40 · kept 1New lights arrive on Monday\.$/);
+    await expect(J.locator('.isl-barrow')).toHaveCount(4);
+    await expect(J.locator('.isl-row')).toHaveCount(4);
+    await expect(J.locator(`[data-row="${keep.id}"] .isl-tag`)).toHaveText('Want to play');
+    await expect(J.locator(`[data-row="${pass.id}"] .isl-tag`)).toHaveText('Not for me');
+    await expect(J.locator(`[data-row="${seen[0]}"] .isl-tag`)).toHaveText('Seen');
+    await expect(J.locator('.isl-out')).toContainText('36 lights still out there');
+    await noneIn('#island .isl-journal');
+    expect(await snap()).toEqual(before); // looking changes nothing
+    await J.locator(`[data-row="${keep.id}"]`).click();
+    await expect(J).toBeHidden();
+    await expect(page.locator('#island .isl-card h2')).toHaveText(await ev(id => catGet(id).t, keep.id));
+    await page.keyboard.press('Escape');
+    await page.locator('#island .isl-cv').focus(); await page.keyboard.press('j');
+    await expect(J).toBeVisible(); await page.keyboard.press('Escape'); await expect(J).toBeHidden();
+    expect(await ev(() => __island.state().open)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('[REQ-139] the chart: marks show the states, a note with Sail there (three times the speed), and the same lights as a list', async () => {
+    const before = await snap();
+    await page.locator('#island .isl-cv').focus(); await page.keyboard.press('c');
+    const C = page.locator('#island .isl-chart');
+    await expect(C).toBeVisible(); await expect(C.locator('[data-close]')).toBeFocused();
+    await expect(C.locator('.isl-mark')).toHaveCount(40);
+    await expect(C.locator('.isl-mark-gold')).toHaveCount(1);
+    await expect(C.locator('.isl-mark-ring')).toHaveCount(3);
+    await expect(C.locator('.isl-mark-dot')).toHaveCount(36);
+    await expect(C.locator(`.isl-mark-gold[data-mark="${keep.id}"]`)).toHaveCount(1);
+    await C.locator('[data-list]').click();
+    await expect(C.locator('.isl-list li')).toHaveCount(40);
+    await expect(C.locator('.isl-list')).toContainText(await ev(id => catGet(id).t, keep.id)); // found ones are named
+    await noneIn('#island .isl-chart');
+    const n = await ev(() => __island.nearest()), name = await ev(r => harbourIsle(r).name, n.room);
+    await C.locator('[data-near]').click();
+    const pop = C.locator('.isl-pop');
+    await expect(pop).toBeVisible();
+    await expect(pop).toContainText(new RegExp(`^${name}(a buoy|a jetty lantern|on the beach) · not found yeta (short |long )?sail ${n.dir}Sail there$`));
+    await page.keyboard.press('Escape'); await expect(pop).toBeHidden(); await expect(C).toBeVisible();
+    await C.locator(`[data-mark="${n.id}"]`).focus(); await page.keyboard.press('Enter');
+    await expect(pop).toBeVisible(); await expect(pop.locator('[data-sail]')).toBeFocused();
+    expect(await snap()).toEqual(before); // looking changes nothing
+    await pop.locator('[data-sail]').click();
+    await expect(C).toBeHidden();
+    const s = await ev(() => __island.state()); expect(s.heading).toBe(n.id); expect(s.fast).toBe(3);
+    await expect.poll(() => ev(() => __island.state().card && __island.state().card.id), { timeout: 30_000 }).toBe(n.id);
+    expect((await ev(() => __island.state())).fast).toBe(1);
+    await page.keyboard.press('Escape');
     expect(errors).toEqual([]);
   });
 });
