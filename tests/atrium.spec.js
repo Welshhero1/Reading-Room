@@ -263,3 +263,27 @@ test('[REQ-170] opening the app arrives in the Atrium once a day: not again the 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-atrium-day')))).toBe('2026-12-14');
   expect(errors).toEqual([]);
 });
+
+test('[REQ-171] the menu\'s Atrium entry is the way to choose a room: its doors open the right rooms, and it leads back from a room', async ({ page }) => {
+  const errors = await open(page, { local: { 'reading-room-dimension': 'music', 'rotunda-atrium-day': '2026-12-13' } });
+  await page.waitForTimeout(800);
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  const entry = page.locator('#morePop #dimBtn');
+  await expect(entry).toHaveText('⌂ Atrium'); // the old "Rooms" entry, now the way to the Atrium
+  expect(await page.evaluate(() => [...document.querySelectorAll('#morePop [data-place-open="atrium"]')].map(b => b.id))).toEqual(['dimBtn']); // one entry, first
+  await expect.poll(() => page.evaluate(() => document.querySelector('#morePop > *').id)).toBe('dimBtn');
+  await page.evaluate(() => { window.__went = []; goRoom = r => window.__went.push(r); }); // stands in for the door walk and reload
+  for (const room of ['books', 'screen', 'games', 'music']) {
+    await page.locator('#moreBtn').click();
+    await entry.click();
+    await expect(page.locator('#atrium')).toBeVisible();
+    await expect(page.locator('#moreBtn')).toHaveAttribute('aria-expanded', 'false'); // the menu closes behind it
+    await expect(page.locator('#hall')).toBeHidden(); // never the old hall of doors
+    await expect(page.locator('#atrium .atr-door.cur')).toHaveAttribute('data-atr-room', 'music');
+    await page.locator(`#atrium .atr-door[data-atr-room="${room}"]`).click();
+    await expect(page.locator('#atrium')).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => window.__went)).toEqual(['books', 'screen', 'games']); // the Music Room's own door just closes the Atrium
+  expect(await page.evaluate(() => window.__placeOpen)).toBe(null);
+  expect(errors).toEqual([]);
+});

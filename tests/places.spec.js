@@ -68,11 +68,11 @@ test('[REQ-111] a place opens from the menus over a paused room, keeps the keys 
   expect(await page.evaluate(TEST_PLACE)).toBe(true);
   expect(await page.evaluate(() => placeRegister({ id: 'test', open() {} }))).toBe(false); // registered once
   await expect(page.locator('#morePop [data-place-open="test"]')).toHaveText('✶ Test Place');
-  expect(await page.evaluate(() => placesPickHTML())).toContain('data-place-open="test"'); // the Rooms list, when motion is reduced
-  await page.evaluate(() => openRooms()); // with motion on, Rooms opens the hall of doors
-  await page.locator('#hall .hall-places [data-place-open="test"]').click();
+  expect(await page.evaluate(() => placesPickHTML())).toContain('data-place-open="test"'); // the old Rooms list (kept, no longer reached from the app)
+  await page.evaluate(() => placeOpen('atrium')); // the Atrium (the front door, REQ-171) lists the places, in place of the old hall of doors
+  await page.locator('#atrium .atr-place[data-place-open="test"]').click();
   await expect(page.locator('#testPlace')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => document.getElementById('hall').hidden)).toBe(true);
+  await expect(page.locator('#atrium')).toHaveCount(0);
   expect(await page.evaluate(() => [window.__placeOpen, document.body.classList.contains('place-open'), window.__tp.opened])).toEqual(['test', true, 1]);
   // the room's 3D loop is paused: it draws no frames while the place is open
   const frames = () => page.evaluate(() => renderer.info.render.frame);

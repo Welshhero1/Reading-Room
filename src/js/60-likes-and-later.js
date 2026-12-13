@@ -507,6 +507,8 @@ function hallArrive(){ let a=null; try{ a=JSON.parse(sessionStorage.getItem("rot
   const el=document.createElement("div"); el.id="hallArrive"; el.style.setProperty("--hall-c",a.c); document.body.appendChild(el); try{ const l=document.getElementById("loading"); if(l){ l.textContent=""; } document.documentElement.style.background=""; }catch(e){}
   const done=()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),1300); }; const ld=document.getElementById("loading"); let n=0;
   const wait=()=>{ if((ld&&ld.classList.contains("done"))||n++>120) setTimeout(done,60); else setTimeout(wait,100); }; wait(); }
+/* Since 13 Dec 2026 nothing in the app calls openRooms(): the ⋯ More menu's Atrium entry (51-rotunda.js) is the way to choose a
+   room (REQ-171). The hall stays for now: the Constellation adds its button to it, and tests/island.spec.js still opens it. */
 if(!reduceMotion){ const _go=goRoom; goRoom=function(r){ try{ closeRooms(); hallWalk(r); }catch(e){ _go(r); } }; openRooms=function(){ openHall(); }; }
 
 /* v45: atmosphere. Soft light beams with drifting dust in every world, and the glow of each lit bookcase reflected on the floor. */
