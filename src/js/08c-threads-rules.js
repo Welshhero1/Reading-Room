@@ -53,3 +53,53 @@ function threadNotePrompt(title,entries){
 /* One of a few calm colours for a thread's string, the same every time for the same thread. */
 const THREAD_COLOURS=["#e8874a","#a08cff","#3fbfad","#e0a35a","#7898e6","#a2c862","#d97a9a"];
 function threadColour(id){ let h=0; for(const c of String(id)) h=(h*31+c.charCodeAt(0))>>>0; return THREAD_COLOURS[h%THREAD_COLOURS.length]; }
+/* ---- The Curator proposes threads (slice 2, REQ-157 to REQ-159) ----
+   Proposals come only from the owner's own catalogue and never include anything they passed on. The Curator answers
+   with ids from a list it is given; anything it names that is not that room's item, or was passed on, drops the whole
+   proposal (nothing is invented or patched up). Titles shown come from the catalogue by id. */
+const THREAD_KEYS={book:"books",album:"music",screen:"screen",game:"games"};
+/* The ISO week, e.g. "2026-W51": weeks start on Monday, so new proposals come each Monday. */
+function threadWeek(d){ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day);
+  const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y0)/864e5+1)/7)).padStart(2,"0"); }
+function threadHash(s){ let h=2166136261; for(const c of String(s)) h=Math.imul(h^c.charCodeAt(0),16777619)>>>0; return h; }
+/* Up to `per` candidates from each room: never passed; already-threaded things left out while the room has enough
+   others; things the owner knows first, then a different slice of the rest each week. */
+function threadCandidates(entries,statusOf,threaded,week,per){ per=per||40; const used=new Set(threaded||[]),out={};
+  const rank=s=>({done:0,doing:0,want:1,owned:1})[s]??2;
+  THREAD_DIMS.forEach(d=>{ let L=entries.filter(e=>e&&e.dim===d&&statusOf(e.id)!=="passed"); const fresh=L.filter(e=>!used.has(e.id)); if(fresh.length>=4) L=fresh;
+    out[d]=L.map(e=>[rank(statusOf(e.id)),threadHash(week+e.id),e]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,per).map(x=>x[2]); });
+  return out; }
+/* The prompt for n proposals. cands is threadCandidates' result; avoid is a list of theme titles not to repeat. */
+function threadProposalPrompt(cands,n,avoid){ const key={books:"book",music:"album",screen:"screen",games:"game"};
+  const lists=THREAD_DIMS.map(d=>`${THREAD_WORDS[d].medium}s ("${key[d]}"):\n`+(cands[d]||[]).map(e=>`${e.id} | ${e.t}${e.a?` | ${e.a}`:""}${e.y?` | ${e.y}`:""}`).join("\n")).join("\n\n");
+  return `You are the Curator of the Rotunda, a quiet personal library with four rooms. Propose ${n} threads for the owner. A thread ties together exactly one book, one album, one film or series and one game by a theme.\n\n`+
+    `Choose ONLY from the owner's own shelves below, using the id at the start of each line. Never use anything not listed.\n\n${lists}\n\n`+
+    (avoid&&avoid.length?`Do not repeat these themes: ${avoid.map(t=>`"${t}"`).join(", ")}.\n\n`:"")+
+    `Reply with JSON only, no other text: {"threads":[{"title":"a short theme, at most 6 words","note":"one warm sentence, at most 25 words, on why these four belong together","book":"id","album":"id","screen":"id","game":"id"}]}. British spelling.`; }
+function threadJSON(text){ const s=String(text||""),i=s.indexOf("{"),j=s.lastIndexOf("}"); if(i<0||j<i) return null; try{ return JSON.parse(s.slice(i,j+1)); }catch(e){ return null; } }
+const threadLine=(s,max)=>{ let t=threadNoteClean(s); if(t.length>max) t=t.slice(0,max).replace(/\s+\S*$/,"")+"…"; return t; };
+/* The Curator's reply, checked strictly: each proposal needs a theme and one real item of the right room for each of the
+   four, none passed; otherwise it is dropped. Returns at most n {id,title,note,items} (items in room order). */
+function threadProposalsParse(text,dimOf,statusOf,n,week){ const j=threadJSON(text),list=j&&Array.isArray(j.threads)?j.threads:[],out=[],seen=new Set();
+  for(const p of list){ if(!p||typeof p!=="object") continue; const title=threadLine(p.title,60);
+    const items=Object.keys(THREAD_KEYS).map(k=>typeof p[k]==="string"?p[k].trim():"");
+    if(!title||items.some((id,i)=>!id||dimOf(id)!==THREAD_KEYS[Object.keys(THREAD_KEYS)[i]]||statusOf(id)==="passed")) continue;
+    const sig=items.join("|"); if(seen.has(sig)) continue; seen.add(sig);
+    out.push({id:"p"+threadHash((week||"")+sig).toString(36),title,note:threadLine(p.note,200),items});
+    if(out.length>=(n||2)) break; }
+  return out; }
+/* Three theme ideas for step 1 of "Thread this". entries: the starting item, or a few the owner knows. */
+function threadThemePrompt(start,entries){ const line=e=>`${(THREAD_WORDS[e.dim]||{}).medium||"Item"}: ${e.t}${e.a?` by ${e.a}`:""}`;
+  return `You are the Curator of the Rotunda, a quiet personal library with four rooms (books, music, film and series, games). `+
+    (start?`The owner wants to tie "${start.t}" (${line(start)}) to one thing from each other room by a theme.`:`The owner wants to start a thread: one book, one album, one film or series and one game tied by a theme. Things they know:\n${(entries||[]).map(e=>"- "+line(e)).join("\n")}`)+
+    `\n\nSuggest three themes. Reply with JSON only: {"themes":[{"title":"at most 5 words","line":"one short sentence"}]}. British spelling.`; }
+function threadThemesParse(text){ const j=threadJSON(text),L=j&&Array.isArray(j.themes)?j.themes:[],out=[];
+  for(const t of L){ const title=threadLine(t&&t.title,60); if(title&&!out.some(x=>x.title.toLowerCase()===title.toLowerCase())) out.push({title,line:threadLine(t.line,140)}); if(out.length>=3) break; }
+  return out; }
+/* This week's proposals as saved: {week, props:[...], hidden:[ids], kept:[ids], upd}. Another week's are of no use. */
+function threadWeekClean(v,week){ if(!v||v.week!==week) return {week,props:[],hidden:[],kept:[],upd:0};
+  const ids=a=>Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,20):[];
+  return {week,props:(Array.isArray(v.props)?v.props:[]).filter(p=>p&&p.id&&p.title&&Array.isArray(p.items)&&p.items.length===4).slice(0,6)
+    .map(p=>({id:String(p.id),title:threadLine(p.title,60),note:threadLine(p.note,200),items:p.items.map(String)})),hidden:ids(v.hidden),kept:ids(v.kept),upd:+v.upd||0}; }
+/* The proposals still to show: not hidden, not kept, and still all on the shelves and not passed on. */
+function threadPropsShown(W,dimOf,statusOf){ return W.props.filter(p=>!W.hidden.includes(p.id)&&!W.kept.includes(p.id)&&p.items.every(id=>dimOf(id)&&statusOf(id)!=="passed")); }
