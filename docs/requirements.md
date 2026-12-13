@@ -173,3 +173,38 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-106 | Curator results survive re-drawing the list (typing, filters) for the same search, and a reply for an older search never shows under a newer one. Double taps never send two requests or add an album twice. | Must | E2E | Implemented | Added 12 Dec (review findings) |
 | REQ-107 | On a phone, the filter chips fold away while a search is typed (when no filter is set), so results stay in view. | Should | E2E | Implemented | Added 12 Dec (design review) |
 | REQ-108 | REQ-101 to REQ-107 apply in every room, in that room's words: the Reading Room (books; by author; title, author, series or subject), the Music Room (albums), the Screening Room (films and series; title, director or creator, actor, franchise or genre) and the Games Room (games; title, studio, series or genre). A link or channel with the same name never counts as already having the item. Only items already released are listed. | Must | E2E | Implemented | Added 13 Dec (owner: "apply the feature across all rooms") |
+
+## Places beside the rooms: the foundation (13 Dec 2026, plan: docs/plans/rotunda-places.md)
+
+| ID | Requirement | Priority | Test | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-109 | One catalogue of everything is available in every room: books, albums, films and series, games (with their new and upcoming lists) and the owner's additions from every room, each with its room. The books are copied before another room empties the shelves. | Must | Unit + E2E | Implemented | Added 13 Dec |
+| REQ-110 | For any item from any room, the catalogue says where the owner is with it: want, on the go, finished, passed on, owned or none. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-111 | A place (the Atrium, the Island, Threads, Exhibitions) registers once and then appears in the ⋯ More menu and in Rooms (the hall of doors, or the Rooms list when motion is reduced). While it is open the room behind pauses and gets no keys; Escape closes it and focus returns. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-112 | Only one place, or the Constellation, is open at a time: opening one closes the other. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-113 | Any item can be opened from any place: an item from this room opens here; one from another room goes through that room's door and opens on arrival (in the room, not its galaxy). An unknown item says so. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-114 | The note left for the next page is read and deleted at once, so it can never loop; it is ignored when older than 90 seconds; an item no longer on the shelves is reported gently. | Must | E2E | Implemented | Added 13 Dec |
+
+## The Island (REQ-120 to REQ-139)
+
+| ID | Requirement | Priority | Test | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-120 | (reserved for the Island) | | | Planned | |
+
+## The Atrium (REQ-140 to REQ-149)
+
+| ID | Requirement | Priority | Test | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-140 | (reserved for the Atrium) | | | Planned | |
+
+## Threads (REQ-150 to REQ-159)
+
+| ID | Requirement | Priority | Test | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-150 | (reserved for Threads) | | | Planned | |
+
+## Exhibitions (REQ-160 to REQ-169)
+
+| ID | Requirement | Priority | Test | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-160 | (reserved for Exhibitions) | | | Planned | |

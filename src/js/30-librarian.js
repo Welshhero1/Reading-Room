@@ -458,7 +458,7 @@ let last=performance.now();
 const PERF={lastIn:performance.now(),drawn:0,skipped:0};
 ["pointerdown","pointermove","keydown","wheel","touchstart"].forEach(ev=>window.addEventListener(ev,()=>{ PERF.lastIn=performance.now(); },{passive:true,capture:true}));
 // render on demand: full rate while you move, 30 a second when the room is only idling, 8 a second behind an open book, nothing in a hidden tab
-function loop(now){ requestAnimationFrame(loop); if(document.hidden||window.__constOpen){ last=now; return; }
+function loop(now){ requestAnimationFrame(loop); if(document.hidden||window.__constOpen||window.__placeOpen){ last=now; return; } /* paused under the Constellation or a place */
   const settled=!cam.moving&&tweens.length===0, gap=(!readerEl.hidden&&settled)?125:(settled&&bookState==="walk"&&now-PERF.lastIn>5000)?33:0;
   if(gap&&now-last<gap-3){ PERF.skipped++; return; }
   const dt=Math.min((now-last)/1000,gap>100?.13:.05); last=now; PERF.drawn++; update(dt); renderer.render(scene,camera); }

@@ -45,7 +45,7 @@ CONST_THEMES.length=0; CX.SYS.forEach(x=>CONST_THEMES.push([x.name,/$^/,x]));
 function constThemes(b){ const T=CX.TAGS[b.id]; if(T){ const ix=k=>CX.SYS.findIndex(x=>x.key===k); return [ix(T.sys),...(T.also||[]).map(ix)].filter(i=>i>=0); } const txt=[(b.tags||[]).join(" "),b.t,b.sub||"",b.hook||""].join(" | "); const hit=[]; CONST_THEMES.forEach((th,i)=>{ if(th[1].test(txt)) hit.push(i); });
   const tagHit=CONST_THEMES.map((th,i)=>i).filter(i=>(b.tags||[]).some(t=>CONST_THEMES[i][1].test(t))); const order=[...new Set([...tagHit,...hit])];
   if(!order.length) order.push(CX.fallback(b.w)); return order.slice(0,2); }
-function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; CONST.open=true; window.__constOpen=true; document.body.classList.add("const-open"); store.set(CX.viewKey,"galaxy"); try{ closeRooms(); hallClose(); }catch(e){}
+function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); }catch(e){} CONST.open=true; window.__constOpen=true; document.body.classList.add("const-open"); store.set(CX.viewKey,"galaxy"); try{ closeRooms(); hallClose(); }catch(e){}
   const SECT=DIM==="books"?[["all","All"],["ai","AI"],["sf","Sci-Fi"],["sci","Science"],["lead","Leadership"]]:[["all","All"]].concat(GENRES.map((g,i)=>[g,CX.V.chips[i]]));
   const el=document.createElement("div"); el.id="constel";
   el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="cst-scrim" aria-hidden="true"></div><svg class="cst-chart" aria-hidden="true"></svg><div class="cst-titles"></div><div class="cst-rail" role="group" aria-label="Star systems in view"></div>

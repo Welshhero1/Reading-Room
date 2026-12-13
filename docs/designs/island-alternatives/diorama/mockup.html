@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Island, as a diorama: design mockup</title>
+<style>
+:root{
+  --night:#120c09; --panel:rgba(24,15,11,.88); --brass:#d1ab55; --brass-deep:#8a6a2a;
+  --parch:#f4ecd9; --ink:#2b1d12; --gold:#ffd36e;
+  --books:#ff8a5c; --music:#3fd0c0; --screen:#b08cff; --games:#7fd87a;
+  --disp:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0d0907;color:var(--parch);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.page{width:1440px;padding:56px 72px 80px;margin:0 auto}
+h1{font-family:var(--disp);font-weight:normal;font-size:54px;color:#f2cf6b;margin:0 0 8px}
+.lede{font-size:18px;line-height:1.55;max-width:980px;color:#e8dcc4;margin:0 0 8px}
+.meta{font-size:13px;color:#9c8b74;margin:0}
+h2{font-family:var(--disp);font-weight:normal;font-size:30px;color:#f2cf6b;margin:64px 0 6px}
+.sec{font-size:15px;line-height:1.55;color:#cdbfa6;max-width:1000px;margin:0 0 22px}
+.row{display:flex;gap:53px;align-items:flex-start}
+.fr{width:390px}
+.lab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 10px;font-weight:600}
+.lab b{color:var(--parch);letter-spacing:.02em;text-transform:none;font-size:14px;margin-left:6px}
+.note{font-size:13px;line-height:1.5;color:#a8977d;margin:14px 4px 0}
+
+/* phone + desktop frames */
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;box-shadow:0 0 0 9px #241a13,0 0 0 10px #3a2c20,0 30px 60px rgba(0,0,0,.6);isolation:isolate}
+.desk{position:relative;width:1280px;height:800px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #3a2c20,0 30px 70px rgba(0,0,0,.6);isolation:isolate}
+.status{position:absolute;top:0;left:0;right:0;height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-size:15px;font-weight:600;z-index:30;color:#f4ecd9}
+.status i{font-style:normal;letter-spacing:2px}
+.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(244,236,217,.55);z-index:40}
+
+/* the table */
+.scene{position:absolute;inset:0;overflow:hidden;perspective:2200px}
+.scene.day{background:radial-gradient(ellipse 70% 55% at 50% 46%,#6a523a 0%,#3a2a1e 45%,#1a120d 78%,#110b08 100%)}
+.scene.dusk{background:radial-gradient(ellipse 70% 55% at 50% 46%,#6b4a3c 0%,#3a2526 45%,#1a1014 78%,#0f0a0c 100%)}
+.scene.night{background:radial-gradient(ellipse 70% 55% at 50% 46%,#22344a 0%,#142030 45%,#0a0f17 80%,#06080c 100%)}
+.world{position:absolute;left:0;top:0;width:600px;height:600px;transform-origin:0 0;transform-style:preserve-3d}
+.lay{position:absolute;left:0;top:0;width:600px;height:600px;transform-style:preserve-3d}
+.lay>svg{position:absolute;left:0;top:0;overflow:visible}
+.disc{position:absolute;left:0;top:0;width:600px;height:600px;border-radius:50%}
+.bb{position:absolute;width:0;height:0;transform-style:preserve-3d;
+  transform:translateZ(var(--z,0px)) rotateZ(calc(-1 * var(--rot))) rotateX(calc(-1 * var(--tilt)))}
+.bb>.art{position:absolute;bottom:0;left:0;transform:translateX(-50%);line-height:0}
+.gl{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%}
+/* lights */
+.lt{display:flex;flex-direction:column;align-items:center}
+.lt .orb{width:24px;height:24px;margin-bottom:-8px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,var(--c) 26%,color-mix(in srgb,var(--c) 45%,transparent) 42%,transparent 70%)}
+.lt .stem{width:1.6px;height:9px;background:linear-gradient(#c9a55a,#5d4524)}
+.lt.seen .orb{background:radial-gradient(circle,transparent 0 17%,var(--c) 20% 31%,color-mix(in srgb,var(--c) 25%,transparent) 38%,transparent 60%)}
+.lt.kept .orb{--c:#ffd36e}
+.lt.passed .orb{background:radial-gradient(circle,#6f665a 0 16%,transparent 19%)}
+.lt.passed .stem{height:3px}
+.lt.sel .orb{width:34px;height:34px;margin-bottom:-12px;background:radial-gradient(circle,#fff 0 11%,var(--c) 20%,var(--c) 27%,#fff 30% 35%,color-mix(in srgb,var(--c) 45%,transparent) 40%,transparent 70%)}
+.lt.hi .orb{width:30px;height:30px;margin-bottom:-11px}
+.find{display:flex;flex-direction:column;align-items:center}
+.find .beam{width:3px;height:70px;background:linear-gradient(to top,rgba(255,250,235,.8),rgba(255,250,235,0));filter:blur(.6px)}
+.find .lamp{width:10px;height:12px;border-radius:2px 2px 3px 3px;background:#fffaf0;border:1.5px solid #c9a55a;box-shadow:0 0 6px 3px rgba(255,248,230,.9),0 0 22px 9px color-mix(in srgb,var(--c) 60%,transparent)}
+.find .post{width:2.2px;height:22px;background:linear-gradient(#d1ab55,#6b4f24)}
+.find.seen .beam{opacity:.25}
+.tag{white-space:nowrap;font:600 10px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#f4ecd9;background:rgba(18,12,9,.78);border:1px solid rgba(209,171,85,.45);padding:5px 8px 5px 7px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.tag s{text-decoration:none;width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+.tag em{font-style:normal;color:#c9b894;letter-spacing:.02em;text-transform:none;font-weight:500}
+
+/* overlays */
+.ts.low{backdrop-filter:blur(1.6px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 12%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,transparent 12%,transparent 100%)}
+.ts{position:absolute;inset:0;pointer-events:none;z-index:5;backdrop-filter:blur(2.2px);-webkit-backdrop-filter:blur(2.2px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 30%,transparent 66%,#000 100%);mask-image:linear-gradient(to bottom,#000 0%,transparent 30%,transparent 66%,#000 100%)}
+.rain{position:absolute;inset:0;z-index:6;pointer-events:none}
+.rain i{position:absolute;width:1px;height:16px;background:linear-gradient(rgba(190,215,255,0),rgba(190,215,255,.5));transform:rotate(12deg)}
+
+/* HUD */
+.hud{position:absolute;z-index:20}
+.pill{background:var(--panel);border:1px solid rgba(209,171,85,.35);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.title{top:58px;left:16px;padding:10px 14px 11px}
+.eyb{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.ttl{font-family:var(--disp);font-size:22px;color:#f7ecd2;margin:3px 0 3px;line-height:1.1}
+.sub{font-size:12.5px;color:#d9ccb2}
+.sub b{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 15px;border-radius:14px;
+  background:var(--panel);border:1px solid rgba(209,171,85,.45);color:#f4ecd9;font:600 14px var(--ui);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.btn kbd{font:600 10.5px var(--ui);border:1px solid rgba(244,236,217,.45);border-radius:4px;padding:1px 4px;color:#d9ccb2}
+.leave{top:62px;right:16px}
+.compass{top:118px;right:16px;width:44px;height:44px;border-radius:50%;padding:0}
+.tray{left:12px;right:12px;bottom:26px;display:flex;gap:10px;align-items:center}
+.tray .grow{flex:1}
+.tray .btn{height:52px;border-radius:16px}
+.ring{display:inline-block;width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--books) 0 22%,#3a2c20 0 25%,var(--music) 0 47%,#3a2c20 0 50%,var(--screen) 0 72%,#3a2c20 0 75%,var(--games) 0 97%,#3a2c20 0);
+  -webkit-mask:radial-gradient(circle,transparent 8px,#000 9px);mask:radial-gradient(circle,transparent 8px,#000 9px)}
+.chip{left:50%;transform:translateX(-50%);bottom:94px;white-space:nowrap;padding:11px 16px;font-size:13.5px;display:flex;gap:10px;align-items:center;border-radius:24px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);display:inline-block}
+
+/* hint */
+.hint{left:14px;right:14px;bottom:94px;padding:18px 18px 16px}
+.hint h3{font-family:var(--disp);font-weight:normal;font-size:23px;margin:0 0 10px;color:#f7ecd2}
+.hint p{margin:0 0 9px;font-size:14.5px;line-height:1.45;color:#e6d9bf;display:flex;gap:10px}
+.hint p span.ic{flex:0 0 26px;height:26px;border-radius:50%;border:1px solid rgba(209,171,85,.55);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--brass)}
+.hint small{display:block;font-size:12.5px;color:#a8977d;margin:4px 0 12px;line-height:1.45}
+.primary{width:100%;height:48px;border-radius:14px;border:0;background:linear-gradient(#e7c56b,#c9a14a);color:#2b1d12;font:700 15px var(--ui)}
+
+/* card sheet */
+.sheet{left:0;right:0;bottom:0;padding:10px 20px 30px;border-radius:24px 24px 0 0;background:rgba(22,14,10,.96);border-top:1px solid rgba(209,171,85,.4);box-shadow:0 -14px 40px rgba(0,0,0,.5)}
+.grab{width:40px;height:5px;border-radius:3px;background:rgba(244,236,217,.3);margin:0 auto 14px}
+.cardtop{display:flex;gap:14px}
+.cover{flex:0 0 86px;height:124px;border-radius:5px;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.5);padding:10px 8px;display:flex;flex-direction:column;justify-content:flex-end;font-family:var(--disp);font-size:13px;line-height:1.1;color:#fff}
+.cover small{font-family:var(--ui);font-size:8px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-top:4px}
+.where{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:var(--c);display:flex;align-items:center;gap:7px}
+.ctitle{font-family:var(--disp);font-size:27px;line-height:1.08;margin:6px 0 5px;color:#f9efd8}
+.maker{font-size:13px;color:#bfae92}
+.hook{font-size:15px;line-height:1.45;color:#ece0c6;margin:14px 0 10px}
+.why{border-left:2px solid var(--c);padding:2px 0 2px 12px;margin:0 0 16px}
+.why b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#bfae92;margin-bottom:4px}
+.why i{font-family:var(--disp);font-size:15.5px;line-height:1.42;color:#efe2c8}
+.acts{display:flex;gap:8px}
+.acts button{height:50px;border-radius:14px;font:600 14.5px var(--ui);border:1px solid rgba(244,236,217,.22);background:rgba(244,236,217,.06);color:#f4ecd9;flex:1}
+.acts .keep{flex:1.5;background:var(--c);border-color:transparent;color:#1b120c}
+.fine{font-size:12px;color:#9c8b74;margin:12px 0 0;text-align:center}
+.findcard{border-top:2px solid var(--brass);background:linear-gradient(rgba(40,28,16,.97),rgba(22,14,10,.97))}
+.ribbon{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.ribbon .r{background:rgba(209,171,85,.16);border:1px solid var(--brass);color:#ecd290;font:700 10.5px var(--ui);letter-spacing:.13em;text-transform:uppercase;padding:6px 10px;border-radius:20px}
+.ribbon .n{border:1px solid rgba(244,236,217,.3);color:#e6d9bf;font:600 11px var(--ui);padding:5px 9px;border-radius:20px}
+
+/* journal */
+.jr{left:0;right:0;bottom:0;top:222px;border-radius:24px 24px 0 0;background:rgba(22,14,10,.97);border-top:1px solid rgba(209,171,85,.4);padding:10px 20px 30px;overflow:hidden}
+.jr h3{font-family:var(--disp);font-weight:normal;font-size:26px;margin:2px 0 2px;color:#f7ecd2}
+.jr .wk{font-size:13.5px;color:#d9ccb2;margin-bottom:4px}
+.jr .wk b{color:#fff}
+.jr .mon{font-size:12.5px;color:#9c8b74;margin:0 0 12px;line-height:1.45}
+.rg{border-top:1px solid rgba(244,236,217,.1);padding:10px 0 6px}
+.rgh{display:flex;align-items:center;gap:10px;min-height:30px}
+.rgh .nm{font-weight:650;font-size:14.5px;flex:0 0 112px}
+.rgh .cnt{font-size:12px;color:#bfae92;margin-left:auto}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--c);opacity:.35}
+.dots i.f{opacity:1}
+.dots i.k{background:var(--gold);border-color:var(--gold);opacity:1}
+.dots i.s{opacity:1}
+.it{display:flex;align-items:center;gap:10px;min-height:44px;padding-left:4px}
+.it .t{font-family:var(--disp);font-size:16px;color:#f2e6cc;flex:1}
+.it .t small{display:block;font-family:var(--ui);font-size:11px;color:#9c8b74}
+.st{font-size:11.5px;font-weight:650;padding:4px 9px;border-radius:20px;border:1px solid rgba(244,236,217,.25);color:#d9ccb2;white-space:nowrap}
+.st.k{background:rgba(255,211,110,.14);border-color:var(--gold);color:var(--gold)}
+.st.x{color:#8f8272;border-style:dashed}
+.out{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(244,236,217,.05);display:flex;align-items:center;gap:10px;font-size:13.5px;color:#e6d9bf}
+.out .btn{margin-left:auto;min-height:40px;font-size:13px;padding:0 12px}
+.earlier{font-size:12.5px;color:#9c8b74;margin-top:10px}
+
+/* gesture ghosts */
+.touch{position:absolute;z-index:21;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);box-shadow:0 0 20px rgba(255,255,255,.2)}
+.gest{position:absolute;inset:0;z-index:21;pointer-events:none}
+
+/* desktop */
+.dpanel{top:0;right:0;bottom:0;width:420px;background:rgba(22,14,10,.96);border-left:1px solid rgba(209,171,85,.35);padding:28px 30px;box-shadow:-20px 0 50px rgba(0,0,0,.45)}
+.keys{left:24px;bottom:24px;padding:10px 14px;font-size:12.5px;color:#d9ccb2;display:flex;gap:16px;align-items:center;border-radius:14px}
+.keys kbd{font:600 11px var(--ui);border:1px solid rgba(244,236,217,.4);border-radius:4px;padding:1px 5px;margin-right:2px;color:#f4ecd9}
+
+/* spec table */
+.spec{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
+.spec div{background:#181210;border:1px solid #2e231a;border-radius:12px;padding:16px 18px;font-size:13.5px;line-height:1.5;color:#cdbfa6}
+.spec h4{margin:0 0 8px;font-family:var(--disp);font-weight:normal;font-size:19px;color:#f2cf6b}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>The Island, as a diorama</h1>
+  <p class="lede">Alternative direction: the island is a small hand-painted model on the Rotunda's table, seen from above at an angle. You turn it with two fingers, pinch to look closer, and tap a light: a tiny lantern-bearer walks there and the card opens. The whole week is visible at once, like a beautiful map you play on.</p>
+  <p class="meta">Design for approval · 13 December 2026 · phone 390×844, desktop 1280×800 · the 3D here is CSS planes and painted SVG standing on a tilted model, close to how the builder would do it (one orthographic-ish camera, flat-shaded pieces).</p>
+
+  <h2>1 · Arriving, walking, a light</h2>
+  <p class="sec">The model opens already in view: the whole island in its brass tray, four landmarks, forty lights. No walking controls to learn; you tap where you want to go.</p>
+  <div class="row">
+    <div class="fr"><p class="lab">Phone 1 <b>Arrival, first visit</b></p><div class="phone" id="p1"></div>
+      <p class="note">The first visit only. Later, the model opens straight away with just the title card, Leave and the tray bar. Region tags show counts so the week reads at a glance.</p></div>
+    <div class="fr"><p class="lab">Phone 2 <b>Tap a light: the figure walks</b></p><div class="phone" id="p2"></div>
+      <p class="note">Tapping a light zooms gently to its region and the lantern-bearer follows the paths (about 2 seconds; reduced motion: the figure simply appears beside it). Tapping open ground just walks there.</p></div>
+    <div class="fr"><p class="lab">Phone 3 <b>Arrived: the card</b></p><div class="phone" id="p3"></div>
+      <p class="note">The figure lifts its lantern beside the light; the sheet rises. The model stays visible above, so you never lose your place. Keep turns the light gold.</p></div>
+  </div>
+
+  <h2>2 · The Curator's find, turning the model, the journal</h2>
+  <p class="sec">Each landmark has a tall brass lantern with a white beam you can see from anywhere on the model. Gold stays reserved for things that are yours.</p>
+  <div class="row">
+    <div class="fr"><p class="lab">Phone 4 <b>The Curator's find</b></p><div class="phone" id="p4"></div>
+      <p class="note">A brass card edge and the ribbon mark the find. Its beam dims once seen, and the lantern stays until Sunday.</p></div>
+    <div class="fr"><p class="lab">Phone 5 <b>Turning and zooming</b></p><div class="phone" id="p5"></div>
+      <p class="note">Two fingers twist to turn, pinch to zoom. The model settles to the nearest eighth turn. The ↺ ↻ buttons and the compass do the same without gestures; the compass puts north back at the top.</p></div>
+    <div class="fr"><p class="lab">Phone 6 <b>Journal</b></p><div class="phone" id="p6"></div>
+      <p class="note">The journal slides up like the key on a map, with the model shrunk above it. Tapping a row walks the figure to that light and reopens its card.</p></div>
+  </div>
+
+  <h2>3 · Night and rain, and the fallback find</h2>
+  <p class="sec">Time of day and weather come from the app. They change the lamp over the table and the tiny clouds over the model, not the rules.</p>
+  <div class="row">
+    <div class="fr"><p class="lab">Phone 7 <b>Night, light rain</b></p><div class="phone" id="p7"></div>
+      <p class="note">At night the table lamp turns moon-blue; lights, Rotunda windows and the figure's lantern are the brightest things. Rain falls from two small cotton clouds; with reduced motion the streaks are still and the sea ripples are drawn, not animated.</p></div>
+    <div class="fr"><p class="lab">Phone 8 <b>Find from your shelves</b></p><div class="phone" id="p8"></div>
+      <p class="note">When the Curator isn't sure of a real new title, the find is one of your own unstarted things, labelled "From your shelves". There is always a find at each landmark.</p></div>
+    <div class="fr" style="padding-top:28px">
+      <div class="spec" style="grid-template-columns:1fr;margin:0">
+        <div><h4>Light key</h4>
+          <span class="sw" style="background:var(--books);box-shadow:0 0 8px var(--books)"></span>Library Ruin · books<br>
+          <span class="sw" style="background:var(--music);box-shadow:0 0 8px var(--music)"></span>Music Glade · music<br>
+          <span class="sw" style="background:var(--screen);box-shadow:0 0 8px var(--screen)"></span>Cinema Pier · film and series<br>
+          <span class="sw" style="background:var(--games);box-shadow:0 0 8px var(--games)"></span>Games Arcade · games<br><br>
+          Glowing orb: not found yet<br>
+          Hollow ring: seen, not decided (goes out on Monday)<br>
+          <span class="sw" style="background:var(--gold)"></span>Gold: kept, yours<br>
+          Grey pebble: Not for me<br>
+          White beam on a brass post: the Curator's find</div>
+        <div><h4>Controls</h4>
+          Phone: tap a light or ground to walk · twist to turn · pinch or double-tap to zoom · tap a region tag to go to it.<br>
+          Keyboard: Tab / Shift+Tab move between lights, Enter walks there, Q / E turn, + / − zoom, J journal, Esc closes or leaves.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4 · Desktop</h2>
+  <p class="sec">The model sits left of centre and the card is a right-hand panel. Mouse: click to walk, drag to turn, wheel to zoom.</p>
+  <p class="lab">Desktop 1280×800 <b>Card open at the Cinema Pier</b></p>
+  <div class="desk" id="d1"></div>
+  <p class="note">Keyboard hints live in the bottom-left chip and fade after the first few visits. The journal opens as a left-hand panel (J).</p>
+
+  <h2>Build notes</h2>
+  <div class="spec">
+    <div><h4>Camera</h4>Perspective with a long lens (about 20° field of view) so it reads almost isometric. Tilt 50° (phone) to 55° (desktop). Three zoom steps: whole island, region, close. Turning snaps to eighths.</div>
+    <div><h4>Model</h4>One island mesh with painted vertex colours, a brass tray and about 80 small props (trees, stones, sheep). Landmarks and the figure always face the camera on their vertical axis. Under 25k triangles, no shadows, one baked soft shadow under the tray.</div>
+    <div><h4>Lights</h4>40 instanced orbs plus 4 find lanterns, with sprite glows. Picking is by screen distance (the nearest light within 28px of a tap), so small lights are still easy to hit. Tilt-shift is a cheap two-band blur, off on low-power phones.</div>
+    <div><h4>Walking</h4>The figure follows a small graph of paths (about 60 nodes) at a steady pace. Rendering stops when nothing moves, so a still model costs almost nothing on a phone.</div>
+  </div>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const C={books:'#ff8a5c',music:'#3fd0c0',screen:'#b08cff',games:'#7fd87a'};
+const REG={books:{c:[168,188],lm:[150,160],name:'Library Ruin'},music:{c:[425,185],lm:[445,155],name:'Music Glade'},
+  screen:{c:[175,410],lm:[92,505],name:'Cinema Pier'},games:{c:[428,415],lm:[455,440],name:'Games Arcade'}};
+const FIND={books:[188,140],music:[402,140],screen:[132,468],games:[486,402]};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const LIGHTS={};
+(function(){const r=rng(7);for(const k in REG){const out=[];let g=0;const [cx,cy]=REG[k].c;
+  while(out.length<10&&g<4000){g++;const a=r()*Math.PI*2,d=22+r()*68;const x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;
+    if(Math.hypot(x-300,y-300)>205||Math.hypot(x-300,y-300)<62)continue;
+    if(Math.hypot(x-REG[k].lm[0],y-REG[k].lm[1])<30)continue;
+    if(Math.hypot(x-FIND[k][0],y-FIND[k][1])<20)continue;
+    if(out.some(p=>Math.hypot(p[0]-x,p[1]-y)<21))continue;out.push([x,y]);}
+  LIGHTS[k]=out;}})();
+
+const ISLAND='M300,72 C392,62 470,98 514,160 C560,226 546,300 532,360 C516,432 470,500 400,524 C340,546 262,548 196,520 C122,490 78,432 70,362 C62,292 86,210 130,152 C176,96 232,78 300,72 Z';
+const PAL={
+ day:{grass:'#8fae6a',grass2:'#7b9b57',grass3:'#a3bb76',sand:'#e3cf9c',sea:'#5f9fb0',sea2:'#86bcc6',rock:'#aaa38a',earth:'#6b4e34',earth2:'#523b27',rim:'#b08a3e',rim2:'#6e5426',path:'#e8d6a6',win:'#ffd99a',winOn:false},
+ dusk:{grass:'#7f9a63',grass2:'#6a8452',grass3:'#93a96d',sand:'#d9bd8e',sea:'#557f99',sea2:'#7aa0b4',rock:'#9b9080',earth:'#5e4331',earth2:'#463124',rim:'#a77f3a',rim2:'#5e4522',path:'#dcc39a',win:'#ffd99a',winOn:true},
+ night:{grass:'#38574f',grass2:'#2f4a45',grass3:'#42625a',sand:'#80796a',sea:'#1d3850',sea2:'#2b4c66',rock:'#596072',earth:'#2d2827',earth2:'#221e1e',rim:'#6e5a32',rim2:'#3a2f1c',path:'#7e7868',win:'#ffcf7a',winOn:true}
+};
+
+/* ---------- art ---------- */
+function tree(p,s){return `<svg width="${14*s}" height="${24*s}" viewBox="0 0 14 24"><rect x="6" y="17" width="2" height="7" fill="${p.earth}"/><path d="M7 0 L14 18 L0 18Z" fill="${p.grass2}"/><path d="M7 0 L14 18 L7 18Z" fill="rgba(0,0,0,.18)"/></svg>`}
+function rotunda(p){const w=p.winOn?p.win:'#d9c9a3',gl=p.winOn?`filter:drop-shadow(0 0 6px ${p.win})`:'';
+ return `<svg width="70" height="84" viewBox="0 0 70 84"><ellipse cx="35" cy="80" rx="32" ry="5" fill="rgba(0,0,0,.25)"/>
+ <rect x="8" y="44" width="54" height="36" fill="#e6dac0"/><rect x="35" y="44" width="27" height="36" fill="#cbbd9e"/>
+ <rect x="5" y="40" width="60" height="6" fill="#c4a35c"/>
+ <path d="M10 41 Q35 4 60 41Z" fill="#c9a24e"/><path d="M35 9 Q52 18 60 41 L35 41Z" fill="#a98439"/>
+ <rect x="32" y="2" width="6" height="9" fill="#c9a24e"/><path d="M30 3 L35 -3 L40 3Z" fill="#b99447"/>
+ <g style="${gl}"><rect x="13" y="52" width="6" height="12" rx="3" fill="${w}"/><rect x="24" y="52" width="6" height="12" rx="3" fill="${w}"/><rect x="40" y="52" width="6" height="12" rx="3" fill="${w}"/><rect x="51" y="52" width="6" height="12" rx="3" fill="${w}"/>
+ <rect x="30" y="64" width="10" height="16" rx="5" fill="${w}"/></g></svg>`}
+function ruin(p){const w=C.books;return `<svg width="62" height="66" viewBox="0 0 62 66"><ellipse cx="31" cy="62" rx="30" ry="4" fill="rgba(0,0,0,.25)"/>
+ <path d="M6 62 L6 26 L22 8 L34 20 L34 30 L40 30 L40 62Z" fill="#b5ad97"/><path d="M22 8 L34 20 L34 62 L22 62Z" fill="#9a927c"/>
+ <path d="M44 62 L44 40 L52 36 L56 44 L56 62Z" fill="#a39b85"/>
+ <path d="M14 58 L14 36 Q20 26 26 36 L26 58Z" fill="${w}" style="filter:drop-shadow(0 0 5px ${w})" opacity=".9"/>
+ <rect x="2" y="58" width="10" height="4" fill="#8d8673"/><rect x="47" y="57" width="12" height="5" fill="#8d8673"/></svg>`}
+function glade(p){return `<svg width="76" height="56" viewBox="0 0 76 56"><ellipse cx="38" cy="50" rx="34" ry="6" fill="${C.music}" opacity=".18"/>
+ ${[[10,36],[22,30],[36,28],[50,30],[62,36]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="6" height="${16+(i%2)*4}" rx="2" fill="${p.rock}"/><rect x="${x+3}" y="${y}" width="3" height="${16+(i%2)*4}" fill="rgba(0,0,0,.15)"/>`).join('')}
+ <g transform="translate(0,-6)"><path d="M8 0 L18 34 L-2 34Z" fill="${p.grass2}"/></g><g transform="translate(58,-10)"><path d="M10 0 L20 38 L0 38Z" fill="${p.grass2}"/><path d="M10 0 L20 38 L10 38Z" fill="rgba(0,0,0,.18)"/></g></svg>`}
+function pier(p){return `<svg width="54" height="52" viewBox="0 0 54 52"><rect x="10" y="40" width="2" height="12" fill="#5a412b"/><rect x="42" y="40" width="2" height="12" fill="#5a412b"/>
+ <rect x="6" y="6" width="42" height="28" rx="2" fill="#2a2030" stroke="#6b5a4a" stroke-width="2"/><rect x="9" y="9" width="36" height="22" fill="${C.screen}" opacity=".85" style="filter:drop-shadow(0 0 6px ${C.screen})"/>
+ <rect x="12" y="34" width="2" height="8" fill="#6b5a4a"/><rect x="40" y="34" width="2" height="8" fill="#6b5a4a"/></svg>`}
+function arcade(p){return `<svg width="66" height="58" viewBox="0 0 66 58"><ellipse cx="33" cy="55" rx="31" ry="4" fill="rgba(0,0,0,.25)"/>
+ <rect x="6" y="26" width="44" height="28" fill="#e9dcc0"/><rect x="28" y="26" width="22" height="28" fill="#d0c2a2"/>
+ <path d="M3 26 L53 26 L50 18 L6 18Z" fill="${C.games}"/>${[0,1,2,3,4].map(i=>`<rect x="${8+i*9}" y="18" width="4.5" height="8" fill="#f4ecd9" opacity=".85"/>`).join('')}
+ <rect x="12" y="6" width="32" height="10" rx="2" fill="#24301f"/><text x="28" y="14" font-size="7" font-family="system-ui" font-weight="700" text-anchor="middle" fill="${C.games}" letter-spacing="1">ARCADE</text>
+ <rect x="12" y="34" width="9" height="12" fill="${p.winOn?p.win:'#8a7a5c'}"/><rect x="30" y="34" width="12" height="20" fill="${p.winOn?p.win:'#7a6a4c'}"/>
+ <circle cx="58" cy="30" r="10" fill="none" stroke="#c7b48c" stroke-width="1.5"/><path d="M58 20 V40 M48 30 H68 M51 23 L65 37 M65 23 L51 37" stroke="#c7b48c" stroke-width=".8"/><rect x="57" y="40" width="2" height="15" fill="#8a7a5c"/></svg>`}
+function figure(night){return `<svg width="20" height="32" viewBox="0 0 20 32"><ellipse cx="9" cy="30.5" rx="6" ry="1.6" fill="rgba(0,0,0,.35)"/>
+ <circle cx="15.5" cy="18" r="${night?9:6}" fill="url(#lg)"/>
+ <defs><radialGradient id="lg"><stop offset="0" stop-color="#ffe6a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient></defs>
+ <path d="M3.5 30 L5.5 12 Q9 8.5 12.5 12 L14.5 30Z" fill="#3d4f74"/><path d="M9 10 Q12.5 9 12.5 12 L14.5 30 L9 30Z" fill="#33425f"/>
+ <circle cx="9" cy="7" r="4" fill="#3d4f74"/><circle cx="9.8" cy="7.6" r="2" fill="#f0d8b4"/>
+ <path d="M12 15 L15.2 16.6" stroke="#33425f" stroke-width="2" stroke-linecap="round"/>
+ <rect x="14" y="16.4" width="3" height="4" rx="1" fill="#fff1c8" stroke="#b9913f" stroke-width=".7"/></svg>`}
+function cloud(){return `<svg width="90" height="40" viewBox="0 0 90 40"><g fill="#dfe6ee" opacity=".92"><circle cx="24" cy="26" r="13"/><circle cx="44" cy="18" r="17"/><circle cx="64" cy="25" r="13"/><rect x="18" y="24" width="52" height="14" rx="7"/></g><g fill="#b7c3d0" opacity=".9"><rect x="18" y="30" width="52" height="8" rx="4"/></g></svg>`}
+
+function islandSVG(p,o){
+ const paths=[[300,300,168,188],[300,300,425,185],[300,300,150,430],[300,300,440,420],[150,430,95,488]];
+ const curve=([a,b,c,d])=>`M${a},${b} Q${(a+c)/2+(b-d)*.18},${(b+d)/2+(c-a)*.12} ${c},${d}`;
+ let s=`<svg width="600" height="600" viewBox="0 0 600 600">
+ <path d="${ISLAND}" fill="${p.sand}" stroke="${p.sand}" stroke-width="14" stroke-linejoin="round"/>
+ <path d="${ISLAND}" fill="${p.grass}" transform="translate(300 300) scale(.955) translate(-300 -300)"/>
+ <ellipse cx="170" cy="180" rx="95" ry="70" fill="${p.rock}" opacity=".35"/>
+ <ellipse cx="432" cy="182" rx="90" ry="72" fill="${p.grass2}" opacity=".6"/>
+ <ellipse cx="430" cy="420" rx="88" ry="70" fill="${p.grass3}" opacity=".55"/>
+ <ellipse cx="190" cy="420" rx="80" ry="62" fill="${p.sand}" opacity=".22"/>
+ <path d="M240 250 Q300 220 360 250 Q380 300 350 350 Q300 375 250 350 Q220 300 240 250Z" fill="${p.grass3}" opacity=".6"/>
+ ${paths.map(q=>`<path d="${curve(q)}" stroke="${p.path}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>`).join('')}
+ <path d="M300 300 m-30 0 a30 18 0 1 0 60 0 a30 18 0 1 0 -60 0" fill="${p.path}" opacity=".8"/>
+ <path d="M118 462 L58 520" stroke="#7a5a3a" stroke-width="12" stroke-linecap="square"/>
+ <path d="M118 462 L58 520" stroke="#9a7650" stroke-width="12" stroke-dasharray="2 4"/>`;
+ if(o.trail){s+=`<polyline points="${o.trail.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#fff4d6" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round" opacity=".95"/>`}
+ return s+'</svg>'}
+
+function seaSVG(p,o){let rip='';if(o.rain){const r=rng(3);for(let i=0;i<46;i++){const a=r()*6.28,d=225+r()*62;rip+=`<ellipse cx="${300+Math.cos(a)*d}" cy="${300+Math.sin(a)*d}" rx="${3+r()*4}" ry="${2+r()*2.5}" fill="none" stroke="${p.sea2}" stroke-width="1"/>`}}
+ let waves='';for(let i=0;i<9;i++){const a=i*0.7+.3,d=250+(i%3)*14;const x=300+Math.cos(a)*d,y=300+Math.sin(a)*d;waves+=`<path d="M${x-10},${y} q5,-4 10,0 t10,0" stroke="${p.sea2}" stroke-width="1.6" fill="none" opacity=".8"/>`}
+ return `<svg width="600" height="600" viewBox="0 0 600 600"><circle cx="300" cy="300" r="292" fill="${p.sea}"/><circle cx="300" cy="300" r="240" fill="${p.sea2}" opacity=".35"/>${waves}${rip}
+ <circle cx="300" cy="300" r="294" fill="none" stroke="${p.rim}" stroke-width="10"/><circle cx="300" cy="300" r="289" fill="none" stroke="rgba(255,240,200,.25)" stroke-width="1.5"/>
+ <text x="300" y="20" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="#2b1d12" letter-spacing="2">N</text></svg>`}
+
+/* ---------- builder ---------- */
+function diorama(host,o){
+ const p=PAL[o.time||'day'];const sc=document.createElement('div');sc.className='scene '+(o.time||'day');
+ const W=host.clientWidth,H=host.clientHeight,cx=W*(o.cx??.5),cy=H*(o.cy??.48);
+ sc.style.perspectiveOrigin=`${cx}px ${cy}px`;sc.style.setProperty('--rot',(o.rot||0)+'deg');sc.style.setProperty('--tilt',(o.tilt||50)+'deg');
+ const [fx,fy]=o.focus||[300,300];
+ const w=document.createElement('div');w.className='world';
+ w.style.transform=`translate(${cx}px,${cy}px) scale(${o.zoom||.6}) rotateX(${o.tilt||50}deg) rotateZ(${o.rot||0}deg) translate(${-fx}px,${-fy}px)`;
+ let h='';
+ h+=`<div class="disc" style="transform:translateZ(-40px);box-shadow:0 0 60px 30px rgba(0,0,0,.55);background:rgba(0,0,0,.5)"></div>`;
+ for(let k=8;k>=1;k--)h+=`<div class="disc" style="transform:translateZ(${-k*3}px);background:${k>6?p.rim2:p.rim}"></div>`;
+ h+=`<div class="lay">${seaSVG(p,o)}</div>`;
+ for(let k=0;k<6;k++)h+=`<div class="lay" style="transform:translateZ(${k*2}px)"><svg width="600" height="600"><path d="${ISLAND}" fill="${k<3?p.earth2:p.earth}"/></svg></div>`;
+ let top=`<div class="lay" style="transform:translateZ(12px)">${islandSVG(p,o)}`;
+ const bb=(x,y,art,z=0,extra='')=>`<div class="bb" style="left:${x}px;top:${y}px;--z:${z}px" ${extra}><div class="art">${art}</div></div>`;
+ // ground glows
+ const st=o.states||{};
+ for(const k in LIGHTS)LIGHTS[k].forEach((q,i)=>{const s=(st[k]||[])[i]||'';if(s==='passed')return;const col=s==='kept'?'#ffd36e':C[k];
+   top+=`<div class="gl" style="left:${q[0]}px;top:${q[1]}px;background:radial-gradient(circle,${col}${s==='seen'?'33':'66'} 0%,transparent 65%)"></div>`});
+ // trees
+ const r=rng(11);for(let i=0;i<46;i++){const a=r()*6.28,d=90+r()*140,x=300+Math.cos(a)*d,y=300+Math.sin(a)*d;
+   if(Math.hypot(x-300,y-300)>215)continue;let bad=false;for(const k in LIGHTS)for(const q of LIGHTS[k])if(Math.hypot(q[0]-x,q[1]-y)<14)bad=true;
+   for(const k in REG)if(Math.hypot(REG[k].lm[0]-x,REG[k].lm[1]-y)<34)bad=true;if(Math.hypot(x-120,y-480)<40)bad=true;if(bad)continue;
+   top+=bb(x,y,tree(p,.8+r()*.5))}
+ // landmarks
+ top+=bb(300,300,rotunda(p));top+=bb(...REG.books.lm,ruin(p));top+=bb(...REG.music.lm,glade(p));top+=bb(...REG.screen.lm,pier(p),0);top+=bb(...REG.games.lm,arcade(p));
+ // sheep
+ top+=bb(350,470,`<svg width="12" height="8"><ellipse cx="6" cy="4" rx="5" ry="3.4" fill="#f1ece0"/><rect x="9" y="2" width="3" height="3" fill="#2b2520"/></svg>`);
+ top+=bb(240,120,`<svg width="12" height="8"><ellipse cx="6" cy="4" rx="5" ry="3.4" fill="#f1ece0"/><rect x="9" y="2" width="3" height="3" fill="#2b2520"/></svg>`);
+ // lights
+ for(const k in LIGHTS)LIGHTS[k].forEach((q,i)=>{let s=(st[k]||[])[i]||'';const sel=o.sel&&o.sel[0]===k&&o.sel[1]===i;
+   top+=bb(q[0],q[1],`<div class="lt ${s} ${sel?'sel':''} ${o.hi?'hi':''}" style="--c:${C[k]}"><b class="orb"></b><i class="stem"></i></div>`)});
+ // finds
+ for(const k in FIND){const s=(o.findSeen||[]).includes(k)?'seen':'';top+=bb(...FIND[k],`<div class="find ${s}" style="--c:${C[k]}"><i class="beam"></i><b class="lamp"></b><i class="post"></i></div>`)}
+ // figure
+ if(o.fig)top+=bb(o.fig[0],o.fig[1],figure(o.time==='night'));
+ // labels
+ if(o.labels)for(const k in REG){const [x,y]=REG[k].lm;top+=bb(x+(k==='screen'?8:0),y,`<div class="tag" style="--c:${C[k]}"><s></s>${REG[k].name}<em>${o.labels[k]||''}</em></div>`,o.labelZ||70)}
+ // clouds
+ if(o.clouds)o.clouds.forEach(([x,y])=>{top+=bb(x,y,cloud(),120)});
+ top+='</div>';
+ w.innerHTML=h+top;sc.appendChild(w);
+ if(o.ts!==false){const ts=document.createElement('div');ts.className='ts'+(o.ts==='low'?' low':'');sc.appendChild(ts);}
+ if(o.rain){const rn=document.createElement('div');rn.className='rain';const rr=rng(5);let s='';for(let i=0;i<150;i++)s+=`<i style="left:${rr()*100}%;top:${rr()*100}%;opacity:${.3+rr()*.6};height:${10+rr()*14}px"></i>`;rn.innerHTML=s;sc.appendChild(rn)}
+ host.prepend(sc);
+}
+function add(host,html){host.insertAdjacentHTML('beforeend',html)}
+const status=t=>`<div class="status"><span>${t}</span><i>●●● ▮</i></div><div class="homebar"></div>`;
+const titleCard=(eyb,ttl,sub)=>`<div class="hud pill title"><div class="eyb">${eyb}</div><div class="ttl">${ttl}</div><div class="sub">${sub}</div></div>`;
+const leave=`<div class="hud" style="top:62px;right:16px"><span class="btn">Leave</span></div>`;
+const compass=(rot=0)=>`<div class="hud" style="top:118px;right:16px"><span class="btn compass" aria-label="Turn north to the top" style="padding:0"><svg width="26" height="26" viewBox="0 0 26 26" style="transform:rotate(${rot}deg)"><path d="M13 2 L17 13 L13 11 L9 13Z" fill="#e7c56b"/><path d="M13 24 L9 13 L13 15 L17 13Z" fill="#7d6a4c"/><text x="13" y="8.5" font-size="0" /></svg></span></div>`;
+const trayBar=(found)=>`<div class="hud tray"><span class="btn" aria-label="Turn left">↺</span><span class="btn grow"><span class="ring"></span>Journal · ${found} of 40</span><span class="btn" aria-label="Turn right">↻</span></div>`;
+function cover(bg,t,m){return `<div class="cover" style="background:${bg}">${t}<small>${m}</small></div>`}
+function card(o){return `<div class="hud sheet ${o.find?'findcard':''}" style="--c:${o.c}"><div class="grab"></div>
+ ${o.find?`<div class="ribbon"><span class="r">✦ The Curator's find</span><span class="n">${o.chip}</span></div>`:''}
+ <div class="cardtop">${o.cover}<div><div class="where"><span class="dot" style="--c:${o.c}"></span>${o.where}</div><div class="ctitle">${o.title}</div><div class="maker">${o.maker}</div></div></div>
+ <div class="hook">${o.hook}</div><div class="why"><b>${o.whyh||'Why it’s here'}</b><i>${o.why}</i></div>
+ <div class="acts"><button class="keep">${o.keep}</button><button>Not for me</button><button>Leave it</button></div>
+ <p class="fine">${o.fine}</p></div>`}
+
+const wk12={books:['kept','seen','seen'],music:['kept','seen'],screen:['kept','seen','passed'],games:['kept','seen','seen','passed']};
+const L12={books:'3 of 10',music:'2 of 10',screen:'3 of 10',games:'4 of 10'};
+
+/* P1 arrival */
+(()=>{const h=document.getElementById('p1');
+ diorama(h,{time:'day',zoom:.64,tilt:50,cy:.39,focus:[300,300],fig:[300,350],labels:{books:'0 of 10',music:'0 of 10',screen:'0 of 10',games:'0 of 10'}});
+ add(h,status('16:10')+titleCard('The Island · 7 to 13 Dec','Sunday, teatime','Found <b>0</b> of 40 this week')+leave+
+ `<div class="hud pill hint"><h3>Welcome to the Island</h3>
+  <p><span class="ic">●</span><span>This is your whole week on one small island. Tap a light and your lantern-bearer walks to it.</span></p>
+  <p><span class="ic">⟲</span><span>Twist with two fingers to turn it. Pinch to look closer.</span></p>
+  <small>Ten lights in each place, new every Monday. Nothing is added to your shelves unless you choose to keep it.</small>
+  <button class="primary">Got it</button></div>`+trayBar(0))})();
+
+/* P2 walking */
+(()=>{const h=document.getElementById('p2');const L=LIGHTS.music[3];
+ const start=[316,312],mid=[355,262];const fig=[mid[0]+(L[0]-mid[0])*.35,mid[1]+(L[1]-mid[1])*.35];
+ diorama(h,{time:'day',zoom:1.35,tilt:50,cy:.47,focus:[392,215],states:wk12,sel:['music',3],fig,trail:[start,mid,fig],labels:{music:L12.music},labelZ:62});
+ add(h,status('16:14')+titleCard('The Island','Music Glade','Found <b>12</b> of 40 this week')+leave+
+ `<div class="hud" style="top:118px;right:16px"><span class="btn">Whole island</span></div>`+
+ `<div class="hud pill chip"><span class="dot" style="--c:${C.music}"></span>Walking to a light · <span style="color:#bfae92">tap anywhere to stop</span></div>`+trayBar(12))})();
+
+/* P3 card */
+(()=>{const h=document.getElementById('p3');const L=LIGHTS.music[3];
+ diorama(h,{ts:'low',time:'day',zoom:1.75,tilt:50,cy:.27,focus:[L[0],L[1]+6],states:wk12,sel:['music',3],fig:[L[0]-13,L[1]+7]});
+ add(h,status('16:15')+titleCard('The Island','Music Glade','Found <b>13</b> of 40 this week')+leave+
+ card({c:C.music,where:'Music Glade · a light',title:'Divenire',maker:'Ludovico Einaudi · 2006 · album',
+  cover:cover('linear-gradient(160deg,#d8d4c8,#8c8f8c 70%,#4b5052)','Divenire','Einaudi'),
+  hook:'Piano and strings that build slowly, like weather coming in over the sea.',
+  why:'It’s been on your list since the spring, and you’ve been finishing books late in the evening. This suits that hour.',
+  keep:'Want to hear',fine:'Leave it and it stays lit here until Sunday.'}))})();
+
+/* P4 Curator's find */
+(()=>{const h=document.getElementById('p4');const F=FIND.books;
+ diorama(h,{ts:'low',time:'day',zoom:1.6,tilt:50,cy:.3,focus:[F[0]-10,F[1]+20],states:wk12,fig:[F[0]-14,F[1]+8]});
+ add(h,status('16:22')+titleCard('The Island','Library Ruin','Found <b>13</b> of 40 · ✦ 1 of 4 finds')+leave+
+ card({find:true,chip:'New to your shelves',c:C.books,where:'Library Ruin',title:'Children of Time',maker:'Adrian Tchaikovsky · 2015 · novel',
+  cover:cover('linear-gradient(170deg,#1d2b3a,#3a5a4a 60%,#c7a14a)','Children of Time','Tchaikovsky'),
+  hook:'Humanity’s last ark arrives at a world that has been evolving without it.',
+  whyh:'Left here for you',why:'If Project Hail Mary was the spark, this is the long version: first contact across a whole civilisation’s worth of time.',
+  keep:'Want to read',fine:'Not quite right? <u>Tell the Curator</u>'}))})();
+
+/* P5 turning */
+(()=>{const h=document.getElementById('p5');
+ diorama(h,{time:'day',zoom:.86,tilt:50,rot:38,cy:.47,focus:[330,270],states:wk12,fig:[300,350],labels:L12,labelZ:64});
+ add(h,status('16:30')+titleCard('The Island · 7 to 13 Dec','Sunday, teatime','Found <b>13</b> of 40 this week')+leave+compass(38)+
+ `<div class="touch" style="left:96px;top:540px"></div><div class="touch" style="left:258px;top:300px"></div>
+ <svg class="gest" viewBox="0 0 390 844"><path d="M100 520 Q70 420 140 350" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-dasharray="5 6"/><path d="M134 344 L146 348 L138 358" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5"/>
+ <path d="M300 360 Q330 460 260 530" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5" stroke-dasharray="5 6"/><path d="M266 536 L254 532 L262 522" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5"/></svg>`+
+ `<div class="hud pill chip" style="bottom:94px">Facing north-east · <span style="color:#bfae92">pinch for a closer look</span></div>`+trayBar(13))})();
+
+/* P6 journal */
+(()=>{const h=document.getElementById('p6');
+ const st={books:['kept','seen'],music:['kept','kept','seen','seen'],screen:['kept','passed','seen'],games:['kept','kept','seen','seen','passed']};
+ diorama(h,{time:'day',zoom:.4,tilt:50,cy:.165,focus:[300,300],states:st,fig:[300,350],findSeen:['books','games']});
+ const dots=(k,arr)=>`<span class="dots" style="--c:${C[k]}">${Array.from({length:10},(_,i)=>{const s=arr[i];return `<i class="${s==='kept'?'k':s?'f':''}"></i>`}).join('')}</span>`;
+ add(h,status('18:05')+leave.replace('top:62px','top:62px')+
+ `<div class="hud jr"><div class="grab"></div><h3>Journal</h3>
+  <div class="wk">This week, 7 to 13 December · found <b>14</b> of 40 · kept <b style="color:var(--gold)">6</b> · ✦ 2 of 4 finds</div>
+  <p class="mon">New lights arrive on Monday morning. Lights you’ve seen but not decided on go out then.</p>
+  <div class="rg"><div class="rgh"><span class="dot" style="--c:${C.books}"></span><span class="nm">Library Ruin</span>${dots('books',st.books)}<span class="cnt">2 · ✦</span></div>
+   <div class="it"><span class="t">Project Hail Mary<small>Andy Weir</small></span><span class="st k">Want to read</span></div>
+   <div class="it"><span class="t">Dune<small>Frank Herbert</small></span><span class="st">Seen</span></div>
+   <div class="it"><span class="t">Children of Time<small>✦ The Curator’s find</small></span><span class="st">Seen</span></div></div>
+  <div class="rg"><div class="rgh"><span class="dot" style="--c:${C.screen}"></span><span class="nm">Cinema Pier</span>${dots('screen',st.screen)}<span class="cnt">3 · 1 more ›</span></div>
+   <div class="it"><span class="t">Arrival<small>Denis Villeneuve · film</small></span><span class="st k">Want to watch</span></div>
+   <div class="it"><span class="t">Prisoners<small>Denis Villeneuve · film</small></span><span class="st x">Not for me</span></div>
+</div>
+  <div class="rg"><div class="rgh"><span class="dot" style="--c:${C.music}"></span><span class="nm">Music Glade</span>${dots('music',st.music)}<span class="cnt">4 ›</span></div></div>
+  <div class="rg"><div class="rgh"><span class="dot" style="--c:${C.games}"></span><span class="nm">Games Arcade</span>${dots('games',st.games)}<span class="cnt">5 · ✦ ›</span></div></div>
+  <div class="out">26 lights and 2 finds still out there<span class="btn">Show me</span></div>
+  <div class="earlier">Earlier weeks · 30 Nov to 6 Dec · found 31 of 40 · kept 6 ›</div></div>`)})();
+
+/* P7 night rain */
+(()=>{const h=document.getElementById('p7');
+ diorama(h,{time:'night',rain:true,zoom:.78,tilt:50,rot:-20,cy:.45,focus:[300,300],states:{books:['kept','seen','seen'],music:['kept','kept','seen','seen'],screen:['kept','passed','seen'],games:['kept','kept','seen','seen','passed']},fig:[268,392],findSeen:['books','games'],clouds:[[210,230],[400,330]],labels:{books:'2 of 10',music:'4 of 10',screen:'3 of 10',games:'5 of 10'},labelZ:64});
+ add(h,status('21:40')+titleCard('The Island · 7 to 13 Dec','Sunday night · light rain','Found <b>14</b> of 40 this week')+leave+compass(-20)+trayBar(14))})();
+
+/* P8 fallback find */
+(()=>{const h=document.getElementById('p8');const F=FIND.games;
+ diorama(h,{ts:'low',time:'dusk',zoom:1.6,tilt:50,rot:-30,cy:.29,focus:[F[0]-14,F[1]+22],states:wk12,fig:[F[0]-10,F[1]+12],findSeen:['books']});
+ add(h,status('17:48')+titleCard('The Island','Games Arcade','Found <b>14</b> of 40 · ✦ 2 of 4 finds')+leave+
+ card({find:true,chip:'From your shelves',c:C.games,where:'Games Arcade',title:'The Witness',maker:'Thekla · 2016 · game',
+  cover:cover('linear-gradient(170deg,#e9d9a0,#d9a35a 50%,#5c7a4a)','The Witness','Thekla'),
+  hook:'A quiet island full of line puzzles that slowly teach you how to see it.',
+  whyh:'Left here for you',why:'I wasn’t sure of a new game this week, so here’s one you own and haven’t started. An island game felt right for this island.',
+  keep:'Want to play',fine:'Not quite right? <u>Tell the Curator</u>'}))})();
+
+/* Desktop */
+(()=>{const h=document.getElementById('d1');const L=LIGHTS.screen[2];
+ diorama(h,{time:'day',zoom:1.05,tilt:55,rot:12,cx:.34,cy:.52,focus:[290,320],states:wk12,sel:['screen',2],fig:[L[0]+12,L[1]+6],trail:[[300,340],[230,390],[L[0]+12,L[1]+6]],labels:L12,labelZ:66});
+ add(h,`<div class="hud pill title" style="top:22px;left:24px"><div class="eyb">The Island · 7 to 13 Dec</div><div class="ttl">Cinema Pier</div><div class="sub">Found <b>13</b> of 40 this week</div></div>
+ <div class="hud" style="top:24px;left:396px;display:flex;gap:10px"><span class="btn">Journal <kbd>J</kbd></span><span class="btn">Whole island</span><span class="btn compass" style="padding:0;border-radius:50%"><svg width="26" height="26" viewBox="0 0 26 26" style="transform:rotate(12deg)"><path d="M13 2 L17 13 L13 11 L9 13Z" fill="#e7c56b"/><path d="M13 24 L9 13 L13 15 L17 13Z" fill="#7d6a4c"/></svg></span><span class="btn">Leave <kbd>Esc</kbd></span></div>
+ <div class="hud pill keys"><span><kbd>Tab</kbd> next light</span><span><kbd>Enter</kbd> walk there</span><span><kbd>Q</kbd><kbd>E</kbd> turn</span><span><kbd>+</kbd><kbd>−</kbd> zoom</span><span>Drag to turn · wheel to zoom</span></div>
+ <div class="hud dpanel" style="--c:${C.screen}">
+  <div class="cardtop">${cover('linear-gradient(170deg,#c9ccd2,#6e7480 55%,#2a2e36)','Arrival','Villeneuve').replace('flex:0 0 86px;height:124px','')}<div><div class="where"><span class="dot" style="--c:${C.screen}"></span>Cinema Pier · a light</div><div class="ctitle">Arrival</div><div class="maker">Denis Villeneuve · 2016 · film</div></div></div>
+  <div class="hook" style="margin-top:20px">A linguist is asked to talk with visitors who write in circles.</div>
+  <div class="why"><b>Why it’s here</b><i>You kept Project Hail Mary. This is the other great story about learning to talk to someone very different, told slowly.</i></div>
+  <div class="acts"><button class="keep">Want to watch</button><button>Not for me</button><button>Leave it</button></div>
+  <p class="fine">Leave it and it stays lit here until Sunday.</p>
+  <div style="margin-top:34px;border-top:1px solid rgba(244,236,217,.1);padding-top:18px;font-size:13px;color:#a8977d;line-height:1.6">Also lit on the pier this week: 7 more lights, and the Curator’s find by the screen.<br>Tab moves to the next light; the figure walks when you press Enter.</div>
+ </div>`)})();
+</script>
+</body>
+</html>

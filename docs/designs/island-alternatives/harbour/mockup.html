@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Harbour · design mockup</title>
+<style>
+:root{
+  --night:#120c09; --panel:rgba(24,15,11,.88); --brass:#d1ab55; --gold:#ffd36e; --parchment:#f4ecd9; --ink:#2b1d12;
+  --books:#ff8a5c; --music:#3fd0c0; --screen:#b08cff; --games:#7fd87a;
+  --serif: Georgia,"Iowan Old Style","Times New Roman",serif; --ui: system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0e0907;color:var(--parchment);font-family:var(--ui);}
+.page{width:1440px;padding:56px 80px 80px}
+h1{font-family:var(--serif);color:var(--gold);font-size:46px;margin:0 0 10px;font-weight:600}
+h2{font-family:var(--serif);color:var(--gold);font-size:28px;margin:64px 0 6px;font-weight:600}
+.lede{font-size:17px;line-height:1.55;max-width:960px;color:#e9dcc0;margin:0}
+.meta{font-size:13px;color:#a99573;margin-top:10px}
+.sub{font-size:15px;color:#cdbb98;max-width:1000px;line-height:1.5;margin:0 0 22px}
+.flabel{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin:0 0 10px;font-weight:700}
+.flabel b{color:var(--parchment);letter-spacing:.02em;text-transform:none;font-size:14px;margin-left:6px}
+.note{font-size:13px;color:#a99573;line-height:1.5;margin-top:10px}
+.row{display:flex;gap:55px;align-items:flex-start}
+.row > div{width:390px}
+
+/* frames */
+.desk{position:relative;width:1280px;height:800px;border-radius:14px;overflow:hidden;border:1px solid #3a2a1c;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;overflow:hidden;border:9px solid #241912;box-shadow:0 20px 50px rgba(0,0,0,.55);background:#000}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 28px 0;font-size:15px;font-weight:600;color:#fff;z-index:5;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:130px;height:5px;border-radius:3px;background:rgba(255,255,255,.7);z-index:9}
+
+/* HUD */
+.hud-place{position:absolute;top:52px;left:14px;background:var(--panel);border:1px solid rgba(209,171,85,.35);border-radius:14px;padding:10px 14px 11px;z-index:4;backdrop-filter:blur(6px)}
+.hud-place .k{font-size:10.5px;letter-spacing:.18em;color:var(--brass);font-weight:700;text-transform:uppercase}
+.hud-place .t{font-family:var(--serif);font-size:21px;color:var(--gold);margin:2px 0 3px}
+.hud-place .c{font-size:12.5px;color:#dccfb2}
+.hud-place .c b{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border-radius:12px;background:var(--panel);border:1px solid rgba(209,171,85,.4);color:var(--parchment);font-size:15px;font-weight:600;font-family:var(--ui)}
+.kbd{display:inline-block;font-size:11px;border:1px solid rgba(244,236,217,.45);border-radius:4px;padding:0 5px;line-height:16px;color:#e9dcc0;font-weight:600}
+.leave{position:absolute;top:56px;right:14px;z-index:4}
+.bottombar{position:absolute;left:14px;right:14px;bottom:26px;display:flex;gap:10px;align-items:center;z-index:4}
+.chip{flex:1;min-height:44px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid rgba(209,171,85,.3);border-radius:22px;padding:6px 14px;font-size:12.5px;color:#e9dcc0;line-height:1.25}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.arrow{font-size:16px;color:var(--parchment)}
+
+/* sheet card */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#1a110c;border-top:1px solid rgba(209,171,85,.35);border-radius:22px 22px 0 0;padding:10px 20px 30px;z-index:6;box-shadow:0 -14px 40px rgba(0,0,0,.45)}
+.sheet.find{border:1.5px solid var(--gold);border-bottom:none;box-shadow:0 -10px 50px rgba(255,211,110,.18)}
+.grab{width:40px;height:5px;border-radius:3px;background:#5a4632;margin:0 auto 12px}
+.cardtop{display:flex;gap:14px}
+.cover{width:84px;height:122px;border-radius:6px;flex:none;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.cover span{position:absolute;left:7px;right:7px;bottom:8px;font-family:var(--serif);font-size:11px;line-height:1.15;color:#fff}
+.where{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:7px}
+.ttl{font-family:var(--serif);font-size:27px;color:var(--parchment);margin:4px 0 2px;line-height:1.1}
+.maker{font-size:13.5px;color:#cdbb98}
+.hook{font-size:14.5px;color:#eadfc6;margin:12px 0 0;line-height:1.45}
+.why{margin-top:10px;padding:10px 12px;border-left:2px solid var(--brass);background:rgba(209,171,85,.07);border-radius:0 8px 8px 0}
+.why .h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.why p{margin:4px 0 0;font-family:var(--serif);font-style:italic;font-size:15px;color:#efe3c8;line-height:1.4}
+.actions{display:flex;gap:8px;margin-top:14px}
+.primary{flex:1.5;min-height:48px;border-radius:12px;background:linear-gradient(#ffdc86,#e3b44c);color:#2b1d12;font-weight:700;border:none;font-size:15px}
+.secondary{flex:1;min-height:48px;border-radius:12px;background:transparent;color:var(--parchment);border:1px solid rgba(244,236,217,.3);font-weight:600;font-size:14.5px}
+.small{font-size:12px;color:#a99573;margin-top:10px;text-align:center}
+.ribbon{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#2b1d12;font-weight:800;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:14px}
+.pill{display:inline-block;border:1px solid rgba(255,211,110,.6);color:var(--gold);font-size:11.5px;padding:3px 9px;border-radius:12px;margin-left:6px}
+
+/* overlay panels (journal / chart) */
+.panelpage{position:absolute;inset:0;background:#160e0a;z-index:6;padding:54px 18px 20px;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:center}
+.ph h3{font-family:var(--serif);font-size:26px;color:var(--gold);margin:0;font-weight:600}
+.weekline{font-size:13.5px;color:#cdbb98;margin:6px 0 0;line-height:1.45}
+.weekline b{color:var(--parchment)}
+.bars{margin:14px 0 6px;display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:104px 1fr 44px;align-items:center;gap:10px;font-size:13px}
+.track{height:8px;border-radius:4px;background:#2c2019;position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.isl{border-top:1px solid #2e2119;padding:10px 0 4px}
+.isl .hd{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-family:var(--serif);font-size:18px}
+.isl .hd small{font-family:var(--ui);font-size:12.5px;color:#a99573}
+.item{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px;border-radius:8px;padding:0 6px}
+.item em{font-style:normal;color:#a99573;font-size:12px;margin-left:6px}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:10px;font-weight:700;white-space:nowrap}
+.tag.kept{background:rgba(255,211,110,.16);color:var(--gold);border:1px solid rgba(255,211,110,.5)}
+.tag.seen{color:#cdbb98;border:1px solid #4a3a2b}
+.tag.no{color:#8d7c63;border:1px dashed #4a3a2b}
+.out{margin-top:10px;background:rgba(209,171,85,.08);border:1px solid rgba(209,171,85,.25);border-radius:12px;padding:10px 12px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+.toast{position:absolute;left:14px;right:14px;bottom:96px;background:rgba(30,20,14,.95);border:1px solid rgba(255,211,110,.55);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:14px;z-index:6}
+.toast b{color:var(--gold)}
+.toast .undo{margin-left:auto;color:var(--gold);font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 6px}
+
+.welcome{position:absolute;background:var(--panel);border:1px solid rgba(209,171,85,.45);border-radius:16px;padding:18px 20px;z-index:6;backdrop-filter:blur(8px)}
+.welcome h4{font-family:var(--serif);font-size:23px;color:var(--gold);margin:0 0 10px;font-weight:600}
+.welcome ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:14.5px;line-height:1.4;color:#eadfc6}
+.welcome li{display:flex;gap:10px;align-items:flex-start}
+.welcome li i{font-style:normal;width:24px;height:24px;border-radius:50%;border:1px solid rgba(209,171,85,.6);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;color:var(--gold)}
+.welcome p{font-size:13px;color:#b9a684;margin:12px 0 12px;line-height:1.45}
+.cast{width:100%;min-height:48px;border-radius:12px;border:none;background:linear-gradient(#ffdc86,#e3b44c);color:#2b1d12;font-weight:700;font-size:15.5px}
+
+.chartpop{position:absolute;background:#f4ecd9;color:var(--ink);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px;z-index:7;border:1px solid #b99a5c}
+.chartpop b{font-family:var(--serif);font-size:16px}
+.chartpop .go{margin-top:8px;display:flex;gap:6px}
+.chartpop .go span{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:700;font-size:13.5px}
+
+/* spec boxes */
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}
+.spec{background:#170f0b;border:1px solid #3a2a1c;border-radius:14px;padding:18px 22px}
+.spec h3{font-family:var(--serif);color:var(--gold);font-size:21px;margin:0 0 10px;font-weight:600}
+.spec ul{margin:0;padding-left:18px;font-size:14px;line-height:1.55;color:#dccfb2}
+.spec li{margin-bottom:5px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;color:#dccfb2}
+.cmp th,.cmp td{border-bottom:1px solid #2e2119;padding:8px 10px;text-align:left;vertical-align:top;line-height:1.45}
+.cmp th{color:var(--brass);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>The Harbour</h1>
+  <p class="lede">An alternative to the walking island. You sail a small boat out of the Rotunda's harbour to four little islands, one for each room. This week's 40 lights bob on buoys, hang on jetty lanterns and wash up on beaches; the Curator's find waits at each island's lighthouse or landmark. Tap a light and the boat sails you alongside. It cannot tip over, run aground or get lost.</p>
+  <p class="meta">Design for approval · Option "Harbour" · 13 December 2026 · phone 390×844, desktop 1280×800 · the 3D is faked here with flat SVG in the low-poly, tilted-from-above view the builder would use.</p>
+
+  <h2>1 · Casting off from the harbour</h2>
+  <p class="sub">Desktop, first visit, Sunday at teatime. The camera sits above and behind the boat, looking north over the whole archipelago, so all four islands and their lights are visible at once. No first-person view, no joystick: you point and the boat goes.</p>
+  <p class="flabel">Desktop · 1280×800 <b>Arrival, first visit</b></p>
+  <div class="desk" id="desk">
+    <svg class="scene" id="s-desk"></svg>
+    <div class="hud-place" style="top:18px;left:18px"><div class="k">The Harbour</div><div class="t">Leaving the Rotunda</div><div class="c">Found <b>12</b> of 40 this week</div></div>
+    <div style="position:absolute;top:18px;right:18px;display:flex;gap:10px;z-index:4">
+      <span class="btn">Chart <span class="kbd">C</span></span><span class="btn">Journal <span class="kbd">J</span></span><span class="btn">Leave <span class="kbd">Esc</span></span>
+    </div>
+    <div class="welcome" style="left:18px;bottom:18px;width:400px">
+      <h4>Welcome to the Harbour</h4>
+      <ul>
+        <li><i>⌖</i><span>Click the water and the boat sails there. Or steer with <span class="kbd">←</span> <span class="kbd">→</span> and sail on with <span class="kbd">↑</span>.</span></li>
+        <li><i>●</i><span>Click a light, or press <span class="kbd">Tab</span> then <span class="kbd">Enter</span>, to sail alongside and see what's there.</span></li>
+        <li><i>⚓</i><span>The boat can't tip over or run aground. It simply stops.</span></li>
+      </ul>
+      <p>Ten lights round each island, new every Monday. Nothing is added to your shelves unless you choose to keep it.</p>
+      <button class="cast">Cast off</button>
+    </div>
+    <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:20px;z-index:4" class="chip"><span class="dot" style="color:var(--music);background:var(--music)"></span>Nearest light · a buoy off <b style="margin:0 4px">Song Holm</b> · north-east <span class="kbd" style="margin-left:6px">N</span> sail there</div>
+  </div>
+  <p class="note">Island names appear on the first visit and on the chart only. Each island's colour is its room's colour; gold is kept for things that are yours. The Curator's four finds show as a warm gold lamp at each landmark, visible from the harbour.</p>
+
+  <h2>2 · On a phone</h2>
+  <p class="sub">The same view, cropped tighter. Tap the water to sail; tap a light to sail alongside it. Drag to look around (the view drifts back behind the boat when you let go). Pinch to see more of the sea.</p>
+  <div class="row">
+    <div>
+      <p class="flabel">Phone <b>1 · Arrival</b></p>
+      <div class="phone">
+        <div class="status"><span>16:10</span><span>●●● ▮</span></div>
+        <svg class="scene" id="s-arr"></svg>
+        <div class="hud-place"><div class="k">The Harbour</div><div class="t">Leaving the Rotunda</div><div class="c">Found <b>12</b> of 40 this week</div></div>
+        <span class="btn leave">Leave</span>
+        <div class="bottombar">
+          <span class="btn">Chart</span>
+          <div class="chip"><span class="dot" style="color:var(--music);background:var(--music)"></span><span>Nearest light<br><b>Song Holm</b> · north-east</span><span class="arrow" style="transform:rotate(45deg)">↑</span></div>
+          <span class="btn">Journal</span>
+        </div>
+        <div class="homebar"></div>
+      </div>
+      <p class="note">After the first visit there's no hint panel: just the sea, your boat, and lights. The chip is a button: tap it to sail to the nearest light.</p>
+    </div>
+    <div>
+      <p class="flabel">Phone <b>2 · Alongside a light</b></p>
+      <div class="phone">
+        <div class="status"><span>16:14</span><span>●●● ▮</span></div>
+        <svg class="scene" id="s-light"></svg>
+        <div class="hud-place"><div class="k">The Harbour</div><div class="t">Off Song Holm</div><div class="c">Found <b>13</b> of 40 this week</div></div>
+        <span class="btn leave">Leave</span>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="cardtop">
+            <div class="cover" style="background:linear-gradient(160deg,#e9e4da,#b7c4c2 60%,#6f8c8a)"><span style="color:#1f2b2b">DIVENIRE</span></div>
+            <div>
+              <div class="where" style="color:var(--music)"><span class="dot" style="color:var(--music);background:var(--music);width:8px;height:8px"></span>Song Holm · a buoy</div>
+              <div class="ttl">Divenire</div>
+              <div class="maker">Ludovico Einaudi · 2006</div>
+            </div>
+          </div>
+          <p class="hook">Piano and strings that build slowly, like a tide coming in.</p>
+          <div class="why"><div class="h">Why it's here</div><p>You've been listening to a lot of quiet piano lately. This is the same hush, with more weather in it.</p></div>
+          <div class="actions"><button class="primary">Want to hear</button><button class="secondary">Not for me</button><button class="secondary">Leave it</button></div>
+          <div class="small">Leave it and the buoy stays lit until Sunday.</div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+      <p class="note">The boat eases to a stop beside the buoy and the card rises. Sailing pauses while it's open. Tap the sea above the card, or swipe it down, to close it.</p>
+    </div>
+    <div>
+      <p class="flabel">Phone <b>3 · The Curator's find</b></p>
+      <div class="phone">
+        <div class="status"><span>16:22</span><span>●●● ▮</span></div>
+        <svg class="scene" id="s-find"></svg>
+        <div class="hud-place"><div class="k">The Harbour</div><div class="t">The Library Rock</div><div class="c">Found <b>14</b> of 40 · ✦ 1 of 4 finds</div></div>
+        <span class="btn leave">Leave</span>
+        <div class="sheet find">
+          <div class="grab"></div>
+          <div style="margin-bottom:10px"><span class="ribbon">✦ The Curator's find</span><span class="pill">New to your shelves</span></div>
+          <div class="cardtop">
+            <div class="cover" style="background:radial-gradient(circle at 60% 35%,#f0c060 0 12%,transparent 13%),linear-gradient(170deg,#2a3a2a,#11180f)"><span>CHILDREN<br>OF TIME</span></div>
+            <div>
+              <div class="where" style="color:var(--books)"><span class="dot" style="color:var(--books);background:var(--books);width:8px;height:8px"></span>The Library Rock · the lighthouse</div>
+              <div class="ttl">Children of Time</div>
+              <div class="maker">Adrian Tchaikovsky · 2015</div>
+            </div>
+          </div>
+          <div class="why" style="border-color:var(--gold)"><div class="h" style="color:var(--gold)">Left at the lighthouse for you</div><p>You took to the slow first contact in Project Hail Mary. This one goes far stranger, and far longer.</p></div>
+          <div class="actions"><button class="primary">Want to read · add to the Library</button></div>
+          <div class="actions" style="margin-top:8px"><button class="secondary">Not for me</button><button class="secondary">Leave it</button></div>
+          <div class="small">Doesn't look right? <u>Tell the Curator</u></div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+      <p class="note">You moor at the lighthouse jetty; the lamp at the top turns gold. If the Curator isn't sure of a real new title, the find is one of your own and the chip reads <b style="color:var(--gold)">From your shelves</b> instead.</p>
+    </div>
+  </div>
+
+  <h2>3 · Journal, chart, and the weather</h2>
+  <p class="sub">The journal is a ship's log for the week. The chart is a paper sea chart, north up, and the quickest way to get anywhere: tap a light, then <b>Sail there</b>.</p>
+  <div class="row">
+    <div>
+      <p class="flabel">Phone <b>4 · Journal</b></p>
+      <div class="phone">
+        <div class="status"><span>16:30</span><span>●●● ▮</span></div>
+        <div class="panelpage">
+          <div class="ph"><h3>This week's log</h3><span class="btn">Close</span></div>
+          <p class="weekline">7 to 13 December · found <b>14</b> of 40 · kept <b style="color:var(--gold)">5</b><br>New lights arrive on Monday.</p>
+          <div class="bars">
+            <div class="bar"><span>Library Rock</span><div class="track"><i style="width:40%;background:var(--books)"></i></div><span>4/10</span></div>
+            <div class="bar"><span>Song Holm</span><div class="track"><i style="width:30%;background:var(--music)"></i></div><span>3/10</span></div>
+            <div class="bar"><span>Picture Pier</span><div class="track"><i style="width:40%;background:var(--screen)"></i></div><span>4/10</span></div>
+            <div class="bar"><span>Arcade Isle</span><div class="track"><i style="width:30%;background:var(--games)"></i></div><span>3/10</span></div>
+          </div>
+          <div class="isl"><div class="hd"><span style="color:var(--books)">The Library Rock</span><small>4 found · ✦ find ▾</small></div>
+            <div class="item"><span>✦ Children of Time</span><span class="tag kept">Want to read</span></div>
+            <div class="item"><span>Project Hail Mary<em>buoy</em></span><span class="tag kept">Want to read</span></div>
+            <div class="item"><span>Dune<em>washed up</em></span><span class="tag no">Not for me</span></div>
+          </div>
+          <div class="isl"><div class="hd"><span style="color:var(--screen)">Picture Pier</span><small>4 found ▸</small></div></div>
+          <div class="isl"><div class="hd"><span style="color:var(--games)">Arcade Isle</span><small>3 found · ✦ find ▾</small></div>
+            <div class="item"><span>✦ The Witness<em style="color:var(--gold)">From your shelves</em></span><span class="tag seen">Seen</span></div>
+            <div class="item"><span>Outer Wilds<em>jetty</em></span><span class="tag kept">Want to play</span></div>
+          </div>
+          <div class="out"><span>26 lights and 2 finds still out there</span><span class="btn" style="min-height:44px;font-size:13.5px">Show on chart</span></div>
+          <p class="weekline" style="font-size:12.5px;margin-top:10px">Seen but not decided? Tap to reopen until Sunday; they clear on Monday.<br><b>Earlier weeks</b> · 30 Nov to 6 Dec · found 31 of 40 · kept 6</p>
+        </div>
+        <div class="homebar"></div>
+      </div>
+      <p class="note">Song Holm and Picture Pier are folded away here to save room. Unfound titles are never named. Tapping a row reopens its card.</p>
+    </div>
+    <div>
+      <p class="flabel">Phone <b>5 · The chart</b></p>
+      <div class="phone">
+        <div class="status"><span>16:31</span><span>●●● ▮</span></div>
+        <div class="panelpage" style="background:#e9dcbc;padding:0">
+          <svg class="scene" id="s-chart"></svg>
+          <div style="position:absolute;top:52px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:5">
+            <div style="font-family:var(--serif);font-size:24px;color:var(--ink)">The chart</div>
+            <span class="btn">Close</span>
+          </div>
+          <div class="chartpop" style="left:180px;top:204px;width:196px">
+            <b>Song Holm</b><br>A buoy · not found yet<br><span style="color:#6b5638">a short sail north-east</span>
+            <div class="go"><span style="background:#2b1d12;color:#f4ecd9">Sail there</span></div>
+          </div>
+          <div style="position:absolute;left:16px;right:16px;bottom:28px;display:grid;gap:8px;z-index:5">
+            <div style="display:flex;gap:12px;font-size:12px;color:#4a3a28;flex-wrap:wrap;justify-content:center">
+              <span>● not found</span><span>○ seen or passed</span><span style="color:#9a7414">● kept</span><span style="color:#9a7414">✦ find</span><span>⛵ you</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <span class="btn" style="flex:1.6;background:#2b1d12">Nearest light</span>
+              <span class="btn" style="flex:1;background:transparent;color:#2b1d12;border-color:#8a6a2a">Show as a list</span>
+            </div>
+          </div>
+        </div>
+        <div class="homebar"></div>
+      </div>
+      <p class="note">Keyboard: Tab moves between lights, Enter sails there. <b>Show as a list</b> gives the same lights as plain rows for screen readers. Dotted lines are the sea lanes the boat follows.</p>
+    </div>
+    <div>
+      <p class="flabel">Phone <b>6 · Night, in the rain</b></p>
+      <div class="phone">
+        <div class="status"><span>21:40</span><span>●●● ▮</span></div>
+        <svg class="scene" id="s-night"></svg>
+        <div class="hud-place"><div class="k">The Harbour · light rain</div><div class="t">Picture Pier</div><div class="c">Found <b>15</b> of 40 this week</div></div>
+        <span class="btn leave">Leave</span>
+        <div class="toast"><span class="dot" style="color:var(--gold);background:var(--gold)"></span><span>Added <b>Prisoners</b> to Want to watch in the Screen Room</span><span class="undo">Undo</span></div>
+        <div class="bottombar">
+          <span class="btn">Chart</span>
+          <div class="chip"><span class="dot" style="color:var(--screen);background:var(--screen)"></span><span>Nearest light<br><b>Picture Pier</b> · west</span><span class="arrow" style="transform:rotate(-90deg)">↑</span></div>
+          <span class="btn">Journal</span>
+        </div>
+        <div class="homebar"></div>
+      </div>
+      <p class="note">The app's clock and weather set the sea. At night the lights, the lighthouse beam, the pier cinema and the Rotunda's windows are the brightest things. Rain dims the sea and adds fine streaks and rings; with reduced motion it's a still mist. The kept lantern turns gold.</p>
+    </div>
+  </div>
+
+  <h2>4 · Build notes</h2>
+  <div class="specs">
+    <div class="spec"><h3>The sea and the boat</h3><ul>
+      <li>One sea about 400 m across: the Rotunda's harbour in the south, four islands 25–45 m wide round it. Island to island is 15–25 s of calm sailing; harbour to any island about 20 s.</li>
+      <li>Camera above and behind the boat, about 55° down, gentle follow; the whole archipelago fits on desktop. Pinch or scroll zooms between "near" and "whole sea". Drag pans and drifts back when released.</li>
+      <li>Boat: a small dinghy with a cream sail and a stern lantern. Max speed 5 m/s, eases in and out, turns on a wide arc. Islands and the harbour wall are soft edges: the boat slides along them and stops. No wind, capsizing or damage.</li>
+      <li>Tap-to-sail follows a handful of sea lanes (a ring round the harbour plus a lane to each island), so a route is always a few straight legs and curves.</li>
+      <li>Reduced motion: no swell bob, no camera drift; "Sail there" fades the view and you're alongside.</li>
+    </ul></div>
+    <div class="spec"><h3>The lights</h3><ul>
+      <li>Per island, ten lights in three kinds: <b>buoys</b> out in the water, <b>lanterns</b> at the end of little jetties, and things <b>washed up</b> on the beach (a bottle, a crate, a trunk). Which kind a title gets is random; it means nothing.</li>
+      <li>Each light is a small mesh plus one glow sprite in the room colour. Within 12 m it brightens; alongside, the card opens.</li>
+      <li>Seen: glow off, a faint ring stays. Kept: the lamp turns gold for the rest of the week. Not for me: the light goes out over one second.</li>
+      <li>The Curator's find is a gold lamp at the landmark: the lighthouse lantern on the Library Rock, the bandstand on Song Holm, the pier-end cinema on Picture Pier, the helter-skelter on Arcade Isle.</li>
+    </ul></div>
+    <div class="spec"><h3>Islands</h3><ul>
+      <li><b style="color:var(--books)">The Library Rock</b> (books): a striped lighthouse and a roofless stone library with a lit window.</li>
+      <li><b style="color:var(--music)">Song Holm</b> (music): a bandstand among birches, a ring of standing stones, seals on the rocks.</li>
+      <li><b style="color:var(--screen)">Picture Pier</b> (film and series): a long Victorian pier with a little cinema at the end, beach huts on the shore.</li>
+      <li><b style="color:var(--games)">Arcade Isle</b> (games): a striped helter-skelter and a lit arcade hut.</li>
+      <li>Welsh touches: slate harbour wall, a far mainland of low hills, gulls (static), a red phone box on the quay.</li>
+    </ul></div>
+    <div class="spec"><h3>Light for a phone</h3><ul>
+      <li>A fixed, tilted camera means far less is ever on screen than in first person: no horizon detail, no grass, no walk collision. Under 25k triangles in total.</li>
+      <li>Sea is one plane with a scrolling normal-free ripple texture and a vertex swell; time of day lerps four presets (morning, afternoon, dusk, night).</li>
+      <li>Could even ship as 2.5D (layered sprites on a canvas) if 3D on the phone is a worry; the design reads the same.</li>
+      <li>Renders only while something moves; pauses under the card, journal and chart. Opens over the room like the galaxy view; disposed of on Leave.</li>
+    </ul></div>
+  </div>
+
+  <h2>5 · Compared with the walking island</h2>
+  <table class="cmp" style="margin-top:14px">
+    <tr><th style="width:18%"></th><th>The Harbour (sailing)</th><th>The Island (walking)</th></tr>
+    <tr><td>Feel</td><td>Calm, toy-like, overview. You see the whole week's sea at once and choose where to go. More "pottering about in a boat" than exploring.</td><td>Immersive, first person, "being there". Discovery by turning a corner.</td></tr>
+    <tr><td>Controls on a phone</td><td>One gesture: tap where to go. No joystick, no look-drag fighting the walk.</td><td>Joystick plus drag-to-look: familiar to gamers, fiddly for some.</td></tr>
+    <tr><td>Finding things</td><td>Easy: every light is visible from above. Less surprise.</td><td>More surprise; harder to find the last few.</td></tr>
+    <tr><td>Rooms</td><td>Four separate islands: each room has its own place with its own character.</td><td>Four regions of one island; more continuous.</td></tr>
+    <tr><td>Weak points</td><td>Less sense of place up close; landmarks are seen from above and smaller; sailing between islands takes 15–25 s (the chart's Sail there cuts it short).</td><td>Heavier to build and run; motion-sickness risk for some.</td></tr>
+    <tr><td>Build cost (phone)</td><td><b>Lower.</b> Fixed tilted camera, small scene, no terrain collision, simple lanes. Roughly 60–70% of the walking island's effort; a 2.5D fallback exists.</td><td>Higher: first-person camera, terrain, paths, collision, joystick.</td></tr>
+  </table>
+</div>
+
+<script>
+const C={books:'#ff8a5c',music:'#3fd0c0',screen:'#b08cff',games:'#7fd87a',gold:'#ffd36e'};
+const ISL={
+  books:{name:'THE LIBRARY ROCK',x:230,y:330,rx:120,ry:78,seed:1},
+  music:{name:'SONG HOLM',x:770,y:310,rx:112,ry:72,seed:2},
+  screen:{name:'PICTURE PIER',x:215,y:650,rx:100,ry:66,seed:3},
+  games:{name:'ARCADE ISLE',x:775,y:660,rx:118,ry:75,seed:4}};
+// lights: 10 per island
+const LIGHTS=[];
+const angOff={books:.2,music:.5,screen:2.2,games:.9};
+const STATES={ 'books-0':'kept','books-1':'seen','books-4':'seen','music-2':'seen','music-0':'kept','music-5':'seen','screen-1':'kept','screen-3':'seen','screen-4':'seen','screen-7':'no','games-2':'kept','games-6':'seen','games-8':'seen'};
+for(const k in ISL){const I=ISL[k];for(let i=0;i<10;i++){
+  const a=angOff[k]+i*Math.PI*2/10+(i%2?.12:-.08);
+  const t=['buoy','beach','jetty'][i%3];
+  const r=t==='buoy'?1.5+(i%4)*.06:t==='beach'?.9:1.28;
+  LIGHTS.push({id:k+'-'+i,room:k,type:t,a,x:I.x+Math.cos(a)*I.rx*r,y:I.y+Math.sin(a)*I.ry*r,state:STATES[k+'-'+i]||'new'});
+}}
+function rnd(s){let x=Math.sin(s*999)*10000;return x-Math.floor(x);}
+function blob(I,sc,dy,fill,extra=''){
+  let p=[];for(let i=0;i<26;i++){const t=i/26*Math.PI*2;const r=sc*(1+.09*Math.sin(3*t+I.seed)+.05*Math.sin(5*t+I.seed*2)+.03*(rnd(I.seed*50+i)-.5));
+    p.push((I.x+Math.cos(t)*I.rx*r).toFixed(1)+','+(I.y+dy+Math.sin(t)*I.ry*r).toFixed(1));}
+  return `<polygon points="${p.join(' ')}" fill="${fill}" ${extra}/>`;
+}
+function tree(x,y,s,col){return `<polygon points="${x},${y-14*s} ${x-6*s},${y} ${x+6*s},${y}" fill="${col}"/><polygon points="${x},${y-14*s} ${x+6*s},${y} ${x},${y}" fill="rgba(0,0,0,.15)"/>`}
+
+function landmark(k,I,o){
+  const n=o.night, g='';let s='';
+  if(k==='books'){
+    // ruin
+    const rx=I.x-40, ry=I.y-6;
+    s+=`<polygon points="${rx-22},${ry+12} ${rx-22},${ry-14} ${rx},${ry-30} ${rx+22},${ry-14} ${rx+22},${ry+12}" fill="#9c9488"/><polygon points="${rx},${ry-30} ${rx+22},${ry-14} ${rx+22},${ry+12} ${rx},${ry+12}" fill="#7f776c"/>
+    <path d="M${rx-6},${ry+8} v-14 a6,6 0 0 1 12,0 v14z" fill="${n?'#ffb38f':C.books}" opacity="${n?1:.85}"/>
+    <rect x="${rx+26}" y="${ry-2}" width="14" height="14" fill="#8d857a"/><rect x="${rx-36}" y="${ry+2}" width="10" height="10" fill="#8d857a"/>`;
+    // lighthouse
+    const lx=I.x+52, ly=I.y-10;
+    s+=`<ellipse cx="${lx}" cy="${ly+4}" rx="14" ry="5" fill="rgba(0,0,0,.2)"/>
+    <polygon points="${lx-9},${ly} ${lx-6},${ly-52} ${lx+6},${ly-52} ${lx+9},${ly}" fill="#f1ebe0"/>
+    <polygon points="${lx-8.2},${ly-14} ${lx-7.4},${ly-26} ${lx+7.4},${ly-26} ${lx+8.2},${ly-14}" fill="${C.books}"/>
+    <polygon points="${lx-6.9},${ly-38} ${lx-6.4},${ly-46} ${lx+6.4},${ly-46} ${lx+6.9},${ly-38}" fill="${C.books}"/>
+    <polygon points="${lx},${ly} ${lx},${ly-52} ${lx+6},${ly-52} ${lx+9},${ly}" fill="rgba(0,0,0,.12)"/>
+    <rect x="${lx-8}" y="${ly-55}" width="16" height="3" fill="#3b2c22"/>
+    <rect x="${lx-5}" y="${ly-63}" width="10" height="8" fill="${C.gold}"/>
+    <polygon points="${lx-6},${ly-63} ${lx},${ly-70} ${lx+6},${ly-63}" fill="#3b2c22"/>`;
+    s+=`<g data-find="${lx},${ly-59}"></g>`;
+    // jetty to lighthouse
+    s+=`<rect x="${lx+8}" y="${ly+14}" width="100" height="6" fill="#8a6a45"/><rect x="${lx+8}" y="${ly+19}" width="100" height="2" fill="#5e472d"/>`;
+  }
+  if(k==='music'){
+    const bx=I.x-12, by=I.y-4;
+    s+=`<ellipse cx="${bx}" cy="${by+4}" rx="20" ry="6" fill="rgba(0,0,0,.2)"/>`;
+    for(const dx of [-14,-5,5,14]) s+=`<rect x="${bx+dx-1}" y="${by-16}" width="2" height="18" fill="#e8e2d2"/>`;
+    s+=`<ellipse cx="${bx}" cy="${by+1}" rx="18" ry="5" fill="#d9d0bb"/>
+    <polygon points="${bx-20},${by-16} ${bx},${by-30} ${bx+20},${by-16}" fill="#2f8f84"/><polygon points="${bx},${by-30} ${bx+20},${by-16} ${bx},${by-16}" fill="#226f66"/>
+    <rect x="${bx-20}" y="${by-17}" width="40" height="3" fill="#e8e2d2"/>`;
+    s+=`<g data-find="${bx},${by-32}"></g>`;
+    // standing stones ring
+    for(let i=0;i<7;i++){const t=i/7*Math.PI*2;const x=I.x+48+Math.cos(t)*18,y=I.y+14+Math.sin(t)*7;s+=`<rect x="${x-2.5}" y="${y-10}" width="5" height="10" rx="1.5" fill="#8f8a80"/>`}
+    s+=`<ellipse cx="${I.x+48}" cy="${I.y+14}" rx="12" ry="4" fill="${C.music}" opacity="${n?.55:.3}"/>`;
+    // birches
+    for(const [dx,dy] of [[-62,-14],[-52,8],[30,-30],[60,-20],[-30,-34]]) s+=`<rect x="${I.x+dx-1}" y="${I.y+dy-16}" width="2" height="16" fill="#eee"/><circle cx="${I.x+dx}" cy="${I.y+dy-18}" r="6" fill="#7aa35a"/>`;
+    // seals
+    s+=`<ellipse cx="${I.x-90}" cy="${I.y+52}" rx="9" ry="4" fill="#7c776f"/><ellipse cx="${I.x-74}" cy="${I.y+58}" rx="8" ry="3.5" fill="#6b665f"/>`;
+  }
+  if(k==='screen'){
+    // pier east
+    const px=I.x+70, py=I.y+4, len=150;
+    for(let i=0;i<=len;i+=10) s+=`<rect x="${px+i}" y="${py+4}" width="1.6" height="12" fill="#4b3826"/>`;
+    s+=`<rect x="${px}" y="${py-2}" width="${len}" height="7" fill="#9a7650"/><rect x="${px}" y="${py+4}" width="${len}" height="2" fill="#5e472d"/>`;
+    for(let i=10;i<len;i+=18) s+=`<circle cx="${px+i}" cy="${py-6}" r="1.6" fill="${n?'#ffe9b0':'#f8e2a8'}"/>`;
+    const cx=px+len, cy=py;
+    s+=`<rect x="${cx-4}" y="${cy-28}" width="34" height="34" fill="#efe6d6"/><polygon points="${cx-6},${cy-28} ${cx+13},${cy-42} ${cx+32},${cy-28}" fill="#6a4f9a"/>
+    <rect x="${cx}" y="${cy-22}" width="26" height="16" fill="${C.screen}" opacity="${n?1:.85}"/>
+    <rect x="${cx+3}" y="${cy-35}" width="20" height="5" fill="#2b1d12"/>`;
+    s+=`<g data-find="${cx+13},${cy-44}"></g>`;
+    // beach huts
+    ['#e86a5a','#f3d36b','#6fb3d8','#f2efe6'].forEach((c,i)=>{const x=I.x-50+i*14,y=I.y+18;s+=`<rect x="${x}" y="${y-12}" width="11" height="12" fill="${c}"/><polygon points="${x-1},${y-12} ${x+5.5},${y-18} ${x+12},${y-12}" fill="#5a4636"/>`});
+  }
+  if(k==='games'){
+    const hx=I.x+28, hy=I.y-4;
+    s+=`<ellipse cx="${hx}" cy="${hy+3}" rx="16" ry="5" fill="rgba(0,0,0,.2)"/>
+    <polygon points="${hx-13},${hy} ${hx},${hy-58} ${hx+13},${hy}" fill="#f2eee4"/>`;
+    for(let i=0;i<5;i++){const y1=hy-i*11-4;const w=13*(1-(i*11+4)/58);s+=`<polygon points="${hx-w},${y1} ${hx+w},${y1-6} ${hx+w*.92},${y1-2} ${hx-w*1.02},${y1+4}" fill="#d94a3d"/>`}
+    s+=`<polygon points="${hx},${hy-58} ${hx+13},${hy} ${hx},${hy}" fill="rgba(0,0,0,.1)"/><rect x="${hx-1}" y="${hy-66}" width="2" height="8" fill="#3b2c22"/><polygon points="${hx+1},${hy-66} ${hx+9},${hy-63} ${hx+1},${hy-60}" fill="${C.games}"/>`;
+    s+=`<g data-find="${hx},${hy-70}"></g>`;
+    const ax=I.x-38, ay=I.y+4;
+    s+=`<rect x="${ax-22}" y="${ay-16}" width="44" height="18" fill="#efe6d6"/><rect x="${ax-24}" y="${ay-22}" width="48" height="7" fill="#2b1d12"/>
+    <text x="${ax}" y="${ay-16.5}" text-anchor="middle" font-family="Georgia" font-size="5.5" fill="${C.games}" letter-spacing="1">ARCADE</text>
+    <rect x="${ax-16}" y="${ay-11}" width="8" height="10" fill="${n?'#fff2b8':'#ffe39a'}"/><rect x="${ax-4}" y="${ay-11}" width="8" height="10" fill="${n?'#fff2b8':'#ffe39a'}"/><rect x="${ax+8}" y="${ay-11}" width="8" height="10" fill="${n?'#fff2b8':'#ffe39a'}"/>`;
+  }
+  return s;
+}
+function island(k,o){
+  const I=ISL[k];let s='';
+  s+=blob(I,1.38,6,o.shallow,'opacity=".55"');
+  s+=blob(I,1.0,10,'#5c5248');            // cliff
+  s+=blob(I,1.0,4,o.sand);
+  s+=blob(I,.86,0,o.grass);
+  s+=blob(I,.6,-6,o.grass2,'opacity=".7"');
+  for(let i=0;i<9;i++){const t=rnd(I.seed*10+i)*Math.PI*2,r=.35+rnd(I.seed*20+i)*.4;const x=I.x+Math.cos(t)*I.rx*r,y=I.y+Math.sin(t)*I.ry*r;
+    if(k==='games'&&Math.abs(x-I.x-28)<20) continue; if(k==='books'&&Math.abs(x-I.x-52)<18) continue;
+    if(k!=='music') s+=tree(+x.toFixed(1),+y.toFixed(1),.8,o.tree);}
+  s+=landmark(k,I,o);
+  return s;
+}
+function harbour(o){
+  let s='';
+  s+=`<path d="M-200,1200 L-200,930 Q200,860 380,880 L380,860 L400,860 L400,895 Q500,915 600,895 L600,860 L620,860 L620,880 Q800,860 1200,930 L1200,1600 L-200,1600Z" fill="#6d6a66"/>`;
+  s+=`<path d="M-200,945 Q200,875 380,895 L400,905 Q500,925 600,905 L620,895 Q800,875 1200,945 L1200,1600 L-200,1600Z" fill="${o.quay}"/>`;
+  // harbour arms end lights
+  s+=`<rect x="384" y="846" width="12" height="16" fill="#e9e2d4"/><rect x="604" y="846" width="12" height="16" fill="#e9e2d4"/><circle cx="390" cy="844" r="3" fill="#fff6d8"/><circle cx="610" cy="844" r="3" fill="#fff6d8"/>`;
+  // Rotunda
+  const x=500,y=960;
+  s+=`<ellipse cx="${x}" cy="${y+6}" rx="46" ry="12" fill="rgba(0,0,0,.25)"/><rect x="${x-40}" y="${y-40}" width="80" height="46" fill="#e8dcc2"/><rect x="${x}" y="${y-40}" width="40" height="46" fill="#cbbd9f"/>
+  <rect x="${x-44}" y="${y-46}" width="88" height="7" fill="#c9a44e"/><path d="M${x-36},${y-46} a36,32 0 0 1 72,0z" fill="#c9a44e"/><path d="M${x},${y-78} a36,32 0 0 1 36,32 h-36z" fill="#a8873a"/>
+  <rect x="${x-4}" y="${y-90}" width="8" height="12" fill="#c9a44e"/>`;
+  for(const dx of [-30,-14,6,22]) s+=`<rect x="${x+dx}" y="${y-30}" width="8" height="14" rx="4" fill="${o.night?'#ffd98a':'#f6c875'}"/>`;
+  s+=`<path d="M${x-8},${y+6} v-14 a8,8 0 0 1 16,0 v14z" fill="${o.night?'#ffd98a':'#f2c46a'}"/>`;
+  // phone box, moored boats
+  s+=`<rect x="420" y="918" width="7" height="13" fill="#c8362b"/><rect x="421" y="920" width="5" height="4" fill="#ffe7a8"/>`;
+  s+=boatShape(338,905,-.3,.8,'#7d5a3a',false)+boatShape(660,906,.35,.8,'#3c5a7a',false);
+  return s;
+}
+function boatShape(x,y,rot,sc,hull,sail=true,lantern=false,night=false){
+  let s=`<g transform="translate(${x},${y}) rotate(${rot*57.3}) scale(${sc})">`;
+  s+=`<ellipse cx="0" cy="3" rx="9" ry="16" fill="rgba(0,0,0,.18)"/>`;
+  s+=`<path d="M0,-16 C8,-8 8,8 5,14 L-5,14 C-8,8 -8,-8 0,-16Z" fill="${hull}"/><path d="M0,-12 C5,-6 5,7 3,11 L-3,11 C-5,7 -5,-6 0,-12Z" fill="#d8b98a"/>`;
+  if(sail) s+=`<path d="M0,-10 L0,8 L13,6 Q9,-2 0,-10Z" fill="#f6efe0"/><path d="M0,-10 L0,8 L5,7Z" fill="rgba(0,0,0,.08)"/><rect x="-1" y="-12" width="2" height="22" fill="#4b3826"/>`;
+  if(lantern) s+=`<circle cx="0" cy="12" r="${night?9:5}" fill="url(#gGold)"/><circle cx="0" cy="12" r="2" fill="#fff4cf"/>`;
+  return s+'</g>';
+}
+function wake(x,y,rot){
+  return `<g transform="translate(${x},${y}) rotate(${rot*57.3})" stroke="rgba(255,255,255,.55)" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M-5,16 Q-14,40 -24,66"/><path d="M5,16 Q14,40 24,66"/><path d="M-2,22 Q-5,38 -8,50" opacity=".5"/></g>`;
+}
+function lightSprite(L,o){
+  const col=L.state==='kept'?C.gold:C[L.room];
+  const dim=L.state==='seen'||L.state==='no';
+  const gr=L.state==='kept'?'gGold':'g'+L.room;
+  const big=(o.night?1.5:1)*(o.focus===L.id?1.6:1);
+  let s='';
+  if(L.state==='no') return `<circle cx="${L.x}" cy="${L.y}" r="5" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1" stroke-dasharray="2 2"/>`;
+  if(L.type==='jetty'){
+    const I=ISL[L.room];const sx=I.x+Math.cos(L.a)*I.rx*.9, sy=I.y+Math.sin(L.a)*I.ry*.9;
+    const dx=L.x-sx,dy=L.y-sy,len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*57.3;
+    s+=`<g transform="translate(${sx},${sy}) rotate(${ang})"><rect x="0" y="-3" width="${len}" height="6" fill="#9a7650"/><rect x="0" y="2" width="${len}" height="1.6" fill="#5e472d"/></g>`;
+  }
+  if(!dim) s+=`<circle cx="${L.x}" cy="${L.y-6}" r="${22*big}" fill="url(#${gr})"/>`;
+  if(L.type==='buoy'){
+    s+=`<ellipse cx="${L.x}" cy="${L.y+2}" rx="7" ry="2.6" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+    <path d="M${L.x-4.5},${L.y+1} L${L.x-3},${L.y-9} L${L.x+3},${L.y-9} L${L.x+4.5},${L.y+1}Z" fill="${dim?'#8a8178':'#efe6d6'}"/>
+    <rect x="${L.x-4}" y="${L.y-5}" width="8" height="3" fill="${dim?'#6d655d':col}"/>`;
+    s+=`<circle cx="${L.x}" cy="${L.y-11}" r="2.6" fill="${dim?'#6d655d':'#fff'}"/>`;
+  } else if(L.type==='jetty'){
+    s+=`<rect x="${L.x-1}" y="${L.y-14}" width="2" height="14" fill="#4b3826"/><rect x="${L.x-3}" y="${L.y-19}" width="6" height="6" rx="1" fill="${dim?'#6d655d':'#fff8e0'}" stroke="${dim?'#555':col}" stroke-width="1.2"/>`;
+  } else {
+    s+=`<rect x="${L.x-5}" y="${L.y-6}" width="10" height="7" rx="1" fill="${dim?'#7d6a55':'#a77b4c'}" transform="rotate(-12 ${L.x} ${L.y})"/><circle cx="${L.x}" cy="${L.y-7}" r="2.4" fill="${dim?'#6d655d':'#fff'}"/>`;
+  }
+  if(dim) s+=`<ellipse cx="${L.x}" cy="${L.y-4}" rx="9" ry="9" fill="none" stroke="${C[L.room]}" stroke-opacity=".45" stroke-width="1.2"/>`;
+  if(L.state==='kept') s+=`<circle cx="${L.x}" cy="${L.y-6}" r="9" fill="none" stroke="${C.gold}" stroke-width="1.6"/>`;
+  if(o.focus===L.id) s+=`<circle cx="${L.x}" cy="${L.y-4}" r="22" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+  return s;
+}
+function scene(id,o){
+  const el=document.getElementById(id);
+  o=Object.assign({night:false,rain:false,labels:false,boat:null,focus:null,findOn:null,route:null},o);
+  const pal=o.night?{sea:'#0d2433',sea2:'#123044',shallow:'#1d4a55',sand:'#8f8063',grass:'#3c5a3a',grass2:'#4a6a42',tree:'#2a4029',quay:'#4a4744'}
+                     :{sea:'#2f7584',sea2:'#3c8a96',shallow:'#7cc4c0',sand:'#e8d6a4',grass:'#8fae5a',grass2:'#a3bf66',tree:'#4f7a3c',quay:'#9b958b'};
+  o.shallow=pal.shallow;o.sand=pal.sand;o.grass=pal.grass;o.grass2=pal.grass2;o.tree=pal.tree;o.quay=pal.quay;
+  let s=`<defs>
+   <linearGradient id="sea-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal.sea}"/><stop offset="1" stop-color="${pal.sea2}"/></linearGradient>
+   <pattern id="rip-${id}" width="60" height="34" patternUnits="userSpaceOnUse"><path d="M6,10 q6,-4 12,0 M36,26 q6,-4 12,0" stroke="rgba(255,255,255,${o.night?.08:.22})" stroke-width="1.3" fill="none"/></pattern>
+   <pattern id="rain-${id}" width="22" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><line x1="5" y1="0" x2="5" y2="16" stroke="rgba(210,225,240,.35)" stroke-width="1"/><line x1="16" y1="20" x2="16" y2="32" stroke="rgba(210,225,240,.25)" stroke-width="1"/></pattern>
+   <linearGradient id="warm-${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".22"/><stop offset=".6" stop-color="#ffcf8a" stop-opacity="0"/></linearGradient>
+   <linearGradient id="beam-${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></linearGradient>
+   ${['books','music','screen','games'].map(k=>`<radialGradient id="g${k}"><stop offset="0" stop-color="${C[k]}" stop-opacity="1"/><stop offset=".3" stop-color="${C[k]}" stop-opacity=".55"/><stop offset="1" stop-color="${C[k]}" stop-opacity="0"/></radialGradient>`).join('')}
+   <radialGradient id="gGold"><stop offset="0" stop-color="#ffe7a0" stop-opacity="1"/><stop offset=".35" stop-color="#ffd36e" stop-opacity=".45"/><stop offset="1" stop-color="#ffd36e" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  s+=`<rect x="-400" y="-400" width="2000" height="2000" fill="url(#sea-${id})"/><rect x="-400" y="-400" width="2000" height="2000" fill="url(#rip-${id})"/>`;
+  // far mainland hint at top
+  s+=`<path d="M-400,40 L-100,10 L80,30 L260,-6 L520,24 L760,0 L1000,22 L1400,4 L1400,-400 L-400,-400Z" fill="${o.night?'#1a2430':'#6f8a86'}" opacity=".7"/>`;
+  // sea lanes (subtle)
+  if(o.lanes) s+=`<g stroke="rgba(255,255,255,.18)" stroke-dasharray="3 7" fill="none" stroke-width="1.5"><path d="M500,840 Q500,600 340,420"/><path d="M500,840 Q520,600 660,420"/><path d="M500,840 Q420,760 330,690"/><path d="M500,840 Q600,760 660,700"/></g>`;
+  for(const k in ISL) s+=island(k,o);
+  s+=harbour(o);
+  if(o.route) s+=`<path d="${o.route}" stroke="rgba(255,255,255,.7)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>`;
+  if(o.boat) s+=wake(o.boat.x,o.boat.y,o.boat.r);
+  // overlays
+  if(o.night) s+=`<rect x="-400" y="-400" width="2000" height="2000" fill="#06101f" opacity=".5"/>`;
+  else s+=`<rect x="-400" y="-400" width="2000" height="2000" fill="url(#warm-${id})"/>`;
+  // lights and finds above overlay
+  // lighthouse beam
+  const B=ISL.books; const lx=B.x+52, ly=B.y-69;
+  if(o.night) s+=`<polygon points="${lx},${ly} ${lx+320},${ly-90} ${lx+320},${ly+20}" fill="url(#beam-${id})"/>`;
+  for(const L of LIGHTS) s+=lightSprite(L,o);
+  // finds: parse data-find markers
+  const finds=[...s.matchAll(/data-find="([\d.]+),([\d.]+)"/g)].map(m=>[+m[1],+m[2]]);
+  finds.forEach(([x,y],i)=>{const on=o.findOn===i;
+    s+=`<circle cx="${x}" cy="${y}" r="${on?34:(o.night?26:18)}" fill="url(#gGold)"/><circle cx="${x}" cy="${y}" r="3" fill="#fff6d0"/>`;
+    if(on) for(let j=0;j<8;j++){const t=j/8*Math.PI*2;s+=`<circle cx="${x+Math.cos(t)*24}" cy="${y+Math.sin(t)*14}" r="1.6" fill="${C.gold}"/>`}
+  });
+  if(o.night){ // windows glow
+    s+=`<circle cx="500" cy="930" r="60" fill="url(#gGold)" opacity=".5"/>`;
+    const S=ISL.screen; s+=`<circle cx="${S.x+70+150+13}" cy="${S.y-10}" r="40" fill="url(#gscreen)" opacity=".8"/>`;
+  }
+  if(o.boat) s+=boatShape(o.boat.x,o.boat.y,o.boat.r,o.boat.s||1.3,'#8a3b2e',true,true,o.night);
+  if(o.target) s+=`<ellipse cx="${o.target[0]}" cy="${o.target[1]}" rx="12" ry="5" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>`;
+  if(o.rain){ s+=`<rect x="-400" y="-400" width="2000" height="2000" fill="rgba(170,185,200,.12)"/><rect x="-400" y="-400" width="2000" height="2000" fill="url(#rain-${id})"/>`;
+    for(let i=0;i<40;i++){const x=o.vb[0]+rnd(i+3)*o.vb[2],y=o.vb[1]+rnd(i+70)*o.vb[3];s+=`<ellipse cx="${x}" cy="${y}" rx="4" ry="1.6" fill="none" stroke="rgba(220,235,245,.3)" stroke-width=".8"/>`}}
+  if(o.labels) for(const k in ISL){const I=ISL[k];const ly2=I.y+I.ry+30;
+    s+=`<g><rect x="${I.x-I.name.length*3.6-12}" y="${ly2-11}" width="${I.name.length*7.2+24}" height="20" rx="10" fill="rgba(24,15,11,.8)"/><circle cx="${I.x-I.name.length*3.6-3}" cy="${ly2-1}" r="3.2" fill="${C[k]}"/><text x="${I.x+5}" y="${ly2+3}" text-anchor="middle" font-family="system-ui" font-weight="700" font-size="10" letter-spacing="1.4" fill="#f4ecd9">${I.name}</text></g>`;}
+  el.setAttribute('viewBox',o.vb.join(' '));el.setAttribute('preserveAspectRatio','xMidYMid slice');
+  el.innerHTML=s;
+}
+// chart
+function chart(id){
+  const el=document.getElementById(id);
+  const ORIG=JSON.parse(JSON.stringify(ISL));const sh={};
+  for(const k in ISL){const nx=500+(ISL[k].x-500)*.6;sh[k]=nx-ISL[k].x;ISL[k].x=nx;ISL[k].rx*=.85;}
+  const CL=LIGHTS.map(L=>Object.assign({},L,{x:ISL[L.room].x+(L.x-ORIG[L.room].x)*.85,y:L.y}));
+  let s=`<rect x="0" y="0" width="1000" height="2200" fill="#e9dcbc"/>`;
+  s+=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0,8 L8,0" stroke="#c8b88f" stroke-width=".8"/></pattern></defs>`;
+  // depth contours
+  for(const k in ISL){const I=ISL[k];s+=blob(I,1.75,0,'none','stroke="#bfae86" stroke-width="1.2" stroke-dasharray="4 4"');s+=blob(I,1.35,0,'none','stroke="#bfae86" stroke-width="1.2"');
+    s+=blob(I,1,0,'url(#hatch)','stroke="#6b5638" stroke-width="2"');s+=blob(I,1,0,C[k],'opacity=".18"');
+    s+=`<text x="${I.x}" y="${I.y+6}" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="22" fill="#3a2a18">${({books:'The Library Rock',music:'Song Holm',screen:'Picture Pier',games:'Arcade Isle'})[k]}</text>`;}
+  // pier
+  const S=ISL.screen;s+=`<line x1="${S.x+70}" y1="${S.y+4}" x2="${S.x+150}" y2="${S.y+4}" stroke="#6b5638" stroke-width="4"/>`;
+  // harbour
+  s+=`<path d="M0,960 Q200,880 380,890 L380,850 M620,850 L620,890 Q800,880 1000,960" stroke="#6b5638" stroke-width="4" fill="none"/><path d="M0,960 Q200,890 380,900 Q500,925 620,900 Q800,890 1000,960 L1000,1100 L0,1100Z" fill="url(#hatch)" stroke="#6b5638" stroke-width="2"/>
+  <circle cx="500" cy="950" r="14" fill="#c9a44e" stroke="#6b5638" stroke-width="2"/><text x="500" y="990" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="18" fill="#3a2a18">The Rotunda</text>`;
+  s+=`<g stroke="#6b5638" stroke-dasharray="3 7" fill="none" stroke-width="1.6" opacity=".7"><path d="M500,840 Q500,600 340,420"/><path d="M500,840 Q520,600 660,420"/><path d="M500,840 Q420,760 330,690"/><path d="M500,840 Q600,760 660,700"/></g>`;
+  for(const L of CL){
+    if(L.state==='new') s+=`<circle cx="${L.x}" cy="${L.y}" r="7" fill="${C[L.room]}" stroke="#3a2a18" stroke-width="1.2"/>`;
+    else if(L.state==='kept') s+=`<circle cx="${L.x}" cy="${L.y}" r="7" fill="#e2b13c" stroke="#6b4a0a" stroke-width="1.5"/>`;
+    else s+=`<circle cx="${L.x}" cy="${L.y}" r="6" fill="none" stroke="#6b5638" stroke-width="1.6"/>`;
+  }
+  const F=[[ISL.books.x+52,ISL.books.y-30,true],[ISL.music.x-12,ISL.music.y-22,false],[ISL.screen.x+163,ISL.screen.y-10,false],[ISL.games.x+28,ISL.games.y-30,'seen']];
+  F.forEach(([x,y,f])=>s+=`<text x="${x}" y="${y+8}" text-anchor="middle" font-size="26" fill="${f===true?'#b8860b':f?'#f4ecd9':'#3a2a18'}" stroke="${f==='seen'?'#3a2a18':'#f4ecd9'}" stroke-width="1.2" paint-order="stroke">✦</text>`);
+  // focus the light popup points to (music buoy)
+  const foc=CL.filter(l=>l.room==='music'&&l.state==='new'&&l.type==='buoy').sort((a,b)=>b.y-a.y)[0];
+  s+=`<circle cx="${foc.x}" cy="${foc.y}" r="15" fill="none" stroke="#2b1d12" stroke-width="2.4"/>`;
+  // boat
+  s+=`<text x="520" y="760" font-size="34" text-anchor="middle">⛵</text>`;
+  // compass
+  s+=`<g transform="translate(270,1010)"><circle r="34" fill="none" stroke="#6b5638" stroke-width="1.5"/><polygon points="0,-30 6,0 0,30 -6,0" fill="#6b5638"/><polygon points="-30,0 0,6 30,0 0,-6" fill="#a8925f"/><text y="-38" text-anchor="middle" font-family="Georgia" font-size="16" fill="#3a2a18">N</text></g>`;
+  el.setAttribute('viewBox','200 -40 600 1300');el.setAttribute('preserveAspectRatio','xMidYMid slice');el.innerHTML=s;
+  for(const k in ORIG) Object.assign(ISL[k],ORIG[k]);
+  const pt=el.createSVGPoint();pt.x=foc.x;pt.y=foc.y;const sp=pt.matrixTransform(el.getScreenCTM());const box=el.parentElement.getBoundingClientRect();
+  const pop=el.parentElement.querySelector('.chartpop');pop.style.left=Math.max(12,Math.min(sp.x-box.left-150,390-18-196-6))+'px';pop.style.top=(sp.y-box.top+18)+'px';
+  return foc;
+}
+
+scene('s-desk',{vb:[-180,150,1360,850],labels:true,boat:{x:500,y:805,r:0,s:1.4},lanes:true});
+scene('s-arr',{vb:[200,50,600,1200],boat:{x:500,y:720,r:0,s:1.9},labels:true,lanes:true});
+const mb=LIGHTS.find(l=>l.id==='music-6');
+scene('s-light',{vb:[mb.x-150,mb.y-150,300,650],boat:{x:mb.x-30,y:mb.y+10,r:.2,s:1.4},focus:'music-6'});
+const B=ISL.books;
+scene('s-find',{vb:[B.x-50,B.y-170,300,650],boat:{x:B.x+172,y:B.y+20,r:-1.57,s:1.4},findOn:0});
+const S=ISL.screen;
+scene('s-night',{vb:[S.x-112,S.y-330,380,823],night:true,rain:true,boat:{x:S.x+60,y:S.y+80,r:-.7,s:1.4}});
+chart('s-chart');
+</script>
+</body>
+</html>

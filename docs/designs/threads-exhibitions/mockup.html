@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Rotunda · Threads and Exhibitions · design</title>
+<style>
+:root{
+  --night:#120c09; --panel:rgba(24,15,11,.94); --brass:#d1ab55; --brass-deep:#8a6a2a; --gold:#f2cf6b;
+  --parchment:#f4ecd9; --ink:#2b1d12; --cur:#7fd8ee; --cur-ink:#16707f;
+  --bk:#d0814e; --al:#3fbfad; --sc:#7898e6; --gm:#a2c862;
+  --bk-i:#8f4519; --al-i:#0f6e62; --sc-i:#2b4f9e; --gm-i:#4a7418;
+  --display:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0806;color:#efe3cc;font-family:var(--ui);-webkit-font-smoothing:antialiased}
+body{width:1440px;padding:48px 40px 80px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- page chrome ---------- */
+.doc-head{max-width:1300px;margin:0 auto 40px;display:grid;grid-template-columns:1fr 520px;gap:40px;align-items:end}
+.doc-head .k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.doc-head h1{font-family:var(--display);font-weight:600;font-size:44px;color:#f1d58e;margin:8px 0 10px;line-height:1.05}
+.doc-head p{margin:0;color:#c9b99b;font-size:15px;line-height:1.55;max-width:680px}
+.legend{border:1px solid rgba(209,171,85,.3);border-radius:12px;padding:14px 16px;font-size:13px;color:#d9caa9;display:grid;gap:8px;background:rgba(255,255,255,.02)}
+.legend b{color:var(--gold);font-weight:600}
+.legend .lrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.mdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.section-h{max-width:1300px;margin:56px auto 22px;display:flex;align-items:baseline;gap:16px;border-bottom:1px solid rgba(209,171,85,.25);padding-bottom:10px}
+.section-h h2{font-family:var(--display);font-size:30px;font-weight:600;color:#f1d58e;margin:0}
+.section-h span{color:#bfae8e;font-size:14px}
+.row{display:flex;justify-content:center;gap:40px;margin-bottom:36px;align-items:flex-start}
+.fr{width:410px;display:flex;flex-direction:column;gap:12px}
+.fr.wide{width:1300px}
+.fr-label{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--gold)}
+.fr-label em{font-style:normal;color:#bfae8e;font-weight:500;letter-spacing:0}
+.cap{font-size:13px;color:#bfae8e;line-height:1.5}
+.cap b{color:#e9d9b4;font-weight:600}
+.device{padding:10px;background:#040302;border-radius:54px;border:1px solid #2c2016;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.scr{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:
+  radial-gradient(ellipse 60% 40% at 20% 15%,rgba(209,171,85,.22),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 90% 70%,rgba(160,60,30,.25),transparent 70%),
+  linear-gradient(#1d130d,#0e0907)}
+.device.desk{border-radius:18px;padding:10px}
+.desk .scr{width:1280px;height:800px;border-radius:8px}
+.optb{outline:2px dashed rgba(127,216,238,.5);outline-offset:6px;border-radius:56px}
+
+/* ---------- phone status bar ---------- */
+.sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0;font-size:14px;font-weight:650;z-index:20;color:#efe3cc}
+.sb.dk{color:#2b1d12}
+.sb .bat{display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative;margin-left:6px;vertical-align:-1px}
+.sb .bat::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1px}
+
+/* ---------- dark panel (threads home, archive) ---------- */
+.panel{position:absolute;inset:44px 0 0;background:var(--panel);border-top:1px solid rgba(209,171,85,.3);padding:8px 18px 0;overflow:hidden}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;height:56px}
+.hd .ttl{font-family:var(--display);font-weight:600;font-size:28px;color:#f1d58e;margin:0;flex:1;text-align:center}
+.pill{height:44px;min-width:44px;padding:0 14px;border:1px solid rgba(209,171,85,.45);background:rgba(209,171,85,.08);border-radius:10px;font-size:14px;font-weight:650;color:#f3dfae;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.xb{width:44px;height:44px;border:1px solid rgba(209,171,85,.45);background:rgba(209,171,85,.06);border-radius:10px;font-size:20px;color:#f3dfae;display:inline-grid;place-items:center;padding:0}
+.sec{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:700;margin:12px 0 8px;min-height:22px}
+.sec .act{letter-spacing:0;text-transform:none;font-size:13.5px;color:#f3dfae;border-bottom:1px solid rgba(209,171,85,.5);padding:10px 0}
+.sec.cur{color:var(--cur)}
+.lede{font-size:14px;line-height:1.5;color:#c9b99b;margin:0 0 4px}
+
+/* thread card */
+.tcard{position:relative;border:1px solid rgba(209,171,85,.3);border-radius:14px;padding:10px 12px 8px;background:rgba(255,255,255,.035);margin-bottom:10px}
+.tcard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tcard h3{font-family:var(--display);font-size:20px;font-weight:600;color:#f6e7c4;margin:0;line-height:1.2}
+.tcard .prog{font-size:12px;color:#bfae8e;white-space:nowrap}
+.tcard.prop{border-style:dashed;border-color:rgba(127,216,238,.45);background:rgba(127,216,238,.04)}
+.curlab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--cur);display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.curlab::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cur);box-shadow:0 0 8px var(--cur)}
+.pnote{font-family:var(--display);font-style:italic;font-size:14.5px;line-height:1.4;color:#e2d3b6;margin:4px 0 0}
+.strip{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin-top:6px}
+.strip svg{position:absolute;left:0;right:0;top:0;width:100%;height:16px;overflow:visible}
+.strip svg path{fill:none;stroke:var(--th);stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px var(--th))}
+.slot{display:flex;flex-direction:column;align-items:center;position:relative;padding-top:3px}
+.pin{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#d1ab55 55%,#7a5a20);box-shadow:0 1px 2px rgba(0,0,0,.6);z-index:2}
+.slot .hang{width:1px;height:6px;background:rgba(242,207,107,.6)}
+.slot .s{font-size:10.5px;letter-spacing:-.1px;color:#d9caa9;margin-top:5px;white-space:nowrap;display:flex;align-items:center}
+.acts{display:flex;gap:10px;margin:10px 0 4px}
+.btn{height:44px;border-radius:10px;padding:0 18px;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent}
+.btn.pri{background:linear-gradient(#e2bf68,#c79b42);color:#1b120c;border-color:#f2cf6b}
+.btn.gh{background:rgba(255,255,255,.03);border-color:rgba(209,171,85,.45);color:#f3dfae}
+.btn.wide{width:100%}
+
+/* status glyphs (shape carries meaning, not only colour) */
+.g{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;flex:none}
+.g.fin{background:currentColor;box-shadow:inset 0 0 0 1.5px currentColor}
+.g.go{border:1.5px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.g.want{border:1.5px solid currentColor}
+.g.not{border:1.5px dashed currentColor;opacity:.75}
+
+/* ---------- covers (drawn by script) ---------- */
+.cov{position:relative;flex:none;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:7% 8%;box-shadow:0 3px 8px rgba(0,0,0,.45);line-height:1.05}
+.cov b{font-family:var(--display);font-weight:600;display:block}
+.cov i{font-style:normal;opacity:.85;font-size:.72em;display:block}
+.cov-bk{border-radius:2px 4px 4px 2px;box-shadow:inset 3px 0 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.45)}
+.cov-al{border-radius:2px;justify-content:flex-end}
+.cov-sc{border-radius:3px;justify-content:flex-end;text-align:center}
+.cov-sc b{text-transform:uppercase;letter-spacing:.08em;font-size:.85em}
+.cov-gm{border-radius:5px;padding-top:16%}
+.cov-gm::before{content:"";position:absolute;left:0;right:0;top:0;height:9%;background:rgba(255,255,255,.88)}
+.cov-gm::after{content:"";position:absolute;left:8%;top:2.5%;width:22%;height:4%;background:var(--gm-i);border-radius:1px}
+
+/* ---------- parchment viewer (thread open) ---------- */
+.parch{position:absolute;inset:0;background:radial-gradient(ellipse 90% 50% at 50% 0%,#fdf8ec,#f3e9d2 60%,#eadbbb);color:var(--ink)}
+.ptop{position:absolute;top:44px;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.ipill{height:44px;padding:0 14px;border:1px solid rgba(43,29,18,.3);border-radius:10px;background:rgba(255,255,255,.4);font-size:14px;font-weight:650;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.ixb{width:44px;height:44px;border:1px solid rgba(43,29,18,.3);border-radius:10px;background:rgba(255,255,255,.4);font-size:20px;display:inline-grid;place-items:center;padding:0;color:var(--ink)}
+.pbody{position:absolute;top:104px;left:0;right:0;bottom:0;padding:6px 22px 0;color:var(--ink)}
+.kick{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--brass-deep)}
+.ptitle{font-family:var(--display);font-weight:600;font-size:40px;line-height:1.05;margin:6px 0 6px;color:var(--ink)}
+.psub{font-size:13px;color:#6b5843}
+.note{margin:14px 0 6px;padding:12px 14px 12px 16px;border-left:3px solid var(--th);background:rgba(255,255,255,.45);border-radius:0 10px 10px 0}
+.note .nl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--cur-ink);display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.note .nl::before{content:"";width:7px;height:7px;border-radius:50%;background:#2aa3b8}
+.note p{margin:0;font-family:var(--display);font-style:italic;font-size:16px;line-height:1.48;color:#3a2a1c}
+.items{position:relative;margin-top:8px;padding-left:22px}
+.items .vthread{position:absolute;left:6px;top:30px;bottom:44px;width:2px;background:var(--th);box-shadow:0 0 4px var(--th)}
+.irow{position:relative;display:grid;grid-template-columns:52px 1fr 24px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(43,29,18,.12);min-height:84px}
+.irow .vpin{position:absolute;left:-21px;top:50%;margin-top:-5px}
+.irow .vpin::after{content:"";position:absolute;left:9px;top:4px;width:12px;height:1px;background:rgba(43,29,18,.35)}
+.irow .cv-wrap{display:flex;justify-content:center}
+.ml{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:750}
+.ml.bk{color:var(--bk-i)}.ml.al{color:var(--al-i)}.ml.sc{color:var(--sc-i)}.ml.gm{color:var(--gm-i)}
+.it{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.15;margin:2px 0 1px}
+.im{font-size:12.5px;color:#6b5843}
+.chip{display:inline-flex;align-items:center;height:24px;margin-top:5px;padding:0 9px;border-radius:999px;border:1px solid rgba(43,29,18,.22);font-size:12px;font-weight:600;color:#4a3826;background:rgba(255,255,255,.5)}
+.chev{font-size:22px;color:var(--brass-deep);text-align:right}
+.irow.pressed{background:rgba(209,171,85,.16);border-radius:10px;outline:2px solid var(--brass);outline-offset:-2px;margin:0 -8px;padding-left:8px;padding-right:8px;grid-template-columns:52px 1fr 24px}
+.goingto{position:absolute;right:6px;top:-14px;background:#2b1d12;color:#f3dfae;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.pfoot{display:flex;gap:10px;margin-top:12px}
+.ibtn{height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(43,29,18,.28);background:rgba(255,255,255,.45);font-size:13.5px;font-weight:650;color:var(--ink);display:inline-flex;align-items:center}
+
+/* ---------- reader behind "Thread this" ---------- */
+.reader{position:absolute;inset:44px 0 0;background:#1d3d86;padding:10px}
+.rpage{background:radial-gradient(ellipse at 50% 0,#fbf6ea,#efe4cb);border-radius:6px;height:100%;padding:16px 18px;color:var(--ink);position:relative}
+.rclose{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:#2b1d12;border:2px solid var(--brass);color:#f3dfae;display:grid;place-items:center;font-size:18px}
+.rk{font-size:11px;letter-spacing:.14em;font-weight:700;color:#4a3826;display:flex;align-items:center;gap:6px}
+.rk::before{content:"";width:8px;height:8px;border-radius:50%;background:#4f86f7}
+.rt{font-family:var(--display);font-weight:600;font-size:38px;margin:10px 0 4px}
+.rm{font-size:12px;letter-spacing:.08em;font-weight:700;color:#4a3826;text-transform:uppercase}
+.rq{font-family:var(--display);font-style:italic;font-size:17px;margin:10px 0 12px;color:#3a2a1c}
+.racts{display:flex;gap:8px;flex-wrap:wrap}
+.rbtn{height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(43,29,18,.3);background:rgba(255,255,255,.5);font-size:14px;font-weight:650;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.rbtn.on{background:#2b1d12;color:#f2cf6b;border-color:#2b1d12;box-shadow:0 0 0 3px rgba(209,171,85,.55)}
+.knot{width:16px;height:16px;flex:none}
+.scrim{position:absolute;inset:0;background:rgba(10,6,4,.45)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#1a110c;border-top:1px solid rgba(209,171,85,.45);border-radius:22px 22px 0 0;padding:10px 20px 0;box-shadow:0 -20px 40px rgba(0,0,0,.5)}
+.handle{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+.sh-t{font-family:var(--display);font-weight:600;font-size:26px;color:#f1d58e;margin:0}
+.sh-s{font-size:13.5px;color:#c9b99b;margin:4px 0 10px;line-height:1.45}
+.step{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:700;margin:6px 0 8px}
+.fl{font-size:13px;font-weight:650;color:#e2d3b6;margin-bottom:6px;display:block}
+.inp{height:48px;border-radius:10px;border:1px solid rgba(209,171,85,.5);background:rgba(0,0,0,.25);padding:0 14px;display:flex;align-items:center;font-size:15px;color:#8f7f63;font-style:italic}
+.or{display:flex;align-items:center;gap:10px;color:#8f7f63;font-size:12.5px;margin:10px 0 8px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(209,171,85,.2)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(127,216,238,.25);border-radius:12px;margin-bottom:8px;min-height:48px;background:rgba(127,216,238,.03)}
+.opt.sel{border-color:var(--cur);background:rgba(127,216,238,.09)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid #a8c9d1;flex:none;margin-top:1px;position:relative}
+.opt.sel .radio{border-color:var(--cur)}
+.opt.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--cur)}
+.opt .ot{font-family:var(--display);font-size:17px;font-weight:600;color:#f6e7c4}
+.opt .os{font-size:12.5px;color:#bfae8e;margin-top:2px;line-height:1.35}
+
+/* step 2 rows */
+.prow{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid rgba(209,171,85,.22);border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03);min-height:62px}
+.prow .ml{font-size:10px}
+.prow .ml.bk{color:var(--bk)}.prow .ml.al{color:var(--al)}.prow .ml.sc{color:var(--sc)}.prow .ml.gm{color:var(--gm)}
+.prow .pt{font-family:var(--display);font-size:16.5px;font-weight:600;color:#f6e7c4;line-height:1.15}
+.prow .pm{font-size:12px;color:#bfae8e}
+.tag{font-size:11.5px;color:#bfae8e;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.swap{display:inline-flex;align-items:center;height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(209,171,85,.45);background:rgba(209,171,85,.08);font-size:13px;font-weight:650;color:#f3dfae}
+.prow.open{border-color:var(--brass);background:rgba(209,171,85,.07)}
+.alts{margin:-4px 0 8px 10px;padding:4px 0 2px 14px;border-left:2px solid rgba(209,171,85,.35)}
+.alts .al1{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:#e2d3b6}
+.alts .al1 .radio{width:18px;height:18px;border-color:#bfae8e}
+.alts .al1.sel .radio{border-color:var(--gold)}
+.alts .al1.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--gold)}
+.alts .al1 small{color:#9d8d70;font-size:12.5px}
+.alts .srch{color:#f3dfae;text-decoration:underline;text-underline-offset:3px}
+.dnote{border:1px dashed rgba(127,216,238,.45);border-radius:12px;padding:10px 12px;background:rgba(127,216,238,.04)}
+.dnote p{font-family:var(--display);font-style:italic;font-size:14.5px;line-height:1.45;color:#eadcc0;margin:4px 0 6px}
+.dnote .lk{display:flex;gap:18px;font-size:13px;color:#f3dfae}
+.dnote .lk span{min-height:32px;display:inline-flex;align-items:center;border-bottom:1px solid rgba(209,171,85,.5)}
+.stick{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 26px;background:linear-gradient(transparent,#1a110c 30%)}
+.small-note{font-size:12px;color:#9d8d70;text-align:center;margin-top:8px}
+
+/* empty / unavailable */
+.empty{text-align:center;padding:10px 10px 0}
+.empty h3{font-family:var(--display);font-size:28px;color:#f1d58e;margin:8px 0 8px;font-weight:600}
+.empty p{font-size:15px;line-height:1.55;color:#d9caa9;margin:0 auto 12px;max-width:320px}
+.empty .stack{display:flex;flex-direction:column;gap:10px;margin:18px auto 0;max-width:300px}
+.rest{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px;background:rgba(255,255,255,.03);display:flex;gap:12px}
+.rest .holo{width:38px;height:38px;border-radius:50%;flex:none;border:1px dashed rgba(127,216,238,.5);display:grid;place-items:center;color:rgba(127,216,238,.7);font-size:16px}
+.rest h4{margin:0 0 4px;font-size:15px;color:#e9dcc0}
+.rest p{margin:0;font-size:13.5px;line-height:1.5;color:#bfae8e}
+.nowshow{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px;background:linear-gradient(135deg,#f6eedb,#e6d4ad);color:var(--ink);margin-top:10px}
+.nowshow .k{font-size:10.5px;letter-spacing:.14em;font-weight:750;color:var(--brass-deep)}
+.nowshow .t{font-family:var(--display);font-size:19px;font-weight:600}
+.nowshow .d{font-size:12.5px;color:#6b5843}
+
+/* ---------- gallery wall ---------- */
+.wall{position:absolute;inset:0;color:var(--ink);background:
+  repeating-linear-gradient(90deg,rgba(120,90,40,.035) 0 1px,transparent 1px 78px),
+  radial-gradient(ellipse 120% 60% at 50% -5%,#fffaf0 0%,#f3e8cf 45%,#e6d5b1 100%)}
+.wall.dark{background:radial-gradient(ellipse 60% 45% at 50% 40%,rgba(255,236,190,.16),transparent 70%),linear-gradient(#100b08,#070504)}
+.etop{position:absolute;top:0;left:0;right:0;height:104px;padding-top:44px!important;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:rgba(18,12,9,.92);border-bottom:1px solid rgba(209,171,85,.35);z-index:5}
+.etop .mid{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.ebody{position:absolute;top:104px;left:0;right:0;bottom:0;overflow:hidden;color:var(--ink)}
+.ekick{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass-deep);font-weight:750}
+.etitle{color:var(--ink);font-family:var(--display);font-weight:500;font-size:48px;line-height:1;margin:12px 0 12px;letter-spacing:-.01em}
+.edates{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--display);font-style:italic;font-size:16px;color:#5a4732}
+.plate{font-family:var(--ui);font-style:normal;font-size:12.5px;font-weight:750;letter-spacing:.06em;color:#2b1d12;padding:6px 12px;border-radius:3px;background:linear-gradient(180deg,#f2d88c,#c9a04a 55%,#a8822f);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.25)}
+.brule{width:64px;height:3px;background:linear-gradient(90deg,#c9a04a,#8a6a2a);margin:22px 0 20px;border-radius:2px}
+.walltext{font-family:var(--display);font-size:17.5px;line-height:1.62;color:#33241a;margin:0}
+.walltext::first-letter{font-size:3.1em;float:left;line-height:.85;margin:4px 8px 0 0;color:#6b3a1c}
+.sig{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cur-ink);font-weight:700;margin-top:12px;display:flex;align-items:center;gap:6px}
+.sig::before{content:"";width:18px;height:1px;background:var(--cur-ink)}
+.tour{margin-top:22px;display:inline-flex;align-items:center;gap:12px;height:54px;padding:0 24px 0 10px;border-radius:999px;background:#2b1d12;color:#f2cf6b;border:1px solid #8a6a2a;font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(43,29,18,.3)}
+.tour .pl{width:36px;height:36px;border-radius:50%;background:linear-gradient(#f2cf6b,#c9a04a);display:grid;place-items:center}
+.tour .pl::after{content:"";border-left:11px solid #2b1d12;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.tsub{font-size:12.5px;color:#6b5843;margin-top:8px}
+.contents{margin-top:20px;padding-top:14px;border-top:1px solid rgba(43,29,18,.15);font-size:13px;color:#5a4732;line-height:1.6}
+.contents b{color:var(--ink)}
+/* hung exhibit */
+.exh{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:34px}
+.lamp{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:8px;border-radius:4px;background:linear-gradient(#f2d88c,#8a6a2a);box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.lamp::after{content:"";position:absolute;left:50%;top:6px;transform:translateX(-50%);width:300px;height:330px;background:radial-gradient(ellipse 50% 55% at 50% 0%,rgba(255,236,180,.55),transparent 70%);pointer-events:none}
+.frame{position:relative;padding:9px;background:linear-gradient(135deg,#e7c573,#8a6a2a 45%,#d9b45e 60%,#7a5a20);box-shadow:0 18px 30px rgba(70,45,10,.35),0 2px 4px rgba(0,0,0,.3)}
+.mat{background:#faf5e8;padding:14px;box-shadow:inset 0 1px 4px rgba(0,0,0,.18)}
+.lbl{position:relative;background:#fdfbf5;border:1px solid rgba(43,29,18,.13);box-shadow:0 3px 10px rgba(60,40,10,.12);padding:14px 16px 10px;margin-top:26px;color:var(--ink);text-align:left}
+.lbl .lh{display:flex;justify-content:space-between;align-items:baseline}
+.lbl .num{font-family:var(--display);font-size:20px;color:var(--brass-deep)}
+.lbl h4{font-family:var(--display);font-size:22px;font-weight:600;margin:2px 0 1px;line-height:1.15}
+.lbl .mk{font-size:13.5px;color:#4a3826}
+.lbl .wt{font-family:var(--display);font-size:15.5px;line-height:1.55;color:#33241a;margin:10px 0 8px}
+.lbl .lf{display:flex;flex-wrap:wrap;column-gap:8px;justify-content:space-between;align-items:center;border-top:1px solid rgba(43,29,18,.1);padding-top:4px;gap:8px}
+.lbl .st{white-space:nowrap;font-size:12.5px;color:#4a3826;display:flex;align-items:center;font-weight:600}
+.lbl .op{min-height:44px;display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--brass-deep);white-space:nowrap}
+/* tour */
+.tbar{position:absolute;top:44px;left:0;right:0;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(242,207,107,.3)}
+.dots i.on{background:var(--gold);width:20px;border-radius:4px}
+.ribbon{position:absolute;top:112px;left:50%;transform:translateX(-50%);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:#1a110c;background:var(--cur);padding:6px 12px;border-radius:999px;white-space:nowrap;z-index:6}
+.spot{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:420px;height:480px;background:radial-gradient(ellipse 45% 60% at 50% 0%,rgba(255,236,180,.42),rgba(255,236,180,.08) 60%,transparent 75%)}
+.cbub{position:absolute;left:14px;right:14px;bottom:118px;border:1px solid rgba(127,216,238,.55);background:rgba(8,28,34,.92);border-radius:14px;padding:12px 14px;box-shadow:0 0 30px rgba(95,211,240,.15)}
+.cbub p{margin:6px 0 0;font-size:15px;line-height:1.5;color:#e6f2f4}
+.cbub p mark{background:rgba(127,216,238,.22);color:#fff;border-radius:3px;padding:0 2px}
+.tctl{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:space-between;align-items:center;padding:0 18px}
+.tctl .big{width:64px;height:64px;border-radius:50%;background:linear-gradient(#f2cf6b,#c9a04a);border:0;display:grid;place-items:center}
+.tctl .big::before,.tctl .big::after{content:"";width:6px;height:22px;background:#1b120c;border-radius:2px;position:absolute}
+.tctl .big{position:relative}
+.tctl .big::before{margin-left:-14px}.tctl .big::after{margin-left:14px}
+/* desktop */
+.dtop{position:absolute;top:0;left:0;right:0;height:60px;background:rgba(18,12,9,.95);border-bottom:1px solid rgba(209,171,85,.35);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:5}
+.crumb{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.crumb b{color:#f1d58e}
+.dgrid{position:absolute;top:60px;left:0;right:0;bottom:0;display:grid;grid-template-columns:410px 1fr}
+.dplaque{padding:44px 40px 0 48px;border-right:1px solid rgba(43,29,18,.12);background:linear-gradient(90deg,rgba(255,255,255,.28),transparent)}
+.dgal{position:relative;overflow:hidden}
+.dgal .lbl .wt{font-size:15px;line-height:1.5}
+.dgal .lbl h4{font-size:20px}
+.dgal .lbl .lf{row-gap:0}
+.prail{position:absolute;top:30px;left:0;right:0;height:7px;background:linear-gradient(#f2d88c,#8a6a2a);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.dex{position:absolute;top:30px;width:240px;display:flex;flex-direction:column;align-items:center}
+.wire{position:absolute;top:7px;width:1px;background:rgba(60,40,10,.45)}
+.dnav{position:absolute;bottom:22px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:16px}
+.rnd{width:48px;height:48px;border-radius:50%;border:1px solid rgba(43,29,18,.35);background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:20px;color:var(--ink)}
+.idx{display:flex;gap:4px}
+.idx span{min-width:44px;height:44px;display:grid;place-items:center;font-family:var(--display);font-size:15px;color:#6b5843;border-bottom:2px solid transparent}
+.idx span.on{color:var(--ink);border-bottom-color:var(--brass);font-weight:700}
+.idx span.seen{color:#3a2a1c}
+/* archive */
+.arow{display:grid;grid-template-columns:120px 1fr 20px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(209,171,85,.15);min-height:104px}
+.mini{width:120px;height:84px;border-radius:6px;position:relative;overflow:hidden;gap:4px!important;background:radial-gradient(ellipse at 50% 0,#fbf5e6,#e6d5b1);display:flex;align-items:center;justify-content:center;gap:5px;padding-top:12px;box-shadow:inset 0 0 0 1px rgba(209,171,85,.35)}
+.mini::before{content:"";position:absolute;top:9px;left:6px;right:6px;height:2px;background:#a8822f}
+.amon{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.at{font-family:var(--display);font-size:20px;font-weight:600;color:#f6e7c4;line-height:1.15;margin:2px 0}
+.am{font-size:12.5px;color:#bfae8e}
+.year{font-family:var(--display);font-size:22px;color:#f1d58e;margin:18px 0 0}
+.held{margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.55);border:1px solid rgba(43,29,18,.14);font-size:14px;line-height:1.5;color:#3a2a1c;display:flex;gap:10px}
+.held .holo{width:28px;height:28px;border-radius:50%;border:1px dashed var(--cur-ink);flex:none;display:grid;place-items:center;color:var(--cur-ink);font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="doc-head">
+  <div>
+    <div class="k">The Rotunda · design for approval</div>
+    <h1>Threads and Exhibitions</h1>
+    <p>One viewer at two sizes. A <b style="color:#f2cf6b">thread</b> is four things on one string: a book, an album, a film or series and a game, with the Curator's note on why they belong together. An <b style="color:#f2cf6b">exhibition</b> is the same idea hung on a gallery wall: six to twelve pieces, each with its own museum label, for a month or two at a time.</p>
+  </div>
+  <div class="legend">
+    <div class="lrow"><b>Rooms</b>
+      <span><i class="mdot" style="background:var(--bk)"></i>Book · Reading Room</span>
+      <span><i class="mdot" style="background:var(--al)"></i>Album · Music Room</span>
+      <span><i class="mdot" style="background:var(--sc)"></i>Film or series · Screening Room</span>
+      <span><i class="mdot" style="background:var(--gm)"></i>Game · Games Room</span></div>
+    <div class="lrow" style="color:#d9caa9"><b>Status</b>
+      <span style="display:flex;align-items:center"><i class="g fin"></i>Finished (Read, Heard, Watched, Played)</span>
+      <span style="display:flex;align-items:center"><i class="g go"></i>On the go</span>
+      <span style="display:flex;align-items:center"><i class="g want"></i>Want</span>
+      <span style="display:flex;align-items:center"><i class="g not"></i>Not yet</span></div>
+    <div class="lrow"><b style="color:var(--cur)">Cyan</b> always marks the Curator's voice; brass is yours.</div>
+  </div>
+</header>
+
+<!-- =================================================== THREADS -->
+<div class="section-h"><h2>Threads</h2><span>Phone first. Opened from the ⋯ More menu, the Atrium or any item's "Thread this".</span></div>
+
+<div class="row">
+  <!-- 1 THREADS HOME -->
+  <div class="fr">
+    <div class="fr-label">1 · Threads home <em>phone</em></div>
+    <div class="device"><div class="scr">
+      <div class="sb"><span>21:14</span><span>5G<i class="bat"></i></span></div>
+      <div class="panel">
+        <div class="hd"><span class="pill">‹ Room</span><h2 class="ttl">Threads</h2><span class="xb">×</span></div>
+        <div class="sec">Your threads · 3 <span class="act">Start a thread</span></div>
+
+        <article class="tcard" style="--th:#e8874a">
+          <div class="top"><h3>First contact</h3><span class="prog">1 of 4 finished</span></div>
+          <div class="strip"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M50 5 Q100 14 150 5 Q200 14 250 5 Q300 14 350 5"/></svg>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="phm" data-h="44"></div><span class="s"><i class="g fin"></i>Read</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="ostarr" data-h="44"></div><span class="s"><i class="g go"></i>Listening</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="arr" data-h="44"></div><span class="s"><i class="g want"></i>Want to watch</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="ow" data-h="44"></div><span class="s"><i class="g not"></i>Not yet</span></div>
+          </div>
+        </article>
+
+        <article class="tcard" style="--th:#a08cff">
+          <div class="top"><h3>Machines that dream</h3><span class="prog">2 of 4 finished</span></div>
+          <div class="strip"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M50 5 Q100 14 150 5 Q200 14 250 5 Q300 14 350 5"/></svg>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="klara" data-h="44"></div><span class="s"><i class="g go"></i>Reading</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="async" data-h="44"></div><span class="s"><i class="g fin"></i>Heard</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="exm" data-h="44"></div><span class="s"><i class="g fin"></i>Watched</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="dbh" data-h="44"></div><span class="s"><i class="g want"></i>Want to play</span></div>
+          </div>
+        </article>
+
+        <article class="tcard" style="--th:#3fbfad">
+          <div class="top"><h3>What lives below</h3><span class="prog">2 of 4 finished</span></div>
+          <div class="strip"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M50 5 Q100 14 150 5 Q200 14 250 5 Q300 14 350 5"/></svg>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="aiw" data-h="44"></div><span class="s"><i class="g want"></i>Want to read</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="uis" data-h="44"></div><span class="s"><i class="g fin"></i>Heard</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="bp2" data-h="44"></div><span class="s"><i class="g fin"></i>Watched</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="dredge" data-h="44"></div><span class="s"><i class="g go"></i>Playing</span></div>
+          </div>
+        </article>
+
+        <div class="sec cur">From the Curator · 2 this week</div>
+        <article class="tcard prop" style="--th:#e0a35a">
+          <h3>Long walks across hard country</h3>
+          <p class="pnote">Arrakis on foot, Eno's moonlight, and a courier carrying the world on his back.</p>
+          <div class="strip" style="margin-top:8px"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M50 5 Q100 14 150 5 Q200 14 250 5 Q300 14 350 5"/></svg>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="dune" data-h="44"></div><span class="s"><i class="g fin"></i>Read</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="apollo" data-h="44"></div><span class="s"><i class="g not"></i>Not yet</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="dune2" data-h="44"></div><span class="s"><i class="g want"></i>Want to watch</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="ds2" data-h="44"></div><span class="s"><i class="g want"></i>Want to play</span></div>
+          </div>
+          <div class="acts"><span class="btn pri" style="flex:1">Keep</span><span class="btn gh" style="flex:1">Not now</span></div>
+        </article>
+      </div>
+    </div></div>
+    <div class="cap"><b>Your threads first, then the Curator's proposals</b> (dashed, cyan). Each card shows its four items hanging from one coloured string, with status under each. Tap a card to open it. <b>Keep</b> moves a proposal into Your threads; <b>Not now</b> lets it go quietly. Proposals arrive weekly, at most two.</div>
+  </div>
+
+  <!-- 2 THREAD OPEN -->
+  <div class="fr">
+    <div class="fr-label">2 · One thread open <em>phone</em></div>
+    <div class="device"><div class="scr" style="--th:#e8874a">
+      <div class="parch"></div>
+      <div class="sb dk"><span>21:15</span><span>5G<i class="bat"></i></span></div>
+      <div class="ptop"><span class="ipill">‹ Threads</span><span style="display:flex;gap:8px"><span class="ixb">⋯</span><span class="ixb">×</span></span></div>
+      <div class="pbody">
+        <div class="kick">Thread · made by you</div>
+        <h1 class="ptitle">First contact</h1>
+        <div class="psub">1 of 4 finished · started 2 November</div>
+        <div class="note"><div class="nl">Why these belong together · the Curator</div>
+          <p>Four ways of meeting a mind that doesn't think like ours. Weir makes it a friendship built out of maths; Villeneuve and Jóhannsson make it a language that bends time; Outer Wilds leaves you to understand a vanished people from what they left behind. Begin with the score: it's the slowest way in.</p></div>
+        <div class="items"><div class="vthread"></div>
+          <div class="irow"><i class="pin vpin"></i><div class="cv-wrap"><div data-c="phm" data-h="64"></div></div>
+            <div><div class="ml bk">Book · Reading Room</div><div class="it">Project Hail Mary</div><div class="im">Andy Weir · 2021</div><span class="chip"><i class="g fin"></i>Read</span></div><div class="chev">›</div></div>
+          <div class="irow"><i class="pin vpin"></i><div class="cv-wrap"><div data-c="ostarr" data-h="52"></div></div>
+            <div><div class="ml al">Album · Music Room</div><div class="it">Arrival (Original Motion Picture Soundtrack)</div><div class="im">Jóhann Jóhannsson · 2016</div><span class="chip"><i class="g go"></i>Listening</span></div><div class="chev">›</div></div>
+          <div class="irow pressed"><span class="goingto">Through the Screening Room door…</span><i class="pin vpin"></i><div class="cv-wrap"><div data-c="arr" data-h="64"></div></div>
+            <div><div class="ml sc">Film · Screening Room</div><div class="it">Arrival</div><div class="im">Denis Villeneuve · 2016</div><span class="chip"><i class="g want"></i>Want to watch</span></div><div class="chev">›</div></div>
+          <div class="irow" style="border:0"><i class="pin vpin"></i><div class="cv-wrap"><div data-c="ow" data-h="60"></div></div>
+            <div><div class="ml gm">Game · Games Room</div><div class="it">Outer Wilds</div><div class="im">Mobius Digital · 2019</div><span class="chip"><i class="g not"></i>Not yet</span></div><div class="chev">›</div></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap"><b>The shared viewer, small size.</b> Parchment, like the reader. The string runs down the margin through all four. Tap a row to open it in its own room: in this room it opens straight away; otherwise you go through that room's door (the usual reload and animation) and the reader opens on arrival. <b>⋯</b> holds Swap an item, Rename, Ask the Curator to rewrite the note, Edit the note, Delete thread.</div>
+  </div>
+
+  <!-- 3a THREAD THIS STEP 1 -->
+  <div class="fr">
+    <div class="fr-label">3a · "Thread this" from the reader <em>step 1, the theme</em></div>
+    <div class="device"><div class="scr">
+      <div class="sb"><span>21:30</span><span>5G<i class="bat"></i></span></div>
+      <div class="reader"><div class="rpage">
+        <span class="rclose">×</span>
+        <div class="rk">SERIES · ON YOUR SHELVES</div>
+        <div class="rt">Slow Horses</div>
+        <div class="rm">Will Smith (showrunner) · based on Mick Herron</div>
+        <div class="rq">Spies put out to grass, and not finished yet.</div>
+        <div class="racts"><span class="rbtn"><i class="g go" style="margin:0"></i>Watching ▾</span><span class="rbtn on"><svg class="knot" viewBox="0 0 16 16"><path d="M1 11 Q5 3 8 8 T15 5" fill="none" stroke="#f2cf6b" stroke-width="2"/><circle cx="8" cy="8" r="2" fill="#f2cf6b"/></svg>Thread this</span></div>
+      </div></div>
+      <div class="scrim"></div>
+      <div class="sheet" style="top:310px">
+        <div class="handle"></div>
+        <h3 class="sh-t">Thread this</h3>
+        <p class="sh-s">Starting from <b style="color:#f6e7c4">Slow Horses</b>. A thread ties it to one book, one album and one game from your shelves.</p>
+        <div class="step">Step 1 of 2 · the theme</div>
+        <label class="fl">Name the theme yourself</label>
+        <div class="inp">e.g. Second chances</div>
+        <div class="or">or</div>
+        <div class="sec cur" style="margin:0 0 8px">The Curator suggests <span class="act" style="color:#cfeef6;border-color:rgba(127,216,238,.5);padding:4px 0">Three more</span></div>
+        <div class="opt sel"><i class="radio"></i><div><div class="ot">Second chances</div><div class="os">People the world has written off, getting one more go.</div></div></div>
+        <div class="opt"><i class="radio"></i><div><div class="ot">London after dark</div></div></div>
+        <div class="opt"><i class="radio"></i><div><div class="ot">Spies at the end of their tether</div></div></div>
+        <span class="btn pri wide" style="margin-top:6px">Next: one from each room</span>
+      </div>
+    </div></div>
+    <div class="cap"><b>"Thread this" sits in every reader</b>, next to the status. The sheet asks for a theme: type one, or tap a Curator suggestion (fetched when the sheet opens). Typing your own replaces the suggestion. Cancel by dragging down, tapping outside or pressing Esc.</div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- 3b THREAD THIS STEP 2 -->
+  <div class="fr">
+    <div class="fr-label">3b · "Thread this" <em>step 2, one from each room, and the note</em></div>
+    <div class="device"><div class="scr">
+      <div class="sb"><span>21:31</span><span>5G<i class="bat"></i></span></div>
+      <div class="panel" style="background:#1a110c;padding:6px 16px 0">
+        <div class="hd"><span class="pill">‹ Theme</span><span style="font-size:11px;letter-spacing:.16em;color:var(--brass);font-weight:700">STEP 2 OF 2</span><span class="xb">×</span></div>
+        <h3 class="sh-t" style="font-size:28px">Second chances <span style="font-family:var(--ui);font-size:13px;color:#f3dfae;font-weight:600;border-bottom:1px solid rgba(209,171,85,.5);vertical-align:4px;margin-left:6px">Rename</span></h3>
+        <p class="sh-s" style="margin-bottom:8px">The Curator picked one from each room, all from your shelves. Swap any you like.</p>
+        <div class="prow"><div style="display:flex;justify-content:center"><div data-c="sh" data-h="52"></div></div><div><div class="ml sc">Series · where you started</div><div class="pt">Slow Horses</div><div class="pm">Will Smith · 2022</div></div><span class="tag">Fixed</span></div>
+        <div class="prow"><div style="display:flex;justify-content:center"><div data-c="phm" data-h="52"></div></div><div><div class="ml bk">Book</div><div class="pt">Project Hail Mary</div><div class="pm">Andy Weir · Read</div></div><span class="swap">Swap</span></div>
+        <div class="prow open"><div style="display:flex;justify-content:center"><div data-c="hf" data-h="44"></div></div><div><div class="ml al">Album</div><div class="pt">Hopes and Fears</div><div class="pm">Keane · Heard</div></div><span class="swap" style="background:rgba(209,171,85,.25)">Close</span></div>
+        <div class="alts">
+          <div class="al1"><i class="radio"></i>Under the Iron Sea <small>Keane</small></div>
+          <div class="al1"><i class="radio"></i>The Seldom Seen Kid <small>Elbow</small></div>
+          <div class="al1"><span class="srch">Search your albums…</span></div>
+        </div>
+        <div class="prow"><div style="display:flex;justify-content:center"><div data-c="bond" data-h="50"></div></div><div><div class="ml gm">Game</div><div class="pt">007 First Light</div><div class="pm">IO Interactive · Want to play</div></div><span class="swap">Swap</span></div>
+        <div class="dnote"><div class="curlab">The Curator's note</div>
+          <p>Four people the world had written off: Jackson Lamb's slow horses, Ryland Grace waking alone on a ship, Keane's "Bend and Break", and a young Bond who hasn't earned the number yet. Nobody here gets it right first time; that's rather the point.</p>
+          <div class="lk"><span>Rewrite</span><span>Edit it myself</span></div></div>
+      </div>
+      <div class="stick"><span class="btn pri wide">Save thread</span></div>
+    </div></div>
+    <div class="cap"><b>Picks come only from your own catalogue</b>: Swap opens the Curator's two runners-up and a search of that room's shelves. The note is written once the four are settled and rewritten if you swap. Titles shown always come from the catalogue, never from the Curator's text. Saved threads appear at the top of Threads home.</div>
+  </div>
+
+  <!-- 6a EMPTY -->
+  <div class="fr">
+    <div class="fr-label">6a · No threads yet <em>first visit</em></div>
+    <div class="device"><div class="scr">
+      <div class="sb"><span>08:02</span><span>5G<i class="bat"></i></span></div>
+      <div class="panel">
+        <div class="hd"><span class="pill">‹ Room</span><h2 class="ttl">Threads</h2><span class="xb">×</span></div>
+        <div class="empty">
+          <svg width="300" height="170" viewBox="0 0 300 170" aria-hidden="true" style="margin-top:28px">
+            <path d="M20 30 Q60 52 95 30 Q130 8 160 34 Q200 62 235 30 Q262 8 285 26" fill="none" stroke="#d1ab55" stroke-width="2" stroke-dasharray="1 0" opacity=".85"/>
+            <path d="M285 26 Q295 60 270 90 Q250 112 262 150" fill="none" stroke="#d1ab55" stroke-width="2" opacity=".5"/>
+            <g fill="none" stroke="rgba(242,207,107,.55)" stroke-width="1.5" stroke-dasharray="4 4">
+              <rect x="38" y="48" width="38" height="56" rx="2"/><rect x="100" y="44" width="56" height="56" rx="2"/><rect x="170" y="50" width="38" height="58" rx="2"/><rect x="220" y="44" width="46" height="58" rx="4"/></g>
+            <g fill="#d1ab55"><circle cx="57" cy="38" r="4.5"/><circle cx="128" cy="24" r="4.5"/><circle cx="189" cy="44" r="4.5"/><circle cx="243" cy="26" r="4.5"/></g>
+            <g font-family="system-ui" font-size="10" fill="#bfae8e" text-anchor="middle"><text x="57" y="122">book</text><text x="128" y="118">album</text><text x="189" y="126">film</text><text x="243" y="120">game</text></g>
+          </svg>
+          <h3>No threads yet</h3>
+          <p>A thread ties one book, one album, one film or series and one game together by a theme, with a note from the Curator on why they belong.</p>
+          <p>To start one, open anything you love and tap <b style="color:#f2cf6b">Thread this</b>.</p>
+          <div class="stack"><span class="btn pri">Ask the Curator for three</span><span class="btn gh">Start with a theme</span></div>
+          <p style="font-size:12.5px;color:#9d8d70;margin-top:18px">Threads are only ever made from things on your own shelves.</p>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap"><b>A calm explanation and two ways in.</b> "Ask the Curator for three" fetches proposals now, rather than waiting for the weekly batch. "Start with a theme" opens step 1 with all four slots empty.</div>
+  </div>
+
+  <!-- 6b CLAUDE UNAVAILABLE -->
+  <div class="fr">
+    <div class="fr-label">6b · The Curator is unavailable <em>offline, or Claude is down</em></div>
+    <div class="device"><div class="scr">
+      <div class="sb"><span>21:14</span><span>✈<i class="bat"></i></span></div>
+      <div class="panel">
+        <div class="hd"><span class="pill">‹ Room</span><h2 class="ttl">Threads</h2><span class="xb">×</span></div>
+        <div class="sec">Your threads · 3 <span class="act">Start a thread</span></div>
+        <article class="tcard" style="--th:#e8874a">
+          <div class="top"><h3>First contact</h3><span class="prog">1 of 4 finished</span></div>
+          <div class="strip"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M50 5 Q100 14 150 5 Q200 14 250 5 Q300 14 350 5"/></svg>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="phm" data-h="44"></div><span class="s"><i class="g fin"></i>Read</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="ostarr" data-h="44"></div><span class="s"><i class="g go"></i>Listening</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="arr" data-h="44"></div><span class="s"><i class="g want"></i>Want to watch</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="ow" data-h="44"></div><span class="s"><i class="g not"></i>Not yet</span></div>
+          </div>
+        </article>
+        <article class="tcard" style="--th:#a08cff">
+          <div class="top"><h3>Machines that dream</h3><span class="prog">2 of 4 finished</span></div>
+          <div class="strip"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M50 5 Q100 14 150 5 Q200 14 250 5 Q300 14 350 5"/></svg>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="klara" data-h="44"></div><span class="s"><i class="g go"></i>Reading</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="async" data-h="44"></div><span class="s"><i class="g fin"></i>Heard</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="exm" data-h="44"></div><span class="s"><i class="g fin"></i>Watched</span></div>
+            <div class="slot"><i class="pin"></i><i class="hang"></i><div data-c="dbh" data-h="44"></div><span class="s"><i class="g want"></i>Want to play</span></div>
+          </div>
+        </article>
+        <div style="text-align:center;font-size:12.5px;color:#9d8d70;margin:-2px 0 4px">1 more below</div>
+        <div class="sec cur" style="color:#7fa9b3">From the Curator</div>
+        <div class="rest"><span class="holo">✦</span><div><h4>The Curator is resting just now</h4><p>New proposals will be back when the Curator is. Your threads and their notes are all here.</p><p style="margin-top:8px"><b style="color:#e9dcc0">Thread this still works:</b> choose the four yourself, and the note can wait until later.</p></div></div>
+        <div class="nowshow"><div data-c="fniaw" data-h="56"></div><div style="flex:1"><div class="k">NOW SHOWING</div><div class="t">Northern Light</div><div class="d">Until 31 January · 9 pieces</div></div><span style="font-size:22px;color:var(--brass-deep)">›</span></div>
+      </div>
+    </div></div>
+    <div class="cap"><b>Nothing you already have disappears.</b> Threads, notes, the current exhibition and the archive are stored, so they show offline too. Only new proposals, suggestions and notes wait. In "Thread this", the suggest button reads "The Curator is resting: name the theme yourself", and a saved thread shows "No note yet · Ask the Curator later".</div>
+  </div>
+</div>
+
+<!-- =================================================== EXHIBITIONS -->
+<div class="section-h"><h2>Exhibitions</h2><span>The same viewer, hung on a gallery wall. Parchment, brass and picture lights, with museum labels and plenty of space.</span></div>
+
+<div class="row">
+  <!-- 4a EXHIBITION PHONE TOP -->
+  <div class="fr">
+    <div class="fr-label">4a · The current exhibition <em>phone, on arrival</em></div>
+    <div class="device"><div class="scr">
+      <div class="wall"></div>
+      <div class="sb"><span>19:02</span><span>5G<i class="bat"></i></span></div>
+      <div class="etop"><span class="pill">‹ Room</span><span class="mid">Exhibition</span><span class="pill">Archive</span></div>
+      <div class="ebody" style="padding:28px 26px 0">
+        <div class="ekick">The winter exhibition</div>
+        <h1 class="etitle">Northern Light</h1>
+        <div class="edates">1 December – 31 January <span class="plate">UNTIL 31 JANUARY</span></div>
+        <div class="brule"></div>
+        <p class="walltext">In the far north, winter light is rationed, so it gets noticed. These nine pieces from your own shelves are lit that way: low sun on ice, a lamp on a fishing boat, a robot who waits by the window. Some are cold; none is bleak. Start anywhere. The order is only a suggestion.</p>
+        <div class="sig">Wall text by the Curator</div>
+        <span class="tour"><span class="pl"></span>Start the tour</span>
+        <div class="tsub">9 stops · about 25 minutes · in the Curator's voice</div>
+        <div class="contents"><b>Nine pieces:</b> 2 books · 3 albums · 2 on screen · 2 games<br>You've finished 3 of them.</div>
+        <div class="exh" style="margin-top:22px"><span class="lamp"></span><div class="frame"><div class="mat"><div data-c="lhd" data-h="150"></div></div></div></div>
+      </div>
+    </div></div>
+    <div class="cap"><b>An opening wall, then the show.</b> Title, dates and a brass "Until" plate, then the opening wall text (with a drop capital) signed by the Curator, the tour and a contents line. Scrolling walks you down the wall. "Archive" opens past shows.</div>
+  </div>
+
+  <!-- 4b EXHIBITION PHONE EXHIBITS -->
+  <div class="fr">
+    <div class="fr-label">4b · Walking the wall <em>phone, scrolled to exhibit III</em></div>
+    <div class="device"><div class="scr">
+      <div class="wall"></div>
+      <div class="sb"><span>19:05</span><span>5G<i class="bat"></i></span></div>
+      <div class="etop"><span class="pill">‹ Room</span><span class="mid">III of IX</span><span class="pill">Archive</span></div>
+      <div class="ebody" style="padding:0 24px">
+        <div class="exh" style="margin-top:30px"><span class="lamp"></span><div class="frame"><div class="mat" style="padding:12px"><div data-c="hike" data-h="196"></div></div></div></div>
+        <div class="lbl">
+          <div class="lh"><span class="num">III</span><span class="ml gm">Game · 2019</span></div>
+          <h4>A Short Hike</h4>
+          <div class="mk">adamgryu</div>
+          <p class="wt">A small island, a snowy peak, a phone with no signal at the top. The light here is pixelated and warm. It takes an evening, and it's the gentlest thing in the room.</p>
+          <div class="lf"><span class="st" style="color:var(--gm-i)"><i class="g want"></i><span style="color:#4a3826">Want to play</span></span><span class="op">Open in the Games Room ›</span></div>
+        </div>
+        <div class="exh" style="margin-top:44px"><span class="lamp"></span><div class="frame"><div class="mat"><div data-c="op" data-h="190"></div></div></div></div>
+      </div>
+    </div></div>
+    <div class="cap"><b>Each exhibit is hung, lit and labelled</b>, with lots of wall between. The label carries a Roman numeral, the medium and year, title, maker, the Curator's short wall text (40–60 words), your status, and "Open in the … Room". Covers sit in a gilt frame with a cream mount, keeping their real shape: book, square album, poster, game box.</div>
+  </div>
+
+  <!-- 4c TOUR PREVIEW -->
+  <div class="fr">
+    <div class="fr-label">4c · Tour, one step <em>preview of a later version</em></div>
+    <div class="device"><div class="scr">
+      <div class="wall dark"></div>
+      <div class="sb"><span>19:10</span><span>5G<i class="bat"></i></span></div>
+      <div class="tbar"><span class="pill">End tour</span><span class="dots"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="pill" style="padding:0 12px">CC</span></div>
+      <span class="ribbon">Preview · arrives in a later version</span>
+      <div class="spot"></div>
+      <div style="position:absolute;top:170px;left:0;right:0;text-align:center">
+        <div style="font-size:11.5px;letter-spacing:.2em;color:#d9b45e;font-weight:700;margin-bottom:20px">STOP 2 OF 9</div>
+        <div style="display:inline-block" class="frame"><div class="mat" style="padding:12px"><div data-c="fniaw" data-h="190"></div></div></div>
+        <div style="font-family:var(--display);font-size:24px;color:#f6e7c4;margin-top:20px">For Now I Am Winter</div>
+        <div style="font-size:13px;color:#bfae8e;margin-top:3px">Ólafur Arnalds · album · 2013</div>
+      </div>
+      <div class="cbub"><div class="curlab">The Curator</div><p>Before you go on, put this on quietly. <mark>Strings and a voice in a Reykjavík winter,</mark> recorded as if through double glazing. Play it while you read the glacier chapters; it keeps exactly their pace.</p></div>
+      <div class="tctl"><span class="pill" style="height:52px">‹ Back</span><span class="big" aria-label="Pause"></span><span class="pill" style="height:52px">Next stop ›</span></div>
+    </div></div>
+    <div class="cap"><b>Shown now so the button has a destination.</b> The lights go down, one exhibit is spotlit, the Curator reads its wall text aloud with captions on (CC), and you move stop by stop. No autoplay to the next stop, and no timer. With reduced motion there are no camera moves, only a fade. Until it ships, "Start the tour" is left off the wall.</div>
+  </div>
+</div>
+
+<!-- 4d DESKTOP -->
+<div class="row">
+  <div class="fr wide">
+    <div class="fr-label">4d · The current exhibition <em>desktop 1280 × 800, main state</em></div>
+    <div class="device desk"><div class="scr">
+      <div class="wall"></div>
+      <div class="dtop"><span class="pill">‹ Back to the Music Room</span><span class="crumb">The Rotunda · <b>Exhibitions</b></span><span style="display:flex;gap:8px"><span class="pill">Threads</span><span class="pill">Archive</span><span class="xb">×</span></span></div>
+      <div class="dgrid">
+        <div class="dplaque">
+          <div class="ekick">The winter exhibition</div>
+          <h1 class="etitle" style="font-size:60px;margin:14px 0 16px">Northern Light</h1>
+          <div class="edates" style="font-size:17px">1 December – 31 January <span class="plate">UNTIL 31 JANUARY</span></div>
+          <div class="brule"></div>
+          <p class="walltext" style="font-size:17.5px">In the far north, winter light is rationed, so it gets noticed. These nine pieces from your own shelves are lit that way: low sun on ice, a lamp on a fishing boat, a robot who waits by the window. Some are cold; none is bleak. Start anywhere. The order is only a suggestion.</p>
+          <div class="sig">Wall text by the Curator</div>
+          <span class="tour"><span class="pl"></span>Start the tour</span>
+          <div class="tsub">9 stops · about 25 minutes · in the Curator's voice</div>
+          <div class="contents" style="margin-top:18px"><b>Nine pieces:</b> 2 books · 3 albums · 2 on screen · 2 games · you've finished 3</div>
+        </div>
+        <div class="dgal">
+          <div class="prail"></div>
+          <!-- I -->
+          <div class="dex" style="left:34px">
+            <i class="wire" style="left:60px;height:42px;transform:rotate(14deg);transform-origin:top"></i><i class="wire" style="right:60px;height:42px;transform:rotate(-14deg);transform-origin:top"></i>
+            <div style="height:40px"></div>
+            <div class="frame"><div class="mat"><div data-c="lhd" data-h="180"></div></div></div>
+            <div class="lbl" style="width:240px;margin-top:22px">
+              <div class="lh"><span class="num">I</span><span class="ml bk">Novel · 1969</span></div>
+              <h4>The Left Hand of Darkness</h4><div class="mk">Ursula K. Le Guin</div>
+              <p class="wt">On Gethen the winter never really ends, and two people cross a glacier because there's no one else. Le Guin makes the cold a kind of honesty: out on the ice, nobody can pretend.</p>
+              <div class="lf"><span class="st" style="color:var(--bk-i)"><i class="g fin"></i><span style="color:#4a3826">Read</span></span><span class="op">Open in the Reading Room ›</span></div>
+            </div>
+          </div>
+          <!-- II -->
+          <div class="dex" style="left:316px">
+            <i class="wire" style="left:56px;height:42px;transform:rotate(14deg);transform-origin:top"></i><i class="wire" style="right:56px;height:42px;transform:rotate(-14deg);transform-origin:top"></i>
+            <div style="height:58px"></div>
+            <div class="frame"><div class="mat"><div data-c="fniaw" data-h="150"></div></div></div>
+            <div class="lbl" style="width:240px;margin-top:38px;outline:2px solid var(--brass);outline-offset:3px">
+              <div class="lh"><span class="num">II</span><span class="ml al">Album · 2013</span></div>
+              <h4>For Now I Am Winter</h4><div class="mk">Ólafur Arnalds</div>
+              <p class="wt">Strings and a voice in a Reykjavík winter, recorded as if through double glazing. Play it while you read the glacier chapters; it keeps exactly their pace.</p>
+              <div class="lf"><span class="st" style="color:var(--al-i)"><i class="g want"></i><span style="color:#4a3826">Want to hear</span></span><span class="op">Play here ›</span></div>
+            </div>
+          </div>
+          <!-- III -->
+          <div class="dex" style="left:598px">
+            <i class="wire" style="left:56px;height:42px;transform:rotate(14deg);transform-origin:top"></i><i class="wire" style="right:56px;height:42px;transform:rotate(-14deg);transform-origin:top"></i>
+            <div style="height:44px"></div>
+            <div class="frame"><div class="mat"><div data-c="hike" data-h="170"></div></div></div>
+            <div class="lbl" style="width:240px;margin-top:22px">
+              <div class="lh"><span class="num">III</span><span class="ml gm">Game · 2019</span></div>
+              <h4>A Short Hike</h4><div class="mk">adamgryu</div>
+              <p class="wt">A small island, a snowy peak, a phone with no signal at the top. The light here is pixelated and warm. It takes an evening, and it's the gentlest thing in the room.</p>
+              <div class="lf"><span class="st" style="color:var(--gm-i)"><i class="g want"></i><span style="color:#4a3826">Want to play</span></span><span class="op">Open in the Games Room ›</span></div>
+            </div>
+          </div>
+          <div class="dnav"><span class="rnd">‹</span><span class="idx"><span class="seen">I</span><span class="on">II</span><span>III</span><span>IV</span><span>V</span><span>VI</span><span>VII</span><span>VIII</span><span>IX</span></span><span class="rnd">›</span></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cap"><b>Desktop: the wall runs sideways.</b> The opening plaque stays fixed on the left; the exhibits hang from a brass picture rail on the right, three at a time, with lots of wall between them. Move with ‹ ›, the arrow keys, a trackpad swipe, or the numeral index (each numeral is a 44px button; numerals you've visited go darker). Tab moves label by label, with the focus ring on the label (as on II). Because this exhibition was opened from the Music Room, II reads "Play here" rather than "Open in the Music Room". Esc or × goes back.</div>
+  </div>
+</div>
+
+<!-- =================================================== ARCHIVE + QUIET STATES -->
+<div class="section-h"><h2>Archive, held over, and Option B</h2><span>Past shows; the exhibition when the Curator is away; an alternative phone layout.</span></div>
+
+<div class="row">
+  <!-- 5 ARCHIVE -->
+  <div class="fr">
+    <div class="fr-label">5 · Archive of past exhibitions <em>phone</em></div>
+    <div class="device"><div class="scr">
+      <div class="sb"><span>19:20</span><span>5G<i class="bat"></i></span></div>
+      <div class="panel">
+        <div class="hd"><span class="pill">‹ Exhibition</span><h2 class="ttl">Archive</h2><span class="xb">×</span></div>
+        <p class="lede" style="margin-top:4px">Every show is kept here with its wall text and labels: a diary of what you loved, month by month.</p>
+        <div class="nowshow"><div class="mini" style="width:96px;height:68px"><div data-c="lhd" data-h="34"></div><div data-c="fniaw" data-h="28"></div><div data-c="hike" data-h="32"></div></div><div style="flex:1"><div class="k">NOW SHOWING</div><div class="t">Northern Light</div><div class="d">Until 31 January · 9 pieces</div></div><span style="font-size:22px;color:var(--brass-deep)">›</span></div>
+        <div class="year">2026</div>
+        <div class="arow"><div class="mini"><div data-c="tbp" data-h="30"></div><div data-c="sleep" data-h="23"></div><div data-c="fam" data-h="30"></div><div data-c="civ7" data-h="27"></div></div>
+          <div><div class="amon">November</div><div class="at">The Long Game</div><div class="am">8 pieces · you opened 6</div></div><span style="color:var(--brass);font-size:22px">›</span></div>
+        <div class="arow"><div class="mini"><div data-c="clych" data-h="23"></div><div data-c="tinc" data-h="23"></div><div data-c="bp2" data-h="30"></div><div data-c="sot" data-h="27"></div></div>
+          <div><div class="amon">October</div><div class="at">Small Islands, Long Winters</div><div class="am">10 pieces · you opened 4</div></div><span style="color:var(--brass);font-size:22px">›</span></div>
+        <div class="arow"><div class="mini"><div data-c="eno" data-h="23"></div><div data-c="her" data-h="30"></div><div data-c="exh" data-h="30"></div><div data-c="tetris" data-h="27"></div></div>
+          <div><div class="amon">September</div><div class="at">Ambient Futures</div><div class="am">7 pieces · you opened 7</div></div><span style="color:var(--brass);font-size:22px">›</span></div>
+        <p style="font-size:12.5px;color:#9d8d70;text-align:center;margin-top:16px">Past shows open in the same viewer, marked "Closed 30 November".</p>
+      </div>
+    </div></div>
+    <div class="cap"><b>A catalogue shelf, newest first, grouped by year.</b> Each entry has a tiny lit wall with four of its pieces, the month, the title, and how many you opened. (Shown as it will look after a few months. On day one it reads: "Northern Light is the first exhibition. When it closes, it will be kept here.")</div>
+  </div>
+
+  <!-- 6c HELD OVER -->
+  <div class="fr">
+    <div class="fr-label">6c · Exhibition held over <em>the Curator couldn't hang the next show</em></div>
+    <div class="device"><div class="scr">
+      <div class="wall"></div>
+      <div class="sb"><span>08:40</span><span>5G<i class="bat"></i></span></div>
+      <div class="etop"><span class="pill">‹ Room</span><span class="mid">Exhibition</span><span class="pill">Archive</span></div>
+      <div class="ebody" style="padding:28px 26px 0">
+        <div class="ekick">The winter exhibition</div>
+        <h1 class="etitle">Northern Light</h1>
+        <div class="edates">1 December – held over <span class="plate">STAYING A LITTLE LONGER</span></div>
+        <div class="held"><span class="holo">✦</span><div>The Curator is resting, so February's show isn't ready yet. <b>Northern Light stays up until it is.</b> Everything here still works.</div></div>
+        <div class="brule"></div>
+        <p class="walltext">In the far north, winter light is rationed, so it gets noticed. These nine pieces from your own shelves are lit that way: low sun on ice, a lamp on a fishing boat, a robot who waits by the window. Some are cold; none is bleak.</p>
+        <div class="sig">Wall text by the Curator</div>
+        <span class="tour"><span class="pl"></span>Start the tour</span>
+      </div>
+    </div></div>
+    <div class="cap"><b>The wall never goes blank.</b> If the new month's show can't be made (offline, or Claude unavailable), the current one stays up with a plain note, and the new show opens as soon as it can. Wall text, labels and the tour script are stored, so nothing needs the Curator to be reachable.</div>
+  </div>
+
+  <!-- OPTION B -->
+  <div class="fr">
+    <div class="fr-label" style="color:var(--cur)">Option B · One exhibit at a time <em>phone, swipe along the wall</em></div>
+    <div class="device optb"><div class="scr">
+      <div class="wall"></div>
+      <div class="sb"><span>19:05</span><span>5G<i class="bat"></i></span></div>
+      <div class="etop"><span class="pill">‹ Opening wall</span><span class="mid">II of IX</span><span class="xb">×</span></div>
+      <div class="ebody" style="padding:0 24px">
+        <div class="exh" style="margin-top:26px"><span class="lamp"></span><div class="frame"><div class="mat"><div data-c="fniaw" data-h="230"></div></div></div></div>
+        <div class="lbl">
+          <div class="lh"><span class="num">II</span><span class="ml al">Album · 2013</span></div>
+          <h4>For Now I Am Winter</h4><div class="mk">Ólafur Arnalds</div>
+          <p class="wt">Strings and a voice in a Reykjavík winter, recorded as if through double glazing. Play it while you read the glacier chapters; it keeps exactly their pace.</p>
+          <div class="lf"><span class="st" style="color:var(--al-i)"><i class="g want"></i><span style="color:#4a3826">Want to hear</span></span><span class="op">Open in the Music Room ›</span></div>
+        </div>
+      </div>
+      <div style="position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 18px">
+        <span class="rnd">‹</span>
+        <span style="display:flex;gap:7px"><i style="width:7px;height:7px;border-radius:50%;background:#8a6a2a"></i><i style="width:18px;height:7px;border-radius:4px;background:#2b1d12"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(43,29,18,.25)"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(43,29,18,.25)"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(43,29,18,.25)"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(43,29,18,.25)"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(43,29,18,.25)"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(43,29,18,.25)"></i><i style="width:7px;height:7px;border-radius:50%;background:rgba(43,29,18,.25)"></i></span>
+        <span class="rnd">›</span>
+      </div>
+    </div></div>
+    <div class="cap"><b style="color:var(--cur)">Option B:</b> on a phone, each exhibit gets the whole screen and you swipe or tap ‹ › along the wall, like walking a gallery. It's more theatrical and ready for the tour, but slower to scan and harder to come back to one piece. <b>I recommend A</b> (one scrolling wall, frames 4a and 4b); B could become the tour's layout later.</div>
+  </div>
+</div>
+
+<script>
+// Covers: drawn from catalogue titles; illustration only.
+const C={
+ phm:{t:'Project Hail Mary',a:'Andy Weir',m:'bk',bg:'linear-gradient(165deg,#0e2440,#1f3a5c 55%,#e08a3c)',fg:'#f6d37a'},
+ ostarr:{t:'Arrival',a:'Jóhann Jóhannsson',m:'al',bg:'radial-gradient(ellipse 40% 30% at 50% 42%,#4a4740 0 60%,transparent 62%),linear-gradient(#dedbd1,#9a968b)',fg:'#2a2a2a'},
+ arr:{t:'Arrival',a:'Villeneuve',m:'sc',bg:'radial-gradient(ellipse 30% 16% at 50% 40%,#2b2b2b 0 70%,transparent 72%),linear-gradient(#6d7077,#c4c0b3 65%,#6f6a5e)',fg:'#fff'},
+ ow:{t:'Outer Wilds',a:'Mobius Digital',m:'gm',bg:'radial-gradient(circle at 30% 34%,#f2a04a 0 12%,transparent 13%),radial-gradient(circle at 70% 70%,#5aa0d8 0 8%,transparent 9%),linear-gradient(160deg,#141033,#2b2a6b)',fg:'#f2c27a'},
+ klara:{t:'Klara and the Sun',a:'Kazuo Ishiguro',m:'bk',bg:'radial-gradient(circle at 50% 46%,#ffcf4a 0 20%,#f2a93b 21% 22%,transparent 23%),linear-gradient(#f6e7c1,#e9c98a)',fg:'#3b2a14'},
+ async:{t:'async',a:'Ryuichi Sakamoto',m:'al',bg:'linear-gradient(135deg,#ecebe6,#c9c7bf)',fg:'#333'},
+ exm:{t:'Ex Machina',a:'Alex Garland',m:'sc',bg:'radial-gradient(ellipse 22% 28% at 50% 38%,#c9c0b4 0 50%,transparent 52%),linear-gradient(#0e0e10,#3a0d12)',fg:'#e9e3da'},
+ dbh:{t:'Detroit',a:'Quantic Dream',m:'gm',bg:'linear-gradient(160deg,#0f2440,#3c79b8)',fg:'#e8f2ff'},
+ aiw:{t:'An Immense World',a:'Ed Yong',m:'bk',bg:'linear-gradient(170deg,#0c4a4f,#2b8a7e)',fg:'#f5e9c8'},
+ uis:{t:'Under the Iron Sea',a:'Keane',m:'al',bg:'linear-gradient(#3a4750,#151b20)',fg:'#d8c7a0'},
+ bp2:{t:'Blue Planet II',a:'BBC',m:'sc',bg:'linear-gradient(#0b6e99,#062a44)',fg:'#e6f6ff'},
+ dredge:{t:'Dredge',a:'Black Salt Games',m:'gm',bg:'radial-gradient(circle at 60% 52%,#f4c66a 0 5%,rgba(244,198,106,.3) 6% 18%,transparent 20%),linear-gradient(#5d6a66,#18221f)',fg:'#e9e2c9'},
+ sh:{t:'Slow Horses',a:'Apple TV+',m:'sc',bg:'linear-gradient(#55553f,#1f1e17)',fg:'#e7d9a8'},
+ hf:{t:'Hopes and Fears',a:'Keane',m:'al',bg:'linear-gradient(135deg,#e2694f,#9b2f22)',fg:'#fff1d6'},
+ bond:{t:'007 First Light',a:'IO Interactive',m:'gm',bg:'radial-gradient(circle at 50% 40%,rgba(233,198,107,.35),transparent 45%),linear-gradient(#111,#2a2418)',fg:'#e9c66b'},
+ dune:{t:'Dune',a:'Frank Herbert',m:'bk',bg:'radial-gradient(circle at 70% 25%,#fff0c8 0 9%,transparent 10%),linear-gradient(#f1b26a,#b8612a)',fg:'#3a1a08'},
+ apollo:{t:'Apollo',a:'Brian Eno',m:'al',bg:'radial-gradient(circle at 70% 30%,#e8e4d0 0 9%,transparent 10%),linear-gradient(#05060f,#141a33)',fg:'#d8d4c4'},
+ dune2:{t:'Dune: Part Two',a:'Villeneuve',m:'sc',bg:'linear-gradient(#d9894a,#5a2410)',fg:'#fff0dc'},
+ ds2:{t:'Death Stranding 2',a:'Kojima Productions',m:'gm',bg:'linear-gradient(170deg,#9fb3b8,#2e3e45)',fg:'#f2f2ee'},
+ lhd:{t:'The Left Hand of Darkness',a:'Ursula K. Le Guin',m:'bk',bg:'radial-gradient(ellipse 70% 20% at 50% 78%,#ffffff 0 40%,transparent 70%),linear-gradient(#e7eef2,#9fb4c2)',fg:'#1d2d3a'},
+ fniaw:{t:'For Now I Am Winter',a:'Ólafur Arnalds',m:'al',bg:'radial-gradient(circle at 50% 38%,rgba(255,255,255,.75) 0 14%,transparent 15%),linear-gradient(#d7dde0,#7d8b93)',fg:'#1f2a30'},
+ hike:{t:'A Short Hike',a:'adamgryu',m:'gm',bg:'linear-gradient(to bottom right,transparent 49.5%,#4a3f73 50%) left bottom/50% 46% no-repeat,linear-gradient(to bottom left,transparent 49.5%,#4a3f73 50%) right bottom/50% 46% no-repeat,radial-gradient(circle at 50% 56%,#fff 0 4%,transparent 5%),linear-gradient(#ffd9a0,#f08a6a 55%,#8a5f8f)',fg:'#fff'},
+ op:{t:'Our Planet',a:'Netflix',m:'sc',bg:'linear-gradient(#cfe6f0,#3d7fa6 70%,#f3f8fb 70%)',fg:'#0d2533'},
+ tbp:{t:'The Three-Body Problem',a:'Liu Cixin',m:'bk',bg:'linear-gradient(#7a1010,#1a0606)',fg:'#f0c8a0'},
+ sleep:{t:'Sleep',a:'Max Richter',m:'al',bg:'linear-gradient(#2c3550,#0f1424)',fg:'#cfd6ea'},
+ fam:{t:'For All Mankind',a:'Apple TV+',m:'sc',bg:'linear-gradient(#c8502c,#1c1c2c)',fg:'#fff'},
+ civ7:{t:'Civilization VII',a:'Firaxis',m:'gm',bg:'linear-gradient(160deg,#c9a24a,#3a5a7a)',fg:'#fff'},
+ clych:{t:'Clychau Dibon',a:'Finch & Keita',m:'al',bg:'linear-gradient(135deg,#c9a24a,#6a3f1c)',fg:'#fff'},
+ tinc:{t:'Tincian',a:'9Bach',m:'al',bg:'linear-gradient(#2d5a4a,#0f2a22)',fg:'#e9e2c9'},
+ sot:{t:'Sea of Thieves',a:'Rare',m:'gm',bg:'linear-gradient(#3fb6c6,#0d4a5a)',fg:'#fff'},
+ eno:{t:'Ambient 1',a:'Brian Eno',m:'al',bg:'linear-gradient(135deg,#f3efe6,#d6d0c2)',fg:'#333'},
+ her:{t:'Her',a:'Spike Jonze',m:'sc',bg:'linear-gradient(#e2574b,#b23a33)',fg:'#fff'},
+ exh:{t:'Exhalation',a:'Ted Chiang',m:'bk',bg:'linear-gradient(#1d2a3a,#5a7da0)',fg:'#e9e2c9'},
+ tetris:{t:'Tetris Effect',a:'Enhance',m:'gm',bg:'radial-gradient(circle,#7ce0ff 0 10%,transparent 30%),linear-gradient(#0a0a24,#2a1450)',fg:'#fff'}
+};
+const AR={bk:.66,al:1,sc:.68,gm:.8};
+document.querySelectorAll('[data-c]').forEach(el=>{
+  const d=C[el.dataset.c]; if(!d) return;
+  const h=+el.dataset.h||64, w=Math.round(h*AR[d.m]);
+  el.classList.add('cov','cov-'+d.m);
+  el.style.width=w+'px'; el.style.height=h+'px'; el.style.background=d.bg; el.style.color=d.fg;
+  el.style.fontSize=Math.max(5,Math.round(h*.095))+'px';
+  el.innerHTML=(d.m==='bk'?'<b>'+d.t+'</b><i>'+d.a+'</i>':'<b>'+d.t+'</b>'+(h>120?'<i>'+d.a+'</i>':''));
+  el.setAttribute('role','img'); el.setAttribute('aria-label',d.t+', '+d.a);
+});
+</script>
+</body>
+</html>
