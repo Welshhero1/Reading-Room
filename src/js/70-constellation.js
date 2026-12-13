@@ -166,7 +166,7 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
   /* the other rooms as distant galaxies; tap one to travel there */
   const farTex=(c)=>canvasTex(256,256,(x,W,H)=>{ const r0=rngFrom("far"+c); let q=x.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.2); q.addColorStop(0,"rgba(255,240,210,.9)"); q.addColorStop(1,"rgba(255,240,210,0)"); x.fillStyle=q; x.fillRect(0,0,W,H);
     for(let a=0;a<2;a++) for(let i=0;i<260;i++){ const t=r0(),r=8+t*100,ang=a*Math.PI+t*3.2+(r0()-.5)*.35,px=W/2+Math.cos(ang)*r,py=H/2+Math.sin(ang)*r*.55,rad=2+r0()*6; q=x.createRadialGradient(px,py,0,px,py,rad); q.addColorStop(0,c); q.addColorStop(1,"rgba(0,0,0,0)"); x.globalAlpha=.25; x.fillStyle=q; x.fillRect(px-rad,py-rad,rad*2,rad*2); } x.globalAlpha=1; });
-  const FARP=[new THREE.Vector3(-60,-6,-10),new THREE.Vector3(40,-6,-40),new THREE.Vector3(42,-6,4)],FARC={books:"#ffd36e",music:"#ffb35a",screen:"#ff5a6a",games:"#4bd6ff"};
+  const FARP=[new THREE.Vector3(-60,-6,-10),new THREE.Vector3(40,-6,-40),new THREE.Vector3(42,-6,4)],FARC=ROOM_COL;
   const FAR=["books","music","screen","games"].filter(r=>r!==DIM&&ROOMS[r]).slice(0,3).map((r,i)=>[r,FARC[r],FARP[i]]).map(([r,c,p])=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:farTex(c),transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})); sp.position.copy(p); sp.scale.set(14,14,1); S.add(sp); return {r,p}; });
   const idx={}; meta.forEach((m,i)=>idx[m.b.id]=i);
   const hiG=new THREE.BufferGeometry(); hiG.setAttribute("position",new THREE.Float32BufferAttribute([],3)); const hiL=new THREE.LineSegments(hiG,new THREE.LineBasicMaterial({color:0xffe2a0,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false})); S.add(hiL);

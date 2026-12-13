@@ -5,6 +5,8 @@
    films, series, documentaries and new forms, scored with audience
    opinion weighted 70/30 over critics. Switching rooms reloads.
    ===================================================================== */
+/* Room colours: the same values as --room-* in styles.css. */
+const ROOM_COL={books:"#ff8a5c",music:"#3fd0c0",screen:"#b08cff",games:"#7fd87a"};
 const ROOMS={books:{name:"The Reading Room",icon:"📚",guide:"Librarian",gIcon:"🦉"},music:{name:"The Music Room",icon:"♫",guide:"Critic",gIcon:"🎧"},screen:{name:"The Screening Room",icon:"🎬",guide:"Film guide",gIcon:"🎬"}};
 /* Where to watch: links come from watchLinks() in 06-watch.js. Your services first; a known title page plays from there, otherwise the service's search. */
 function svcChips(b){ const L=watchLinks(b),mine=L.filter(l=>l.mine),other=L.filter(l=>!l.mine);

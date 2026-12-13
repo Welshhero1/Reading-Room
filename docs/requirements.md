@@ -184,6 +184,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-112 | Only one place, or the Constellation, is open at a time: opening one closes the other. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-113 | Any item can be opened from any place: an item from this room opens here; one from another room goes through that room's door and opens on arrival (in the room, not its galaxy). An unknown item says so. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-114 | The note left for the next page is read and deleted at once, so it can never loop; it is ignored when older than 90 seconds; an item no longer on the shelves is reported gently. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-115 | One set of room colours is used everywhere: books ember, music teal, screen violet, games green. The CSS variables `--room-*`, the door hall and the sky's galaxies all use the same values; gold is kept for "yours". | Must | E2E | Implemented | Added 13 Dec (owner approved the palette) |
 
 ## The Island (REQ-120 to REQ-139)
 
