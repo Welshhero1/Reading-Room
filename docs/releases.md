@@ -4,6 +4,7 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 13 Dec 2026 | 1797163768-a528 | 4cf991f (PRs #21, #22, #23) | One set of room colours everywhere: books ember, music teal, screen violet, games green; gold means "yours" (door hall and far galaxies) [REQ-115]. Also the foundation for the places beside the rooms (catalogue, places registry, open anything from anywhere) [REQ-109 to REQ-114], with no visible change yet, and the four approved designs | Yes (4aaa39d5…) |
 | 13 Dec 2026 | 1797122813-f34e | 51330dd (PRs #19, #20) | The Curator's search-then-choose in every room: Find a book, title or game lists the matching items, labelled, and adds only the one you tap [REQ-108]. Also the release-log entry for 1797120116-4a3c. Real-Claude check: to be done by the owner | Yes (0c887eb6…) |
 | 13 Dec 2026 | 1797120116-4a3c | 4903b06 (PR #18) | Music Room search: the Curator lists every album it is sure matches (up to 25, then Ask for more), labelled On your shelves / You passed on this / ＋ Add; nothing is added until you tap one, which is then shelved and opened [REQ-101 to REQ-107]. Real-Claude check (10 searches): to be done by the owner | Yes (76f16c7a…) |
 | 12 Dec 2026 | 1797115966-b76b | 99058f0 (PR #16) | Search in Find a book/album/title/game [REQ-099]; in the Music Room the Curator fetches a missing album, shelves it and opens it [REQ-100] | Yes (521dd446…) |
