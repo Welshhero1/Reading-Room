@@ -6,7 +6,7 @@ const path = require('path');
 const { openApp } = require('./helpers');
 
 const src = fs.readFileSync(path.join(__dirname, '../src/js/08a-island-rules.js'), 'utf8');
-const M = vm.runInContext(src + '\n;({ HARBOUR_ISLES, HARBOUR_HOME, HARBOUR_START, HARBOUR_SEA, HARBOUR_BOAT, isoWeek, harbourShore, harbourTarget, sailStep, harbourNear })', vm.createContext({}));
+const M = vm.runInContext(src + '\n;({ HARBOUR_ISLES, HARBOUR_HOME, HARBOUR_START, HARBOUR_SEA, HARBOUR_BOAT, isoWeek, harbourShore, harbourTarget, sailStep, harbourNear, harbourCamera })', vm.createContext({}));
 const clear = M.HARBOUR_BOAT.clear;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const sail = (b, secs, dt = 1 / 30) => { const path = [b]; for (let t = 0; t < secs; t += dt) { b = M.sailStep(b, dt); path.push(b); } return path; };
@@ -42,6 +42,15 @@ test.describe('[REQ-121] four islands, one for each room, around the Rotunda\'s 
   });
   test('the islands are a calm sail apart: 15 to 25 seconds from the harbour at top speed', () => {
     M.HARBOUR_ISLES.forEach(I => { const t = (dist(I, M.HARBOUR_START) - I.r) / M.HARBOUR_BOAT.vmax; expect(t).toBeGreaterThan(8); expect(t).toBeLessThan(25); });
+  });
+});
+
+test.describe('[REQ-128] the camera frames every island, phone or desktop, and does not look straight down', () => {
+  for (const a of [0.42, 0.46, 0.56, 0.75, 1, 1.33, 1.6, 2.2]) test(`screen shape ${a}`, () => {
+    const c = M.harbourCamera(a), deg = c.pitch * 180 / Math.PI;
+    expect(deg).toBeGreaterThanOrEqual(36); expect(deg).toBeLessThanOrEqual(48);
+    const halfW = c.dist * Math.tan(c.fov * Math.PI / 360) * a; // half the width seen where the camera looks
+    M.HARBOUR_ISLES.forEach(I => expect(Math.abs(I.x - M.HARBOUR_START.x) + I.r).toBeLessThan(halfW));
   });
 });
 

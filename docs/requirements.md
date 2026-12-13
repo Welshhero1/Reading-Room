@@ -198,6 +198,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-125 | Tapping or clicking the water sails the boat there; the arrow keys steer, sail on and ease off; the place plate says where you are. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 1 |
 | REQ-126 | The Harbour is kind to a phone: pixel ratio at most 1.5, it draws only while something moves (with reduced motion, no swell or camera drift, so it rests), and Leave disposes of the whole 3D scene. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 1 |
 | REQ-127 | Sailing about the Harbour changes nothing in the journey or the library. | Must | E2E | Implemented | Added 13 Dec, Harbour slice 1 |
+| REQ-128 | The Harbour's camera looks out at about 40 degrees (46 on a tall phone), not straight down, and stands far enough back that all four islands fit across the screen at the harbour mouth, on a phone as on a desktop. | Must | Unit | Implemented | Added 13 Dec, after the slice 1 review |
 
 ## The Atrium (REQ-140 to REQ-149)
 

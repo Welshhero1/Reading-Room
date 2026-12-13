@@ -34,6 +34,14 @@ function harbourShore(x,z){ let hit=null; const clear=HARBOUR_BOAT.clear;
   return {x,z,hit}; }
 
 /* Where a tap on (x,z) sends the boat: that spot, or the nearest open water to it. */
+/* The camera's framing for a screen shape (width / height). A lower, ~40 degree view on a wide screen; on a tall
+   phone a little steeper and further back, far enough that every island (and its edge) fits across the screen
+   when the boat is at the harbour mouth. */
+const HARBOUR_HALFWIDTH=Math.max(...HARBOUR_ISLES.map(I=>Math.abs(I.x)+I.r))+6;
+function harbourCamera(aspect){ const a=Math.max(.3,Math.min(3,+aspect||1)), tall=a<1;
+  const fov=tall?58:45, pitch=(tall?46:40)*Math.PI/180;
+  const hHalf=Math.atan(Math.tan(fov*Math.PI/360)*a);
+  return {fov,pitch,dist:Math.max(150,HARBOUR_HALFWIDTH/Math.tan(hHalf)),lead:tall?40:30}; }
 const harbourTarget=(x,z)=>{ const s=harbourShore(x,z); return {x:s.x,z:s.z}; };
 
 /* One step of sailing, dt seconds. b = {x,z,h,v,target,turn,throttle}:
