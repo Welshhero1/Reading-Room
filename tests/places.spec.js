@@ -144,3 +144,16 @@ test('[REQ-114] a note for something no longer on these shelves says so gently',
   await expect(page.locator('#reader')).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test("[REQ-115] one set of room colours: CSS variables, the door hall and the sky agree", async ({ page }) => {
+  await openApp(page);
+  const r = await page.evaluate(() => {
+    const css = getComputedStyle(document.documentElement);
+    const v = k => css.getPropertyValue("--room-" + k).trim().toLowerCase();
+    return { col: ROOM_COL, hall: HALL.col, vars: { books: v("books"), music: v("music"), screen: v("screen"), games: v("games") } };
+  });
+  expect(r.col).toEqual({ books: "#ff8a5c", music: "#3fd0c0", screen: "#b08cff", games: "#7fd87a" });
+  expect(r.vars).toEqual(r.col);
+  expect(r.hall).toEqual(r.col);
+  expect(Object.values(r.col)).not.toContain("#ffd36e");
+});
