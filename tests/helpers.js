@@ -41,7 +41,11 @@ function fakeRuntime(opts) {
 
 // options.local: browser storage to seed before the page loads; options.db: start the fake account database with this content;
 // options.sample: scripted replies for Claude calls, in order (objects are sent as JSON text).
+// options.atrium: arrive in the Atrium, as on the first open of the day. Without it, the page is told the owner has already
+// arrived today (rotunda-atrium-day, worked out in the page's own clock with the Atrium's 4 am day), so it opens in the room.
 async function openApp(page, options = {}) {
+  if (!options.atrium) await page.addInitScript(() => { const d = new Date(); if (d.getHours() < 4) d.setDate(d.getDate() - 1);
+    const p = n => String(n).padStart(2, '0'); localStorage.setItem('rotunda-atrium-day', JSON.stringify(d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()))); });
   if (options.local) await page.addInitScript(local => { for (const [k, v] of Object.entries(local)) localStorage.setItem(k, JSON.stringify(v)); }, options.local);
   if (options.db || options.sample) await page.addInitScript(fakeRuntime, { db: options.db || null, sample: options.sample || null });
   const errors = [];

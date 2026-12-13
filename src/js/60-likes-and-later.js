@@ -507,6 +507,8 @@ function hallArrive(){ let a=null; try{ a=JSON.parse(sessionStorage.getItem("rot
   const el=document.createElement("div"); el.id="hallArrive"; el.style.setProperty("--hall-c",a.c); document.body.appendChild(el); try{ const l=document.getElementById("loading"); if(l){ l.textContent=""; } document.documentElement.style.background=""; }catch(e){}
   const done=()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),1300); }; const ld=document.getElementById("loading"); let n=0;
   const wait=()=>{ if((ld&&ld.classList.contains("done"))||n++>120) setTimeout(done,60); else setTimeout(wait,100); }; wait(); }
+/* Since 13 Dec 2026 nothing in the app calls openRooms(): the ⋯ More menu's Atrium entry (51-rotunda.js) is the way to choose a
+   room (REQ-171). The hall stays for now: the Constellation adds its button to it, and tests/island.spec.js still opens it. */
 if(!reduceMotion){ const _go=goRoom; goRoom=function(r){ try{ closeRooms(); hallWalk(r); }catch(e){ _go(r); } }; openRooms=function(){ openHall(); }; }
 
 /* v45: atmosphere. Soft light beams with drifting dust in every world, and the glow of each lit bookcase reflected on the floor. */
@@ -669,7 +671,8 @@ function moreMenu(){ const tools=document.querySelector(".tools"); if(!tools||do
   move.forEach(id=>{ const el=document.getElementById(id); if(el&&tools.contains(el)) pop.appendChild(el); });
   const bk=document.createElement("button"); bk.type="button"; bk.className="tool-btn"; bk.textContent="⤓ Copy backup"; bk.title="Copy your golden items, notes, lists and settings so nothing is lost"; bk.onclick=()=>{ backupCopy(); close(); }; pop.appendChild(bk);
   tools.append(btn,pop); tools.style.position="relative";
-  const close=()=>{ pop.hidden=true; btn.setAttribute("aria-expanded","false"); };
+  /* on a phone the menu sits inline in the sheet and stays shown, so its Atrium entry is always the way back (REQ-171) */
+  const close=()=>{ if(pop.classList.contains("inline")) return; pop.hidden=true; btn.setAttribute("aria-expanded","false"); };
   btn.onclick=e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; btn.setAttribute("aria-expanded",String(!pop.hidden)); };
   pop.addEventListener("click",e=>{ if(e.target.closest("button")&&e.target!==bk) setTimeout(close,60); });
   document.addEventListener("pointerdown",e=>{ if(!pop.hidden&&!pop.contains(e.target)&&e.target!==btn) close(); },true);
