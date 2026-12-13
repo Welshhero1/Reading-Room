@@ -10,6 +10,11 @@
   --ai:#5fd3f0;
   --sf:#b994ff;
   --sci:#e0b765;
+  /* One set of room colours used everywhere (rooms, doors, places, sky). Gold means "yours" only. Approved 13 Dec 2026. */
+  --room-books:#ff8a5c;
+  --room-music:#3fd0c0;
+  --room-screen:#b08cff;
+  --room-games:#7fd87a;
   --font-display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-body:"Crimson Pro", Georgia, "Times New Roman", serif;
   --font-ui:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;

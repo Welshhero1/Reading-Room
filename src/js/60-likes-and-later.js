@@ -452,7 +452,7 @@ function rwPost(){ if(DIM==="books"||!RW[DIM]) return;
 
 /* v44: the Rotunda itself. A domed hall with a door to each room: 🚪 Rooms opens it, and changing rooms walks you
    through the door, light spilling out, then fades you into the next room. Reduced motion keeps the plain switch. */
-const HALL={order:["books","music","screen","games"],col:{books:"#f0c46a",music:"#ffb35a",screen:"#ff5a5a",games:"#4bd6ff"},el:null,cv:null,doors:[],busy:false,hover:-1};
+const HALL={order:["books","music","screen","games"],col:ROOM_COL,el:null,cv:null,doors:[],busy:false,hover:-1};
 function hallEl(){ if(HALL.el) return HALL.el; const el=document.createElement("div"); el.id="hall"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","The Rotunda: choose a room"); el.hidden=true;
   el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="hall-ui"><span class="hall-kick">THE ROTUNDA</span><span class="hall-sub">Choose a door</span><button type="button" class="hall-x" aria-label="Close">×</button></div><div class="hall-doors"></div>`;
   document.body.appendChild(el); HALL.el=el; HALL.cv=el.querySelector("canvas");
