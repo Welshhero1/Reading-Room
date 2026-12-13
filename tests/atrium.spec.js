@@ -250,12 +250,12 @@ test('[REQ-170] opening the app arrives in the Atrium once a day: not again the 
   await page.keyboard.press('Escape');
   await page.reload(); // a second open the same day: straight into the room
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
-  await page.waitForTimeout(1200);
+  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); // the arrival check has run (it adds this button first)
   await expect(page.locator('#atrium')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-12-14T03:30:00Z')); // 3:30 am the next morning still belongs to the 13th
   await page.reload();
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
-  await page.waitForTimeout(1200);
+  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); // the arrival check has run (it adds this button first)
   await expect(page.locator('#atrium')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2026-12-14T07:00:00Z')); // after 4 am: a new day, the Atrium again
   await page.reload();
