@@ -101,3 +101,27 @@ function harbourPlace(picks,week){ const out=[];
    or else on the seaward side (away from its island). */
 function harbourAlongside(L,from){ const I=harbourIsle(L.room)||{x:0,z:0},off=(x,z)=>{ const d=Math.hypot(x,z)||1; return {x:L.x+x/d*4,z:L.z+z/d*4}; };
   const c=[off(from.x-L.x,from.z-L.z),off(L.x-I.x,L.z-I.z)].find(p=>!harbourShore(p.x,p.z).hit); return c||harbourTarget(L.x,L.z); }
+
+/* ---------- The nearest light and the week's log (REQ-137 and REQ-138) ---------- */
+const HARBOUR_COMPASS=["north","north-east","east","south-east","south","south-west","west","north-west"];
+/* The compass direction, in words, of a step (dx,dz): north is -z, east is +x. */
+const harbourCompass=(dx,dz)=>HARBOUR_COMPASS[((Math.round(Math.atan2(dx,-dz)/(Math.PI/4))%8)+8)%8];
+/* How far, in words: a short sail (under 40 m), a sail (under 90 m), or a long sail. */
+const harbourFar=d=>d<40?"a short sail":d<90?"a sail":"a long sail";
+/* The nearest light not yet found and not answered, from the boat at (x,z): {id,room,d,dir,far}, or null when every light is found.
+   lights = [{id,room,x,z}], seen = ids found this week, state(id) = "lit" | "kept" | "out". */
+function harbourNearest(lights,at,seen,state){ const s=new Set(seen||[]),st=state||(()=>"lit"); let best=null;
+  (lights||[]).forEach(L=>{ if(s.has(L.id)||st(L.id)!=="lit") return; const d=Math.hypot(L.x-at.x,L.z-at.z); if(!best||d<best.d) best={id:L.id,room:L.room,d,L}; });
+  if(!best) return null; const L=best.L; delete best.L;
+  return Object.assign(best,{dir:harbourCompass(L.x-at.x,L.z-at.z),far:harbourFar(best.d)}); }
+/* The week's dates, Monday to Sunday, in words: "7 to 13 December", "30 November to 6 December". */
+const HARBOUR_MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function harbourWeekRange(d){ const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)),s=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);
+  return m.getMonth()===s.getMonth()?`${m.getDate()} to ${s.getDate()} ${HARBOUR_MONTHS[s.getMonth()]}`:`${m.getDate()} ${HARBOUR_MONTHS[m.getMonth()]} to ${s.getDate()} ${HARBOUR_MONTHS[s.getMonth()]}`; }
+/* This week's log: the dates, found N of M, kept K, and per island its found lights as rows {id,kind,state}
+   (state "want" = kept, "no" = not for me, "seen" = found but not decided). Lights not yet found are only counted, never listed. */
+function harbourLog(lights,seen,state,now){ const s=new Set(seen||[]),st=state||(()=>"lit"),row=L=>({id:L.id,kind:L.kind,state:st(L.id)==="kept"?"want":st(L.id)==="out"?"no":"seen"});
+  const isles=HARBOUR_ISLES.map(I=>{ const mine=(lights||[]).filter(L=>L.room===I.room),f=mine.filter(L=>s.has(L.id));
+    return {room:I.room,name:I.name,found:f.length,total:mine.length,rows:f.map(row)}; });
+  const found=isles.reduce((n,i)=>n+i.found,0),total=isles.reduce((n,i)=>n+i.total,0);
+  return {range:harbourWeekRange(now||new Date()),found,total,kept:(lights||[]).filter(L=>st(L.id)==="kept").length,out:total-found,isles}; }
