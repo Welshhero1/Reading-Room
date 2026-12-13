@@ -28,6 +28,14 @@ The four designs are in `docs/designs/` (each has `design.md` and a self-contain
 
 Builders start on a design only once its open questions are answered or the owner accepts the recommendations.
 
+## Owner decisions (13 Dec, evening)
+After Harbour 2b (REQ-137 to REQ-139) and Threads 2 (REQ-157 to REQ-159):
+1. **Harbour Not for me also hides the item from its room's shelf**, through the rooms' own hidden list, without asking the Curator for a replacement; Undo restores the taste and the hidden list exactly (REQ-134).
+2. **Harbour journal rows sail to the light:** a row closes the journal and sails alongside that light (as the chart's Sail there; with reduced motion, straight alongside), opening its card on arrival (REQ-138).
+3. **Distance wording approved as it is:** "a short sail", "a sail", "a long sail". No change.
+4. **Threads: Ask the Curator for three hides once proposals are showing** in the empty state, and comes back if they are all kept or set aside and there are still no threads (REQ-157).
+5. **Threads: long titles cut at the colon** on compact title lines (the titles under each proposal, the covers' labels); full titles stay in the viewer and for screen readers (REQ-157).
+
 ## For the builders (agents)
 - **Use the foundation:** `catAll()`, `catByDim(dim)`, `catGet(id)`, `catDim(id)`, `catStatus(id)` (03b-catalogue.js); `placeRegister({id,name,icon,blurb,open,close,onKey})`, `placeOpen(id)`, `placeClose()` (62-places.js); `openItemAnywhere(id)` and `arrivingWithItem()` (63-open-item.js).
 - **Your files only:**

@@ -25,17 +25,17 @@ function thSave(){ TH.upd=Date.now(); const doc={list:TH.list,upd:TH.upd}; store
     else if(TH.wk.upd&&(!wv||wv.upd<TH.wk.upd)) syncPush("state","threads-week",TH.wk); },()=>{}); }catch(e){} })();
 const thById=id=>TH.list.find(t=>t.id===id)||null;
 const thDate=ms=>new Date(ms).toLocaleDateString("en-GB",{day:"numeric",month:"long"});
-function thCover(e,dim){ return `<span class="th-cov d-${dim}${e?"":" empty"}" style="--rc:${TH_ROOM_COL[dim]}" aria-hidden="true"><b>${esc(e?e.t.slice(0,34):"")}</b></span>`; }
+function thCover(e,dim){ return `<span class="th-cov d-${dim}${e?"":" empty"}" style="--rc:${TH_ROOM_COL[dim]}" aria-hidden="true"><b>${esc(e?threadShortTitle(e.t).slice(0,34):"")}</b></span>`; }
 function thChip(id,dim){ const s=threadStatus(dim,catStatus(id)); return `<span class="th-chip"><i class="g ${s.glyph}"></i>${esc(s.word)}</span>`; }
 const THREAD_PATH=`<svg viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true"><path d="M50 5 Q100 14 150 5 Q200 14 250 5 Q300 14 350 5"/></svg>`;
 function thCard(t){ const p=threadProgress(t.items,catStatus);
   const slots=t.items.map(id=>{ const e=catGet(id),dim=e?e.dim:"books"; return `<span class="th-slot"><i class="th-pin"></i><i class="th-hang"></i>${thCover(e,dim)}${thChip(id,dim)}</span>`; }).join("");
   return `<button type="button" class="th-card" data-th-open="${esc(t.id)}" style="--th:${threadColour(t.id)}" aria-label="${esc(t.title)}, ${p.text}"><span class="th-top"><b class="th-ct">${esc(t.title)}</b><span class="th-prog">${p.text}</span></span><span class="th-strip">${THREAD_PATH}${slots}</span></button>`; }
 /* A proposal: dashed and cyan, the four hanging on the string, their titles from the catalogue, Keep and Not now. */
-function thPropCard(p){ const es=p.items.map(catGet),names=es.map(e=>e?e.t:"").join(" · ");
+function thPropCard(p){ const es=p.items.map(catGet),names=es.map(e=>e?threadShortTitle(e.t):"").join(" · "),full=es.map(e=>e?e.t:"").join(", ");
   const slots=p.items.map((id,i)=>{ const e=es[i],dim=e?e.dim:"books"; return `<span class="th-slot"><i class="th-pin"></i><i class="th-hang"></i>${thCover(e,dim)}${thChip(id,dim)}</span>`; }).join("");
   return `<article class="th-card th-prop" style="--th:#7fd8ee" aria-label="From the Curator: ${esc(p.title)}"><span class="th-top"><b class="th-ct">${esc(p.title)}</b></span>${p.note?`<p class="th-pnote">${esc(p.note)}</p>`:""}
-    <span class="th-strip">${THREAD_PATH}${slots}</span><p class="th-pnames">${esc(names)}</p>
+    <span class="th-strip">${THREAD_PATH}${slots}</span><p class="th-pnames"><span aria-hidden="true">${esc(names)}</span><span class="sr">${esc(full)}</span></p>
     <div class="th-pacts"><button type="button" class="th-btn pri" data-th-keep="${esc(p.id)}">Keep</button><button type="button" class="th-btn" data-th-notnow="${esc(p.id)}">Not now</button></div></article>`; }
 const TH_REST=`<div class="th-rest" role="status"><span class="th-holo" aria-hidden="true">✦</span><div><h4>The Curator is resting just now</h4><p>New proposals will be back when the Curator is. Your threads and their notes are all here.</p><p><b>Thread this still works:</b> choose the four yourself, and the note can wait until later.</p></div></div>`;
 function thPropsHTML(){ const shown=threadPropsShown(thWk(),catDim,catStatus);
@@ -58,9 +58,10 @@ function thKeep(pid){ const W=thWk(),p=W.props.find(x=>x.id===pid); if(!p) retur
   const bad=threadProblems(t,catDim,catStatus); if(bad.length){ toast(bad[0]); return; }
   TH.list=threadsClean([threadShape(t)].concat(TH.list)); thSave(); W.kept.push(pid); thWkSave(); thRender(); toast(`Kept the thread “${t.title}”`); }
 function thHead(back,label,mid){ return `<div class="th-hd"><button type="button" class="th-pill" data-th="${back}">‹ ${label}</button>${mid}<button type="button" class="th-x" data-th="close" aria-label="Close Threads">×</button></div>`; }
-function thHomeHTML(){ const n=TH.list.length;
+/* With no threads, Ask the Curator for three shows only while no proposals are on screen (back once they are all kept or set aside). */
+function thHomeHTML(){ const n=TH.list.length,asking=!n&&!threadPropsShown(thWk(),catDim,catStatus).length;
   const body=n?`<div class="th-sec"><span>Your threads · ${n}</span><button type="button" class="th-act" data-th="new">Start a thread</button></div><div class="th-cards">${TH.list.map(thCard).join("")}</div>`
-    :`<div class="th-empty"><h3>No threads yet</h3><p>A thread ties one book, one album, one film or series and one game together by a theme, with a note from the Curator on why they belong.</p><p>To start one, open anything you love and tap <b>Thread this</b>.</p><div class="th-stack"><button type="button" class="th-btn pri" data-th="ask3"${TH.prop==="busy"?" disabled":""}>Ask the Curator for three</button><button type="button" class="th-btn" data-th="new">Start with a theme</button></div><p class="th-small">Threads are only ever made from things on your own shelves.</p></div>`;
+    :`<div class="th-empty"><h3>No threads yet</h3><p>A thread ties one book, one album, one film or series and one game together by a theme, with a note from the Curator on why they belong.</p><p>To start one, open anything you love and tap <b>Thread this</b>.</p><div class="th-stack">${asking?`<button type="button" class="th-btn pri" data-th="ask3"${TH.prop==="busy"?" disabled":""}>Ask the Curator for three</button>`:""}<button type="button" class="th-btn${asking?"":" pri"}" data-th="new">Start with a theme</button></div><p class="th-small">Threads are only ever made from things on your own shelves.</p></div>`;
   return `<div class="th-panel">${thHead("close","Room",`<h2 class="th-ttl" tabindex="-1" data-th-focus>Threads</h2>`)}${body}${thPropsHTML()}</div>`; }
 function thViewHTML(t){ const p=threadProgress(t.items,catStatus),E=TH.edit;
   const rows=t.items.map(id=>{ const e=catGet(id); if(!e) return `<li><div class="th-irow gone">No longer in the Rotunda</div></li>`; const W=THREAD_WORDS[e.dim];

@@ -6,7 +6,7 @@ const path = require('path');
 const { openApp } = require('./helpers');
 
 const src = fs.readFileSync(path.join(__dirname, '../src/js/08c-threads-rules.js'), 'utf8');
-const R = vm.runInContext(src + '\n;({ THREAD_DIMS, threadShape, threadProblems, threadValid, threadOrder, threadProgress, threadStatus, threadsClean, threadNoteClean, threadNotePrompt, threadColour, threadWeek, threadCandidates, threadProposalPrompt, threadProposalsParse, threadThemePrompt, threadThemesParse, threadWeekClean, threadPropsShown })', vm.createContext({}));
+const R = vm.runInContext(src + '\n;({ THREAD_DIMS, threadShape, threadProblems, threadValid, threadOrder, threadProgress, threadStatus, threadsClean, threadNoteClean, threadNotePrompt, threadColour, threadWeek, threadCandidates, threadProposalPrompt, threadProposalsParse, threadThemePrompt, threadThemesParse, threadWeekClean, threadPropsShown, threadShortTitle })', vm.createContext({}));
 
 // A small pretend catalogue for the rules.
 const DIM = { b1: 'books', b2: 'books', a1: 'music', f1: 'screen', g1: 'games', g2: 'games' };
@@ -266,6 +266,18 @@ test.describe('[REQ-158] three theme ideas for step 1', () => {
   });
 });
 
+test.describe('[REQ-157] compact title lines cut a long title at its colon', () => {
+  test('a long title keeps what comes before the colon; short ones and odd ones stay whole', () => {
+    expect(R.threadShortTitle('AI Snake Oil: What Artificial Intelligence Can Do, What It Can\'t, and How to Tell the Difference')).toBe('AI Snake Oil');
+    expect(R.threadShortTitle('Nexus: A Brief History of Information Networks from the Stone Age to AI')).toBe('Nexus');
+    expect(R.threadShortTitle('Dune: Part Two')).toBe('Dune: Part Two'); // short enough to keep whole
+    expect(R.threadShortTitle('The Hitchhiker\'s Guide to the Galaxy')).toBe('The Hitchhiker\'s Guide to the Galaxy'); // no colon
+    expect(R.threadShortTitle(': a title that begins with a colon and goes on')).toBe(': a title that begins with a colon and goes on');
+    expect(R.threadShortTitle('  Spaced   out:  a   long subtitle here  ')).toBe('Spaced out');
+    expect(R.threadShortTitle(null)).toBe('');
+  });
+});
+
 test.describe('[REQ-157] proposals in the app', () => {
   test.describe.configure({ mode: 'serial', timeout: 120_000 });
   let page, errors;
@@ -295,8 +307,9 @@ test.describe('[REQ-157] proposals in the app', () => {
     await expect(cards).toHaveCount(2);
     await expect(cards.nth(0)).toContainText('Networks of minds');
     await expect(cards.nth(0).locator('.th-pnote')).toHaveText('Four ways information shapes us.');
-    await expect(cards.nth(0).locator('.th-pnames')).toContainText('Nexus: A Brief History of Information Networks');
-    await expect(cards.nth(0).locator('.th-pnames')).toContainText('Ex Machina');
+    await expect(cards.nth(0).locator('.th-pnames [aria-hidden]')).toHaveText(/^Nexus · .+ · Ex Machina · .+$/); // cut at the colon
+    await expect(cards.nth(0).locator('.th-pnames .sr')).toContainText('Nexus: A Brief History of Information Networks'); // in full for screen readers
+    await expect(cards.nth(0).locator('.th-pnames .sr')).toContainText('Ex Machina');
     expect(await cards.nth(0).evaluate(el => getComputedStyle(el).borderTopStyle)).toBe('dashed');
     const prompts = await page.evaluate(() => window.__samplePrompts);
     expect(prompts.length).toBe(1);
@@ -355,6 +368,8 @@ test('[REQ-157] [REQ-158] from empty: Ask the Curator for three, and three theme
   await page.locator('[data-th="ask3"]').click();
   await expect(page.locator('#threads .th-prop')).toHaveCount(3);
   await expect(page.locator('#threads .th-sec.cur')).toHaveText('From the Curator · 3 this week');
+  await expect(page.locator('[data-th="ask3"]')).toHaveCount(0); // hidden while proposals are showing
+  await expect(page.locator('#threads .th-empty [data-th="new"]')).toBeVisible();
   expect(await page.evaluate(() => window.__samplePrompts[0])).toContain('Propose 3 threads');
   await page.locator('[data-th="new"]').click();
   await expect(page.locator('#threads .th-opt')).toHaveCount(3);
@@ -381,10 +396,12 @@ test('[REQ-159] when the Curator fails: what is stored still shows, the resting 
   await page.evaluate(() => placeOpen('threads'));
   await expect(page.locator('#threads .th-prop')).toContainText('Stored this week'); // from browser storage, no call
   expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0);
-  await page.locator('[data-th="ask3"]').click(); // fails
+  await expect(page.locator('[data-th="ask3"]')).toHaveCount(0); // hidden while a proposal is showing
+  await page.evaluate(() => thAskProps(3)); // fails
   await expect(page.locator('#threads .th-rest')).toHaveCount(0); // the stored one still shows instead
   await expect(page.locator('#threads .th-prop')).toHaveCount(1);
   await page.locator('[data-th-notnow]').click();
+  await expect(page.locator('[data-th="ask3"]')).toBeVisible(); // back once none are showing and there are still no threads
   await page.locator('[data-th="ask3"]').click(); // a reply that is not usable
   await expect(page.locator('#threads .th-rest')).toContainText('The Curator is resting just now');
   await expect(page.locator('#threads .th-rest')).toContainText('Thread this still works: choose the four yourself, and the note can wait until later.');
