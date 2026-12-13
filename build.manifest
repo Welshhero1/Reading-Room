@@ -27,6 +27,7 @@ src/js/43-soundscapes.js         8033  8104
 src/js/44-chart-table.js         8105  8191
 src/js/45-walls.js               8192  8321
 src/js/46-performance.js         8322  8412
+src/js/48-curator-find.js        -     -
 src/js/50-music-room.js          8413  8558
 src/js/51-rotunda.js             8559  8729
 src/js/52-games-room.js          8730  8883

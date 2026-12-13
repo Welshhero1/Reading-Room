@@ -10,7 +10,7 @@ const { openApp } = require('./helpers');
 test.describe.configure({ timeout: 120_000 });
 
 const read = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'js', f), 'utf8');
-const S = vm.runInContext(read('07-search.js') + '\n;({ normQ, itemMatches, sameAlbum, foundAlbum, albumMatches, markChoices, matchPrompt, detailPrompt, withDetail, MAX_CHOICES })', vm.createContext({}));
+const S = vm.runInContext(read('07-search.js') + '\n;({ normQ, itemMatches, sameAlbum, foundAlbum, albumMatches, markChoices, matchPrompt, detailPrompt, withDetail, MAX_CHOICES, FIND_ROOMS })', vm.createContext({}));
 const G = ['ai', 'sf', 'sci', 'lead'];
 
 // Scripted Claude replies: the list (first call), then one album's description (second call)
@@ -73,10 +73,25 @@ test('[REQ-102] the prompts ask for real albums only, never guesses, and the des
   expect(S.sameAlbum({ t: 'Hopes and Fears', a: 'Keane' }, 'Hopes and Fears!', 'keane')).toBe(true);
 });
 
+test('[REQ-108] each room\'s prompts use its own words; an unknown room falls back to music; "by" is read like "artist"', () => {
+  const want = { books: ['real books', 'author', 'The reader searched', 'never invent quotations'], music: ['real albums', 'artist', 'The listener searched', 'never invent track titles'],
+    screen: ['real titles', 'director or creator', 'The viewer searched', 'never invent cast'], games: ['real games', 'studio', 'The player searched', 'never invent platforms'] };
+  for (const [room, [many, maker, who, facts]] of Object.entries(want)) {
+    const p = S.matchPrompt('dune', { room });
+    expect(p).toContain(many); expect(p).toContain(`"by" is the ${maker}`); expect(p).toContain(who); expect(p).toMatch(/Never guess/);
+    expect(S.detailPrompt({ t: 'Dune', a: 'X', y: '1965' }, { room })).toContain(facts);
+  }
+  expect(S.matchPrompt('dune', { room: 'nowhere' })).toContain('real albums');
+  expect(Object.keys(S.FIND_ROOMS).sort()).toEqual(['books', 'games', 'music', 'screen']);
+  expect(S.albumMatches({ matches: [{ title: 'Dune', by: 'Frank Herbert', year: '1965', section: 'sf' }] }, G, 'lead')).toEqual([{ t: 'Dune', a: 'Frank Herbert', y: '1965', w: 'sf' }]);
+  // a link or channel with the same name is not the item itself
+  expect(S.markChoices([{ t: 'Dune', a: 'Frank Herbert' }], [{ id: 'l1', source: true, t: 'Dune', a: 'Frank Herbert' }], [])[0].state).toBe('new');
+});
+
 // ---- Browser: the Music Room with scripted Claude replies ----
 
 async function openMusicSearch(page, options = {}) {
-  const { errors } = await openApp(page, Object.assign({ local: { 'reading-room-dimension': 'music' } }, options));
+  const { errors } = await openApp(page, Object.assign({ local: { 'reading-room-dimension': options.room || 'music' } }, options));
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
   if (options.phone) await page.locator('#phMenu').click(); // on a phone the tools sit behind ☰ Menu
   await page.locator('#openCat').click();
@@ -212,7 +227,7 @@ test('[REQ-106] an older reply never shows under a newer search, and results sur
   await page.locator('#catList [data-fetch]').click();
   await expect(rows(page)).toHaveCount(1);
   await page.evaluate(() => window.__releaseSample()); // now the older reply, for "miles davis", arrives
-  await page.waitForFunction(() => window.__samplePrompts.length === 2 && !CUR.busy);
+  await page.waitForFunction(() => window.__samplePrompts.length === 2 && !FIND.busy);
   await page.evaluate(() => new Promise(r => setTimeout(r, 300)));
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText('Parachutes');
@@ -259,5 +274,51 @@ test('[REQ-107] on a phone, the filter chips fold away while searching', async (
   await expect(page.locator('#levelFilters')).toBeHidden();
   await search('');
   await expect(page.locator('#levelFilters')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// ---- Browser: the same in the Reading Room, the Screening Room and the Games Room (REQ-108) ----
+const ROOMS = {
+  books: { q: 'andy weir', many: 'books', label: 'Find a book', own: ['Project Hail Mary', 'Andy Weir', '2021'],
+    pick: ['The Martian', 'Andy Weir', '2011'], other: ['Artemis', 'Andy Weir', '2017'] },
+  screen: { q: 'denis villeneuve', many: 'titles', label: 'Find a title', own: ['Prisoners', 'Denis Villeneuve', '2013'],
+    pick: ['Sicario', 'Denis Villeneuve', '2015'], other: ['Incendies', 'Denis Villeneuve', '2010'] },
+  games: { q: 'io interactive', many: 'games', label: 'Find a game', own: ['007 First Light', 'IO Interactive', '2026'],
+    pick: ['Hitman 3', 'IO Interactive', '2021'], other: ['Hitman: Absolution', 'IO Interactive', '2012'] },
+};
+const asMatch = ([title, by, year]) => ({ title, by, year, section: 'sf' });
+for (const [room, R] of Object.entries(ROOMS)) {
+  test(`[REQ-108] ${room}: the Curator lists matching ${R.many}, labels the one you own, and adds only the one you tap`, async ({ page }) => {
+    const list = { matches: [R.pick, R.other, R.own].map(asMatch), more: false };
+    const { errors, search } = await openMusicSearch(page, { room, sample: [list, DETAIL, 'A fine choice.'] });
+    await expect(page.locator('#catDrawer h2')).toHaveText(R.label);
+    await search(R.q + ' zz'); // nothing on the shelves matches
+    const ask = page.locator('#catList [data-fetch]');
+    await expect(ask).toContainText(`Ask the Curator for ${R.many} matching`);
+    await ask.click();
+    await expect(rows(page)).toHaveCount(3);
+    await expect(page.locator('.cat-fetch-msg')).toContainText(`found 3 ${R.many}`);
+    await expect(rows(page).nth(2).locator('.lv')).toHaveText('On your shelves');
+    await expect(rows(page).nth(0).locator('.lv')).toHaveText('＋ Add');
+    expect(await additions(page)).toEqual([]);
+    await rows(page).nth(0).click();
+    await expect(page.locator('#bk-title')).toHaveText(R.pick[0], { timeout: 30_000 });
+    const added = await additions(page);
+    expect(added).toHaveLength(1);
+    expect(added[0]).toMatchObject({ t: R.pick[0], a: R.pick[1], y: R.pick[2], dim: room, by: 'librarian', found: { q: R.q + ' zz' } });
+    const prompts = await page.evaluate(() => window.__samplePrompts);
+    expect(prompts[0]).toContain(`real ${R.many}`);
+    expect(prompts[1]).toContain(`"${R.pick[0]}" by ${R.pick[1]}`);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('[REQ-108] in the Reading Room, a book you own opens from the list and is not added twice', async ({ page }) => {
+  const { errors, search } = await openMusicSearch(page, { room: 'books', sample: [{ matches: [asMatch(ROOMS.books.own)] }] });
+  await search('weir zz');
+  await page.locator('#catList [data-fetch]').click();
+  await rows(page).first().click();
+  await expect(page.locator('#bk-title')).toHaveText('Project Hail Mary', { timeout: 30_000 });
+  expect(await additions(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
