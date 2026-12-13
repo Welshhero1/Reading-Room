@@ -81,7 +81,7 @@ test.describe('Threads in the app', () => {
     page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     ({ errors } = await openApp(page, { db: {}, sample: [NOTE, { throw: 'overloaded' }],
       local: { 'reading-room-dimension': 'books', 'reading-room-holo': 'off', 'reading-room-journey-v1': JOURNEY,
-        'reading-room-taste-v1': { like: [], dislike: [{ id: 's_dune2', t: 'Dune: Part Two', a: 'Denis Villeneuve', w: 'sf', dim: 'screen' }] } } }));
+        'reading-room-taste-v1': { like: [], dislike: [{ id: 's_dn2', t: 'Dune: Part Two', a: 'Denis Villeneuve', w: 'sf', dim: 'screen' }] } } }));
     await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
   });
   test.afterAll(async () => { await page.close(); });
@@ -114,7 +114,9 @@ test.describe('Threads in the app', () => {
     // never offers what you passed on
     await page.locator('[data-th-swap="screen"]').click();
     await page.locator('#thSearch').fill('Dune');
-    await expect(page.locator('[data-th-pick="s_dune2"]')).toHaveCount(0);
+    expect(await page.evaluate(() => catStatus('s_dn2'))).toBe('passed'); // it is in the catalogue, passed on
+    await expect(page.locator('#thResults')).toContainText('Dune'); // other Dune titles are still offered
+    await expect(page.locator('[data-th-pick="s_dn2"]')).toHaveCount(0);
     await page.locator('[data-th-swap="screen"]').click();
     await expect(page.locator('.th-dnote p')).toHaveText(NOTE);
     expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(1);
