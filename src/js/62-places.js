@@ -7,7 +7,7 @@
    - only one place (or the Constellation) is open at a time;
    - the room behind pauses: its 3D loop stops (30-librarian.js), the Curator's words hide, and keys stop reaching it;
    - Escape closes the place and focus returns to where it was;
-   - the places appear in the ⋯ More menu and the Rooms picker.
+   - the places appear in the ⋯ More menu (and the Atrium lists them: since 13 Dec 2026 it is the way to choose a room or place).
    ===================================================================== */
 const PLACES={list:[],current:null,lastFocus:null};
 const placeById=id=>PLACES.list.find(p=>p.id===id)||null;
@@ -36,7 +36,8 @@ window.addEventListener("keydown",e=>{ if(!PLACES.current) return; const p=place
 function placesMenus(){ const btn=(p,cls)=>{ const b=document.createElement("button"); b.type="button"; b.className=cls; b.dataset.placeOpen=p.id; b.textContent=`${p.icon||""} ${p.name}`.trim(); if(p.blurb) b.title=p.blurb; return b; };
   const pop=document.getElementById("morePop");
   if(pop) PLACES.list.slice().reverse().forEach(p=>{ if(!pop.querySelector(`[data-place-open="${p.id}"]`)) pop.prepend(btn(p,"tool-btn")); });
-  /* the hall of doors (what "Rooms" opens when motion is on): a row of places above the Constellation's button */
+  /* the old hall of doors: a row of places above the Constellation's button. No longer reached from the app (REQ-171);
+     kept while tests/island.spec.js still opens it through openRooms(). */
   let hall=null; try{ hall=typeof HALL==="object"&&HALL.el?HALL.el:(PLACES.list.length&&typeof hallEl==="function"?hallEl():null); }catch(e){}
   if(hall&&PLACES.list.length){ let row=hall.querySelector(".hall-places"); if(!row){ row=document.createElement("div"); row.className="hall-places"; row.setAttribute("role","group"); row.setAttribute("aria-label","Places"); hall.appendChild(row); }
     PLACES.list.forEach(p=>{ if(!row.querySelector(`[data-place-open="${p.id}"]`)) row.appendChild(btn(p,"hall-place")); }); } }

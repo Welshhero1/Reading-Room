@@ -119,8 +119,8 @@ const JOURNEY = {
 };
 async function open(page, options = {}) {
   await page.clock.setFixedTime(options.time || DAY);
-  const local = Object.assign({ 'reading-room-dimension': 'books', 'rotunda-atrium-auto': true }, options.local || {});
-  const { errors } = await openApp(page, Object.assign({}, options, { local }));
+  const local = Object.assign({ 'reading-room-dimension': 'books' }, options.local || {});
+  const { errors } = await openApp(page, Object.assign({ atrium: true }, options, { local })); // atrium: arrive as on the day's first open
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
   return errors;
 }
@@ -241,4 +241,66 @@ test('[REQ-149] a name saved on another device greets you here too', async ({ pa
   await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('#atrTitle')).toHaveText('Good morning, Chris');
   await expect(page.locator('#atrium [data-atr-ask]')).toHaveCount(0);
+});
+
+test('[REQ-170] opening the app arrives in the Atrium once a day: not again the same day, and again after 4 am the next day', async ({ page }) => {
+  const errors = await open(page, { local: { 'reading-room-journey-v1': JOURNEY } });
+  await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-atrium-day')))).toBe('2026-12-13');
+  await page.keyboard.press('Escape');
+  await page.reload(); // a second open the same day: straight into the room
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); // the arrival check has run (it adds this button first)
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  await page.clock.setFixedTime(new Date('2026-12-14T03:30:00Z')); // 3:30 am the next morning still belongs to the 13th
+  await page.reload();
+  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); // the arrival check has run (it adds this button first)
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  await page.clock.setFixedTime(new Date('2026-12-14T07:00:00Z')); // after 4 am: a new day, the Atrium again
+  await page.reload();
+  await expect(page.locator('#atrium')).toBeVisible({ timeout: 45_000 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-atrium-day')))).toBe('2026-12-14');
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-171] the menu\'s Atrium entry is the way to choose a room: its doors open the right rooms, and it leads back from a room', async ({ page }) => {
+  const errors = await open(page, { local: { 'reading-room-dimension': 'music', 'rotunda-atrium-day': '2026-12-13' } });
+  await page.waitForTimeout(800);
+  await expect(page.locator('#atrium')).toHaveCount(0);
+  const entry = page.locator('#morePop #dimBtn');
+  await expect(entry).toHaveText('⌂ Atrium'); // the old "Rooms" entry, now the way to the Atrium
+  expect(await page.evaluate(() => [...document.querySelectorAll('#morePop [data-place-open="atrium"]')].map(b => b.id))).toEqual(['dimBtn']); // one entry, first
+  await expect.poll(() => page.evaluate(() => document.querySelector('#morePop > *').id)).toBe('dimBtn');
+  await page.evaluate(() => { window.__went = []; goRoom = r => window.__went.push(r); }); // stands in for the door walk and reload
+  for (const room of ['books', 'screen', 'games', 'music']) {
+    await page.locator('#moreBtn').click();
+    await entry.click();
+    await expect(page.locator('#atrium')).toBeVisible();
+    await expect(page.locator('#moreBtn')).toHaveAttribute('aria-expanded', 'false'); // the menu closes behind it
+    await expect(page.locator('#hall')).toBeHidden(); // never the old hall of doors
+    await expect(page.locator('#atrium .atr-door.cur')).toHaveAttribute('data-atr-room', 'music');
+    await page.locator(`#atrium .atr-door[data-atr-room="${room}"]`).click();
+    await expect(page.locator('#atrium')).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => window.__went)).toEqual(['books', 'screen', 'games']); // the Music Room's own door just closes the Atrium
+  expect(await page.evaluate(() => window.__placeOpen)).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test('[REQ-171] the way back to the Atrium stays in the phone menu after it is opened, and the plate leads back too', async ({ page }) => {
+    const errors = await open(page, { local: { 'rotunda-atrium-day': '2026-12-13' } });
+    await page.waitForTimeout(800);
+    await page.locator('#phMenu').click();
+    await expect(page.locator('#dimBtn')).toBeVisible(); // tapping Menu used to hide the ⋯ More entries on a phone
+    await page.locator('#dimBtn').click();
+    await expect(page.locator('#atrium')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#atrium')).toHaveCount(0);
+    await page.locator('#rotKicker #atriumBtn').click();
+    await expect(page.locator('#atrium')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

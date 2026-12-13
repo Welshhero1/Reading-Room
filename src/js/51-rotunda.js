@@ -1,6 +1,7 @@
 { const _atb=addToBook; addToBook=function(a){ const b=_atb(a); if(DIM==="music"&&!b.source){ b.album=true; b.amz=(a.t+" "+(a.a||"")).trim(); b.standout=[]; } return b; }; }
 /* =====================================================================
-   The Rotunda (16 Nov 2026): three rooms under one roof. A Rooms picker,
+   The Rotunda (16 Nov 2026): three rooms under one roof. A Rooms picker (since 13 Dec 2026 no longer
+   reached from the app: the Atrium, 71-atrium.js, is the way to choose a room),
    Rotunda branding, the Curator as the one guide, and the Screening Room:
    films, series, documentaries and new forms, scored with audience
    opinion weighted 70/30 over critics. Switching rooms reloads.
@@ -161,7 +162,9 @@ function screenUI(){
   const lb=document.getElementById("openLib"); if(lb) lb.textContent=`${R.gIcon} Ask the Curator`;
   const wk=document.getElementById("holoWake"); if(wk) wk.textContent="🤫 The Curator is quiet · tap to wake";
   const ph=document.getElementById("phLib"); if(ph){ ph.textContent=R.gIcon; ph.setAttribute("aria-label","Ask the Curator"); }
-  const db=document.getElementById("dimBtn"); if(db){ db.textContent="🚪 Rooms"; db.title="Choose a room: Reading, Music or Screening"; db.onclick=e=>{ e.stopPropagation(); openRooms(); }; }
+  /* REQ-171: the old Rooms button is now the way to the Atrium, the front door with the four room doors and the places.
+     The places registry (62-places.js) opens it through data-place-open, and counts it as the menu's Atrium entry. */
+  const db=document.getElementById("dimBtn"); if(db){ db.textContent="⌂ Atrium"; db.title="The Atrium: the four room doors and the places"; db.onclick=null; db.dataset.placeOpen="atrium"; }
   if(DIM!=="screen"&&DIM!=="games") return;
   document.body.classList.add("dim-screen");
   const root=document.documentElement.style; root.setProperty("--ai",WINGS.ai.color); root.setProperty("--sf",WINGS.sf.color); root.setProperty("--sci",WINGS.sci.color);
