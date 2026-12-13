@@ -18,12 +18,13 @@ Prepared 13 Dec 2026 by the project manager (Claude). It draws on four specialis
 ## Design decisions (13 Dec 2026)
 The four designs are in `docs/designs/` (each has `design.md` and a self-contained `mockup.html`). Sample titles, wall texts and Curator lines in the mockups are invented and not approved copy.
 
-| Design | Owner's answers | Still open (recommendation) |
-|---|---|---|
-| Atrium | A "day" starts at **4 am** | A hand-set progress note (leave out of v1); drop items untouched 30 days from On the go (yes) |
-| Island | Unsure find falls back to **"From your shelves"**; unanswered lights **clear on Monday** | Camera: first person (recommended) or lantern-bearer |
-| Threads and Exhibitions | Concept approved ("love the concept") | Show length (monthly, longer over holidays); passed items in proposals (no); desktop wall (sideways) |
-| Constellation | Not yet reviewed | Whole design; passed items (hide); open facing the room's galaxy; keep charting; one room palette everywhere |
+| Design | Owner's answers |
+|---|---|
+| Atrium | Approved. A "day" starts at **4 am**. No hand-set progress note in v1. Items untouched for **30 days** drop off On the go (they stay in the journey). |
+| Island | Answers given for the walking design: **first person** camera. An unsure find falls back to **"From your shelves"**. Unanswered lights **clear on Monday**. The owner then asked for **alternative designs** (harbour, diorama, coast path): the direction is chosen from those before building. |
+| Threads and Exhibitions | Approved. Exhibitions are **weekly** (a new show each Monday, like the Island's lights), not monthly: the "Until …" plate, archive grouping and wall copy follow. Curator proposals **never** include passed items. Desktop wall is the **sideways rail**. |
+| Constellation | Approved. **One shared sky**. Passed items are **hidden**. **Charting** stays. Built last. |
+| All | **One room palette everywhere** (rooms, Atrium, Island, sky). Gold stays "yours". Draft to be approved before builders start. |
 
 Builders start on a design only once its open questions are answered or the owner accepts the recommendations.
 
