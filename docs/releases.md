@@ -4,6 +4,7 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 13 Dec 2026 | 1797120116-4a3c | 4903b06 (PR #18) | Music Room search: the Curator lists every album it is sure matches (up to 25, then Ask for more), labelled On your shelves / You passed on this / ＋ Add; nothing is added until you tap one, which is then shelved and opened [REQ-101 to REQ-107]. Real-Claude check (10 searches): to be done by the owner | Yes (76f16c7a…) |
 | 12 Dec 2026 | 1797115966-b76b | 99058f0 (PR #16) | Search in Find a book/album/title/game [REQ-099]; in the Music Room the Curator fetches a missing album, shelves it and opens it [REQ-100] | Yes (521dd446…) |
 | 12 Dec 2026 | 1797111625-0930 | 5b5b975 (PR #15) | Galaxy "Start watching" in the Screening Room opens the title on your service (e.g. HBO Max) and marks it Watching [REQ-098] | Yes (95f8cac4…) |
 | 12 Dec 2026 | 1797096705-7b16 | 9bc5f82 (PRs #11, #12) | Screening Room: your seven streaming services with Watch on / Find on / Open buttons; UK availability checked on JustWatch; Harry Potter series and films; four BBC and ITV titles | Yes (6b4fc404…) |
