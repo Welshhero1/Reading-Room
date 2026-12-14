@@ -107,3 +107,56 @@ function threadWeekClean(v,week){ if(!v||v.week!==week) return {week,props:[],hi
     .map(p=>({id:String(p.id),title:threadLine(p.title,60),note:threadLine(p.note,200),items:p.items.map(String)})),hidden:ids(v.hidden),kept:ids(v.kept),upd:+v.upd||0}; }
 /* The proposals still to show: not hidden, not kept, and still all on the shelves and not passed on. */
 function threadPropsShown(W,dimOf,statusOf){ return W.props.filter(p=>!W.hidden.includes(p.id)&&!W.kept.includes(p.id)&&p.items.every(id=>dimOf(id)&&statusOf(id)!=="passed")); }
+/* ---- Exhibitions (slice 1, REQ-160 to REQ-169): a thread at gallery size, one show a week ----
+   A new show each Monday (the ISO week), until Sunday. The Curator picks 6 to 9 pieces, from at least 3 of the 4 rooms,
+   from a numbered list of the owner's own catalogue (never anything passed on), and writes the theme, the wall text and one
+   line for each museum label. The reply is checked strictly: unknown, passed, unlisted or repeated ids are dropped, and the
+   whole show is refused when fewer than 6 remain. Titles, makers and years always come from the catalogue. Shape:
+   {id, kind:"show", week, from, to, title, note (paragraphs split by blank lines), items, labels, by:"curator", created} */
+const EX_MIN=6,EX_MAX=9,EX_PAST=12;
+const EX_MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const EX_DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const exIso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+/* Monday and Sunday of the week d is in, as "2026-12-14" and "2026-12-20". */
+function exWeekDates(d){ const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)),s=new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);
+  return {from:exIso(m),to:exIso(s)}; }
+/* "2026-12-20" → "Sunday 20 December"; with year → "… December 2026". */
+function exDay(iso,year){ const p=String(iso||"").split("-").map(Number); if(p.length!==3||!p[0]) return ""; const d=new Date(p[0],p[1]-1,p[2]);
+  return `${EX_DAYS[d.getDay()]} ${d.getDate()} ${EX_MONTHS[d.getMonth()]}${year?" "+d.getFullYear():""}`; }
+/* Candidates per room: never passed; things the owner knows (and some still unexplored), a different slice each week;
+   pieces from the last shows are left out while a room has enough others. */
+function exCandidates(entries,statusOf,week,recent){ const seen=new Set(recent||[]),out={};
+  const rank=s=>({done:0,doing:0,want:1,owned:2})[s]??3;
+  THREAD_DIMS.forEach(d=>{ let L=entries.filter(e=>e&&e.dim===d&&statusOf(e.id)!=="passed"); const fresh=L.filter(e=>!seen.has(e.id)); if(fresh.length>=6) L=fresh;
+    const by=a=>a.map(e=>[rank(statusOf(e.id)),threadHash(week+e.id),e]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
+    const k=by(L.filter(e=>rank(statusOf(e.id))<3)).slice(0,12),u=by(L.filter(e=>rank(statusOf(e.id))===3)).slice(0,20-k.length);
+    out[d]=k.concat(u); });
+  return out; }
+function exPrompt(cands,avoid){ let n=0;
+  const lists=THREAD_DIMS.filter(d=>(cands[d]||[]).length).map(d=>`${THREAD_WORDS[d].medium}s (${THREAD_WORDS[d].room}):\n`+cands[d].map(e=>`${++n}. ${e.id} | ${e.t}${e.a?` | ${e.a}`:""}${e.y?` | ${e.y}`:""}`).join("\n")).join("\n\n");
+  return `You are the Curator of the Rotunda, a quiet personal library with four rooms. Hang this week's exhibition for its owner: a show on one theme, `+
+    `of ${EX_MIN} to ${EX_MAX} pieces from at least three of the four rooms.\n\nChoose ONLY from the owner's own shelves below, by the id after each number. Never use anything not listed.\n\n${lists}\n\n`+
+    (avoid&&avoid.length?`Earlier shows were called ${avoid.map(t=>`"${t}"`).join(", ")}: choose a different theme.\n\n`:"")+
+    `Reply with JSON only, no other text: {"title":"the theme, at most 6 words","wall":["the wall text: 2 to 4 short paragraphs, each at most 60 words"],"pieces":[{"id":"id","line":"one sentence for its museum label, at most 25 words"}]}. `+
+    `Calm and specific; no counts or pressure. British spelling.`; }
+const exParas=x=>(Array.isArray(x)?x:String(x||"").split(/\n\s*\n/)).map(p=>threadLine(p,600)).filter(Boolean).slice(0,4);
+/* The Curator's reply as a show for the week of `d`, or null when it is unusable. allowed: the ids offered (optional). */
+function exParse(text,dimOf,statusOf,d,allowed){ const j=threadJSON(text); if(!j||typeof j!=="object") return null;
+  const title=threadLine(j.title,60),paras=exParas(j.wall),ok=allowed?new Set(allowed):null,items=[],labels=[];
+  for(const p of Array.isArray(j.pieces)?j.pieces:[]){ const id=p&&typeof p.id==="string"?p.id.trim():"";
+    if(!id||!dimOf(id)||statusOf(id)==="passed"||items.includes(id)||(ok&&!ok.has(id))) continue;
+    items.push(id); labels.push(threadLine(p.line,200)); if(items.length>=EX_MAX) break; }
+  if(!title||!paras.length||items.length<EX_MIN||new Set(items.map(dimOf)).size<3) return null;
+  const week=threadWeek(d),w=exWeekDates(d);
+  return {id:"x"+week,kind:"show",week,from:w.from,to:w.to,title,note:paras.join("\n\n"),items,labels,by:"curator",created:d.getTime()}; }
+/* A stored show, tidied, or null. */
+function exShowClean(s){ if(!s||typeof s!=="object"||!/^\d{4}-W\d\d$/.test(s.week||"")) return null; const title=threadLine(s.title,60);
+  const items=(Array.isArray(s.items)?s.items:[]).filter(x=>typeof x==="string"&&x&&x.length<64).slice(0,EX_MAX); if(!title||!items.length) return null;
+  const L=Array.isArray(s.labels)?s.labels:[];
+  return {id:String(s.id||"x"+s.week).slice(0,40),kind:"show",week:s.week,from:String(s.from||""),to:String(s.to||""),title,note:exParas(s.note).join("\n\n"),
+    items,labels:items.map((x,i)=>threadLine(L[i],200)),by:"curator",created:+s.created||0}; }
+/* The saved document {week, show, past, upd}. When the week has turned, this week's show moves to the archive (newest first, at most 12). */
+function exStateClean(v,week){ v=v&&typeof v==="object"?v:{}; let show=exShowClean(v.show),past=(Array.isArray(v.past)?v.past:[]).map(exShowClean).filter(Boolean);
+  if(show&&show.week!==week){ past=[show].concat(past); show=null; }
+  const seen=new Set(); past=past.filter(s=>s.week!==week&&!seen.has(s.week)&&seen.add(s.week)).sort((a,b)=>b.week<a.week?-1:1).slice(0,EX_PAST);
+  return {week,show,past,upd:+v.upd||0}; }
