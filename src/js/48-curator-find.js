@@ -18,11 +18,12 @@ function catSearchExtra(q,n){ if(!FIND_ROOMS[DIM]||normQ(q).length<2) return "";
   const lab=busy?"Looking…":list.length?"Ask the Curator again":`${R.icon} Ask the Curator for ${R.many} matching “${esc(q)}”`;
   const pill=(f,i)=>FIND.picking===i?["Adding…",""]:f.state==="have"?["On your shelves","own"]:f.state==="passed"?["You passed on this","passed"]:["＋ Add","add"];
   const rows=list.map((f,i)=>{ const [p,c]=pill(f,i),who=`${f.t}, ${f.a}${f.y?", "+f.y:""}.`,act=f.state==="have"?"Already on your shelves. Open.":f.state==="passed"?"You passed on this. Add and open.":"Not yet on your shelves. Add and open.";
-    return `<button type="button" class="cat-row cat-choice ${f.state}" data-pick="${i}" aria-label="${esc(who+" "+act)}"><span class="sp" style="background:${WINGS[f.w].color}"></span><span><b>${esc(f.t)}</b><span>${esc(f.a)}${f.y?" · "+esc(f.y):""} · ${esc(WINGS[f.w].name)}</span></span><span class="lv ${c}">${p}</span></button>`; }).join("");
+    const doing=f.state==="have"&&JR[f.id]&&JR[f.id].st==="reading"?"":`<button type="button" class="cat-doing" data-pick-doing="${i}" aria-label="${esc(f.t+": "+(f.state==="have"?"mark as "+R.doing:"add, mark as "+R.doing+" and open"))}"${FIND.picking>=0?" disabled":""}>${esc(R.doing)}</button>`;
+    return `<div class="cat-pick"><button type="button" class="cat-row cat-choice ${f.state}" data-pick="${i}" aria-label="${esc(who+" "+act)}"><span class="sp" style="background:${WINGS[f.w].color}"></span><span><b>${esc(f.t)}</b><span>${esc(f.a)}${f.y?" · "+esc(f.y):""} · ${esc(WINGS[f.w].name)}</span></span><span class="lv ${c}">${p}</span></button>${doing}</div>`; }).join("");
   return `<div class="cat-fetch">${n?`<p class="hint">Not the one you wanted?</p>`:`<p class="empty">“${esc(q)}” isn't on your shelves yet.</p>`}
     <button type="button" class="tool-btn cst-primary" data-fetch="1"${busy?" disabled":""}>${lab}</button>
     <p class="cat-fetch-msg" role="status" aria-live="polite">${mine?esc(FIND.msg):""}</p>
-    ${list.length?`<div class="sec-h" id="curHead">From the Curator · ${list.length}</div><p class="hint cur-note">Not added yet. Tap one to add it and open it.</p><div class="cat-choices" role="group" aria-labelledby="curHead">${rows}</div>${FIND.more?`<button type="button" class="tool-btn" data-more="1"${busy?" disabled":""}>Ask for more</button>`:""}`:""}</div>`; }
+    ${list.length?`<div class="sec-h" id="curHead">From the Curator · ${list.length}</div><p class="hint cur-note">Not added yet. Tap one to add it and open it, or ${esc(R.doing)} to add it as on the go.</p><div class="cat-choices" role="group" aria-labelledby="curHead">${rows}</div>${FIND.more?`<button type="button" class="tool-btn" data-more="1"${busy?" disabled":""}>Ask for more</button>`:""}`:""}</div>`; }
 /* Ask Claude for JSON. A call that fails throws; a reply that is not JSON gives null (the Curator then says it is not sure). */
 async function curAsk(prompt,ms){ const s=LIB.sample,ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms),o={modelTier:"default",cache:false,signal:ctl.signal};
   try{ if(typeof s.json==="function") return await s.json(prompt,o);
@@ -54,9 +55,12 @@ async function criticFetch(q,more){ if(FIND.busy&&FIND.q===q) return; /* a doubl
     :`The Curator found ${n===1?"one "+R.one:n+" "+R.many} matching “${q}”. Choose the one you want.`;
   if(catQ===q) findRedraw();
   if(got.length&&catQ===q){ const r=document.querySelector(`#catList [data-pick="${n-got.length}"]`); if(r) r.focus(); } }
-async function pickChoice(i){ if(FIND.picking>=0||FIND.busy) return; /* a double tap adds once */
+/* doing: the room's "on the go" choice beside the row (Reading now, Listening, Watching, Playing): the same, and the journey is
+   set to on the go through setJourney, so it shows in the Atrium's On the go (REQ-108). */
+async function pickChoice(i,doing){ if(FIND.picking>=0||FIND.busy) return; /* a double tap adds once */
   const f=markChoices([FIND.list[i]].filter(Boolean),BOOKS,findDislikes())[0]; if(!f) return;
-  if(f.state==="have"){ const b=BY_ID[f.id]; toast(`"${b.st||b.t}" is already on your shelves`); closeDrawers(); await openFoundNow(b); return; }
+  const R0=findWords(),goOn=id=>{ if(doing&&!(JR[id]&&JR[id].st==="reading")) setJourney(id,{st:"reading"}); };
+  if(f.state==="have"){ const b=BY_ID[f.id]; goOn(b.id); toast(doing?`"${b.st||b.t}" is on your shelves: now ${R0.doing}`:`"${b.st||b.t}" is already on your shelves`); closeDrawers(); await openFoundNow(b); return; }
   const q=FIND.q,R=findWords(); FIND.picking=i; FIND.msg=`The Curator is writing up “${f.t}”…`; findRedraw(); HOLO.thinking=true;
   let d=null; if(LIB.sample){ try{ d=await curAsk(detailPrompt(f,{room:DIM,taste:findTaste()}),30000); }catch(e){ console.warn("curator detail",e); } }
   HOLO.thinking=false;
@@ -66,9 +70,10 @@ async function pickChoice(i){ if(FIND.picking>=0||FIND.busy) return; /* a double
   FIND.picking=-1;
   if(!ok){ FIND.msg="The Curator couldn't shelve that one. Try again."; findRedraw(); return; } /* the list stays */
   if(f.state==="passed"&&typeof TASTE==="object"){ TASTE.dislike=TASTE.dislike.filter(x=>!((x.dim||"books")===DIM&&sameAlbum(x,f.t,f.a))); try{ tasteSave(); }catch(e){} }
-  FIND.msg=""; toast(`Added to your library: "${a.t}" by ${a.a}`); closeDrawers();
+  goOn("u_"+a.id); FIND.msg=""; toast(`Added to your library${doing?" as "+R.doing:""}: "${a.t}" by ${a.a}`); closeDrawers();
   const nb=BY_ID["u_"+a.id]; await openFoundNow(nb); try{ holoSay(`I've fetched ${a.t} by ${a.a} for you. ${full.why||""}`,{long:true}); }catch(e){} }
-document.getElementById("catList").addEventListener("click",e=>{ const p=e.target.closest("[data-pick]"); if(p){ pickChoice(+p.dataset.pick); return; }
+document.getElementById("catList").addEventListener("click",e=>{ const d=e.target.closest("[data-pick-doing]"); if(d){ pickChoice(+d.dataset.pickDoing,true); return; }
+  const p=e.target.closest("[data-pick]"); if(p){ pickChoice(+p.dataset.pick); return; }
   if(e.target.closest("[data-more]")){ criticFetch(catQ,true); return; } if(e.target.closest("[data-fetch]")) criticFetch(catQ,false); });
 /* Enter asks the Curator when nothing on the shelves matches (REQ-101) */
 document.getElementById("catSearch").addEventListener("keydown",e=>{ if(e.key==="Enter"&&FIND_ROOMS[DIM]&&catFound===0&&normQ(catQ).length>=2){ e.preventDefault(); criticFetch(catQ,false); } });

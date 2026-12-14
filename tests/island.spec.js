@@ -233,7 +233,7 @@ test.describe('the Harbour\'s lights and cards', () => {
     await expect(card(page).locator('.isl-ck')).toHaveText(new RegExp('^Song Holm · (a buoy|a jetty lantern|on the beach)$'));
     await expect(card(page).locator('h2')).toHaveText(c.t);
     await expect(card(page).locator('.isl-by')).toContainText(c.a);
-    await expect(card(page).locator('.isl-acts button')).toHaveText(['Want to hear', 'Not for me', 'Leave it']);
+    await expect(card(page).locator('.isl-acts button')).toHaveText(['Want to hear', 'Listening', 'Not for me', 'Leave it']); // Listening: on the go, beside Want (REQ-133)
     await expect(card(page).locator('.isl-small')).toHaveText(/^Leave it and the (buoy|lantern|beach light) stays lit until Sunday\.$/);
     await expect(card(page).locator('.isl-keep')).toBeFocused();
     for (const b of await card(page).locator('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -256,6 +256,18 @@ test.describe('the Harbour\'s lights and cards', () => {
     await card(page).locator('.isl-undo').click();
     expect(await jr()).toEqual(before);
     expect((await ev(() => __island.lights())).find(l => l.id === L.id).state).toBe('lit');
+    // the room's "on the go" choice beside Want: Watching sets the journey to Reading, so it shows in the Atrium's On the go
+    const onGo = () => ev(id => atrOnGo(JR, catGet, Date.now()).some(r => r.id === id), L.id);
+    expect(await onGo()).toBe(false);
+    await card(page).locator('[data-act="doing"]').click();
+    expect((await jr())[L.id].st).toBe('reading');
+    expect(await onGo()).toBe(true);
+    await expect(card(page).locator('[data-act="doing"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(card(page).locator('.isl-keep')).toHaveAttribute('aria-pressed', 'false');
+    await expect(card(page).locator('.isl-note')).toContainText(/^Added .+ to Watching in The Screening Room · Undo$/);
+    await card(page).locator('.isl-undo').click();
+    expect(await jr()).toEqual(before);
+    expect(await onGo()).toBe(false);
     expect(errors).toEqual([]);
   });
 
