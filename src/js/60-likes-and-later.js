@@ -613,7 +613,7 @@ function moreMenu(){ const tools=document.querySelector(".tools"); if(!tools||do
   const pop=document.createElement("div"); pop.id="morePop"; pop.className="more-pop plate"; pop.hidden=true; pop.setAttribute("role","menu");
   move.forEach(id=>{ const el=document.getElementById(id); if(el&&tools.contains(el)) pop.appendChild(el); });
   const bk=document.createElement("button"); bk.type="button"; bk.className="tool-btn"; bk.textContent="⤓ Copy backup"; bk.title="Copy your golden items, notes, lists and settings so nothing is lost"; bk.onclick=()=>{ backupCopy(); close(); }; pop.appendChild(bk);
-  tools.append(btn,pop); tools.style.position="relative";
+  tools.append(btn,pop); /* .tools is position:relative in the CSS, so the phone's Menu sheet can still be fixed (REQ-172) */
   /* on a phone the menu sits inline in the sheet and stays shown, so its Atrium entry is always the way back (REQ-171) */
   const close=()=>{ if(pop.classList.contains("inline")) return; pop.hidden=true; btn.setAttribute("aria-expanded","false"); };
   btn.onclick=e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; btn.setAttribute("aria-expanded",String(!pop.hidden)); };

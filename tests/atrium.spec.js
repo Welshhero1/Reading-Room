@@ -303,4 +303,18 @@ test.describe('on a phone', () => {
     await expect(page.locator('#atrium')).toBeVisible();
     expect(errors).toEqual([]);
   });
+  test('[REQ-172] the Menu sheet is a full-width bottom sheet: every entry inside the screen and at least 44px tall', async ({ page }) => {
+    const errors = await open(page, { local: { 'rotunda-atrium-day': '2026-12-13' } });
+    await page.waitForTimeout(800);
+    const menu = await page.locator('#phMenu').boundingBox();
+    expect(menu.x + menu.width).toBeLessThanOrEqual(390); // the Menu button itself is on screen
+    await page.locator('#phMenu').click();
+    const sheet = await page.locator('.tools').boundingBox();
+    expect(sheet.width).toBeGreaterThan(350);
+    const boxes = await page.locator('.tools button:visible').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { t: e.textContent.trim(), l: r.left, r: r.right, h: r.height, b: r.bottom }; }));
+    expect(boxes.length).toBeGreaterThan(12);
+    for (const b of boxes) { expect(b.l, b.t).toBeGreaterThanOrEqual(0); expect(b.r, b.t).toBeLessThanOrEqual(390); expect(b.h, b.t).toBeGreaterThanOrEqual(44); expect(b.b, b.t).toBeLessThanOrEqual(844); }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    expect(errors).toEqual([]);
+  });
 });
