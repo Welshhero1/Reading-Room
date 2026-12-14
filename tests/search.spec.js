@@ -313,6 +313,26 @@ for (const [room, R] of Object.entries(ROOMS)) {
   });
 }
 
+test('[REQ-108] in the Games Room, Playing beside a game adds it as on the go: it shows in the Atrium\'s On the go', async ({ page }) => {
+  const R = ROOMS.games;
+  const { errors, search } = await openMusicSearch(page, { room: 'games', sample: [{ matches: [R.pick, R.own].map(asMatch), more: false }, DETAIL, 'A fine choice.'] });
+  await search(R.q + ' zz');
+  await page.locator('#catList [data-fetch]').click();
+  await expect(rows(page)).toHaveCount(2);
+  const doing = page.locator('#catList [data-pick-doing]');
+  await expect(doing).toHaveText(['Playing', 'Playing']);
+  for (const b of await doing.all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => Object.values(JR).filter(j => j.st === 'reading').length)).toBe(0); // nothing changes until you choose
+  await doing.first().click();
+  await expect(page.locator('#bk-title')).toHaveText(R.pick[0], { timeout: 30_000 });
+  const added = await additions(page);
+  expect(added).toHaveLength(1);
+  const id = 'u_' + added[0].id;
+  expect(await page.evaluate(id => JR[id] && JR[id].st, id)).toBe('reading');
+  expect(await page.evaluate(id => atrOnGo(JR, catGet, Date.now()).some(r => r.id === id), id)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('[REQ-108] in the Reading Room, a book you own opens from the list and is not added twice', async ({ page }) => {
   const { errors, search } = await openMusicSearch(page, { room: 'books', sample: [{ matches: [asMatch(ROOMS.books.own)] }] });
   await search('weir zz');

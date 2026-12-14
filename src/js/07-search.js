@@ -19,26 +19,27 @@ function foundAlbum(v,sections,fallback){ if(!v||typeof v!=="object"||v.found!==
 const MAX_CHOICES=25;
 /* Each room's words, and what a search can mean there (REQ-108). */
 const FIND_ROOMS={
-  books:{room:"the Reading Room",one:"book",many:"books",maker:"author",reader:"reader",icon:"📚",fallback:"lead",
+  books:{room:"the Reading Room",doing:"Reading now",one:"book",many:"books",maker:"author",reader:"reader",icon:"📚",fallback:"lead",
     guide:"the Curator, the guide who keeps a private library",
     what:"for a book title, every well-known book with that title or a very similar one; for an author, their books, oldest first; for a series, its books in order; for a subject, well-regarded books on it, best first",
     facts:"never invent quotations, chapter titles, awards or sales figures",
     hint:"Try the author and the book's title."},
-  music:{room:"the Music Room",one:"album",many:"albums",maker:"artist",reader:"listener",icon:"🎧",fallback:"sf",
+  music:{room:"the Music Room",doing:"Listening",one:"album",many:"albums",maker:"artist",reader:"listener",icon:"🎧",fallback:"sf",
     guide:"the Curator, the music guide who keeps a private record collection",
     what:"for an album name, every well-known album with that name or a very similar one; for an artist, their studio albums, oldest first; for a song, the album it first appeared on, then other albums of theirs that include it; for a style, well-regarded albums in it, best first",
     facts:"never invent track titles, personnel, dates or chart facts; never quote lyrics",
     hint:"Try the artist and the album's name."},
-  screen:{room:"the Screening Room",one:"title",many:"titles",maker:"director or creator",reader:"viewer",icon:"🎬",fallback:"ai",
+  screen:{room:"the Screening Room",doing:"Watching",one:"title",many:"titles",maker:"director or creator",reader:"viewer",icon:"🎬",fallback:"ai",
     guide:"the Curator, the film and television guide who keeps a private screening room",
     what:"for a film or series name, every well-known film or series with that name or a very similar one, remakes included; for a director or creator, their films and series, oldest first; for an actor, the best-known films and series they star in, oldest first; for a franchise, its films and series in release order; for a genre or mood, well-regarded titles, best first",
     facts:"never invent cast, quotations, awards or box-office figures",
     hint:"Try the title and the year, or the director."},
-  games:{room:"the Games Room",one:"game",many:"games",maker:"studio",reader:"player",icon:"🎮",fallback:"sf",
+  games:{room:"the Games Room",doing:"Playing",one:"game",many:"games",maker:"studio",reader:"player",icon:"🎮",fallback:"sf",
     guide:"the Curator, the games guide who keeps a private games room",
     what:"for a game name, every well-known game with that name or a very similar one, remasters included; for a studio, their games, oldest first; for a series, its games in release order; for a genre or mood, well-regarded games, best first",
     facts:"never invent platforms, release dates, review scores or sales figures",
     hint:"Try the game's full name or the studio."}};
+/* doing: the room's own word for "on the go" (its journey button), offered beside Add and Want (REQ-108, REQ-133) */
 const findRoom=r=>FIND_ROOMS[r]||FIND_ROOMS.music;
 /* The Curator's list: {"matches":[{title,by,year,section}],"more":bool,"reason":""} ("artist" is accepted for "by").
  Each entry is checked like foundAlbum (title and maker required, safe fallbacks); repeats and unusable entries are dropped; at most `max`. */

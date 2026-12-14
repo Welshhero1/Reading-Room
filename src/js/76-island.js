@@ -1,6 +1,6 @@
 /* =====================================================================
    The Island, as the Harbour (13 Dec 2026, REQ-120 to REQ-139): the place itself.
-   Registers with the places registry (62-places.js), so it appears in the ⋯ More menu and the hall of doors, and opens
+   Registers with the places registry (62-places.js), so it appears in the ⋯ More menu and the Atrium's Places list, and opens
    over the room (which pauses). Leave or Escape returns to the room, and the whole 3D scene is thrown away.
    Sailing: tap or click the water to sail there; on a keyboard ← → steer, ↑ sails on and ↓ eases off.
    The world draws only while something moves; with reduced motion there is no swell or camera drift, so it then rests.
@@ -153,12 +153,12 @@ function islandGoLight(id,instant,fast){ const I=ISLAND,L=islandLight(id); if(!L
   const t=harbourAlongside(L,I.boat); islandSailTo(t.x,t.z,instant,fast); if(instant) islandArrive(id); else I.heading=id; return true; }
 function islandArrive(id){ const I=ISLAND; if(!I.week.seen.includes(id)){ I.week.seen.push(id); islandWeekSave(); } islandLightsPlace(true); islandCardOpen(id); }
 function islandCardOpen(id,note){ const I=ISLAND,L=islandLight(id),c=catGet(id),el=I.el&&I.el.querySelector(".isl-card"); if(!L||!c||!el) return;
-  const st=islandLightState(id),v=HARBOUR_VERB[L.room],col=`var(--room-${L.room},${HARBOUR_COL[L.room]})`; I.card={id,undo:I.card&&I.card.id===id?I.card.undo:null};
+  const st=islandLightState(id),on=!!(JR[id]&&JR[id].st==="reading"),v=HARBOUR_VERB[L.room],col=`var(--room-${L.room},${HARBOUR_COL[L.room]})`; I.card={id,undo:I.card&&I.card.id===id?I.card.undo:null};
   el.style.setProperty("--c",col);
   el.innerHTML=`<div class="isl-card-top"><div class="isl-cover" aria-hidden="true">${esc((c.t||"?").replace(/^(the|a|an)\s+/i,"").charAt(0))}</div><div>
     <div class="isl-ck">${esc(harbourIsle(L.room).name)} · ${esc(HARBOUR_KIND[L.kind][0])}</div><h2 id="islCardT">${esc(c.t)}</h2>
     <p class="isl-by">${esc([c.a,c.y].filter(Boolean).join(" · "))}</p></div></div>${c.hook?`<p class="isl-hook">${esc(c.hook)}</p>`:""}
-    <div class="isl-acts"><button type="button" class="isl-keep" data-act="keep" aria-pressed="${st==="kept"}">${st==="kept"?"✓ ":""}Want to ${v}</button><button type="button" data-act="pass" aria-pressed="${st==="out"}">Not for me</button><button type="button" data-act="leave">Leave it</button></div>
+    <div class="isl-acts"><button type="button" class="isl-keep" data-act="keep" aria-pressed="${st==="kept"&&!on}">${st==="kept"&&!on?"✓ ":""}Want to ${v}</button><button type="button" class="isl-doing" data-act="doing" aria-pressed="${on}">${on?"✓ ":""}${esc(findRoom(L.room).doing)}</button><button type="button" data-act="pass" aria-pressed="${st==="out"}">Not for me</button><button type="button" data-act="leave">Leave it</button></div>
     <p class="isl-note" aria-live="polite">${note||""}</p><p class="isl-small">Leave it and ${HARBOUR_KIND[L.kind][1]} stays lit until Sunday.</p>`;
   el.hidden=false; if(!note) try{ el.querySelector(".isl-keep").focus({preventScroll:true}); }catch(e){} }
 function islandCardClose(){ const I=ISLAND,id=I.card&&I.card.id; I.card=null; if(!I.el) return; I.el.querySelector(".isl-card").hidden=true;
@@ -180,6 +180,7 @@ function islandCardClick(e){ const I=ISLAND,b=e.target.closest("[data-act]"); if
   if(!I.card.undo) I.card.undo={st:(JR[id]&&JR[id].st)||"",dis:TASTE.dislike.find(x=>x.id===id)||null,hid:HIDDEN.includes(id)};
   const undo=` · <button type="button" class="isl-undo" data-act="undo">Undo</button>`;
   if(act==="keep"){ islandAnswer(id,"want",null); islandCardOpen(id,`Added ${esc(c.t)} to Want to ${HARBOUR_VERB[L.room]} in ${esc(harbourRoomName(c.dim))}${undo}`); }
+  if(act==="doing"){ islandAnswer(id,"reading",null); islandCardOpen(id,`Added ${esc(c.t)} to ${esc(findRoom(L.room).doing)} in ${esc(harbourRoomName(c.dim))}${undo}`); } /* on the go: shows in the Atrium (REQ-133) */
   if(act==="pass"){ islandAnswer(id,"",true); islandCardOpen(id,`Not for me: the light is out${undo}`); }
   try{ I.el.querySelector(".isl-undo").focus({preventScroll:true}); }catch(err){} }
 

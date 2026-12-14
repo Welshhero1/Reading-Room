@@ -450,66 +450,9 @@ function rwPost(){ if(DIM==="books"||!RW[DIM]) return;
     if(DIM==="games"){ if(WL.fx.sf&&WL.fx.sf.g) WL.fx.sf.g.visible=false; delete WL.fx.sf; if(WL.fx.lead) WL.fx.lead.ims.forEach(o=>o.visible=false); delete WL.fx.lead; } }catch(e){ console.warn("rw fx",e); }
   const wb=document.getElementById("worldBtn"); if(wb){ wb.style.display=""; wb.title="Each bookcase in its own world: "+GENRES.map(k=>RW[DIM][k].name.toLowerCase()).join(", ")+". Off returns the classic rotunda"; } }
 
-/* v44: the Rotunda itself. A domed hall with a door to each room: 🚪 Rooms opens it, and changing rooms walks you
-   through the door, light spilling out, then fades you into the next room. Reduced motion keeps the plain switch. */
-const HALL={order:["books","music","screen","games"],col:ROOM_COL,el:null,cv:null,doors:[],busy:false,hover:-1};
-function hallEl(){ if(HALL.el) return HALL.el; const el=document.createElement("div"); el.id="hall"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","The Rotunda: choose a room"); el.hidden=true;
-  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="hall-ui"><span class="hall-kick">THE ROTUNDA</span><span class="hall-sub">Choose a door</span><button type="button" class="hall-x" aria-label="Close">×</button></div><div class="hall-doors"></div>`;
-  document.body.appendChild(el); HALL.el=el; HALL.cv=el.querySelector("canvas");
-  el.querySelector(".hall-x").onclick=()=>hallClose();
-  el.querySelector(".hall-doors").innerHTML=HALL.order.filter(r=>ROOMS[r]).map((r,i)=>`<button type="button" class="hall-door" data-hroom="${r}" aria-label="${ROOMS[r].name}${r===DIM?" (you are here)":""}"></button>`).join("");
-  el.addEventListener("click",e=>{ const b=e.target.closest("[data-hroom]"); if(b) hallWalk(b.dataset.hroom); });
-  el.addEventListener("pointermove",e=>{ const b=e.target.closest("[data-hroom]"),i=b?HALL.order.indexOf(b.dataset.hroom):-1; if(i!==HALL.hover){ HALL.hover=i; if(!HALL.busy) hallDraw(0,-1,0); } });
-  window.addEventListener("keydown",e=>{ if(!el.hidden&&e.key==="Escape"&&!HALL.busy){ e.stopPropagation(); hallClose(); } },true);
-  window.addEventListener("resize",()=>{ if(!el.hidden&&!HALL.busy) hallDraw(0,-1,0); });
-  return el; }
-function hallGeom(W,H){ const n=HALL.order.length,narrow=W<640,dw=Math.min(narrow?W/4.6:170,W/5.2),dh=dw*1.9,gap=(W-dw*n)/(n+1),y0=H*(narrow?.42:.40);
-  return HALL.order.map((r,i)=>({r,x:gap+(dw+gap)*i,y:y0,w:dw,h:dh})); }
-function hallDraw(zoom,target,open){ const cv=HALL.cv,dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight; if(cv.width!==Math.round(W*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
-  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); const D=hallGeom(W,H); HALL.doors=D;
-  if(target>=0&&zoom>0){ const d=D[target],px=d.x+d.w/2,py=d.y+d.h*.55,sc=1+zoom*5.5,cx=px+(W/2-px)*zoom,cy=py+(H*.5-py)*zoom; g.translate(cx,cy); g.scale(sc,sc); g.translate(-px,-py); }
-  // dome and walls
-  let bg=g.createRadialGradient(W/2,-H*.2,40,W/2,H*.3,Math.max(W,H)); bg.addColorStop(0,"#5a4630"); bg.addColorStop(.45,"#2a1d14"); bg.addColorStop(1,"#0d0806"); g.fillStyle=bg; g.fillRect(-W,-H,W*3,H*3);
-  g.strokeStyle="rgba(217,179,90,.35)"; g.lineWidth=2; for(let i=-6;i<=6;i++){ g.beginPath(); g.moveTo(W/2,-H*.05); g.quadraticCurveTo(W/2+i*W*.14,H*.1,W/2+i*W*.2,H*.36); g.stroke(); }
-  [H*.12,H*.24,H*.34].forEach((y,i)=>{ g.beginPath(); g.ellipse(W/2,y-H*.12,W*(.18+i*.2),H*(.06+i*.08),0,0,Math.PI); g.stroke(); });
-  const oc=g.createRadialGradient(W/2,0,4,W/2,0,H*.28); oc.addColorStop(0,"rgba(255,240,200,.45)"); oc.addColorStop(1,"rgba(255,230,180,0)"); g.fillStyle=oc; g.fillRect(0,-H*.1,W,H*.4);
-  g.fillStyle="#d9b35a"; g.fillRect(-W,H*.25,W*3,4);
-  // marble floor
-  const fy=D[0].y+D[0].h; let fl=g.createLinearGradient(0,fy,0,H); fl.addColorStop(0,"#3a2e26"); fl.addColorStop(1,"#120c08"); g.fillStyle=fl; g.fillRect(-W,fy,W*3,H*2);
-  g.strokeStyle="rgba(217,179,90,.25)"; g.lineWidth=1.5; for(let i=1;i<6;i++){ g.beginPath(); g.ellipse(W/2,H*1.05,W*.12*i,H*.07*i,0,Math.PI,0); g.stroke(); } for(let i=-8;i<=8;i++){ g.beginPath(); g.moveTo(W/2,H*1.05); g.lineTo(W/2+i*W*.16,fy); g.stroke(); }
-  // doors
-  D.forEach((d,i)=>{ const R=ROOMS[d.r]; if(!R) return; const c=HALL.col[d.r],hot=i===HALL.hover||i===target,op=i===target?open:0,ar=d.w/2;
-    const path=()=>{ g.beginPath(); g.moveTo(d.x,d.y+d.h); g.lineTo(d.x,d.y+ar); g.arc(d.x+ar,d.y+ar,ar,Math.PI,0); g.lineTo(d.x+d.w,d.y+d.h); g.closePath(); };
-    g.save(); g.shadowColor=c; g.shadowBlur=hot?40:16; path(); const lg=g.createLinearGradient(0,d.y,0,d.y+d.h); lg.addColorStop(0,c); lg.addColorStop(1,"#fff3d6"); g.fillStyle=lg; g.fill(); g.restore();
-    // door leaves swing open from the middle
-    const lw=d.w/2*(1-op); g.save(); path(); g.clip(); g.fillStyle="#3a2312"; g.fillRect(d.x,d.y,lw,d.h); g.fillRect(d.x+d.w-lw,d.y,lw,d.h); g.strokeStyle="#c9a24a"; g.lineWidth=2;
-      if(lw>4){ [d.x+6,d.x+d.w-lw+6].forEach(x0=>{ g.strokeRect(x0,d.y+ar*.9,lw-12,d.h*.3); g.strokeRect(x0,d.y+ar*.9+d.h*.34,lw-12,d.h*.3); }); g.fillStyle="#e8c870"; g.beginPath(); g.arc(d.x+lw-8,d.y+d.h*.58,3.5,0,7); g.arc(d.x+d.w-lw+8,d.y+d.h*.58,3.5,0,7); g.fill(); }
-    g.restore(); g.strokeStyle=hot?"#ffe6a0":"#c9a24a"; g.lineWidth=hot?5:4; path(); g.stroke();
-    g.fillStyle="#e8d6a8"; g.textAlign="center"; g.textBaseline="alphabetic"; g.font=`${Math.round(d.w*.26)}px system-ui,sans-serif`; g.fillText(R.icon,d.x+ar,d.y-d.w*.42);
-    g.font=`600 ${Math.max(11,Math.round(d.w*.105))}px ${F_DISPLAY}`; g.fillStyle=hot?"#fff1c8":"#d9c18a"; g.fillText(R.name.replace(/^The /,""),d.x+ar,d.y-d.w*.14);
-    if(d.r===DIM){ g.font=`700 ${Math.max(9,Math.round(d.w*.07))}px ${F_UI}`; g.fillStyle="#c9a24a"; g.fillText("YOU ARE HERE",d.x+ar,d.y+d.h+18); }
-    const pool=g.createRadialGradient(d.x+ar,d.y+d.h,2,d.x+ar,d.y+d.h,d.w*(.9+op)); pool.addColorStop(0,c+"88"); pool.addColorStop(1,c+"00"); g.fillStyle=pool; g.beginPath(); g.ellipse(d.x+ar,d.y+d.h+4,d.w*(.9+op),d.w*.22,0,0,7); g.fill(); });
-  g.setTransform(dpr,0,0,dpr,0,0);
-  // hit areas for the HTML door buttons
-  HALL.el.querySelectorAll(".hall-door").forEach((b,i)=>{ const d=D[i]; Object.assign(b.style,{left:d.x+"px",top:(d.y-d.w*.6)+"px",width:d.w+"px",height:(d.h+d.w*.6)+"px"}); }); }
-function openHall(){ const el=hallEl(); closeRooms(); el.hidden=false; el.style.opacity="0"; HALL.hover=-1; hallDraw(0,-1,0); requestAnimationFrame(()=>{ el.style.opacity="1"; }); try{ el.querySelector(`[data-hroom="${DIM==="books"?"music":"books"}"]`).focus({preventScroll:true}); }catch(e){} }
-function hallClose(){ if(!HALL.el) return; HALL.el.style.opacity="0"; setTimeout(()=>{ HALL.el.hidden=true; },300); }
-function hallWalk(r){ if(HALL.busy||!ROOMS[r]) return; if(r===DIM){ hallClose(); return; } HALL.busy=true; const el=hallEl(),i=HALL.order.indexOf(r),c=HALL.col[r];
-  const wasOpen=!el.hidden; el.hidden=false; el.classList.add("walking"); el.style.opacity="1"; const t0=performance.now()+(wasOpen?0:350),dur=1500;
-  if(!wasOpen){ el.style.opacity="0"; hallDraw(0,-1,0); requestAnimationFrame(()=>{ el.style.opacity="1"; }); }
-  store.set("reading-room-dimension",r); try{ sessionStorage.setItem("rotunda-arrive",JSON.stringify({r,c})); }catch(e){}
-  try{ if(typeof AMB!=="undefined"&&AMB.ctx&&AMB.on){ const t=AMB.ctx.currentTime; AMB.g.gain.setTargetAtTime(0,t,.4); } }catch(e){}
-  const step=now=>{ const k=Math.max(0,Math.min(1,(now-t0)/dur)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; hallDraw(e,i,Math.min(1,k*1.6));
-    const fl=document.getElementById("hallFlash"); if(k>.72){ el.style.setProperty("--flash",String((k-.72)/.28)); }
-    if(k<1) requestAnimationFrame(step); else { el.style.setProperty("--flash","1"); setTimeout(()=>location.reload(),120); } };
-  el.style.setProperty("--hall-c",c); requestAnimationFrame(step); }
-function hallArrive(){ let a=null; try{ a=JSON.parse(sessionStorage.getItem("rotunda-arrive")||"null"); sessionStorage.removeItem("rotunda-arrive"); }catch(e){} if(!a||a.r!==DIM) return;
-  const el=document.createElement("div"); el.id="hallArrive"; el.style.setProperty("--hall-c",a.c); document.body.appendChild(el); try{ const l=document.getElementById("loading"); if(l){ l.textContent=""; } document.documentElement.style.background=""; }catch(e){}
-  const done=()=>{ el.classList.add("out"); setTimeout(()=>el.remove(),1300); }; const ld=document.getElementById("loading"); let n=0;
-  const wait=()=>{ if((ld&&ld.classList.contains("done"))||n++>120) setTimeout(done,60); else setTimeout(wait,100); }; wait(); }
-/* Since 13 Dec 2026 nothing in the app calls openRooms(): the ⋯ More menu's Atrium entry (51-rotunda.js) is the way to choose a
-   room (REQ-171). The hall stays for now: the Constellation adds its button to it, and tests/island.spec.js still opens it. */
-if(!reduceMotion){ const _go=goRoom; goRoom=function(r){ try{ closeRooms(); hallWalk(r); }catch(e){ _go(r); } }; openRooms=function(){ openHall(); }; }
+/* The rooms in door order and their colours, used by the doors below (v47). The old domed hall of doors (v44) and the
+   Rooms list were removed on 13 Dec 2026: the Atrium is the way to choose a room or a place (REQ-171). */
+const HALL={order:["books","music","screen","games"],col:ROOM_COL};
 
 /* v45: atmosphere. Soft light beams with drifting dust in every world, and the glow of each lit bookcase reflected on the floor. */
 const ATMO={beams:[],dust:[]};
@@ -572,7 +515,7 @@ function doorSound(kind){ try{ const c=AMB.ctx; if(!c) return; const t=c.current
 function doorDark(r){ const c=new THREE.Color(HALL.col[r]||"#ffb35a").lerp(new THREE.Color("#0b0705"),.82); return "#"+c.getHexString(); }
 async function doorWalk(r){ if(DOORS.busy||!ROOMS[r]||r===DIM) return; const D0=DOORS.list.find(d=>d.r===r);
   if(!has3D||!D0||reduceMotion){ store.set("reading-room-dimension",r); location.reload(); return; }
-  DOORS.busy=true; try{ closeRooms(); }catch(e){} try{ if(!readerEl.hidden&&typeof putBack==="function") await putBack(); }catch(e){}
+  DOORS.busy=true; try{ if(!readerEl.hidden&&typeof putBack==="function") await putBack(); }catch(e){}
   try{ if(cam.mode==="shelf") await stepBack(); }catch(e){} ZOOM.z=1; let n=0; while(cam.moving&&n++<60) await new Promise(res=>setTimeout(res,50));
   const yaw=D0.deg*Math.PI/180,dir=doorDir(D0.deg),facing=Math.abs(angleDiff(view.yaw,yaw))<.6;
   store.set("reading-room-dimension",r); let musOn=false; try{ musOn=!!(Music&&Music.on); }catch(e){} try{ sessionStorage.setItem("rotunda-arrive",JSON.stringify({r,from:DIM,dark:doorDark(r),c:HALL.col[r],icon:ROOMS[r].icon,amb:!!AMB.on,music:musOn})); }catch(e){}
@@ -599,7 +542,7 @@ function doorArrive(){ let a=null; try{ a=JSON.parse(sessionStorage.getItem("rot
       cam.moving=false; doorSoundBack(a); await camTo(home,y,view.pitch,1300); renderDock(); }
     else { ov.classList.remove("on"); ov.classList.add("out"); setTimeout(()=>ov.remove(),1400); doorSoundBack(a); } };
   const wait=()=>{ if((ld&&ld.classList.contains("done"))||n++>150) setTimeout(go,180); else setTimeout(wait,60); }; wait(); }
-if(!reduceMotion){ goRoom=function(r){ try{ doorWalk(r); }catch(e){ store.set("reading-room-dimension",r); location.reload(); } }; hallWalk=function(r){ if(r===DIM){ hallClose(); return; } hallClose(); setTimeout(()=>doorWalk(r),320); }; hallArrive=function(){}; }
+if(!reduceMotion){ goRoom=function(r){ try{ doorWalk(r); }catch(e){ store.set("reading-room-dimension",r); location.reload(); } }; }
 
 /* v50: the doorway fills with light as the next room builds, the wait is shorter, and room sounds and music carry on */
 function dvP(n){ const v=document.getElementById("doorVeil"); if(v&&window.__arriving) v.style.setProperty("--p",n+"%"); }
@@ -670,7 +613,7 @@ function moreMenu(){ const tools=document.querySelector(".tools"); if(!tools||do
   const pop=document.createElement("div"); pop.id="morePop"; pop.className="more-pop plate"; pop.hidden=true; pop.setAttribute("role","menu");
   move.forEach(id=>{ const el=document.getElementById(id); if(el&&tools.contains(el)) pop.appendChild(el); });
   const bk=document.createElement("button"); bk.type="button"; bk.className="tool-btn"; bk.textContent="⤓ Copy backup"; bk.title="Copy your golden items, notes, lists and settings so nothing is lost"; bk.onclick=()=>{ backupCopy(); close(); }; pop.appendChild(bk);
-  tools.append(btn,pop); tools.style.position="relative";
+  tools.append(btn,pop); /* .tools is position:relative in the CSS, so the phone's Menu sheet can still be fixed (REQ-172) */
   /* on a phone the menu sits inline in the sheet and stays shown, so its Atrium entry is always the way back (REQ-171) */
   const close=()=>{ if(pop.classList.contains("inline")) return; pop.hidden=true; btn.setAttribute("aria-expanded","false"); };
   btn.onclick=e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; btn.setAttribute("aria-expanded",String(!pop.hidden)); };

@@ -15,7 +15,7 @@ function placeRegister(p){ if(!p||!p.id||typeof p.open!=="function"||placeById(p
 function placeOpen(id){ const p=placeById(id); if(!p) return false; if(PLACES.current===id) return true;
   if(PLACES.current) placeClose();
   try{ if(typeof CONST==="object"&&CONST.open) constClose(); }catch(e){}
-  try{ closeRooms(); }catch(e){} try{ hallClose(); }catch(e){} try{ closeDrawers(); }catch(e){}
+  try{ closeDrawers(); }catch(e){}
   try{ if(readingBook) hideReader(); }catch(e){}
   PLACES.lastFocus=document.activeElement; PLACES.current=id; window.__placeOpen=id;
   document.body.classList.add("place-open"); document.body.dataset.place=id;
@@ -35,14 +35,6 @@ window.addEventListener("keydown",e=>{ if(!PLACES.current) return; const p=place
 /* The menus. Called when a place registers and once the page has loaded (the ⋯ More menu is made at start-up). */
 function placesMenus(){ const btn=(p,cls)=>{ const b=document.createElement("button"); b.type="button"; b.className=cls; b.dataset.placeOpen=p.id; b.textContent=`${p.icon||""} ${p.name}`.trim(); if(p.blurb) b.title=p.blurb; return b; };
   const pop=document.getElementById("morePop");
-  if(pop) PLACES.list.slice().reverse().forEach(p=>{ if(!pop.querySelector(`[data-place-open="${p.id}"]`)) pop.prepend(btn(p,"tool-btn")); });
-  /* the old hall of doors: a row of places above the Constellation's button. No longer reached from the app (REQ-171);
-     kept while tests/island.spec.js still opens it through openRooms(). */
-  let hall=null; try{ hall=typeof HALL==="object"&&HALL.el?HALL.el:(PLACES.list.length&&typeof hallEl==="function"?hallEl():null); }catch(e){}
-  if(hall&&PLACES.list.length){ let row=hall.querySelector(".hall-places"); if(!row){ row=document.createElement("div"); row.className="hall-places"; row.setAttribute("role","group"); row.setAttribute("aria-label","Places"); hall.appendChild(row); }
-    PLACES.list.forEach(p=>{ if(!row.querySelector(`[data-place-open="${p.id}"]`)) row.appendChild(btn(p,"hall-place")); }); } }
-/* For the Rooms picker (51-rotunda.js): the places, after the four rooms. */
-function placesPickHTML(){ if(!PLACES.list.length) return "";
-  return `<p class="rp-sec">Places</p>`+PLACES.list.map(p=>`<button type="button" class="rp-room rp-place" data-place-open="${esc(p.id)}"><span class="rp-ic">${esc(p.icon||"")}</span><span><b>${esc(p.name)}</b><small>${esc(p.blurb||"")}</small></span></button>`).join(""); }
+  if(pop) PLACES.list.slice().reverse().forEach(p=>{ if(!pop.querySelector(`[data-place-open="${p.id}"]`)) pop.prepend(btn(p,"tool-btn")); }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-place-open]"); if(b){ e.preventDefault(); placeOpen(b.dataset.placeOpen); } });
 { let k=0; const w=()=>{ const ld=document.getElementById("loading"); if((ld&&ld.classList.contains("done"))||k++>300) placesMenus(); else setTimeout(w,100); }; w(); }
