@@ -3,8 +3,3 @@
 body.place-open .reader{z-index:70}
 body.place-open .toast{z-index:72}
 body.place-open #holoSay{display:none!important}
-.rooms-pop .rp-sec{margin:10px 4px 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
-.hall-places{position:absolute;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom,0px)) + 58px);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px;transition:opacity .3s}
-.hall-place{border:1px solid rgba(209,171,85,.45);background:rgba(10,8,14,.7);color:#f6e4b8;font:600 15px var(--font-display);padding:9px 16px;min-height:44px;border-radius:999px;cursor:pointer}
-.hall-place:hover,.hall-place:focus-visible{border-color:var(--gold);color:#fff2d2}
-#hall.walking .hall-places{opacity:0;pointer-events:none}

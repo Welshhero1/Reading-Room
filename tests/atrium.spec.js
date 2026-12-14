@@ -278,7 +278,7 @@ test('[REQ-171] the menu\'s Atrium entry is the way to choose a room: its doors 
     await entry.click();
     await expect(page.locator('#atrium')).toBeVisible();
     await expect(page.locator('#moreBtn')).toHaveAttribute('aria-expanded', 'false'); // the menu closes behind it
-    await expect(page.locator('#hall')).toBeHidden(); // never the old hall of doors
+    await expect(page.locator('#hall')).toHaveCount(0); // the old hall of doors is gone
     await expect(page.locator('#atrium .atr-door.cur')).toHaveAttribute('data-atr-room', 'music');
     await page.locator(`#atrium .atr-door[data-atr-room="${room}"]`).click();
     await expect(page.locator('#atrium')).toHaveCount(0);

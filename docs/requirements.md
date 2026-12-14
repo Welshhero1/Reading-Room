@@ -127,7 +127,7 @@ How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] 
 ## Implemented but not in the spec
 
 - Music Room, Screening Room and Games Room, each with its own catalogue and four bookcases (01-music-data.js, 02-screen-data.js, 03-games-data.js, 50-music-room.js, 52-games-room.js).
-- The Rotunda hub with a door to each room and a room switcher (keys 1 to 4) (51-rotunda.js). The hub (the hall of doors and the Rooms list) is replaced by the Atrium as the way to choose a room (REQ-171, 13 Dec 2026); the room switcher and keys 1 to 4 stay.
+- The Rotunda hub with a door to each room and a room switcher (keys 1 to 4) (51-rotunda.js). The hub (the hall of doors and the Rooms list) is replaced by the Atrium as the way to choose a room (REQ-171, 13 Dec 2026), and its code was removed the same evening; the room switcher, keys 1 to 4 and the doors in each room's walls stay.
 - Constellation view (70-constellation.js).
 - The Curator persona and golden items steering replacements in every room (60-likes-and-later.js).
 - Play buttons opening albums in Amazon Music or YouTube Music (60-likes-and-later.js).
@@ -180,11 +180,11 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 |---|---|---|---|---|---|
 | REQ-109 | One catalogue of everything is available in every room: books, albums, films and series, games (with their new and upcoming lists) and the owner's additions from every room, each with its room. The books are copied before another room empties the shelves. | Must | Unit + E2E | Implemented | Added 13 Dec |
 | REQ-110 | For any item from any room, the catalogue says where the owner is with it: want, on the go, finished, passed on, owned or none. | Must | E2E | Implemented | Added 13 Dec |
-| REQ-111 | A place (the Atrium, the Island, Threads, Exhibitions) registers once and then appears in the ⋯ More menu and in Rooms (the hall of doors, or the Rooms list when motion is reduced; "in Rooms" is replaced by the Atrium's Places list, REQ-171). While it is open the room behind pauses and gets no keys; Escape closes it and focus returns. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-111 | A place (the Atrium, the Island, Threads, Exhibitions) registers once and then appears in the ⋯ More menu and in the Atrium's Places list (REQ-171; this replaced "in Rooms", the hall of doors or the Rooms list, both removed 13 Dec). While it is open the room behind pauses and gets no keys; Escape closes it and focus returns. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-112 | Only one place, or the Constellation, is open at a time: opening one closes the other. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-113 | Any item can be opened from any place: an item from this room opens here; one from another room goes through that room's door and opens on arrival (in the room, not its galaxy). An unknown item says so. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-114 | The note left for the next page is read and deleted at once, so it can never loop; it is ignored when older than 90 seconds; an item no longer on the shelves is reported gently. | Must | E2E | Implemented | Added 13 Dec |
-| REQ-115 | One set of room colours is used everywhere: books ember, music teal, screen violet, games green. The CSS variables `--room-*`, the door hall and the sky's galaxies all use the same values; gold is kept for "yours". | Must | E2E | Implemented | Added 13 Dec (owner approved the palette) |
+| REQ-115 | One set of room colours is used everywhere: books ember, music teal, screen violet, games green. The CSS variables `--room-*`, the doors in each room's walls and the sky's galaxies all use the same values (the door hall named here first was removed 13 Dec); gold is kept for "yours". | Must | E2E | Implemented | Added 13 Dec (owner approved the palette) |
 
 ## The Island (REQ-120 to REQ-139)
 
@@ -226,7 +226,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-148 | Quiet states: with nothing on the go, a gentle note and no Lately finished; offline, a grey "Offline · everything on your shelves is still here" chip, no weather and no Curator line. Phone: one column; desktop: two columns. Every target is at least 44 px. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-149 | The greeting uses the owner's name ("Good morning, Chris") once they have given it. The Atrium asks once, "What should I call you?"; the name is kept in browser storage and the account (`state/profile`), never in the code, so every device greets the same way. Tapping the name changes it. | Must | Unit + E2E | Implemented | Added 13 Dec (owner asked for their name) |
 | REQ-170 | The Atrium is the front door: opening the app arrives there on the first open of each day on this device (a day starts at 4 am), in every browser, with no exception for automated ones; a second open the same day goes straight into the last room. | Must | E2E | Implemented | Added 13 Dec (Atrium as the arrival hall). The tests tell the page the owner has already arrived today, unless a test asks to arrive. |
-| REQ-171 | The Atrium is the way to choose a room or a place: the ⋯ More menu's old "Rooms" entry is now "⌂ Atrium" (first in the menu, the only Atrium entry there) and opens the Atrium, whose four doors lead to the right rooms; the room's own door just closes it. The old hall of doors and Rooms list are no longer reached from the app. On a phone the menu's entries stay shown once Menu is tapped, and the room plate's Atrium button also leads back. Replaces the hall of doors and the Rooms list as the way in (REQ-111's "in Rooms"). | Must | E2E | Implemented | Added 13 Dec |
+| REQ-171 | The Atrium is the way to choose a room or a place: the ⋯ More menu's old "Rooms" entry is now "⌂ Atrium" (first in the menu, the only Atrium entry there) and opens the Atrium, whose four doors lead to the right rooms; the room's own door just closes it. The old hall of doors and Rooms list are removed (code, styles and tests, 13 Dec evening tidy-up). On a phone the menu's entries stay shown once Menu is tapped, and the room plate's Atrium button also leads back. Replaces the hall of doors and the Rooms list as the way in (REQ-111's "in Rooms"). | Must | E2E | Implemented | Added 13 Dec |
 
 ## Threads (REQ-150 to REQ-159)
 

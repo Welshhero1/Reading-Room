@@ -16,15 +16,7 @@ function svcChips(b){ const L=watchLinks(b),mine=L.filter(l=>l.mine),other=L.fil
   return (mine.length?`<p class="svc-line">On your services:</p><div class="svc-chips">${mine.map(a).join("")}</div>`:`<p class="svc-line">On your services: <span class="svc-none">not on yours</span></p>`)
     +(other.length?`<p class="svc-line">Also on:</p><div class="svc-chips">${other.map(a).join("")}</div>`:""); }
 const SCREEN_SUB={ai:"CINEMA · CLASSICS · NEW RELEASES",sf:"BOX SETS WORTH YOUR TIME",sci:"DOCUMENTARIES & TRUE STORIES",lead:"NEW WAYS TO WATCH"};
-function goRoom(r){ if(!ROOMS[r]||r===DIM){ closeRooms(); return; } store.set("reading-room-dimension",r); toast("Into "+ROOMS[r].name+"…"); setTimeout(()=>location.reload(),350); }
-function closeRooms(){ const p=document.getElementById("roomsPop"); if(p) p.hidden=true; }
-function openRooms(){ let p=document.getElementById("roomsPop");
-  if(!p){ p=document.createElement("div"); p.id="roomsPop"; p.className="plate rooms-pop"; p.setAttribute("role","dialog"); p.setAttribute("aria-label","Choose a room"); document.body.appendChild(p);
-    p.addEventListener("click",e=>{ const b=e.target.closest("[data-room]"); if(b) goRoom(b.dataset.room); else if(e.target.closest("[data-x]")) closeRooms(); }); }
-  p.innerHTML=`<div class="rp-head"><span class="rp-kicker">THE ROTUNDA</span><b>Choose a room</b><button type="button" class="icon-btn" data-x aria-label="Close">×</button></div>`+
-    Object.keys(ROOMS).map(k=>`<button type="button" class="rp-room ${k===DIM?"cur":""}" data-room="${k}" ${k===DIM?'aria-current="true"':""}><span class="rp-ic">${ROOMS[k].icon}</span><span><b>${ROOMS[k].name}</b><small>${k==="books"?"Books, links and notebooks · the Librarian":k==="music"?"Albums to work to, anthems, world and Celtic · the Critic":k==="screen"?"Films, series, documentaries and new forms · the Film guide":"Strategy, story worlds, unwind and new forms · the Games guide"}${k===DIM?" · you are here":""}</small></span></button>`).join("")+placesPickHTML();
-  p.hidden=false; const f=p.querySelector(".rp-room:not(.cur)"); if(f) f.focus({preventScroll:true}); }
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeRooms(); });
+function goRoom(r){ if(!ROOMS[r]||r===DIM) return; store.set("reading-room-dimension",r); toast("Into "+ROOMS[r].name+"…"); setTimeout(()=>location.reload(),350); }
 
 if(DIM==="screen"||DIM==="games"){
   try{ WORLD.on=false; }catch(e){}

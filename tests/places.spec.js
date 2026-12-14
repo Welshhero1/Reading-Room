@@ -68,8 +68,9 @@ test('[REQ-111] a place opens from the menus over a paused room, keeps the keys 
   expect(await page.evaluate(TEST_PLACE)).toBe(true);
   expect(await page.evaluate(() => placeRegister({ id: 'test', open() {} }))).toBe(false); // registered once
   await expect(page.locator('#morePop [data-place-open="test"]')).toHaveText('✶ Test Place');
-  expect(await page.evaluate(() => placesPickHTML())).toContain('data-place-open="test"'); // the old Rooms list (kept, no longer reached from the app)
-  await page.evaluate(() => placeOpen('atrium')); // the Atrium (the front door, REQ-171) lists the places, in place of the old hall of doors
+  // the old hall of doors and Rooms list are gone (REQ-171): the Atrium, the front door, lists the places
+  expect(await page.evaluate(() => ['openRooms', 'closeRooms', 'hallEl', 'hallClose', 'placesPickHTML'].filter(f => typeof window[f] !== 'undefined'))).toEqual([]);
+  await page.evaluate(() => placeOpen('atrium'));
   await page.locator('#atrium .atr-place[data-place-open="test"]').click();
   await expect(page.locator('#testPlace')).toBeVisible();
   await expect(page.locator('#atrium')).toHaveCount(0);
@@ -145,7 +146,7 @@ test('[REQ-114] a note for something no longer on these shelves says so gently',
   expect(errors).toEqual([]);
 });
 
-test("[REQ-115] one set of room colours: CSS variables, the door hall and the sky agree", async ({ page }) => {
+test("[REQ-115] one set of room colours: CSS variables, the doors and the sky agree", async ({ page }) => {
   await openApp(page);
   const r = await page.evaluate(() => {
     const css = getComputedStyle(document.documentElement);

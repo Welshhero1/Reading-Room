@@ -1,6 +1,6 @@
 /* =====================================================================
    The Island, as the Harbour (13 Dec 2026, REQ-120 to REQ-139): the place itself.
-   Registers with the places registry (62-places.js), so it appears in the ⋯ More menu and the hall of doors, and opens
+   Registers with the places registry (62-places.js), so it appears in the ⋯ More menu and the Atrium's Places list, and opens
    over the room (which pauses). Leave or Escape returns to the room, and the whole 3D scene is thrown away.
    Sailing: tap or click the water to sail there; on a keyboard ← → steer, ↑ sails on and ↓ eases off.
    The world draws only while something moves; with reduced motion there is no swell or camera drift, so it then rests.
