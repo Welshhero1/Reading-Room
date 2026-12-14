@@ -331,7 +331,7 @@ test.describe('the Harbour\'s chip, journal and chart', () => {
   let page, errors, keep, pass, seen;
   const ev = (f, a) => page.evaluate(f, a);
   const keys = ['reading-room-journey-v1', 'reading-room-taste-v1', 'reading-room-additions-v1'];
-  const snap = () => ev(ks => ks.map(k => localStorage.getItem(k)), keys);
+  const snap = () => ev(ks => ks.map(k => JSON.parse(localStorage.getItem(k) || 'null')), keys); // values, not key order: a sync may rewrite the same data
   const unfoundTitles = () => ev(() => __island.lights().filter(l => !__island.state().seen.includes(l.id)).map(l => catGet(l.id).t).filter(t => t && t.length > 3));
   const noneIn = async (sel) => { const text = await page.locator(sel).evaluate(el => el.textContent + ' ' + [...el.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label')).join(' '));
     for (const t of await unfoundTitles()) expect(text.includes(t), t).toBe(false); };
@@ -362,7 +362,7 @@ test.describe('the Harbour\'s chip, journal and chart', () => {
   });
 
   test('[REQ-138] the journal: dates, counts, a bar per island, rows for the found only; a row sails alongside its light and opens its card', async () => {
-    const ls = await ev(() => __island.lights()); keep = ls.find(l => l.room === 'games'); pass = ls.find(l => l.room === 'screen');
+    const ls = await ev(() => __island.lights()); keep = ls.find(l => l.room === 'games' && !seen.includes(l.id)); pass = ls.find(l => l.room === 'screen' && !seen.includes(l.id)); // lights not already found by the chip test, whatever the week
     await ev(id => __island.goLight(id), keep.id); await page.locator('#island .isl-card .isl-keep').click(); await page.keyboard.press('Escape');
     await ev(id => __island.goLight(id), pass.id); await page.locator('#island .isl-card [data-act="pass"]').click(); await page.keyboard.press('Escape');
     const before = await snap();
