@@ -2,6 +2,8 @@
 
 **Status:** agreed by the team and signed off by the consultant (with reservations, below) on 17 December 2026. Awaiting your approval. Version 1 of this plan is in the git history. The consultant's first assessment is in [implementation-plan-2026-12-assessment.md](implementation-plan-2026-12-assessment.md).
 
+What the plan delivers, against today, requirement by requirement: [target scope](target-scope-2026-12.md).
+
 ## 1. How this was decided
 
 **Round 1.**
