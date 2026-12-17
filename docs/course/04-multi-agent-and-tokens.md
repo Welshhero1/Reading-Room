@@ -110,6 +110,17 @@ Three things made this worth the tokens:
 2. **The roles were different**, so between them the reports found problems that one view alone might miss: an old reply appearing under a newer search, a failed save losing the list, and a double tap adding an album twice.
 3. **A human decided.** The agents recommended; the owner agreed the feature before any code was kept.
 
+### A second example: the whole-app review (17 December)
+
+The same pattern can review the whole app, not just one feature. Four read-only agents ran at once: requirements, design and UX, architecture and build, and test. Each had a different brief and was told to **measure, not guess**:
+
+- the requirements agent matched REQ ids against test names with a script;
+- the design agent took phone and desktop screenshots and ran axe-core;
+- the architecture agent parsed every file with an AST parser and counted wraps, globals and empty catches;
+- the test agent ran the full suite and measured code coverage.
+
+Before relying on the two most serious claims (a dropped sync write and a block split across two files), the main session opened the code and checked them itself. An agent's report is evidence to check, not a verdict. The merged result is [docs/review-2026-12-17.md](../review-2026-12-17.md).
+
 ## Exercise
 
 1. Ask Claude to use a subagent to find every place in `src/js` that reads from localStorage, and to return a short list. Notice how brief the reply is compared with how much was searched.
