@@ -1,5 +1,7 @@
 # The Reading Room: implementation plan
 
+> **Status: awaiting the owner's decision.** An independent consultant has assessed this plan: [assessment](implementation-plan-2026-12-assessment.md) (verdict: approve with conditions).
+
 From the 17 December review (`docs/review-2026-12-17.md`), agreed by the requirements, design, architecture and test reviewers. Date: 17 December 2026.
 
 ## How to read this plan
