@@ -21,7 +21,7 @@ Give Claude this file and the `templates/` folder, then ask:
 
 > Read README.md and the templates. Assess this project against the checklist and the maturity levels, using templates/project-assessment.md. Show evidence for every score. Then propose the next three pull requests, smallest and highest-value first.
 
-Templates: `CLAUDE.md`, `pull_request_template.md`, `requirements.md`, `test-plan.md`, `release-check.md`, `ci-github-actions.yml`, `project-assessment.md`, `review-and-plan-prompt.md` (a staged multi-agent review, plan, assessment and target scope) (all in `templates/`).
+Templates: `CLAUDE.md`, `pull_request_template.md`, `requirements.md`, `test-plan.md`, `release-check.md`, `ci-github-actions.yml`, `project-assessment.md`, `review-and-plan-prompt.md` (a staged multi-agent review, plan, assessment and target scope, with existing documentation audited and kept aligned) (all in `templates/`).
 
 ## 2. Principles
 
