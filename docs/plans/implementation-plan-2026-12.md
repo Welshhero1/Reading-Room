@@ -1,532 +1,540 @@
-# The Reading Room: implementation plan
+# The Reading Room: joint implementation plan, version 2
 
-> **Status: awaiting the owner's decision.** An independent consultant has assessed this plan: [assessment](implementation-plan-2026-12-assessment.md) (verdict: approve with conditions).
+**Status:** agreed by the team and signed off by the consultant (with reservations, below) on 17 December 2026. Awaiting your approval. Version 1 of this plan is in the git history. The consultant's first assessment is in [implementation-plan-2026-12-assessment.md](implementation-plan-2026-12-assessment.md).
 
-From the 17 December review (`docs/review-2026-12-17.md`), agreed by the requirements, design, architecture and test reviewers. Date: 17 December 2026.
+## 1. How this was decided
 
-## How to read this plan
+**Round 1.**
+1. Four reviewers (requirements, design and UX, architecture and build, test) wrote the 17 December review.
+2. The project manager turned it into a phased plan.
+3. The reviewers challenged that draft. Their changes produced the plan now in the repository.
 
-- **One step is one pull request**, unless it is marked **Decision** (you choose) or **Doc** (you approve a document before anything is built).
-- Every step follows `CLAUDE.md`: a branch, a failing test first, tests that name their `REQ-` id, `npm test`, your review of the behaviour, and publishing only from `main`.
-- **Scores.** Each step scores 1–5 on three things, and the score is their total out of 15:
-  - **R**, risk reduced, especially to your data;
-  - **V**, user value;
-  - **E**, how much later work it enables.
-- **Effort.** S means up to 3 hours, M 3–8 hours and L 8–16 hours, counting build and review.
-- **Ordering.** Dependencies come first, then score.
-- **New requirement ids** are handed out one after another as pull requests merge. Each goes under its section heading. Ids are never reused.
+**Round 2.**
+1. An independent consultant assessed that plan: "approve with conditions". The main criticisms were:
+   - Restore came after a data migration;
+   - three weeks of mostly invisible work came first;
+   - scores were used to justify an order already chosen;
+   - some dependencies were artificial;
+   - there was no point at which to stop and check what you actually use.
+2. The project manager and each reviewer answered separately. The project manager conceded the scoring and dependency criticisms.
+3. The team then agreed one position and settled its own disagreements.
 
-## How the team agreed
+**Round 3.**
+1. The consultant replied: "approve, with two conditions".
+   - **Restore must not undo itself.** The coordinator confirmed this in the code: on a later snapshot, `31-journey-sync-ambience.js:79` deletes a local entry that the account lacks and has not queued. So a restore write that is dropped at line 62 silently reverses itself.
+   - **The per-file test rule should be a prompt, not a gate.**
+2. This plan meets both conditions.
 
-| Objection | By | Decision | Reason |
+### Decision log: what changed since the version in the repository
+
+| # | Change | Raised by | Outcome |
 |---|---|---|---|
-| Move the requirement rules (Given/When/Then column, new Must, criteria on every new row) into Phase 0 | Requirements | Accepted (0.1) | New rows from Phase 1 arrive complete. The backfill stays in 3.1 |
-| No reserved id blocks | Requirements | Accepted | The file already says "add at end". Blocks leave gaps |
-| 4.2 → 4.3 → 5.2 | Requirements, Architecture | Accepted | Sync is restructured once |
-| The two-device check gets written pass criteria (REQ-067 / Q10) | Requirements | Accepted (1.5) | |
-| Criteria for the sync states | Requirements | Accepted (2.2) | |
-| "Up next" duplicates REQ-141 and has no ranking | Requirements | Accepted (5.6) | Up next shows Want items only, with a ranking rule |
-| Close REQ-100 and REQ-039 | Requirements | Accepted (3.1) | Superseded or removed, but still counted |
-| A plain zero-`console.error` gate fails every test on day one | Test | Accepted (0.3) | Blocked requests log errors (`tests/helpers.js:56`). Record them, allow-list them, then enforce |
-| Pin the three ad-hoc parsers before 4.4 | Test | Accepted (3.3) | |
-| Speed work before the backfill | Test | Accepted (3.2) | |
-| A test that the release script's sha matches `dist/` | Test | Accepted (1.2) | |
-| Parse check in 0.1 | Test | Adapted | It goes in 0.4, straight after. One purpose per pull request |
-| Lint guard-rail early (parse check, counts ratchet, 40/41 fix) | Architecture; coordinator leaned this way | **Accepted, which reverses my draft** | Phase 1 edits `31-journey-sync-ambience.js`, which is already wrapped (`setOwned`, line 65). The ratchet stops those edits adding layers, and it costs about 2 hours. Removing the duplicates stays at 2.0 |
-| Notebooks and additions bypass the queue; quota errors are swallowed | Architecture | Accepted (1.4) | Confirmed: `11-notebooks.js:46,65`, `42-add-your-own.js:30,35`, `04-state.js:59` |
-| Stamp `v` centrally in `syncPush` | Architecture | Accepted (1.5) | The journey reader rebuilds objects field by field |
-| Split esbuild: bundle with no IIFE, then modules | Architecture | Accepted (4.2a/b) | An IIFE would hide the 958 globals from `page.evaluate` |
-| 4.4 before 5.3 | Architecture | Accepted | The new journey uses the one Claude client |
-| Release script: size warning, live-sha check; 1.1 needn't wait for staging | Architecture | Accepted | |
-| The integrity-hash check is low priority | Architecture | Accepted | 4.1 goes last |
-| The Curator's bubbles must stay clear of open panels | Design | Accepted (2.3) | On a phone a bubble covers half the book view |
-| Search opening the item can ship during Phase 1 | Design | Accepted (1.3) | It writes no data, and it is the first, low-risk trial of staging |
-| Split tokens into starter (early) and full (before 5.3) | Design | Accepted (2.1, 4.6b) | |
-| 44 px tests; phone status as icon + short text; 5.1 mock-ups reuse the bar | Design | Accepted | |
-| Keep sync status before the tracking bar | Design | Adapted | Sync status moves to 2.2, after the starter tokens, so it is still before the bar (2.3) |
+| 1 | A JSON Restore must exist before any stored data is migrated | Consultant | **Adopted.** Restore comes after the queue fix (step 11), before the migration (step 16). See row 2 |
+| 2 | A restore whose writes fail undoes itself (lines 62 and 79) | Consultant; coordinator verified | **Adopted by reordering**, not read-back alone. The trade-off and the consultant's view are in "Agreed by" |
+| 3 | Restore writes through `setJourney`/`syncDel`, never raw storage (an equal or newer `upd` on the account wins, 31:80) | Architecture | Adopted. A read-back report ("N of M restored") is kept as a check. The collections covered are stated |
+| 4 | Error reporter and test gate before Restore | Test, architecture | Adopted; the consultant agreed |
+| 5 | Score is (R+V) ÷ effort, with E dropped and overrides recorded | Consultant (V ÷ effort); team kept R | Adopted; the consultant agreed |
+| 6 | Tracking bar right after the queue fix, starter tokens folded in, no dependency on the duplicates, tokens or status steps | Consultant, design | Adopted |
+| 7 | Sync status before the bar, but never blocking it; the list button is independent | Consultant | Adopted |
+| 8 | Menu regroup waits for usage data | Design | Adopted (after the checkpoint) |
+| 9 | Local usage tally, shipped early, with privacy rules; kept until the post-checkpoint decision has been reviewed once | Consultant, requirements | Adopted |
+| 10 | Checkpoint on a fixed date, held only once the resurrection fix has passed | Consultant | Adopted |
+| 11 | Places pause ends on a date, not at the checkpoint; ideas go to a parking lot; requirement rows before any build | Consultant, requirements | Adopted |
+| 12 | Work-in-progress limit and an owner-away rule | Consultant | Adopted |
+| 13 | Staging publishes from the pull request branch; live publishes from `main` only; staging is compulsory for data steps | Consultant | Adopted (needs your approval of a `CLAUDE.md` line) |
+| 14 | One screenshot for every visible change (the existing rule); desktop and phone when layout changes | Design, consultant | Adopted |
+| 15 | Tests for a stale retry, an old client meeting a tombstone, a document with no `v`, and clock skew; the fake database gains failures, remote writes and two-device mode | Consultant, test, architecture | Adopted. Clock skew is a documented known limitation |
+| 16 | Tombstones purged after 90 days | Consultant | Adopted as a Could |
+| 17 | `store.set` quota errors already show a toast (60:603); notebook failures are not silent (`nbCall` retries) | Architecture, consultant | Taken out of the queue step's justification. Notebooks and additions still join the queue |
+| 18 | Requirements: a small Doc early; the global untested-Must count may only fall (a CI gate); the per-file rule is a prompt; data-safety steps are exempt; the full re-rank happens at the checkpoint | Requirements, test, consultant | Adopted |
+| 19 | The Phase 3 test block is dissolved: tests come with each feature. Suite speed-up and the time-zone pin stay as one step | Consultant, test | Adopted |
+| 20 | Deferred until triggered: modules, full tokens, place header, visual baselines (DOM crops only). Data-as-JSON dropped. Size handled by minify-only esbuild. CSV becomes a Could | Consultant, architecture, test, design | Adopted |
+| 21 | Real dependencies only: item state needs no build work; Up next needs no Screen tracking; Screen needs no full tokens | Consultant; architecture withdrew "4.3 before 5.2" | Adopted |
+| 22 | Up next ranks by the existing `since` field (`05-book-state.js:15`); no new field | Requirements, project manager | Adopted |
+| 23 | "Use it for a day" becomes three phone tasks with pass or fail | Consultant, design | Adopted |
+| 24 | AI evaluation sheet and a cost note | Consultant | Adopted, on the journeys path |
+| 25 | Timeline counted in owner sessions, with a "first thing you'll notice" for each stage | Consultant | Adopted |
+
+**Agreed by:** the project manager, the requirements, design, architecture and test reviewers, and the consultant.
+
+**Restore's position: settled.**
+- **The consultant first preferred** keeping Restore at step 8, made safe by read-back.
+- **The team chose** to place it after the queue fix (step 11).
+  - Reordering *prevents* a restore undoing itself; read-back only *detects* it.
+  - The read-back stays as a check.
+  - **Cost:** about three more owner sessions without an in-app restore. Restore still comes before the only migration (step 16).
+- **The consultant accepted the team's order at sign-off**, so no difference remains.
+
+### Consultant's sign-off: signed off with reservations
+
+1. **Steps 10 and 11 run on your real account before the app can restore.**
+   - The safety net is staging plus "Copy backup".
+   - Take those backups before step 11.
+   - Keep at least one outside the browser, in a file or a note.
+2. **The places pause and the checkpoint rely on discipline.**
+   - Places may resume on 10 January. The checkpoint comes on or after 17 January, and only once step 16 passes.
+   - Expect about a week in which places are allowed again but no checkpoint has been held.
+3. **This is a lot of owner work before the checkpoint.**
+   - About 16 steps, two two-device checks and three phone tasks.
+   - At a bursty pace, 17 January may slip.
+   - Clock skew between devices stays a documented limitation, not a fix.
 
 ---
 
-## Phase 0: decisions, rules and safety nets
+## 2. Recommendations for your approval
 
-**Entry:** this plan is accepted.
-**Exit:** the decisions are taken, CI keeps evidence of failures, unexpected errors fail tests, and the shape of the code can only improve.
+1. **Approve this plan.** *Recommended: yes.*
+   - Why: four reviewers and an independent consultant agree on it.
+   - If no: name the steps you object to; nothing starts until then.
+2. **Pause new places until Sunday 10 January 2027.** *Recommended: yes.*
+   - Why: the safety steps finish first, and a date can't drift.
+   - After that date, at most one small place slice a week, and never while a sync pull request is open. Ideas go to a "places parking lot" label in Issues.
+   - If no: each place still has to pass the error gate and lint, and the checkpoint slips about a week per place.
+3. **Screen is the next medium after books.** *Recommended: yes.*
+   - Why: episodes are the hardest kind of progress to model, so Music and Games are easy afterwards.
+   - If no: only J5 and J6 change medium.
+4. **Must means "the app is broken, or data is lost, without it".** *Recommended: yes.*
+   - Why: today 72% of rows are Must, which ranks nothing. Expect about 30%.
+   - If no: the untested-Must count stays large, and its ratchet falls slowly.
+5. **Staging publishes from the pull request branch; live only from `main`. Staging is compulsory for data steps.** *Recommended: yes.*
+   - Why: the two-device check runs *before* the merge, so `main` is never left broken.
+   - It needs one line added to `CLAUDE.md`, which you must approve.
+   - If no: data steps publish to staging from `main` after merging, and a failed check means reverting the merge.
+6. **At most two open pull requests, at most one touching sync. While you're away, only tests, lint and docs are worked on, with nothing published.** *Recommended: yes.*
+   - Why: the history shows branches merged into each other, and sync bugs need a quiet field.
+   - If no: expect more rebases and renumbered ids.
+7. **Checkpoint on Sunday 17 January 2027, or as soon as step 16 has passed its two-device check, whichever is later.** *Recommended: yes.*
+   - Held only when there are at least 10 days of tally data and the three phone tasks pass.
+   - If it hasn't happened by 31 January, hold a 15-minute review of why.
+   - If no: say what evidence would decide between journeys, places and polish.
+8. **Restore comes after the queue fix (step 11), not before it.** *Recommended: yes.*
+   - Why: it can't undo itself.
+   - If no: Restore moves to step 8, with read-back verification and covering the journey only.
+9. **A local usage tally** (counts only, never synced, never put in prompts, resettable). *Recommended: yes.*
+   - Why: it gives the checkpoint evidence about what you use.
+   - If no: the checkpoint relies on your recollection.
+10. **The untested-Must count may only fall, enforced in CI.** *Recommended: yes.*
+    - Why: tests come with each feature without a separate testing block.
+    - If no: the backfill returns as a block after the checkpoint.
 
-### D1. Owner decisions (Decision, about 30 minutes)
+---
 
-1. **Pause new places until Phase 2 exits?** *Recommended: yes.*
-   - If no, each place must still pass 0.3 and 0.4, and Phase 2 slips about a week for each one.
-2. **Next media journey?** *Recommended: Screen.*
-   - Episodes are the hardest kind of progress to model, so they make Music and Games easy afterwards.
-   - Another choice changes only 5.3 and 5.4.
-   - Pick what you use most.
-3. **Should Must mean "broken, or data lost, without it"?** *Recommended: yes.*
-   - Must falls from 72% of rows to about 30%.
-   - If no, the backfill in 3.4 runs in id order.
+## 3. The plan
 
-Also confirm in GitHub that `main` is protected and that CI must pass before merging.
+**Score:** (R+V) ÷ effort. R is risk reduced (1–5), V is value to you (1–5), and effort is S = 1, M = 2, L = 3. Steps are ordered by real dependencies first, then by score, and every override is recorded.
 
-### 0.1 Requirement rules (Doc)
-- **Scope.** The head of `docs/requirements.md` only:
-  - an Acceptance criteria column (Given / When / Then);
-  - the Must definition from Decision 3;
-  - a rule that every new row arrives with criteria and a test.
-  - Filling in the existing rows is out (that is 3.1).
-- **Why this priority.** R1 V1 E5 = **7**, S. It costs little, and every row added from Phase 1 onwards follows it.
-- **Action plan.** Draft it, you approve it, merge. Add "criteria added?" to the pull request template.
-- **Done when.** The rules and the column are on `main`.
-- **Owner involvement.** Approve the Must wording.
+**Every step:**
+- one pull request;
+- a failing test first;
+- tests name their REQ id;
+- `npm test`;
+- a screenshot if anything is visible (desktop and phone if the layout changes).
 
-### 0.2 Make CI failures investigable
+New requirement ids are given in merge order under their section heading.
+
+**Owner session:** one sitting of about 20–40 minutes, in which you review and merge one or two pull requests or do a manual check.
+
+### Stage A: foundations and first wins (steps 1–8, about 5 sessions)
+
+**First thing you'll notice: step 6. A search result opens the item itself.**
+
+**1. Decisions (D1)**
+- **Scope.** Your answers to section 2; branch protection on `main` confirmed; the parking-lot label created.
+- **Why this priority.** Everything depends on it.
+- **Action plan.**
+  1. Read section 2.
+  2. Answer.
+  3. Check that the GitHub setting requires CI before merging.
+- **Done when.** The answers are recorded in this file.
+- **Owner involvement.** One session.
+
+**2. CI evidence (0.2)**
 - **Scope.**
-  - In `playwright.config.js`: html reporter, `retries: CI ? 1 : 0`, `forbidOnly`, screenshots only on failure, traces kept on failure.
-  - Remove `--trace off` from `npm test` (it overrides the config today).
-  - Move REQ-019, which is date-dependent, to a nightly workflow.
-  - The app does not change.
-- **Why this priority.** R3 V1 E5 = **9**, S. Every later step adds tests, and a red CI with no trace costs hours.
+  - In `playwright.config.js`: html reporter, `retries: CI ? 1 : 0`, `forbidOnly`, screenshots and traces kept on failure.
+  - Remove `--trace off` from the `npm test` script.
+  - REQ-019 moves to a nightly workflow.
+  - No app change.
+- **Why this priority.** (3+1)/1 = **4**. Every later failure needs it.
 - **Action plan.**
   1. Change the config.
-  2. On a scratch branch, fail one test on purpose and check the artefact holds a trace and a screenshot.
+  2. Prove it with a deliberate failure on a scratch branch.
   3. Add a paragraph to `docs/course/09-automation.md`.
   4. No publish.
-- **Done when.** Any failure leaves a report, a trace and a screenshot, and REQ-019 runs nightly only.
-- **Owner involvement.** Open one failure artefact.
+- **Done when.** A failure leaves a report, a trace and a screenshot, and REQ-019 runs nightly only.
+- **Owner involvement.** Open one artefact.
 
-### 0.3 Error reporter, with an allow-listed zero-errors gate
-- **Scope.**
-  - `reportError(where, err)`, with a count shown in Diagnostics.
-  - Global `error` and `unhandledrejection` handlers.
-  - Convert the empty catches in `31` and `60`, including the quota toast at `60:604`.
-  - `tests/helpers.js` records page errors, `console.error` and the count.
-  - This covers REQ-070 and adds a new row: errors are counted, never silently dropped.
-  - The other ~200 empty catches are out.
-- **Why this priority.** R4 V2 E5 = **11**, M. The sync tests in Phase 1 must see failures that `.catch(()=>{})` hides today.
+**3. Guard-rail lint (0.4)**
+- **Scope.** `scripts/lint-shape.js` in CI:
+  - every `src/js` file parses on its own;
+  - the counts of wrapped globals (106), globals (958) and empty catches may only fall;
+  - no new raw colours, font sizes or z-indexes;
+  - the block split across `40-worlds.js` and `41-world-lights.js` is moved whole into 41.
+- **Why this priority.** (3+1)/1 = **4**. Stage B edits `31-journey-sync-ambience.js`, which is already wrapped (`setOwned`, line 65). The ratchet stops new layers.
 - **Action plan.**
-  1. Write a failing test: a throw inside a wrapped function makes the count 1.
-  2. Run the suite in record mode.
-  3. Allow-list known patterns, each with a comment: blocked fonts and network ("Failed to load resource") and software-renderer warnings.
-  4. Add the reporter.
-  5. Fix any surprise error that takes under an hour. File an Issue for the rest and allow each by its exact message.
-- **Done when.** Every test fails on an error that is not on the list, and the count is visible in the app.
-- **Owner involvement.** Read the list of hidden errors the run found.
-
-### 0.4 Guard-rail lint: parse check, counts ratchet, 40/41 fix
-- **Scope.**
-  - `scripts/lint-shape.js` runs in CI. It checks that every `src/js` file parses on its own, and that the counts of wrapped globals (106), globals (958) and empty catches may only go down. The baseline is taken after 0.3.
-  - Move the block that runs across the end of `40-worlds.js` into `41-world-lights.js`.
-  - Duplicates (2.0) and unwrapping (4.5) are out.
-- **Why this priority.** R3 V1 E5 = **9**, S (about 2 hours). Phase 1 edits a wrapped file, and 4.2a needs every file to parse on its own.
-- **Action plan.**
-  1. Write the lint and see it fail on the 40/41 split.
+  1. Write the lint and see it fail on the split.
   2. Fix the split and freeze the counts.
   3. No publish.
 - **Done when.** The lint runs in CI and passes.
 - **Owner involvement.** Merge only.
 
----
-
-## Phase 1: protect your data
-
-**Entry:** Phase 0 is done. Use "Copy backup" on every device before 1.4 merges.
-**Exit:** no write is dropped, no deleted item comes back, every stored document has a version, you can restore and export, and publishing goes through staging.
-
-### 1.1 Extract the sync rules and pin today's behaviour
+**4. Error reporter and gate (0.3)**
 - **Scope.**
-  - Move the merge and the queue (`31-journey-sync-ambience.js:61–85`) into a pure `05b-sync-rules.js`, and add it to `build.manifest`.
-  - The fake database gains `fail` and `delayMs` options.
-  - New `tests/sync.spec.js` for REQ-062, 064, 065 and 066.
-  - Behaviour does not change.
-- **Why this priority.** R3 V1 E5 = **9**, M. It turns 1.4 and 1.5 into small, tested diffs, and it needs no staging.
+  - `reportError()` with a count shown under Diagnostics.
+  - Global `error` and `unhandledrejection` handlers.
+  - The empty catches in `31` and `60` converted.
+  - `tests/helpers.js` collects page errors and `console.error`, with an allow-list of commented patterns (requests the helper blocks, renderer warnings), and an `afterEach` check of zero.
+  - Covers REQ-070, plus a new row: errors are counted, never silently dropped.
+- **Why this priority.** (4+2)/2 = **3**. It sits before Restore and the sync work because both fail in exactly the ways it catches.
 - **Action plan.**
-  1. Write tests of today's behaviour, with the dropped write and the resurrection marked *known bad*.
-  2. Extract the rules.
-  3. No publish.
-- **Done when.** The rules are pure and unit-tested, and the fake database can fail and delay.
-- **Owner involvement.** Read the test names.
+  1. Failing test: a throw in a wrapped function makes the count 1.
+  2. Record today's errors and write the allow-list.
+  3. Fix surprises that take under an hour; file Issues for the rest and allow each by exact message.
+  4. Publish with step 6.
+- **Done when.** Unlisted errors fail tests, and the count is visible in the app.
+- **Owner involvement.** Read the list of hidden errors found.
 
-### 1.2 Staging artifact and release script
+**5. Usage tally**
+- **Scope.**
+  - A new Should row.
+  - A pure function counts opens per room and place, tracking actions and Curator asks per week.
+  - Stored in the browser only: never synced, never in prompts, no titles.
+  - Visible and resettable in Diagnostics.
+  - Kept until the post-checkpoint decision has been reviewed once.
+- **Why this priority.** (1+2)/1 = **3**. It ships early so the checkpoint has data.
+- **Action plan.**
+  1. Unit-test the tally.
+  2. Wire it up.
+  3. Publish with step 6.
+- **Done when.** The counts rise as you use the app, and Reset clears them.
+- **Owner involvement.** Approve the privacy wording.
+
+**6. A search result opens the item (1.3)**
+- **Scope.**
+  - Results open through `openItemAnywhere` (`63-open-item.js`), with "Show on shelf" as a secondary link.
+  - Covers REQ-010.
+  - Search across rooms is out.
+- **Why this priority.** (1+4)/1 = **5**. It writes no data and needs only the gate.
+- **Action plan.**
+  1. Tests: opens the detail; "Show on shelf" flies; works by keyboard alone; link at least 44 px.
+  2. Implement, then screenshots.
+  3. Publish to live (interface-only, so staging is optional).
+- **Done when.** The tests pass on desktop and at 390 px.
+- **Owner involvement.** Try it on your phone.
+
+**7. Permanent My list button (2.4a)**
+- **Scope.** A permanent button opening My list in one tap from any room. One new row. Regrouping the menus is out.
+- **Why this priority.** (1+4)/1 = **5**. It is independent of the other steps.
+- **Action plan.**
+  1. Tests: one tap from each room; at least 44 px; nothing covered at 390 px.
+  2. Implement, then screenshots.
+  3. Publish.
+- **Done when.** The tests pass.
+- **Owner involvement.** Try it.
+
+**8. Requirements Doc (0.1)**
+- **Scope.** In `docs/requirements.md`:
+  - an acceptance-criteria column (Given/When/Then);
+  - the Must definition (decision 4);
+  - a rule that new rows arrive with criteria.
+  - `scripts/req-status.js` generates the status column and counts untested Musts; that count may only fall, as a CI gate.
+  - The pull request template prompts: "touches a file mapped to an untested Must? add its test" (data-safety steps are exempt).
+  - The full re-rank is out (it happens at the checkpoint).
+- **Why this priority.** (2+1)/1 = **3**. Override: it sits ahead of higher-scoring safety steps because the new sync and Restore rows need the column.
+- **Action plan.**
+  1. Draft it.
+  2. You approve it.
+  3. Write the script.
+- **Done when.** The column exists, the status is generated, and the gate runs.
+- **Owner involvement.** Approve the Must wording.
+
+### Stage B: make sync safe (steps 9–12, about 5 sessions)
+
+**Before step 11: "Copy backup" on every device. First thing you'll notice: step 12 (a restore you can try for yourself).**
+
+**9. Staging and release script (1.2)**
 - **Scope.**
   - A private staging artifact with its own database.
-  - `scripts/release.sh`:
-    - builds and records the sha256 and the commit;
-    - warns above 1.4 MB and fails above 1.5 MB (today the page is 1.45 MB);
-    - compares the live sha after a publish, and writes the `docs/releases.md` row only if the shas match.
+  - `scripts/release.sh`: builds, records the sha256 and the commit, warns above 1.4 MB, fails above 1.5 MB, compares the live sha after publishing, and only then writes the `docs/releases.md` row.
   - `tests/release.spec.js`: a dry run's sha equals the sha of `dist/index.html`.
   - A rollback runbook in `docs/course/08-releasing-and-publishing.md`.
-- **Why this priority.** R4 V1 E4 = **9**, S. The review had this at #7. It moves up because the sync fixes act on your real account.
+  - The `CLAUDE.md` line from decision 5.
+- **Why this priority.** (4+1)/1 = **5**. Every data step publishes to staging first.
 - **Action plan.**
   1. You create the staging artifact.
   2. Test the script.
-  3. Publish today's `main` to staging, then roll back once.
-- **Done when.** One staging publish and one rollback are recorded, and the sha check passes.
-- **Owner involvement.** Create the artifact and watch the rollback.
+  3. Publish a branch to staging, then roll back once.
+- **Done when.** One staging publish and one rollback are recorded.
+- **Owner involvement.** Create the artifact and approve the `CLAUDE.md` line.
 
-### 1.3 A search result opens the item (early win)
+**10. Extract the sync rules (1.1)**
 - **Scope.**
-  - Results call `openItemAnywhere` (`63-open-item.js`), with "Show on shelf" as a secondary link.
-  - Covers REQ-010.
-  - Search across all rooms is out (5.5).
-- **Why this priority.** R1 V4 E2 = **7**, S. It writes no data, gives you a visible win early, and is the first trial of staging.
+  - Move the merge and queue rules (`31:61–85`) into a pure `05b-sync-rules.js`, listed in `build.manifest`.
+  - The fake database (`tests/helpers.js`) gains scripted failures (`fail:{set:2}`), `__dbRemoteWrite(col,id,v)`, and a two-device mode (one store shared by two pages through `exposeBinding`).
+  - `tests/sync.spec.js` covers REQ-062, 064, 065 and 066, with the dropped write and the resurrection marked *known bad*.
+  - No change of behaviour.
+- **Why this priority.** (3+1)/2 = **2**. Override: it ranks low but is a hard dependency of steps 11 and 16, and it needs no staging.
 - **Action plan.**
-  1. Tests: a result opens the detail; "Show on shelf" flies to the shelf; it works with the keyboard only; the new link is at least 44 px.
-  2. Implement, publish to staging, then publish live.
-- **Done when.** The tests pass at desktop size and at 390 px.
-- **Owner involvement.** Try it on your phone.
+  1. Pin today's behaviour.
+  2. Extract the rules.
+  3. No publish.
+- **Done when.** The rules are pure and tested, and the fake database can fail, write remotely and run two devices.
+- **Owner involvement.** Read the test names: they describe sync in plain words.
 
-### 1.4 One write queue; never drop a failed write
+**11. One write queue; never drop a failed write (1.4)**
 - **Scope.**
-  - `syncFlush` keeps a failed job and retries it after 2 s, 10 s and 60 s, then on the next focus. The queue is saved in browser storage.
-  - Notebooks (`11-notebooks.js:46,65`) and additions (`42-add-your-own.js:30,35`) go through `syncPush`.
-  - Quota failures from `store.set` (`04-state.js:59`) go to `reportError`.
-  - New rows under "Data, storage and sync": failed writes are retried; all account writes use one queue.
-- **Why this priority.** R5 V3 E4 = **12**, M. It fixes the review's worst finding: silent data loss.
+  - A failed job is kept and retried (2 s, 10 s, 60 s, then on the next focus). The queue persists in browser storage.
+  - Each job carries its `upd`, and a replay never overwrites a newer account value.
+  - Notebooks (`11-notebooks.js:46,65`) and additions (`42-add-your-own.js:30,35`) go through the queue.
+  - New rows: retried writes; one queue; no stale replay (clock skew is noted as a known limitation).
+  - Out: tombstones.
+- **Why this priority.** (5+3)/2 = **4**. It fixes silent loss (line 62), the review's worst finding.
 - **Action plan.**
   1. Failing tests:
-     - two failed writes, then the data arrives;
+     - fails twice, then the data arrives;
      - a reload during a retry loses nothing;
-     - notebook and addition writes are queued.
+     - a stale replay is refused;
+     - an equal or older `upd` never overwrites (REQ-062);
+     - notebook and addition writes are queued;
+     - a device with its clock 5 minutes fast: test pins the documented outcome.
   2. Fix.
-  3. Publish to staging, run the two-device check below, then publish live.
-- **Done when.** The tests pass, and the lint finds no `.doc(...).set(` call outside the queue.
-- **Owner involvement.** Run the two-device check, offline then online.
+  3. Publish to staging from the branch.
+  4. Two-device check, network off then on.
+  5. Merge, then publish live.
+- **Done when.** The tests and the check pass, and the lint finds no `.doc(...).set(` outside the queue.
+- **Owner involvement.** The two-device check (about 10 minutes).
 
-### 1.5 Deleted stays deleted; versioned documents; backup before migrating
+**12. Restore from backup (1.6a)**
 - **Scope.**
-  - Tombstones (`{del:true, upd}`) that merge by newest, so a first snapshot no longer brings deleted items back (line 79).
-  - `v:1` stamped in `syncPush` (`31:63`). The journey reader keeps it, and a missing `v` means version 0.
-  - A local backup before any migration (line 72).
-  - New rows for each of these. Notes updated on REQ-063, 064 and 089.
-  - Replacing the five listeners with one is out (4.3).
-- **Why this priority.** R5 V3 E4 = **12**, M–L. It ties for the top score. It comes after 1.4, which is smaller and fixes the more frequent loss.
+  - "Restore backup" next to "Copy backup" (`60-likes-and-later.js:605–615`).
+  - It accepts files with or without `v` and refuses a future `v`.
+  - It previews "what will change" on desktop and phone.
+  - It saves a pre-restore backup first.
+  - It writes each journey entry through `setJourney` (fresh `upd`, original `since`) and removes through `syncDel`.
+  - It covers the journey, owned, notebooks and additions. Other keys are local conveniences, listed in the preview as "kept as they are".
+  - After writing, it reads the account back and reports "N of M restored". Any mismatch goes to `reportError` and a visible message, with the pre-restore backup offered.
+  - New row with criteria. Export is out (CSV is a Could).
+- **Why this priority.** (5+4)/2 = **4.5**. Placed after step 11, so it can't undo itself, and before step 16, the only migration.
 - **Action plan.**
   1. Failing tests:
-     - deleted on device A, still deleted after device B's first snapshot;
-     - an old document without `v` still reads;
-     - a backup exists after a migration.
-  2. Implement, and publish to staging.
-  3. Run the **REQ-067 check, which also answers Q10**, with a laptop (A) and a phone (B). It passes if:
-     - (a) Reading set on A shows on B within 30 s;
-     - (b) an item cleared on B while offline stays cleared on both after reconnecting and two reloads;
-     - (c) with B offline, A rates 3 and then B rates 5, and both show 5 after reconnecting;
-     - (d) a notebook added on B appears on A;
-     - (e) the error count is unchanged on both.
-  4. Record the result in `docs/releases.md`, then publish live.
-- **Done when.** The tests pass, (a)–(e) pass, and the data-migration checklist in `docs/playbook` §7 is ticked.
-- **Owner involvement.** Run the check (about 15 minutes) and approve the new rows.
+     - backup, wipe and restore gives identical data;
+     - corrupt and future-version files are refused;
+     - the pre-restore key exists;
+     - with one write failed by script, the retry lands and the report reads M of M;
+     - controls are at least 44 px.
+  2. Implement.
+  3. Staging from the branch.
+  4. Do a round trip.
+  5. Merge, then publish live.
+- **Done when.** The round trip is identical on staging, on both devices.
+- **Owner involvement.** One real round trip.
 
-### 1.6 Restore from backup; export JSON and CSV
-- **Scope.**
-  - "Restore backup" next to "Copy backup" (`60-likes-and-later.js:605–615`). It validates the file, previews the changes and takes a backup first.
-  - Export as JSON (everything) or CSV (title, medium, status, rating, finish date, note).
-  - Two new rows.
-- **Why this priority.** R4 V4 E2 = **10**, M. A backup you cannot restore is not a backup. It comes after 1.5 so backups carry `v` and tombstones.
-- **Action plan.**
-  1. Tests: an exact restore; a corrupt file refused with a clear message; the CSV's columns; controls at least 44 px.
-  2. Implement and take screenshots.
-  3. Publish to staging, then live.
-- **Done when.** Backup, wipe and restore gives identical data, and the CSV opens in a spreadsheet.
-- **Owner involvement.** Do one round trip on staging.
+### Stage C: the core journey (steps 13–16, about 4 sessions)
 
----
+**First thing you'll notice: step 14, tracking from the first page of a book.**
 
-## Phase 2: the core journey (find, track, what next)
-
-**Entry:** Phase 1 is done.
-**Exit:** tracking takes two taps from search, the list is one tap away, sync status is visible, and every new control is at least 44 px.
-
-### 2.0 Remove duplicate definitions
-- **Scope.** Remove the duplicate `makeStation` and `musicUI`, keeping the later one, which is the one that wins today. The ratchet drops.
-- **Why this priority.** R2 V1 E3 = **6**, S.
-- **Action plan.** Write a behaviour test, then remove the duplicates. No publish.
-- **Done when.** The lint finds no duplicate definitions at the top level.
-- **Owner involvement.** Merge only.
-
-### 2.1 Starter design tokens
-- **Scope.**
-  - CSS variables for about 8 type sizes, named layers (hud, dock, drawer, reader, place, toast), `--tap: 44px`, and surface and ink colours.
-  - New CSS uses only these.
-  - Migrating the existing CSS is out (4.6b).
-- **Why this priority.** R1 V2 E4 = **7**, S. Steps 2.2–2.4 add interface, and they shouldn't add raw values.
-- **Action plan.** Add the variables, with a note in `docs/design`. A smoke screenshot shows no change. No publish.
-- **Done when.** The tokens exist and are documented.
-- **Owner involvement.** Merge only.
-
-### 2.2 Visible sync status
-- **Scope.** A status in the header, fed by the queue from 1.4. Each state gets a new row:
-  - **Synced** ("Saved"): the queue is empty and the last write was acknowledged.
-  - **Pending** ("Saving…"): a write has been in flight for more than 1 s (shorter ones show nothing, so it doesn't flicker).
-  - **Offline** ("Saved on this device"): there is no database, or a retry is waiting.
-  - **Failing** ("Couldn't sync, will retry"): writes have kept failing for more than 60 s.
+**13. Sync status (2.2)**
+- **Scope.** A header status, fed by the queue, with one new row. States:
+  - **Saved:** queue empty, last write acknowledged.
+  - **Saving…:** a write in flight for more than 1 s.
+  - **Saved on this device:** no database, or a retry waiting.
+  - **Couldn't sync, will retry:** failing for more than 60 s.
   - On a phone: an icon and at most two words.
-- **Why this priority.** R3 V3 E1 = **7**, S. It goes before the tracking bar, so you can see that your new tracking is saved.
+- **Why this priority.** (3+3)/1 = **6**. It goes just ahead of the bar by score. It must never block the bar: if it slips, the bar goes first.
 - **Action plan.**
-  1. E2E tests drive each state with `fail` and `delayMs`. They also check 44 px and that nothing is covered at 390 px.
-  2. Implement, then publish to staging and live.
-- **Done when.** All four states are tested on desktop and on a phone.
+  1. E2E tests drive each state with `fail` and `delayMs`; also at least 44 px, and nothing covered at 390 px.
+  2. Implement.
+  3. Publish.
+- **Done when.** All four states are tested on desktop and phone.
 - **Owner involvement.** Approve the wording.
 
-### 2.3 Tracking bar on the first spread
+**14. Tracking bar on the first spread (2.3)**
 - **Scope.**
-  - A sticky bar with Want / Reading / Finished and stars on pages i–ii (`10-reader.js` around line 111).
-  - Remove the duplicate "Add to my reading list" button.
-  - The Curator's bubbles never cover an open reader or panel.
-  - Covers REQ-026, 027 and 031, rewords REQ-029, and adds a new row: tracking in at most two interactions.
-- **Why this priority.** R1 V5 E4 = **10**, M. The highest user value in the plan, built on writes that are now safe.
+  - A sticky Want / Reading / Finished and stars bar on pages i–ii (`10-reader.js` around line 111).
+  - The duplicate "Add to my reading list" button removed.
+  - Starter tokens folded in: z-layers, `--tap:44px`, surface and ink colours.
+  - The Curator's bubbles stay clear of the open book.
+  - Covers REQ-026, 027 and 031; rewords REQ-029; new row: tracking in at most two interactions.
+- **Why this priority.** (1+5)/2 = **3**. It is the biggest everyday gain, and it writes through the now-safe queue. It depends only on step 11.
 - **Action plan.**
-  1. Mock-ups for desktop and phone, for your approval.
+  1. Desktop and phone mock-ups for your approval.
   2. Tests:
      - Reading persists;
-     - at 390 px the bar is visible without scrolling;
-     - its buttons are at least 44 px;
-     - no bubble overlaps the reader.
-  3. Implement, publish to staging, then publish live.
-- **Done when.** Tracking is one tap from an open book, and the book view on a phone is never covered.
-- **Owner involvement.** Approve the mock-ups, then use it for a day.
-
-### 2.4 Permanent list button; regrouped menus
-- **Scope.**
-  - A permanent "My list" button.
-  - More and Menu become **Go to / My stuff / Settings**. Backup, Restore and Export move under My stuff.
-  - One new row.
-- **Why this priority.** R1 V4 E2 = **7**, M.
-- **Action plan.**
-  1. A mock-up for your approval.
-  2. Tests: every old item is still reachable; the list is one tap away; changed controls are at least 44 px.
-  3. Implement and publish.
-- **Done when.** Nothing is lost, and the phone menu has three headed groups.
-- **Owner involvement.** Approve the grouping.
-
-**After Phase 2, new places may restart**, provided they pass 0.3 and 0.4.
-
----
-
-## Phase 3: quality gates
-
-**Entry:** Phase 2 is done.
-**Exit:** every Must has criteria and a test, the suite is faster, accessibility, phone and budget checks run in CI, and visual baselines exist.
-
-### 3.1 Requirements backfill (Doc, then a pull request)
-- **Scope.**
-  - Re-rank the priorities, and write acceptance criteria for every Must.
-  - Split REQ-098, 108, 167 and 169; the new parts get new ids.
-  - Answer Q2, Q5, Q8 and Q9.
-  - **Close REQ-100**, which was superseded by 101–107 but is still a Must, **and REQ-039**, which was removed in v19.
-  - Add a Quality section: budgets, WCAG 2.2 AA for the 2D interface, one rule for when Claude or the database is unavailable, and privacy in prompts.
-  - Fix the header link.
-  - `scripts/req-status.js` generates the status column.
-- **Why this priority.** R2 V2 E5 = **9**, M. The backfill in 3.4 needs both the ranking and the criteria.
-- **Action plan.**
-  1. Draft.
-  2. You answer the four questions in one sitting.
-  3. Write the script.
-- **Done when.** Every Must has criteria, about 30% of rows are Must, and the status column is generated.
-- **Owner involvement.** About an hour.
-
-### 3.2 Faster, steadier suite
-- **Scope.**
-  - Share one loaded page across `search.spec.js` (saves about 3 minutes).
-  - Replace the 13 `waitForTimeout` calls, and the hidden `setTimeout` at `search.spec.js:231`, with `expect.poll`.
-  - Pin `TZ=Europe/London` for Threads and Exhibitions.
-- **Why this priority.** R2 V1 E4 = **7**, M. The backfill then lands on a faster suite.
-- **Action plan.** Measure the run time before and after, and report both. No publish.
-- **Done when.** The suite is at least 2.5 minutes faster, the lint finds no fixed waits, and three CI runs pass.
-- **Owner involvement.** Merge only.
-
-### 3.3 Pure tests, and characterisation tests for the parsers
-- **Scope.**
-  - Unit tests for REQ-020–023, 033–035, 044 and 046–049. Extract `daysTo` and the sort comparator to make them testable.
-  - Add `catalogue.spec.js`.
-  - Cover the parsers `threadJSON` (`08c-threads-rules.js:79`), `48-curator-find.js:30` and `70-constellation.js:332`. Cases: fenced blocks, prose around the JSON, truncated replies, duplicate ids, unknown ids.
-- **Why this priority.** R3 V1 E4 = **8**, M. It pins the parsers' behaviour before 4.4 merges them.
-- **Action plan.** One test per id or case. Extract functions only when a test needs it.
-- **Done when.** The ids appear in the status column, and every parser has its cases.
-- **Owner involvement.** Merge only.
-
-### 3.4 End-to-end backfill of the core Musts
-- **Scope.** REQ-001–011 (REQ-011 with WebGL blocked), 026–028, 051–052, 055, 061, and the new Musts from 3.1.
-- **Why this priority.** R3 V1 E3 = **7**, L.
-- **Action plan.** Tests only. No publish.
-- **Done when.** No Must is untested, and the suite is no slower than after 3.2.
-- **Owner involvement.** Merge only.
-
-### 3.5 Accessibility and axe
-- **Scope.**
-  - `<main>` and `<nav>` landmarks.
-  - A focus ring on the canvas (`styles.css:27`).
-  - `inert` on the closed reader.
-  - The name "Curator" everywhere.
-  - Phone help text without key names.
-  - `tests/a11y.spec.js`, using `@axe-core/playwright`, plus a keyboard-only path.
-- **Why this priority.** R2 V3 E2 = **7**, M.
-- **Action plan.**
-  1. Record a baseline.
-  2. Fix the five gaps.
-  3. Expect no serious violations.
+     - the bar is visible at 390 px without scrolling;
+     - targets are at least 44 px;
+     - no bubble overlaps the book.
+  3. Implement.
   4. Publish.
-- **Done when.** axe is clean at serious level and above, and the closed reader cannot be reached with Tab.
-- **Owner involvement.** Merge only.
+- **Done when.** Tracking is one tap from an open book on both desktop and phone.
+- **Owner involvement.** Approve the mock-up.
 
-### 3.6 Phone project, remaining 44 px targets, budgets
+**15. Three phone tasks (the definition of "use it")**
+- **Scope.** Three scripted tasks, mirrored as E2E tests:
+  1. from search, mark an item Reading in two taps or fewer;
+  2. finish and rate an item;
+  3. reach My list from any room in one tap.
+  - Pass means no missed tap and no overlay.
+- **Why this priority.** It is a checkpoint criterion, and it uses steps 6, 7 and 14.
+- **Action plan.**
+  1. Write the E2E tests.
+  2. You run the tasks on your phone.
+- **Done when.** All three pass, both in the tests and by hand.
+- **Owner involvement.** Five minutes.
+
+**16. Deleted stays deleted; versioned documents (1.5)**
 - **Scope.**
-  - A `phone` test project (iPhone 13).
-  - Fix the remaining targets under 44 px.
-  - Label the room icons.
-  - Move "The rooms" above "On the go".
-  - `perf.spec.js` for REQ-058–060 plus a test of the size budget.
-- **Why this priority.** R2 V4 E2 = **8**, L.
-- **Action plan.** Write the tests, fix, take phone screenshots and publish.
-- **Done when.** The phone project passes in CI, no target is under 44 px, and the budgets are enforced.
-- **Owner involvement.** Use the phone build for a day.
+  - Tombstones `{del:true, upd}` that merge by newest, so deleted items no longer come back (line 79).
+  - `v:1` stamped centrally in `syncPush` (`31:63`), and kept by the journey reader (a missing `v` means v0, rewritten as v1).
+  - A backup before any migration (line 72).
+  - New rows. Notes updated on REQ-063, 064 and 089.
+  - The purge is out (a Could).
+- **Why this priority.** (5+3)/2.5 = **3.2**. Override: it comes after the bar because it is the largest sync step, and the bar's value doesn't depend on it. It *must* pass before the checkpoint.
+- **Action plan.**
+  1. Failing tests:
+     - deleted on A stays deleted after B's first snapshot;
+     - an old client writing without `v` doesn't bring the item back;
+     - no `v` reads as v0;
+     - the backup exists.
+  2. Implement.
+  3. Staging from the branch.
+  4. The **REQ-067 check (which also answers Q10)**, on laptop A and phone B. It passes if:
+     - (a) Reading on A shows on B within 30 s;
+     - (b) an item cleared on B offline stays cleared after reconnecting and two reloads;
+     - (c) with B offline, A rates 3 then B rates 5, and both show 5;
+     - (d) a notebook added on B shows on A;
+     - (e) the error count is unchanged.
+  5. Record the result in `docs/releases.md`.
+  6. Merge, then publish.
+- **Done when.** The tests, (a) to (e), and the playbook §7 migration checklist all pass.
+- **Owner involvement.** The check (about 15 minutes).
 
-### 3.7 Visual baselines
-- **Scope.** `toHaveScreenshot` for 6–8 2D screens and crops, with a small tolerance.
-- **Why this priority.** R2 V1 E4 = **7**, S. It must land before 4.6b, which has to prove it changes nothing on screen.
-- **Action plan.** Take the baselines and run CI three times.
-- **Done when.** The baselines hold steady across those runs.
-- **Owner involvement.** Approve the images.
+### Checkpoint (17 January 2027 or later, about 1 session)
+
+- **Held when:** step 16 has passed, there are at least 10 days of tally data, and the three phone tasks pass.
+- **On the agenda:**
+  1. Read the tally.
+  2. Re-rank the Musts (about an hour; the untested-Must count resets to the new list).
+  3. Choose **Path J** (journeys), **Path P** (places) or **Path Q** (quality), or an order across them.
+- **The three paths share these rules:**
+  - Each feature pull request adds tests for the Musts it touches.
+  - Data steps go through staging.
+  - The tally is reviewed once, after the chosen path's first step, and then removed.
+
+### After the checkpoint: conditional paths
+
+**Path J: media journeys (likely first). About 10 sessions. First thing you'll notice: J4, Up next.**
+
+| # | Step | Scope | Score | Done when |
+|---|---|---|---|---|
+| J1 | Suite speed (3.2) | One shared page in `search.spec.js`; the 13 `waitForTimeout` calls and the hidden wait at `search.spec.js:231` become `expect.poll`; `TZ=Europe/London` | (2+1)/2 = 1.5 (override: every later step's tests run faster) | At least 2.5 min faster; 3 green runs |
+| J2 | Journeys design (Doc) | Status, rating, note and progress for every room; Up next; search across rooms; mock-ups reusing the step 14 bar; rows with criteria | (1+4)/2 = 2.5 | You approve it |
+| J3 | Item state (5.2) | Generalise `05-book-state.js` for any medium, in the `journey` collection, with no new listener | (2+3)/2 = 2.5 | Book tests unchanged; Screen unit tests |
+| J4 | Up next (5.6) | Atrium: Want items only (On the go, REQ-141, keeps Reading); at most 2 per room and 6 in all; ranked: released in the last 14 days → next path step → owned → oldest `since` | (1+5)/2 = 3 | Ranking unit-tested; never shows a Reading item |
+| J5 | Screen tracking (5.3) | The bar in the Screening Room. If it calls Claude, the parser characterisation tests (`08c:79`, `48:30`, `70:332`) and the single Claude client (4.4) come first, as their own pull requests | (1+5)/2 = 3 | Two-tap tracking; 44 px tests |
+| J6 | Screen progress (5.4) | Season and episode, synced | (1+4)/2 = 2.5 | Progress persists across devices |
+| J7 | Search across rooms (5.5) | One box, opening through `openItemAnywhere` | (1+4)/2 = 2.5 | Finds any medium |
+| J8 | AI check | A 20-prompt evaluation sheet (REQ-042) and a cost note for each Claude feature | (2+2)/1 = 4 | The sheet has been run once against the real model |
+
+Then repeat J5 and J6 for Music and Games.
+
+**Path P: places resume.**
+- **P1:** a shared place header (back · title · close).
+- **P2 onwards:** one parking-lot place at a time, requirement rows first.
+- No more than one place slice in any week.
+
+**Path Q: quality on its own.**
+- **Q1:** the menu regroup (2.4b), Go to / My stuff / Settings, using the tally.
+- **Q2:** accessibility: landmarks, a canvas focus ring, `inert` on the closed reader, one name for the Curator, and an axe test.
+- **Q3:** phone: a phone project, the remaining targets under 44 px, labelled icons.
+- **Q4:** remove duplicate definitions (`makeStation`, `musicUI`).
+
+Q1 to Q4 can also be slipped in between J steps.
+
+### Deferred until a trigger
+
+| Item | Trigger |
+|---|---|
+| esbuild, minify only (S) | The page passes the 1.5 MB budget (1.45 MB today; this is our own budget, the runtime allows 16 MiB) |
+| ES modules; one `state` listener (4.3); unwrapping `update` (4.5) | A defect class that repeats in wrapped or global code |
+| Full token migration; style lint on old values | A second inconsistency defect after the starter tokens |
+| Visual baselines: DOM crops only, Magic off, fixed clock, canvas masked, Linux only; first the reader with the bar, and a drawer | The first CSS regression that reaches live |
+| CSV export | You ask for it |
+| Tombstone purge (90 days, with a unit test) | The journey collection passes about 2,000 documents, or 6 months pass |
+| Three.js integrity hash, once the bytes are checked against cdnjs | Any Three.js change, or during a quiet week |
+| Data as JSON | Dropped: it is still inlined, so it saves nothing |
 
 ---
 
-## Phases 4 and 5, interleaved
-
-**Order.** Dependencies decide first; otherwise the two phases alternate:
-
-5.1 → 4.2a → 4.2b → 4.3 → 5.2 → 4.4 → 4.6b → 5.3 → 4.5 → 5.4 → 5.5 → 4.7 → 5.6 → 4.1.
-
-After that, repeat 5.3 and 5.4 for the other two media.
-
-**Action plan for every step here:** a failing (or characterisation) test, the change, `npm test`, a screenshot if anything visible changed, then publish through staging if visible; pure refactors ship with the next visible step.
-
-**Owner involvement.** You approve 5.1 and use each new journey for a day. Architecture steps only need a merge.
-
-**Phase 4 exit:** every 4.x step's done-when is met.
-
-| Step | Scope | R+V+E | Effort | Done when |
-|---|---|---|---|---|
-| 5.1 **Doc** | Media journeys: status, rating and note for every room; progress within an item; Up next; search across rooms. Desktop and phone mock-ups reusing the 2.3 bar. Rows with criteria. Can be drafted during Phase 3 | 1+4+5=10 | M | You approve it |
-| 4.2a | esbuild bundles the files in manifest order with **no IIFE**, so the globals stay visible | 2+1+5=8 | M | Same tests pass; page size within 1% |
-| 4.2b | Pure files (05, 05b, 08a–c, 03b) become modules that still set their names on `window` | 2+1+4=7 | M | Pure tests import the modules |
-| 4.3 | `services/sync`: one `state` listener instead of five, owning the queue | 4+1+4=9 | M | Sync tests unchanged; REQ-067 check repeated |
-| 5.2 | Item state for any medium, generalised from `05-book-state.js` and keyed through `03b` | 2+3+5=10 | M | Book tests unchanged; Screen unit tests |
-| 4.4 | One `ask(prompt, schema)` client with a timeout and typed errors; one `parseClaudeJSON`; the three parsers and the four copies of the "insight" prompt code moved onto it; the fake Claude gains `.json()`; a privacy check on prompts | 3+2+4=9 | M | The parser tests from 3.3 pass against the new client |
-| 4.6b | Full token migration (219 hex colours, 39 sizes, 24 z-index values); a shared place header; a lint that blocks raw values | 1+3+3=7 | L | Visual baselines unchanged apart from the header |
-| 5.3 | Tracking bar for Screen | 1+5+2=8 | M | Two-tap tracking; 44 px tests |
-| 4.5 | Replace the wrappers on `update` (13 of them), `addToBook` and `renderPages` with hook lists | 3+1+4=8 | L | Wrap count falls; performance holds |
-| 5.4 | Progress within an item (season, episode) | 1+4+2=7 | M | Progress persists and syncs |
-| 5.5 | Search across all rooms, opening results through `openItemAnywhere` | 1+4+2=7 | M | One box finds any medium |
-| 4.7 | Data moved to `data/*.json`, with schemas checked in CI | 2+1+3=6 | L | Schemas pass; page size unchanged |
-| 5.6 | **Up next** in the Atrium | 1+5+1=7 | M | Ranking unit-tested; it never shows a Reading item |
-| 4.1 | Integrity hash on Three.js, after checking the bytes match cdnjs r128 | 3+1+1=5 | S | Hash present; tests pass |
-
-**Up next ranking rule.** "On the go" (REQ-141) keeps the items you are reading. Up next shows only Want items: at most two per room and six in all. They are ranked:
-1. released in the last 14 days;
-2. the next step on a path;
-3. owned;
-4. wanted the longest.
-
-## Dependency diagram
+## 4. Dependencies and summary
 
 ```mermaid
 flowchart TD
-  D1[D1 Decisions] --> R01[0.1 Requirement rules]
-  D1 --> C02[0.2 CI artefacts]
-  C02 --> E03[0.3 Error gate]
-  E03 --> L04[0.4 Lint guard-rail]
-  L04 --> S11[1.1 Extract sync]
-  C02 --> S12[1.2 Staging + release]
-  S12 --> S13[1.3 Search opens item]
-  S11 --> S14[1.4 One queue + retry]
-  S12 --> S14
-  S14 --> S15[1.5 Tombstones, v, backup]
-  S15 --> S16[1.6 Restore + export]
-  S16 --> P20[2.0 Duplicates]
-  P20 --> P21[2.1 Starter tokens]
-  P21 --> P22[2.2 Sync status]
-  P22 --> P23[2.3 Tracking bar]
-  P23 --> P24[2.4 Menus]
-  R01 --> Q31[3.1 Requirements backfill]
-  P24 --> Q31
-  P24 --> Q32[3.2 Faster suite]
-  Q31 --> Q33[3.3 Pure + parser tests]
-  Q32 --> Q34[3.4 E2E backfill]
-  Q31 --> Q34
-  Q34 --> Q35[3.5 Accessibility]
-  Q34 --> Q36[3.6 Phone + budgets]
-  Q35 --> Q37[3.7 Visual baselines]
-  Q36 --> Q37
-  Q31 --> J51[5.1 Journeys design]
-  Q37 --> A42a[4.2a esbuild no IIFE]
-  L04 --> A42a
-  A42a --> A42b[4.2b Modules]
-  A42b --> A43[4.3 One sync listener]
-  A43 --> J52[5.2 Item state]
-  J51 --> J52
-  Q33 --> A44[4.4 Claude client]
-  A42b --> A44
-  Q37 --> A46[4.6b Full tokens]
-  J52 --> J53[5.3 Screen tracking]
-  A44 --> J53
-  A46 --> J53
-  A42b --> A45[4.5 Unwrap]
-  J53 --> J54[5.4 Progress]
-  J52 --> J55[5.5 Search all rooms]
-  A42b --> A47[4.7 Data JSON]
-  J53 --> J56[5.6 Up next]
-  A47 --> A41[4.1 SRI]
+  S1[1 Decisions] --> S2[2 CI evidence]
+  S2 --> S3[3 Lint]
+  S2 --> S4[4 Error gate]
+  S2 --> S8[8 Requirements Doc]
+  S2 --> S9[9 Staging]
+  S4 --> S5[5 Usage tally]
+  S4 --> S6[6 Search opens item]
+  S4 --> S7[7 My list button]
+  S3 --> S10[10 Extract sync]
+  S4 --> S10
+  S10 --> S11[11 One queue]
+  S9 --> S11
+  S8 --> S11
+  S11 --> S12[12 Restore]
+  S11 --> S13[13 Sync status]
+  S11 --> S14[14 Tracking bar]
+  S6 --> S15[15 Phone tasks]
+  S7 --> S15
+  S14 --> S15
+  S12 --> S16[16 Tombstones, v]
+  S16 --> CP{Checkpoint}
+  S5 --> CP
+  S15 --> CP
+  CP --> J[Path J]
+  CP --> P[Path P]
+  CP --> Q[Path Q]
 ```
 
-## Summary
+| # | Step | Score | Effort | You see it? | Depends on | Sessions |
+|---|---|---|---|---|---|---|
+| 1 | Decisions | — | — | — | — | 1 |
+| 2 | CI evidence | 4 | S | No | 1 | ½ |
+| 3 | Lint | 4 | S | No | 2 | ½ |
+| 4 | Error gate | 3 | M | Diagnostics | 2 | 1 |
+| 5 | Usage tally | 3 | S | Diagnostics | 4 | ½ |
+| 6 | Search opens item | 5 | S | **Yes** | 4 | ½ |
+| 7 | My list button | 5 | S | **Yes** | 4 | ½ |
+| 8 | Requirements Doc | 3 | S | No | 2 | 1 |
+| 9 | Staging + release | 5 | S | No | 2 | 1 |
+| 10 | Extract sync | 2 | M | No | 3, 4 | ½ |
+| 11 | One queue | 4 | M | Check | 8, 9, 10 | 1½ |
+| 12 | Restore | 4.5 | M | **Yes** | 11 | 1½ |
+| 13 | Sync status | 6 | S | **Yes** | 11 | ½ |
+| 14 | Tracking bar | 3 | M | **Yes** | 11 | 1 |
+| 15 | Phone tasks | — | S | Check | 6, 7, 14 | ½ |
+| 16 | Tombstones, `v` | 3.2 | M–L | Check | 11, 12 | 1½ |
+| CP | Checkpoint | — | — | Decision | 5, 15, 16 | 1 |
 
-| Step | Title | Phase | Score | Effort | Depends on |
-|---|---|---|---|---|---|
-| D1 | Decisions + branch protection | 0 | — | 30 min | — |
-| 0.1 | Requirement rules (Doc) | 0 | 7 | S | D1 |
-| 0.2 | CI artefacts, nightly REQ-019 | 0 | 9 | S | D1 |
-| 0.3 | Error reporter + allow-listed gate | 0 | 11 | M | 0.2 |
-| 0.4 | Lint: parse check, ratchet, 40/41 | 0 | 9 | S | 0.3 |
-| 1.1 | Extract sync rules + tests | 1 | 9 | M | 0.4 |
-| 1.2 | Staging + release script | 1 | 9 | S | 0.2 |
-| 1.3 | Search opens the item | 1 | 7 | S | 1.2 |
-| 1.4 | One queue, retry, quota errors | 1 | 12 | M | 1.1, 1.2 |
-| 1.5 | Tombstones, central `v`, backup; REQ-067 check | 1 | 12 | M–L | 1.4 |
-| 1.6 | Restore + export | 1 | 10 | M | 1.5 |
-| 2.0 | Remove duplicates | 2 | 6 | S | 1.6 |
-| 2.1 | Starter tokens | 2 | 7 | S | 2.0 |
-| 2.2 | Sync status | 2 | 7 | S | 2.1 |
-| 2.3 | Tracking bar + bubbles clear | 2 | 10 | M | 2.2 |
-| 2.4 | List button + menus | 2 | 7 | M | 2.3 |
-| 3.1 | Requirements backfill | 3 | 9 | M | 0.1, 2.4 |
-| 3.2 | Faster suite | 3 | 7 | M | 2.4 |
-| 3.3 | Pure + parser tests | 3 | 8 | M | 3.1 |
-| 3.4 | E2E Must backfill | 3 | 7 | L | 3.1, 3.2 |
-| 3.5 | Accessibility + axe | 3 | 7 | M | 3.4 |
-| 3.6 | Phone, 44 px, budgets | 3 | 8 | L | 3.4 |
-| 3.7 | Visual baselines | 3 | 7 | S | 3.5, 3.6 |
-| 4.x / 5.x | Interleaved, see the order above | 4–5 | 5–10 | S–L | see diagram |
+**In total:** about 14 owner sessions to the checkpoint. At 3–4 sessions a week, with the holidays in between, that lands in mid to late January.
 
-**Rough pace**, at about one reviewed pull request per working day: Phases 0–2 take about 3.5 weeks, Phase 3 about 1.5 weeks, and Phases 4–5 five to six weeks.
+---
 
-## Deliberately deferred
+## 5. Plan-level risks
 
-| Item | Reason |
-|---|---|
-| New places | Decision 1. They restart after Phase 2, behind 0.3 and 0.4 |
-| Year in review | Needs item state for every medium |
-| AI reply evaluations | After 4.4, run by hand outside `npm test` |
-| `mount`/`unmount` for rooms and places; the six pollers | Performance is acceptable. Revisit after 4.5 |
-| Changing room without a page reload | High effort for small gain |
-| The remaining ~200 empty catches | The ratchet lowers them step by step |
-| Coverage per file; automated two-device sync | The status column, and the written REQ-067 check, cover these |
-| Q3, Q6, Q7; remote error reporting | Nothing is blocked by them. There is no server, and one user |
-
-## Plan-level risks
-
-1. **Review load** (about 33 pull requests). Each one gets a "what to look at" note. If the queue backs up, Phase 4 slows, never Phases 1–2.
-2. **Sync acts on real data, and the fake database is not the real runtime.**
-   - Take backups before 1.4.
-   - Try every sync change on staging first.
-   - Run the REQ-067 check in 1.5 and again in 4.3.
-3. **The 0.3 gate finds many errors.** Allow each by its exact message and file an Issue.
-4. **Pressure to restart places.** The gate after Phase 2, plus the lint.
-5. **Two branches claim the same id.** Ids are given at merge; renumber when rebasing.
-6. **esbuild changes scope.** 4.2a uses no IIFE and must pass the suite unchanged.
+1. **The holidays and a bursty pace delay the checkpoint.**
+   - The dates are fixed: places resume on 10 January whatever happens.
+   - If no checkpoint has been held by 31 January, hold a short review.
+   - The work-in-progress limit stops half-finished sync work from piling up.
+2. **Sync changes act on your real data, and the fake database is not the real runtime.**
+   - Manual backups before step 11, with at least one kept outside the browser.
+   - Staging from the branch for steps 11, 12 and 16.
+   - Two-device checks.
+   - A pre-restore backup.
+3. **Until step 12 there is no in-app restore.**
+   - No stored document is migrated before step 16, and "Copy backup" works throughout.
+   - If something goes wrong in that window, the restore can be done by hand with Claude from your copied backup.
+4. **Clock skew.** A device whose clock is fast can win a merge. This is documented and pinned by a test. A fix based on server time is deferred until it happens in practice.
+5. **Step 16 is skipped when patience runs out.** The checkpoint cannot be held without it.
+6. **The error gate finds many errors.** Allow each by its exact message and file an Issue; never allow a whole pattern.
+7. **Old tabs.** A tab left open running old code can turn a tombstone into an empty entry. Step 16's test pins this. The fix is to reload; the sync status will show the problem if it persists.

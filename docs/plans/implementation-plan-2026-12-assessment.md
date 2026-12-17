@@ -1,5 +1,7 @@
 # Independent assessment: The Reading Room implementation plan (December 2026)
 
+> This assessed version 1 of the plan. The team responded, the consultant replied, and the consultant has signed off version 2 with reservations: see [the plan](implementation-plan-2026-12.md).
+
 Assessed: `docs/plans/implementation-plan-2026-12.md`, against `docs/review-2026-12-17.md`, `docs/review-2026-12.md`, `CLAUDE.md`, the playbook, `docs/releases.md`, the git history since 1 December, and spot-checks of the code. 17 December 2026.
 
 ## 1. Executive summary
