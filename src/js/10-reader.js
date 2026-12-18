@@ -66,7 +66,6 @@ function renderSeriesPages(b){
   <section class="page right" data-p="3">
     ${B.length?`<h2>Reading order, continued</h2><ol class="vols">${B.map(row).join("")}</ol>`:`<h2>Your copies</h2><p>${esc(sum||"You don't have any of these at home yet.")}</p>`}
     <div class="actions">
-      <button class="act primary ${onList?"onlist":""}" data-act="list">${onList?"On your reading list ✓ (remove)":"Add the series to my reading list"}</button>
       <button class="act" data-act="close">Put it back on the shelf</button>
     </div>
     <span class="folio">iv</span>
@@ -114,7 +113,6 @@ function renderPages(b){
     <p class="hint">If this one appeals, open one of these next.</p>
     <ul class="related">${rel}</ul>
     <div class="actions">
-      <button class="act primary ${onList?"onlist":""}" data-act="list">${onList?"On your reading list ✓ (remove)":"Add to my reading list"}</button>
       <button class="act goldact ${own?"own":""}" data-act="own">${own?"★ I own a copy (tap to undo)":"☆ Mark as a book I own"}</button>
       <button class="act" data-act="close">Put it back on the shelf</button>
     </div>

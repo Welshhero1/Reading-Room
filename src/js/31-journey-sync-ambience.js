@@ -28,9 +28,14 @@ function journeyHTML(b){ const j=JR[b.id]||{},st=j.st||"";
   <div class="jstars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" data-jrate="${n}" aria-label="${n} star${n>1?"s":""}" class="${(j.rate||0)>=n?"on":""}">★</button>`).join("")}${j.done?`<span class="jdone">Finished ${esc(fmtDate(j.done))}</span>`:""}</div>
   <label class="sr" for="jnote">Your note</label><textarea id="jnote" class="jnote" maxlength="1500" rows="2" placeholder="Your note: what you took from it, who to pass it on to">${esc(j.note||"")}</textarea></div>`; }
 { const _rp=renderPages; renderPages=function(b){ _rp(b); try{
-    if(!b.source){ const fo=!b.series&&pagesEl.querySelector('.page[data-p="2"] .folio'),act=pagesEl.querySelector(".actions"); if(fo) fo.insertAdjacentHTML("beforebegin",journeyHTML(b)); else if(act) act.insertAdjacentHTML("beforebegin",journeyHTML(b)); }
+    /* tracking sits on the first spread, under the author, so it is one tap from an open book, and on a phone it is in view without scrolling (REQ-176) */
+    if(!b.source){ const au=pagesEl.querySelector('.page[data-p="0"] .bk-author'),act=pagesEl.querySelector(".actions"),h=journeyHTML(b)+shelfLinkHTML(b);
+      if(au) au.insertAdjacentHTML("afterend",h); else if(act) act.insertAdjacentHTML("beforebegin",h); }
     if(b.fresh&&!b.start&&b.status==="coming"&&b.date){ const p=pagesEl.querySelector(".status-pill.coming"),d=daysTo(b.date); if(p) p.textContent+=d>0?` · in ${d} day${d===1?"":"s"}`:" · out now"; }
   }catch(e){} }; }
+/* Opened straight from Find or My list rather than taken from a shelf: offer to show where it lives (REQ-177). */
+function shelfLinkHTML(b){ return has3D&&!activeBook&&books3d.some(x=>x.b===b||(b.inSeries&&x.b===BY_ID[b.inSeries]))?`<p class="shelf-link"><button type="button" class="vlink" data-showshelf>Show it on the shelf →</button></p>`:""; }
+pagesEl.addEventListener("click",async e=>{ if(!e.target.closest("[data-showshelf]")||!readingBook) return; const b=readingBook; await putBack(); visitBook(b); });
 pagesEl.addEventListener("click",e=>{ if(!readingBook) return; const b=readingBook,j=JR[b.id]||{};
   const s=e.target.closest("[data-jst]"),r=e.target.closest("[data-jrate]"); if(!s&&!r) return;
   if(s){ const k=s.dataset.jst,off=j.st===k; setJourney(b.id,{st:off?"":k,done:!off&&k==="done"?(j.done||todayISO()):""});

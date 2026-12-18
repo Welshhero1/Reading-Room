@@ -40,7 +40,8 @@ function renderCatalogue(){
   cs.placeholder=({music:"Search albums or artists",screen:"Search films, series or directors",games:"Search games or studios"})[DIM]||"Search titles and authors";
   cs.addEventListener("input",()=>{ catQ=cs.value.trim(); renderCatalogue(); });
   cs.addEventListener("keydown",e=>{ if(e.key==="Escape"&&cs.value){ e.stopPropagation(); cs.value=""; catQ=""; renderCatalogue(); } }); }
-document.getElementById("catList").addEventListener("click",e=>{ const r=e.target.closest("[data-go-book]"); if(!r) return; closeDrawers(); visitBook(BY_ID[r.dataset.goBook]); });
+/* A result opens straight away; the reader offers "Show it on the shelf" for the walk there (REQ-177). */
+document.getElementById("catList").addEventListener("click",e=>{ const r=e.target.closest("[data-go-book]"); if(!r) return; closeDrawers(); openFoundNow(BY_ID[r.dataset.goBook]); });
 function renderMyList(){
   const el=document.getElementById("myList"),ft=document.getElementById("listFooter");
   if(!myList.length){ el.innerHTML=`<p class="empty">Nothing here yet. Take a book off a shelf and choose <b>Want to read</b> or <b>Reading now</b>. Books on your list get a red ribbon bookmark on the shelf.</p>`; ft.innerHTML=""; return; }
@@ -54,7 +55,7 @@ function renderMyList(){
 }
 document.getElementById("myList").addEventListener("click",e=>{
   const rm=e.target.closest("[data-rm]"); if(rm){ toggleList(rm.dataset.rm); return; }
-  const r=e.target.closest("[data-go-book]"); if(!r) return; closeDrawers(); visitBook(BY_ID[r.dataset.goBook]);
+  const r=e.target.closest("[data-go-book]"); if(!r) return; closeDrawers(); openFoundNow(BY_ID[r.dataset.goBook]);
 });
 document.getElementById("surprise").onclick=()=>{
   const pool=BOOKS.filter(b=>!b.source&&!b.inSeries&&!myList.includes(b.id)&&b!==readingBook);

@@ -366,6 +366,12 @@ body.reading #vig::after{opacity:1}
 .jstars{display:flex;align-items:center;gap:2px;margin-bottom:8px}
 .jstars button{border:0;background:none;cursor:pointer;font-size:22px;line-height:1;padding:2px 3px;color:rgba(60,40,20,.25)}
 .jstars button.on{color:#c58f1c}
+/* tracking on the first spread: every target at least 44 px (REQ-176) */
+.journey{margin:12px 0 18px}
+.journey .jst{min-height:44px;padding:0 14px;font-size:13.5px}
+.journey .jstars button{min-width:44px;min-height:44px;padding:0}
+.shelf-link{margin:-6px 0 16px}
+.shelf-link .vlink{min-height:44px;font-size:14px}
 .jdone{font:600 12px var(--font-ui);color:#2f7a4c;margin-left:10px}
 .jnote{width:100%;font:15px/1.4 var(--font-body);background:rgba(255,255,255,.5);border:1px solid rgba(60,40,20,.25);border-radius:8px;padding:7px 9px;color:var(--ink);resize:vertical}
 .jsum{margin:10px 8px 4px;padding:10px 12px;border:1px solid rgba(209,171,85,.3);border-radius:10px;background:rgba(209,171,85,.06);font-size:13px;color:#e2d3b6}
