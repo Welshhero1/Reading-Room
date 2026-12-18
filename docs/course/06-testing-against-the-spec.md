@@ -122,6 +122,16 @@ Two roles follow from everything above.
 
 **Result.** 41 tests, all passing, in under a minute, on every pull request.
 
+### Worked example: fixing the two serious findings (18 December)
+
+The 17 December review found that changes could be lost silently, and that tracking took about four interactions. The fix followed the same order each time:
+
+1. **Requirements first.** REQ-173 to REQ-177 were written with an "Acceptance:" note, and three existing rows were reworded (REQ-026, 029 and 063). The old wording of REQ-063 was itself causing deleted items to come back.
+2. **Pure rules, then unit tests.** The merge logic moved into `src/js/05b-sync-rules.js`, so it can be tested in milliseconds without a browser.
+3. **A stand-in that can fail.** The fake account database in `tests/helpers.js` learned to fail writes on demand (`window.__dbFailNext`) and to write as another device (`window.__dbRemoteWrite`). Before that, the tests could not even describe the bug.
+4. **Mutation check.** The new browser tests were run against the *old* code: 5 of 6 sync tests and all 5 tracking tests failed. They were then run against the new code, where all passed. The one sync test that passed both times shows behaviour the old code already had, which is fine to keep as protection.
+5. **Measure, don't trust the report.** The review said a search result "flies to the shelf instead of opening". Measuring showed the book does open, but only after a camera flight of several seconds (still unfinished after 15 s in the test browser). The fix was the same, but the claim was corrected.
+
 ## Exercise
 
 Do this on the real project, with Claude running the commands.
