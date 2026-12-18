@@ -16,8 +16,9 @@ let JR=store.get(JR_KEY,{})||{};
 myList=listFromJourney(JR);
 const todayISO=()=>new Date().toISOString().slice(0,10);
 const daysTo=iso=>Math.ceil((new Date(iso+"T00:00:00")-Date.now())/864e5);
-function setJourney(id,patch){ const j=nextJourney(JR[id],patch,Date.now(),todayISO());
-  if(!j){ delete JR[id]; syncDel("journey",id); } else { JR[id]=j; syncPush("journey",id,j); }
+function setJourney(id,patch){ const now=Date.now(),j=nextJourney(JR[id],patch,now,todayISO());
+  /* a removal is sent as a deletion marker, so a device holding an older copy cannot bring it back (REQ-174) */
+  if(!j){ delete JR[id]; syncPush("journey",id,journeyTomb(now)); } else { JR[id]=j; syncPush("journey",id,j); }
   store.set(JR_KEY,JR); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList(); }
 /* Take an item off the list when it is removed from the shelves (hidden, deleted notebook or addition). */
 function leaveList(id){ if(JR[id]&&onListSt(JR[id].st)) setJourney(id,{st:""}); }
@@ -55,16 +56,36 @@ function journeySummary(){ const ids=Object.keys(JR).filter(id=>BY_ID[id]),by=k=
     if(Array.isArray(m)&&m.length&&typeof m[m.length-1].content==="string") m[m.length-1].content+=note; else if(typeof m==="string") return m+note; }catch(e){} return m; }; }
 
 /* ---------- sync: reading list, golden books and journey follow your account ---------- */
-const SYNC={db:null,ready:false,jready:false,live:false,mute:false,dirtyList:false,dirtyOwned:false,q:{},busy:{}};
+/* Changes wait in SYNC.q until sent. A failed send is kept and tried again (REQ-173); the queue is saved in the browser,
+   so a change still waiting survives a reload or a visit without the account (REQ-175). */
+const SYNC_Q_KEY="reading-room-sync-queue-v1";
+const SYNC={db:null,ready:false,jready:false,live:false,mute:false,dirtyList:false,dirtyOwned:false,q:{},busy:{},fly:{},tries:{},timers:{},failing:false};
+/* Only journey changes are saved across visits: each carries its time (upd), so a stale one can be recognised and dropped. */
+const syncKeep=k=>k.indexOf("journey/")===0;
+{ const saved=store.get(SYNC_Q_KEY,null); if(saved&&typeof saved==="object") Object.keys(saved).forEach(k=>{ const v=saved[k]; if(syncKeep(k)&&/^journey\/[\w.-]+$/.test(k)&&v&&typeof v==="object") SYNC.q[k]=v; }); }
+function syncSave(){ const all={}; [SYNC.fly,SYNC.q].forEach(src=>Object.keys(src).forEach(k=>{ if(syncKeep(k)&&src[k]) all[k]=src[k]; })); store.set(SYNC_Q_KEY,all); }
 ["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{ SYNC.live=true; },{capture:true,once:true}));
-function syncFlush(key){ if(!SYNC.db||SYNC.busy[key]||!(key in SYNC.q)) return; const job=SYNC.q[key]; delete SYNC.q[key]; SYNC.busy[key]=true;
+function syncFlush(key){ if(!SYNC.db||SYNC.busy[key]||!(key in SYNC.q)) return;
+  if(key.indexOf("journey/")===0&&!SYNC.jready) return; /* wait for the account's first answer, so a saved change cannot overwrite a newer one */
+  const job=SYNC.q[key]; delete SYNC.q[key]; SYNC.busy[key]=true; SYNC.fly[key]=job;
   const [col,id]=key.split("/"),ref=SYNC.db.collection(col).doc(id);
-  Promise.resolve().then(()=>job===null?ref.delete():ref.set(job)).catch(()=>{}).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
-function syncPush(col,id,data){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=JSON.parse(JSON.stringify(data)); setTimeout(()=>syncFlush(col+"/"+id),500); }
-function syncDel(col,id){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=null; setTimeout(()=>syncFlush(col+"/"+id),500); }
+  Promise.resolve().then(()=>job===null?ref.delete():ref.set(job)).then(()=>{ SYNC.tries[key]=0; syncSettled(); },
+    err=>{ if(!(key in SYNC.q)) SYNC.q[key]=job; /* keep it, unless a newer change has replaced it */ syncFailed(key,err); })
+  .then(()=>{ SYNC.busy[key]=false; delete SYNC.fly[key]; syncSave(); if(!SYNC.tries[key]) syncFlush(key); }); }
+function syncFailed(key,err){ const n=SYNC.tries[key]=(SYNC.tries[key]||0)+1; clearTimeout(SYNC.timers[key]);
+  SYNC.timers[key]=setTimeout(()=>syncFlush(key),syncRetryDelay(n));
+  if(n===2&&!SYNC.failing){ SYNC.failing=true; try{ toast("Couldn't save to your account just now. Your change is kept on this device and will be sent again."); }catch(e){} }
+  try{ console.warn("Account save failed, will retry:",key,err&&(err.code||err.message)); }catch(e){} }
+function syncSettled(){ if(SYNC.failing&&!Object.keys(SYNC.tries).some(k=>SYNC.tries[k])){ SYNC.failing=false; try{ toast("Saved to your account."); }catch(e){} } }
+function syncFlushAll(prefix){ Object.keys(SYNC.q).forEach(k=>{ if(!prefix||k.indexOf(prefix)===0){ clearTimeout(SYNC.timers[k]); syncFlush(k); } }); }
+function syncPush(col,id,data){ if(!SYNC.db&&col!=="journey") return; const k=col+"/"+id; SYNC.q[k]=JSON.parse(JSON.stringify(data)); syncSave(); setTimeout(()=>syncFlush(k),500); }
+function syncDel(col,id){ if(!SYNC.db&&col!=="journey") return; const k=col+"/"+id; SYNC.q[k]=null; syncSave(); setTimeout(()=>syncFlush(k),500); }
+/* try again straight away when the connection comes back or the page is shown again */
+window.addEventListener("online",()=>syncFlushAll());
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) syncFlushAll(); });
 { const _so=setOwned; setOwned=function(id,v){ _so(id,v); SYNC.dirtyOwned=true; if(SYNC.ready) syncPush("state","owned",{map:ownOverrides}); }; }
 async function initSync(){
-  let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db"); }catch(e){} if(!db) return; SYNC.db=db;
+  let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db"); }catch(e){} if(!db) return; SYNC.db=db; setTimeout(()=>syncFlushAll(),0);
   try{ db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d={}; snap.docs.forEach(x=>d[x.id]=x.data()); const first=!SYNC.ready; SYNC.ready=true;
     const rl=d.list&&Array.isArray(d.list.ids)?d.list.ids.filter(id=>typeof id==="string"&&id.length<64):null;
     // The account's old stored list (from before 12 Dec 2026): migrate it into the journey once, then delete it,
@@ -76,8 +97,13 @@ async function initSync(){
       if(ch.length){ store.set("reading-room-owned-v1",ownOverrides); updateBrand(); ch.forEach(id=>{ refreshGolden(id); const S=SERIES.find(x=>x.vols.some(q=>q.id===id)); if(S) refreshGolden(S.id); }); if(catOpen()) renderCatalogue(); } }
   },()=>{}); }catch(e){}
   try{ db.collection("journey").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const r={}; snap.docs.forEach(x=>r[x.id]=x.data()); const first=!SYNC.jready; SYNC.jready=true;
-    Object.keys(JR).forEach(id=>{ if(!(id in r)){ if(first||("journey/"+id) in SYNC.q||SYNC.busy["journey/"+id]) syncPush("journey",id,JR[id]); else delete JR[id]; } });
-    Object.keys(r).forEach(id=>{ const a=r[id],b=JR[id]; if(a&&typeof a==="object"&&(!b||(+a.upd||0)>=(+b.upd||0))) JR[id]={st:["want","reading","done"].includes(a.st)?a.st:undefined,rate:Math.max(0,Math.min(5,+a.rate||0))||undefined,note:a.note?String(a.note).slice(0,1500):undefined,done:/^\d{4}-\d\d-\d\d$/.test(a.done||"")?a.done:undefined,since:+a.since||undefined,upd:+a.upd||0}; else if(b) syncPush("journey",id,b); });
+    /* changes still on their way count as this device's latest word (REQ-173, REQ-175); deletion markers keep removals removed (REQ-174) */
+    const pend={}; [SYNC.fly,SYNC.q].forEach(src=>Object.keys(src).forEach(k=>{ if(k.indexOf("journey/")===0) pend[k.slice(8)]=src[k]; }));
+    const M=journeyMerge(JR,r,pend,first);
+    Object.keys(JR).forEach(id=>{ if(!(id in M.jr)) delete JR[id]; }); Object.assign(JR,M.jr);
+    M.drop.forEach(id=>{ delete SYNC.q["journey/"+id]; SYNC.tries["journey/"+id]=0; clearTimeout(SYNC.timers["journey/"+id]); });
+    M.push.forEach(id=>{ if(!(("journey/"+id) in SYNC.q)) syncPush("journey",id,JR[id]); });
+    syncSave(); syncFlushAll("journey/");
     store.set(JR_KEY,JR); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList();
   },()=>{}); }catch(e){}
 }

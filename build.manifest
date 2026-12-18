@@ -15,6 +15,7 @@ src/js/03-games-data.js          3952  4870
 src/js/03b-catalogue.js          -     -
 src/js/04-state.js               4871  4957
 src/js/05-book-state.js          -     -
+src/js/05b-sync-rules.js         -     -
 src/js/06-watch.js               -     -
 src/js/07-search.js              -     -
 src/js/08a-island-rules.js       -     -

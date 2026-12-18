@@ -10,6 +10,9 @@ const URL = 'https://reading-room.test/';
 // It can also stand in for Claude calls (window.claude.use("sample")): each call returns the next scripted reply,
 // as text, and records the prompt in window.__samplePrompts. A reply { throw: 'code' } fails the call with that error code;
 // { hold: reply } waits until the test calls window.__releaseSample(), then answers with reply.
+// Failures and other devices: window.__dbFailNext = n makes the next n writes (set or delete) fail with code 'unavailable'
+// (options.dbFail sets it at start); window.__dbRemoteWrite(col, id, value) writes as another device would (null deletes),
+// and every open snapshot listener hears about it.
 function fakeRuntime(opts) {
   const data = JSON.parse(JSON.stringify(opts.db || {}));
   const replies = (opts.sample || []).slice();
@@ -24,13 +27,17 @@ function fakeRuntime(opts) {
   const subs = {};
   const snap = col => ({ metadata: { fromCache: false }, docs: Object.entries(data[col] || {}).map(([id, v]) => ({ id, data: () => JSON.parse(JSON.stringify(v)) })) });
   const tell = col => (subs[col] || []).forEach(cb => setTimeout(() => cb(snap(col)), 0));
+  window.__dbFailNext = opts.dbFail || 0;
+  window.__dbWrites = 0;
+  const fail = () => { if (window.__dbFailNext > 0) { window.__dbFailNext--; const e = new Error('unavailable'); e.code = 'unavailable'; throw e; } window.__dbWrites++; };
+  window.__dbRemoteWrite = (col, id, v) => { if (v === null) { if (data[col]) delete data[col][id]; } else (data[col] = data[col] || {})[id] = JSON.parse(JSON.stringify(v)); tell(col); };
   const db = {
     collection: col => ({
       onSnapshot: (cb) => { (subs[col] = subs[col] || []).push(cb); setTimeout(() => cb(snap(col)), 50); return () => {}; },
       get: async () => snap(col),
       doc: id => ({
-        set: async v => { (data[col] = data[col] || {})[id] = JSON.parse(JSON.stringify(v)); tell(col); },
-        delete: async () => { if (data[col]) delete data[col][id]; tell(col); },
+        set: async v => { fail(); (data[col] = data[col] || {})[id] = JSON.parse(JSON.stringify(v)); tell(col); },
+        delete: async () => { fail(); if (data[col]) delete data[col][id]; tell(col); },
         get: async () => ({ exists: !!(data[col] && data[col][id]), data: () => data[col] && data[col][id] }),
       }),
     }),
@@ -47,7 +54,7 @@ async function openApp(page, options = {}) {
   if (!options.atrium) await page.addInitScript(() => { const d = new Date(); if (d.getHours() < 4) d.setDate(d.getDate() - 1);
     const p = n => String(n).padStart(2, '0'); localStorage.setItem('rotunda-atrium-day', JSON.stringify(d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()))); });
   if (options.local) await page.addInitScript(local => { for (const [k, v] of Object.entries(local)) localStorage.setItem(k, JSON.stringify(v)); }, options.local);
-  if (options.db || options.sample) await page.addInitScript(fakeRuntime, { db: options.db || null, sample: options.sample || null });
+  if (options.db || options.sample) await page.addInitScript(fakeRuntime, { db: options.db || null, sample: options.sample || null, dbFail: options.dbFail || 0 });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {
