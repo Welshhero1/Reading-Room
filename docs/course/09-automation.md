@@ -113,3 +113,13 @@ Two things are **not done yet**, and we should say so plainly:
 - The cloud environment controls network, variables and setup; keep the network limited.
 - Allow the fewest hosts you need, one at a time, never unrestricted for convenience.
 - Known limits: no GraphQL, no tag pushes, and no setup script yet.
+
+## Case study: the catalogue in Google Drive (21 Dec 2026)
+
+The goal was to keep five Markdown files in Drive up to date with the whole collection. Three lessons came out of it.
+
+- **Check what a connector can really do before designing around it.** Claude's Drive connector can read files and create new ones, but it cannot replace a file's contents. The plan changed because of that one fact, so it was checked first and written into the plan (`docs/plans/drive-export.md`).
+- **A public repository is not a place for personal data.** Your ratings, notes and owned list stay in the room's account database and in Drive. The export code lives in the repository; the data it reads never does.
+- **Split the job between the tools that can each do one half.** A scheduled Claude session can read the room's data and drop files into a Drive "inbox"; a small Apps Script in your own Google account, running as you, can overwrite your files in place. Neither needs a password or token stored anywhere, and the script checks each file before using it (the change log must survive).
+
+Try it: open `tools/drive-export/apps-script.gs` and find the `check` function. What would happen if an export accidentally lost its change log?
