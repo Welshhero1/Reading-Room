@@ -158,7 +158,7 @@ const codeNum = c => +String(c).slice(2);
 const pad = n => String(n).padStart(4, '0');
 
 /* ---------------- one item ---------------- */
-function itemFields(it, T, cat) {
+function itemFields(it, T, cat, prevBlock) {
   const j = T.journey[it.appId] || {};
   const words = STATUS_WORDS[it.room];
   const ownedRaw = id => (id in T.owned) ? !!T.owned[id] : cat.ownedDefault.includes(id);
@@ -171,7 +171,7 @@ function itemFields(it, T, cat) {
   return {
     id: it.appId, creator: one(it.creator), year: one(it.year), categories: cats, 'also in': (it.alsoIn || []).join('; '), type: one(it.type), release: one(it.release),
     status: words[j.st] || NOT_STARTED, 'on my list': (j.st === 'want' || j.st === 'reading') ? 'yes' : 'no', owned, liked,
-    rating: j.rate ? `${j.rate}/5` : '', 'added to list': (j.st === 'want' || j.st === 'reading') ? day(j.since) : '', started: '', finished: j.st === 'done' ? one(j.done) : '',
+    rating: j.rate ? `${j.rate}/5` : '', 'added to list': (j.st === 'want' || j.st === 'reading') ? day(j.since) : '', started: one(j.started || (prevBlock && j.st ? prevBlock.started : '') || ''), finished: j.st === 'done' ? one(j.done) : '',
     notes, link: one(it.link),
   };
 }
@@ -241,12 +241,12 @@ function render(cat, db, prev, opts) {
       const list = items[room].filter(it => it.wing === w && it.shelf === s);
       if (!list.length) continue;
       bodyParts.push(`## ${list[0].wingName} › ${SHELF[s][room]}`, '');
-      for (const it of list) { const f = itemFields(it, T, cat); fieldsByCode.set(it.code, f); bodyParts.push(itemText(it.code, it.title, f), ''); }
+      for (const it of list) { const f = itemFields(it, T, cat, parsed[room].blocks.get(it.appId)); fieldsByCode.set(it.code, f); bodyParts.push(itemText(it.code, it.title, f), ''); }
     }
     const left = items[room].filter(it => it.left);
     if (left.length) {
       bodyParts.push(`## ${LEFT_SHELF}`, '', 'Items no longer on a shelf in the room (a past weekly refresh or a removed addition), kept here because you track them.', '');
-      for (const it of left) { const f = itemFields(it, T, cat); f.categories = [it.wingName, it.shelfName].filter(Boolean).join(' > '); fieldsByCode.set(it.code, f); bodyParts.push(itemText(it.code, it.title, f), ''); }
+      for (const it of left) { const f = itemFields(it, T, cat, parsed[room].blocks.get(it.appId)); f.categories = [it.wingName, it.shelfName].filter(Boolean).join(' > '); fieldsByCode.set(it.code, f); bodyParts.push(itemText(it.code, it.title, f), ''); }
     }
     const body = bodyParts.join('\n');
     const prevBody = parsed[room].body.replace(/^Last updated: .*\n\n?/m, '');
@@ -270,7 +270,7 @@ function render(cat, db, prev, opts) {
     const sec = String(prev.overview).split("## Librarian's top picks")[1] || '';
     picks = sec.split('\n## ')[0].split('\n').map(l => l.match(/^- ([BMTG]-\d{4}) \| .*?\): (.+)$/)).filter(Boolean).map(m => ({ id: appOf.get(m[1]), why: m[2] }));
   }
-  const ov = overview(cat, db, T, items, issues, refreshed, today, picks, next);
+  const ov = overview(cat, db, T, items, issues, refreshed, today, picks, next, opts);
   const prevOvBody = parsedOverview.body.replace(/^Last updated: .*$/m, '');
   const ovChanged = ROOMS.some(r => changes[r]) || norm(prevOvBody) !== norm(ov.replace(/^Last updated: .*$/m, ''));
   const ovLog = parsedOverview.log.slice();
@@ -296,7 +296,7 @@ function summarise(prevParsed, fieldsByCode, list) {
   return parts.join('; ') || 'layout updated';
 }
 
-function overview(cat, db, T, items, issues, refreshed, today, picks, next) {
+function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts) {
   const L = ['# Multimedia overview', '', 'Your whole collection across the four rooms of Multimedia (The Reading Room), exported from the app. One file per room: Books.md, Music.md, TV and Films.md, Games.md.', '', `Last updated: ${today}`, `- next ids: ${ROOMS.map(r => `${PREFIX[r]}-${pad(next[PREFIX[r]])}`).join(', ')}`, ''];
   // Key
   L.push('## Key', '', 'Every item is written in the same shape, one field per line, in this order. Empty fields are left in place.', '');
@@ -314,7 +314,7 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next) {
     'liked': 'yes (♥), no, not for me, or not for me (hidden) when it is also hidden from the shelves',
     'rating': '1/5 to 5/5, empty when not rated',
     'added to list': 'date it went on My list (while it is there)',
-    'started': 'empty: the app does not record a start date yet',
+    'started': 'date it was first marked in progress by a voice edit (the room itself does not record this yet)',
     'finished': 'date it was marked finished',
     'notes': 'your own notes (your note on the item, or the note you wrote when you added it)',
     'link': 'web address, for links, notebooks and things you added',
@@ -322,6 +322,14 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next) {
   for (const k of FIELDS) L.push(`- ${k}: ${key[k]}`);
   L.push('', '| Room | ID | Want | In progress | Done |', '|---|---|---|---|---|');
   for (const r of ROOMS) L.push(`| ${ROOM_TITLE[r]} | ${PREFIX[r]}-0000 | ${STATUS_WORDS[r].want} | ${STATUS_WORDS[r].reading} | ${STATUS_WORDS[r].done} |`);
+  L.push('', '## How to update', '',
+    'Ask Claude in any chat to change something ("mark Project Hail Mary as finished, four stars"). Claude cannot edit these files directly, so it does this:', '',
+    `1. Find the item's ID (for example B-0042) in Books.md, Music.md, TV and Films.md or Games.md.`,
+    `2. Create a new plain-text file in the Multimedia/_inbox folder${opts.inboxId ? ` (folder ID ${opts.inboxId})` : ''} named \`change <date> <short description>.txt\` (content type text/plain, not converted to a Google Doc).`,
+    '3. Write one change per line: `<ID> | <field>: <value>`, for example:', '',
+    '```', 'B-0042 | status: Finished', 'B-0042 | rating: 4/5', 'M-0003 | notes: Best on headphones, late at night', '```', '',
+    'Fields that can be changed: status (not started, or the room\'s own words in the table above), rating (1 to 5, or empty), notes (one line, or empty), owned (yes or no; not on a whole series), liked (yes, no or not for me), started and finished (a date YYYY-MM-DD, or empty). Nothing else changes: not IDs, titles or categories, and items cannot be added or removed this way.', '',
+    'Within 5 minutes the file is updated and a "voice edit" line is added to its Change log; the room catches up the next morning. If nothing changed after 10 minutes, look in Multimedia/_inbox for a file renamed "rejected".');
   L.push('', 'Headings in each room file: `## Wing › Shelf`. Shelves in each wing, in the room\'s order: the new shelf (New & latest, New & upcoming or New & trending), Favourites, then Links (Links & notebooks in Books). "Left the shelves" at the end keeps items you track that are no longer on a shelf. IDs (B-, M-, T-, G- and four digits) never change and are never reused.', '');
   // Counts
   L.push('## Counts', '', '| Room | Items | Not started | Want | In progress | Done | Owned | Liked | Not for me |', '|---|---|---|---|---|---|---|---|---|');
