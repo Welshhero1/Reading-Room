@@ -1,6 +1,6 @@
 # Plan: the Multimedia catalogue in Google Drive (Part 1, export)
 
-Date: 21 Dec 2026. Status: **proposed, not built**. Requirements: REQ-173 to REQ-182 in `docs/requirements.md`.
+Date: 21 Dec 2026. Status: **built; automatic writes through the Drive inbox** (owner's choice, 21 Dec). Requirements: REQ-173 to REQ-182 in `docs/requirements.md`.
 
 ## What the owner asked for
 
@@ -59,11 +59,31 @@ Options, simplest first:
 2. **Drive API with the owner's own Google credentials.** A Google Cloud OAuth client and a refresh token, stored as an environment secret, let a script call `files.update` (media upload) on the five IDs. Fully automatic, but needs a Google Cloud project, consent screen and token refresh. This is what Part 2 would need.
 3. **A small Apps Script in the owner's Google account** that overwrites the five files by ID (`DriveApp.getFileById(id).setContent(text)`), called with a shared secret. Automatic, less setup than option 2, but needs `script.google.com` allowed in the environment's network and a secret.
 
+## How it runs (chosen 21 Dec 2026: Drive inbox, daily)
+
+```
+07:41 every day (Europe/London), a scheduled Claude session:
+  account database ──db_list──▶ tools/export-drive.js ◀── current Drive files (IDs, change logs)
+                                      │ only files that changed
+                                      ▼
+                  Multimedia/_inbox/<name>.incoming   (Drive connector: create_file)
+                                      │ every 15 minutes
+                                      ▼
+     Apps Script in the owner's Google account (tools/drive-export/apps-script.gs)
+     checks it, writes it over Multimedia/<name> (same file, ID and link), bins the inbox file
+```
+
+- **Why the inbox:** the connector cannot replace a file's contents, and the repository is public, so the owner's tracking must not pass through it. The inbox files live for minutes; this is the one exception the owner agreed to their "no new files" rule.
+- **Apps Script safety checks:** it only writes the five named files in the Multimedia folder; the text must start with a heading, have a Change log and keep every old change log line; otherwise the inbox file is renamed `.rejected` and the scheduled session reports it. It needs no password or token.
+- **Daily, not instant:** status changes reach Drive the next morning; Monday's run follows the 05:52 weekly refresh. Top picks are chosen on Mondays and carried through the week.
+- **Until Part 2,** the room is the master: an edit typed straight into a Drive file is overwritten by the next export.
+- **Personal data stays out of the repository:** the export reads the database into the session's scratch space only.
+
 ## The file format (agreed before building)
 
 - One file per room; `Overview.md` for the whole collection. Markdown, never converted to Google Docs.
-- `# <Room>` then `## <Wing> › <Shelf>` headings (the item header is fixed at `###`, so wing and shelf share the `##` level; series volumes are listed inside the series item).
-- Stable IDs: `B-`, `M-`, `T-`, `G-` plus four digits. The app's own id (`coint`, `m_ein_div`, `r_ai_co_existence`…) goes in an `id:` line, and a mapping file (`exports/drive/ids.json`) in the repository keeps every number once given, so a removed item's number is never reused and a weekly-refresh item that leaves the shelf keeps its number if it has any tracking.
+- `# <Room>` then `## <Wing> › <Shelf>` headings (shelves in the room's order: the new shelf, Favourites, Links) (the item header is fixed at `###`, so wing and shelf share the `##` level; series volumes are listed inside the series item).
+- Stable IDs: `B-`, `M-`, `T-`, `G-` plus four digits. The app's own id (`coint`, `m_ein_div`, `r_ai_co_existence`…) goes in the `id:` line. The Drive files themselves hold the mapping (no file in the public repository): each export reads the current files, keeps every number, and gives new items the next number from the `next ids` line in Overview.md, so a number is never reused. An item that leaves its shelf stays under **Left the shelves** while it has any tracking.
 - Every item, the same lines in the same order, empty values left in place:
 
 ```
@@ -73,17 +93,18 @@ Options, simplest first:
 - year:
 - categories: Science Fiction > Favourites
 - also in:
-- type:
+- type: Book
+- release:
 - status: not started | Want to read | Reading now | Finished
-- owned: yes | no | part
-- liked: yes | no | not for me
-- rating:
+- on my list: yes | no
+- owned: yes | no | part (book 1, 3)
+- liked: yes | no | not for me | not for me (hidden)
+- rating: 1/5 … 5/5
 - added to list:
 - started:
 - finished:
 - notes:
 - link:
-- change log:
 ```
 
 `status` uses each room's own words (Music: Want to hear / Listening / Heard; TV and films: Want to watch / Watching / Watched; Games: Want to play / Playing / Played), with `not started` when there is none; the Key in `Overview.md` lists them all. `started` stays empty until the app records it (REQ-181).
@@ -93,8 +114,9 @@ Options, simplest first:
 
 ## Steps
 
-1. Agree the categories, fields and status values above, and the Drive write route. *(Owner)*
-2. `tools/export-drive.js`: reads the data files and a saved copy of the account database, writes the five files and `ids.json`; unit tests check the fixed item shape, stable IDs and counts. *(Claude, PR)*
-3. First export; owner uploads as new versions (or the chosen automatic route writes them). Check the file IDs are unchanged.
-4. After each weekly refresh and each status change: run the export, update the change logs, upload.
-5. Part 2: the room writes to Drive and reads it back (needs option 2 or 3).
+1. ~~Agree the categories, fields and status values, and the Drive write route.~~ Done 21 Dec (Drive inbox, daily).
+2. ~~`tools/export-drive.js` with unit tests (`tests/drive-export.spec.js`).~~ Done 21 Dec.
+3. ~~First export into the inbox.~~ Done 21 Dec: 310 books, 111 music, 113 TV and films, 92 games.
+4. Owner installs the Apps Script once (steps in its header). The first export then lands within 15 minutes.
+5. Daily scheduled session "Multimedia Drive export" (07:41 Europe/London) once this is on `main`.
+6. Part 2: Drive becomes the master; the room reads it and writes back (needs a two-way design: the inbox only goes one way).
