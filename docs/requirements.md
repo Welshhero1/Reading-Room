@@ -273,3 +273,18 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-180 | Each file keeps its "Change log" section at the end and gains one line per update (date, version, what changed, who). | Must | Unit | Implemented | Added 21 Dec |
 | REQ-181 | The app records when an item was started (Reading now, Listening, Watching or Playing first set), so "started" can be filled; until then it stays empty. | Should | Unit | Proposed | Added 21 Dec. Not tracked today |
 | REQ-182 | The files are updated after every weekly refresh and whenever an item is added or removed or its status changes. | Must | Manual | Implemented | Added 21 Dec. Daily at 07:41 (Europe/London), so a change reaches Drive by the next morning |
+
+## The Drive files as the master copy (REQ-183 to REQ-192, plan: docs/plans/drive-master.md)
+
+| ID | Requirement | Priority | Test | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-183 | A voice edit from any Claude chat is a plain-text file in Multimedia/_inbox whose name starts with "change", one change per line: `<ID> | <field>: <value>`. Only status, rating, notes, owned, liked, started and finished can change, with the values in Overview's Key; IDs, titles and categories never change, and owned cannot be set on a whole series. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-184 | The Apps Script applies change files every 5 minutes, oldest first, to the item in place, setting the side fields the room would (on my list, added to list, started, finished). Good lines are applied, bad ones skipped and named; a file with nothing usable is renamed "rejected" and left in the inbox. Applied files go to _inbox/applied. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-185 | Each voice edit adds one Change log line to the file it changed: date, "voice edit", what changed (and what was skipped), "Claude chat". | Must | Unit | Implemented | Added 21 Dec |
+| REQ-186 | A daily export never overwrites a newer voice edit: exports are applied before change files, and one that lacks a voice edit's Change log line is refused. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-187 | Each morning the scheduled session turns applied change files newer than state/drive-sync into database writes with the room's own rules (nextJourney), records the new sync time, then exports. A change is never applied twice. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-188 | Newest wins: a voice edit to status, rating, notes or dates is skipped for an item the room changed later (journey upd). Owned and liked have no per-item time, so the voice edit is applied. Writes carry ifVersion. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-189 | Setting an item in progress by voice fills "started" with that day if empty; the export keeps a started date from Drive, since the room does not record one yet. | Should | Unit | Implemented | Added 21 Dec |
+| REQ-190 | Overview.md has a "How to update" section giving any chat the inbox folder, the file name, the line format and the allowed fields. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-191 | The Apps Script deletes applied change files older than 14 days. | Should | Manual | Implemented | Added 21 Dec |
+| REQ-192 | Stated limits: typing straight into a Drive file is not picked up; a like removed by voice can come back if another device still holds it; Overview counts and In progress catch up at the next export; items cannot be added or removed by voice. | Must | Manual | Implemented | Added 21 Dec |

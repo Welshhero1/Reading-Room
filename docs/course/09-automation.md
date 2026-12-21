@@ -122,4 +122,6 @@ The goal was to keep five Markdown files in Drive up to date with the whole coll
 - **A public repository is not a place for personal data.** Your ratings, notes and owned list stay in the room's account database and in Drive. The export code lives in the repository; the data it reads never does.
 - **Split the job between the tools that can each do one half.** A scheduled Claude session can read the room's data and drop files into a Drive "inbox"; a small Apps Script in your own Google account, running as you, can overwrite your files in place. Neither needs a password or token stored anywhere, and the script checks each file before using it (the change log must survive).
 
+Part 2 made the Drive files the master copy. A chat still can't edit a file, so a voice edit is a tiny "change" file in the same inbox, and the Apps Script edits just that item. The lesson: when two places can both change the same thing, decide up front who wins (here, the newest change) and make sure a slower copy can never overwrite a newer one (the Change log check does that).
+
 Try it: open `tools/drive-export/apps-script.gs` and find the `check` function. What would happen if an export accidentally lost its change log?
