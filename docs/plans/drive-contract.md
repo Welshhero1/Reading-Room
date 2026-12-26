@@ -59,12 +59,13 @@ NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | year:
 | year | no | four digits |
 | wing | no | a wing of that room. Without one: Science, Anthems, Films, or Unwind & puzzle |
 | status | no | as for edits; `not started` without one |
+| rating | no | 1 to 5, as for edits |
 | owned | no | `yes` or `no` |
 | notes | no | one line, up to 1,200 characters |
 | link | no | starts with `https://` |
 
 - Within 5 minutes the line is checked, noted in the room's Change log and filed. The item itself appears, with its ID, after the next morning's export.
-- An item already listed (same title, and same creator when both are given) is refused. Asking twice adds it once.
+- An item already listed (same title, and same creator when both are given) is refused. Asking twice adds it once, ignoring capitals, accents and punctuation.
 - A `NEW` line inside a `change` file works too. Use `add` for new files.
 - Values must not contain `|` or a line break.
 

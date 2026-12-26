@@ -121,6 +121,19 @@ test.describe('[REQ-194] [REQ-195] new items by voice', () => {
     expect(s.ops.filter(o => o.path.startsWith('additions/'))).toHaveLength(1);
     expect(s.report.skipped).toEqual(['new "The Left Hand of Darkness": already added']);
   });
+  test('the same gift worded a little differently is still added once', () => {
+    const say = (...lines) => syncOf(clone(DB), runScript(lines.map((text, n) => ({ name: `add ${n}.txt`, text, created: `2026-01-05T10:0${n}:00Z` })), '2026-01-05T10:05:00Z')).ops.filter(o => o.path.startsWith('additions/')).length;
+    const A = 'NEW | room: Books | title: The Dispossessed';
+    expect(say(A + ' | creator: Ursula K. Le Guin', A)).toBe(1);
+    expect(say(A, A + '.')).toBe(1);
+    expect(say(A + ' | creator: Ursula K. Le Guin', A + ' | creator: Someone Else')).toBe(2);
+  });
+  test('a new item can carry a rating', () => {
+    const { r, s } = add('NEW | room: Books | title: A Short Book | status: Finished | rating: 4 stars');
+    expect(r.inbox).toHaveLength(0);
+    expect(s.ops.find(o => o.path.startsWith('journey/')).data).toMatchObject({ st: 'done', rate: 4, done: '2026-01-05' });
+    expect(add('NEW | room: Books | title: A Short Book | rating: 9').r.inbox[0].name).toBe('rejected add new.txt');
+  });
   test('titles without Latin letters get distinct ids', () => {
     const r = runScript(['三体', '流浪地球'].map((t, i) => ({ name: `add ${i}.txt`, text: `NEW | room: Books | title: ${t}`, created: '2026-01-05T10:00:00Z' })), '2026-01-05T10:05:00Z');
     expect(new Set(syncOf(clone(DB), r).ops.filter(o => o.path.startsWith('additions/')).map(o => o.path)).size).toBe(2);

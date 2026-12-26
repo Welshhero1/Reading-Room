@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 const { parseFile } = require('./render');
 
-const gs = vm.runInContext(fs.readFileSync(path.join(__dirname, 'apps-script.gs'), 'utf8') + '\n;({ parseChanges, checkNew, statusKey, STATUS_WORDS, ROOM_WORDS })', vm.createContext({}));
+const gs = vm.runInContext(fs.readFileSync(path.join(__dirname, 'apps-script.gs'), 'utf8') + '\n;({ parseChanges, checkNew, plain, statusKey, STATUS_WORDS, ROOM_WORDS })', vm.createContext({}));
 const BS = vm.runInContext(fs.readFileSync(path.join(__dirname, '../../src/js/05-book-state.js'), 'utf8') + '\n;({ nextJourney })', vm.createContext({}));
 const ROOM_OF = { B: 'books', M: 'music', T: 'screen', G: 'games' };
 const londonDay = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
@@ -97,10 +97,12 @@ function sync(db, versions, drive, applied, cat) {
       const r = gs.checkNew(raw, P => (drive && drive[ROOM_OF[P]]) || '');
       if (r.error) { report.skipped.push(r.error); continue; }
       const n = r.item, room = ROOM_OF[n.P], id = additionId(room, n.title, n.creator);
-      if (additions[id]) { report.skipped.push(`new "${n.title}": already added`); continue; }
+      // The same title counts as the same item unless both name a different creator.
+      const same = a => a && a.kind === 'book' && a.dim === room && gs.plain(a.t) === gs.plain(n.title) && (!a.a || !n.creator || gs.plain(a.a) === gs.plain(n.creator));
+      if (additions[id] || Object.values(additions).some(same)) { report.skipped.push(`new "${n.title}": already added`); continue; }
       const w = n.wing ? wingKey(room, n.wing) : DEFAULT_WING[room];
       additions[id] = newAdds[id] = { kind: 'book', dim: room, w, t: n.title, a: n.creator, y: n.year, url: n.link, note: n.notes, by: 'you', added: f.time };
-      if (n.st) { journey['u_' + id] = BS.nextJourney(undefined, Object.assign({ st: n.st }, n.st === 'reading' ? { started: today } : {}), f.time, today); touched.journey.add('u_' + id); }
+      if (n.st || n.rate) { journey['u_' + id] = BS.nextJourney(undefined, Object.assign({}, n.st ? { st: n.st } : {}, n.rate ? { rate: n.rate } : {}, n.st === 'reading' ? { started: today } : {}), f.time, today); touched.journey.add('u_' + id); }
       if (n.owned) { owned['u_' + id] = true; touched.owned = true; }
       report.applied.push(`new "${n.title}" → ${cat.wings[room][w]}`);
     }

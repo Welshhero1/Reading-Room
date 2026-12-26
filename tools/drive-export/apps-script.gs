@@ -36,7 +36,7 @@ const NOT_STARTED = 'not started';
 const ROOM_WORDS = { B: /^(books?|(the )?reading room)$/i, M: /^(music|albums?|(the )?music room)$/i,
   T: /^(tv and films|tv & films|tv|films?|movies?|series|(the )?screening room)$/i, G: /^(games?|(the )?games room)$/i };
 const NEW_FIELDS = { room: 'room', category: 'room', title: 'title', creator: 'creator', author: 'creator', artist: 'creator', director: 'creator',
-  year: 'year', wing: 'wing', status: 'status', owned: 'owned', notes: 'notes', note: 'notes', link: 'link' };
+  year: 'year', wing: 'wing', status: 'status', owned: 'owned', rating: 'rating', notes: 'notes', note: 'notes', link: 'link' };
 const EDITABLE = ['status', 'rating', 'notes', 'owned', 'liked', 'started', 'finished'];
 
 function statusKey(v) {
@@ -86,9 +86,11 @@ function checkNew(raw, textFor) {
   if (!st) return { error: `${name} status: "${raw.status}" is not a status` };
   const owned = (raw.owned || 'no').toLowerCase();
   if (owned !== 'yes' && owned !== 'no') return { error: `${name} owned: "${raw.owned}" is not yes or no` };
+  const rate = parseInt(raw.rating || '0', 10);
+  if (!(rate >= 0 && rate <= 5)) return { error: `${name} rating: "${raw.rating}" is not 1 to 5` };
   if (raw.year && !/^\d{4}$/.test(raw.year)) return { error: `${name} year: "${raw.year}" is not a year` };
   if (raw.link && !/^https:\/\/\S+$/.test(raw.link)) return { error: `${name} link: it must start with https://` };
-  return { item: { P, title: raw.title, creator: (raw.creator || '').slice(0, 120), year: raw.year || '', wing, st: st === 'none' ? '' : st, owned: owned === 'yes',
+  return { item: { P, title: raw.title, creator: (raw.creator || '').slice(0, 120), year: raw.year || '', wing, st: st === 'none' ? '' : st, rate, owned: owned === 'yes',
     notes: (raw.notes || '').slice(0, 1200), link: raw.link || '' } };
 }
 
