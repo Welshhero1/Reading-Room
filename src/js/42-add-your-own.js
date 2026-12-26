@@ -14,7 +14,7 @@ function cleanAdd(a){ if(!a||typeof a!=="object"||!a.id||!a.t) return null; cons
     ...(a.found&&typeof a.found==="object"&&a.found.q?{found:{q:T(a.found.q,120),at:+a.found.at||0}}:{})}; }
 function addToBook(a){ const note=a.note||"Added by you.",lib=a.by==="librarian";
   if(a.kind==="book"){ const k=a.t.indexOf(": "),pal=WINGS[a.w].palette,b={id:"u_"+a.id,mine:true,w:a.w,t:a.t,a:a.a||"Unknown author",y:a.y||"",lvl:a.lvl,len:a.len,tags:a.tags.length?a.tags:["added by you"],url:a.url,
-      hook:a.hook||note,syn:a.syn||note,why:a.why||(a.note?"Your reason: "+a.note:"You added this one yourself."),best:a.best||"You.",like:[],_sig:JSON.stringify(a)};
+      hook:a.hook||note,syn:a.syn||note,note:a.note||"",why:a.why||"You added this one yourself.",best:a.best||"You.",like:[],_sig:JSON.stringify(a)};
     b.st=k>0?a.t.slice(0,k):a.t; b.sub=k>0?a.t.slice(k+2):""; b.col=pal[(a.id.length*7+a.t.length)%pal.length]; b.pick=900+(a.added%97); b.sur=b.a.split(/,| & | with /)[0].trim().split(" ").pop(); if(lib) b.best+=" (Description written by the librarian.)"; BY_ID[b.id]=b; return b; }
   const b={id:"u_"+a.id,mine:true,source:true,kind:a.kind,w:a.w,rank:40,t:a.t,a:a.a||hostOf(a.url),url:a.url,yt:a.yt,cad:"Added by you",hook:a.hook||note,syn:a.syn||note,why:a.why||(a.note?"Your reason: "+a.note:"You added this source yourself."),best:a.best||"Open it from here.",_sig:JSON.stringify(a)};
   prepSource(b); return b; }
