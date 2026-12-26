@@ -104,7 +104,7 @@ function renderPages(b){
     <span class="folio">ii</span>
   </section>
   <section class="page left" data-p="2">
-    ${b.fresh?`<h2>${b.start?(b.w==="ai"?"Where it fits in the path":"Why read it now"):"Why it's exciting"}</h2><p>${esc(b.buzz)}</p>`:""}<h2>Why read it</h2><p>${esc(b.why)}</p>
+    ${b.fresh?`<h2>${b.start?(b.w==="ai"?"Where it fits in the path":"Why read it now"):"Why it's exciting"}</h2><p>${esc(b.buzz)}</p>`:""}${b.note?`<h2>Your note</h2><p>${esc(b.note)}</p>`:""}<h2>Why read it</h2><p>${esc(b.why)}</p>
     <h2>Best for</h2><p>${esc(b.best)}</p>
     <h2>How it reads</h2><p><b>${b.lvl}.</b> ${LEVEL_TEXT[b.lvl]} Plan on ${LEN_TEXT[b.len].toLowerCase()}.</p>${b.fresh&&!b.start?`<p class="hint">Release dates were checked on 13 November 2026 and can still move.</p>`:""}
     <span class="folio">iii</span>
