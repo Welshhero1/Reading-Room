@@ -449,6 +449,7 @@ test.describe('the Harbour in the app', () => {
   test('[REQ-124] the Harbour is in the menus, opens over a paused room, welcomes you once and Leave returns', async () => {
     await expect(page.locator('#morePop [data-place-open="island"]')).toHaveText('⛵ The Harbour');
     await page.evaluate(() => placeOpen('atrium')); // the Atrium, the front door, lists the places (REQ-171)
+    await page.locator('#atrium [data-atr-explore]').click();
     await page.locator('#atrium .atr-place[data-place-open="island"]').click();
     await expect(page.locator('#island')).toBeVisible();
     expect(await page.evaluate(() => window.__placeOpen)).toBe('island');

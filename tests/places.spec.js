@@ -71,6 +71,7 @@ test('[REQ-111] a place opens from the menus over a paused room, keeps the keys 
   // the old hall of doors and Rooms list are gone (REQ-171): the Atrium, the front door, lists the places
   expect(await page.evaluate(() => ['openRooms', 'closeRooms', 'hallEl', 'hallClose', 'placesPickHTML'].filter(f => typeof window[f] !== 'undefined'))).toEqual([]);
   await page.evaluate(() => placeOpen('atrium'));
+  await page.locator('#atrium [data-atr-explore]').click();
   await page.locator('#atrium .atr-place[data-place-open="test"]').click();
   await expect(page.locator('#testPlace')).toBeVisible();
   await expect(page.locator('#atrium')).toHaveCount(0);

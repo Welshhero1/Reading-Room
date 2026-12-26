@@ -3,3 +3,15 @@
 body.place-open .reader{z-index:70}
 body.place-open .toast{z-index:72}
 body.place-open #holoSay{display:none!important}
+/* Explore: one button for the Galaxy and the places (REQ-199) */
+.explore-list{display:flex;flex-wrap:wrap;gap:8px;flex:1 0 100%;justify-content:flex-end;padding:8px;border-radius:12px;background:rgba(209,171,85,.08)}
+.explore-list[hidden],.atr-pl[hidden]{display:none}
+#exploreBtn[aria-expanded="true"]{border-color:#d1ab55}
+.atr-explore{margin-top:14px}
+.atr-explore .atr-ic{transition:transform .2s}
+.atr-explore[aria-expanded="true"] .atr-ic{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){ .atr-explore .atr-ic{transition:none} }
+/* "Tell me about this" on an item: the Curator speaks when asked (REQ-198) */
+.tell-row{margin:8px 0 2px}
+.tell-me{min-height:44px}
+body.holo-off .tell-row{display:none}

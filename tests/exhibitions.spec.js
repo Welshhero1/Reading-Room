@@ -105,9 +105,10 @@ test.describe('Exhibitions in the app: this week\'s show', () => {
   });
   test.afterAll(async () => { await page.close(); });
 
-  test('[REQ-164] it opens from the Atrium\'s Places and from ⋯ More', async () => {
+  test('[REQ-164] it opens from the Atrium\'s Explore and from ⋯ More', async () => {
     await expect(page.locator('#morePop [data-place-open="exhibitions"]')).toHaveText('🖼 Exhibitions');
     await page.evaluate(() => placeOpen('atrium'));
+    await page.locator('#atrium [data-atr-explore]').click();
     await page.locator('#atrium .atr-pl [data-place-open="exhibitions"]').click();
     await expect(page.locator('#exhibitions')).toBeVisible();
   });

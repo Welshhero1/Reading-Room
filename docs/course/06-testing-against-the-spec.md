@@ -133,6 +133,10 @@ Do this on the real project, with Claude running the commands.
 5. Read the test yourself. Does it do what a user would do (open a book, press Esc) and check what a user would see (the book is back)?
 6. Check `docs/requirements.md` shows the test and its status against the requirement.
 
+## Testing that nothing happens
+
+Some requirements say what must *not* happen. "The Curator speaks only when asked" (REQ-198) is one. The test in `tests/quiet-explore.spec.js` records everything she says and every call to Claude, then does all the things that used to set her off, and expects both lists to be empty. Such a test passes too easily: if the recorder were broken it would also be empty. So the same test then asks her something and expects exactly one answer, and it was run against the old code to see it fail.
+
 ## Key takeaways
 
 - "Claude says it works" is a claim. A passing test is evidence, and a mutation check proves the test is worth having.

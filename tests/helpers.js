@@ -36,7 +36,9 @@ function fakeRuntime(opts) {
     }),
   };
   window.__fakeDb = data;
-  window.claude = Object.assign(window.claude || {}, { use: async what => (what === 'db' && opts.db ? db : what === 'sample' && opts.sample ? sample : null) });
+  window.__spoken = []; // what the Curator says aloud (window.claude.use("tts")), when options.tts is set
+  const tts = { speak: async t => { window.__spoken.push(t); }, stop() {}, onState() {} };
+  window.claude = Object.assign(window.claude || {}, { use: async what => (what === 'db' && opts.db ? db : what === 'sample' && opts.sample ? sample : what === 'tts' && opts.tts ? tts : null) });
 }
 
 // options.local: browser storage to seed before the page loads; options.db: start the fake account database with this content;
@@ -47,7 +49,7 @@ async function openApp(page, options = {}) {
   if (!options.atrium) await page.addInitScript(() => { const d = new Date(); if (d.getHours() < 4) d.setDate(d.getDate() - 1);
     const p = n => String(n).padStart(2, '0'); localStorage.setItem('rotunda-atrium-day', JSON.stringify(d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()))); });
   if (options.local) await page.addInitScript(local => { for (const [k, v] of Object.entries(local)) localStorage.setItem(k, JSON.stringify(v)); }, options.local);
-  if (options.db || options.sample) await page.addInitScript(fakeRuntime, { db: options.db || null, sample: options.sample || null });
+  if (options.db || options.sample || options.tts) await page.addInitScript(fakeRuntime, { db: options.db || null, sample: options.sample || null, tts: !!options.tts });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {

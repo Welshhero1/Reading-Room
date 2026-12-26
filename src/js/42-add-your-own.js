@@ -89,7 +89,7 @@ function phoneUI(){ const hud=document.querySelector(".hud-top"),tools=document.
   document.getElementById("phMenu").onclick=()=>setMenu(!document.body.classList.contains("menu-open"));
   document.getElementById("phLib").onclick=()=>{ setMenu(false); document.getElementById("openLib").click(); };
   scrim.onclick=()=>setMenu(false);
-  tools.addEventListener("click",e=>{ const b=e.target.closest(".tool-btn"); if(b&&phoneMQ.matches&&!/musicBtn|ambBtn|magicBtn|worldBtn|holoBtn/.test(b.id)) setMenu(false); });
+  tools.addEventListener("click",e=>{ const b=e.target.closest(".tool-btn"); if(b&&phoneMQ.matches&&!/musicBtn|ambBtn|magicBtn|worldBtn|holoBtn|exploreBtn/.test(b.id)) setMenu(false); });
   // the time and weather chips move into the sheet on a phone
   const dc=document.getElementById("dayChip"),row=dc&&dc.parentNode,home=row&&row.parentNode,next=row&&row.nextSibling;
   const place=()=>{ if(!row) return; if(phoneMQ.matches){ row.classList.add("chip-row"); tools.prepend(row); } else { row.classList.remove("chip-row"); home.insertBefore(row,next); setMenu(false); } };

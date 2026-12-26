@@ -69,7 +69,7 @@ setInterval(()=>{ if((AMB.on||Music.on)&&!HOLO.speaking) audioRevive(); },2500);
 { const _as=AMB.start.bind(AMB); AMB.start=function(){ _as(); try{ if(!AMB._sc){ AMB._sc=1; AMB.ctx.onstatechange=()=>{ if(AMB.on&&AMB.ctx.state!=="running"&&!document.hidden&&!HOLO.speaking) setTimeout(audioRevive,300); }; } }catch(e){} }; }
 
 
-/* ---------- v11: a deep insight each time a book is opened, from a different angle every visit ---------- */
+/* ---------- v11: a deep insight when you ask for one, from a different angle each time ---------- */
 const INSIGHT_KEY="reading-room-insight-angles-v1";
 const ANGLES={
   nonfic:["its central argument and the strongest evidence behind it","the most serious criticism of it, and who makes that criticism","one idea from it the reader could put to work this month while leading technology teams","how it agrees or clashes with another item on these shelves","what it was reacting against when it was written, and why that mattered","a question worth holding in mind while reading it","what in it has aged well and what has not","its most surprising or counter-intuitive claim, and whether it holds up","the assumption underneath it that the author never quite states","what a sceptical expert in the field would say after finishing it"],
@@ -100,7 +100,7 @@ The reader: ${j.st==="done"?"has finished it":j.st==="reading"?"is reading it no
 function holoTalk(){ const d=LIB.dict;
   if(!d){ openDrawer(document.getElementById("libDrawer")); setTimeout(()=>{ libInput.focus({preventScroll:true}); },320); toast("Speaking is not available in this browser, so type your question instead"); return; }
   if(LIB.listening){ LIB.autoSend=true; d.stop().catch(()=>{}); return; }          // a second press sends what you have said
-  holoStop(); HOLO.hush=false; HOLO.greeted=true; HOLO.convo=true; HOLO.convoWait=0; libInput.value=""; LIB.base=""; LIB.autoSend=true;
+  holoStop(); HOLO.hush=false; HOLO.convo=true; HOLO.convoWait=0; libInput.value=""; LIB.base=""; LIB.autoSend=true;
   libMic.click();                                                                   // starts the microphone inside this click or key press
   LIB.autoSend=true;
   HOLO.talk={t0:performance.now(),last:"",lastAt:performance.now()}; holoSay("Listening… ask me for a book, or about one.",{silent:true}); HOLO.bubbleUntil=performance.now()+60000; }

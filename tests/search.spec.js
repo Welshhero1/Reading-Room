@@ -251,7 +251,7 @@ test('[REQ-106] taps that land twice send one request and add one album', async 
   await page.evaluate(() => { pickChoice(0); pickChoice(0); });
   await expect(page.locator('#bk-title')).toHaveText('Kind of Blue', { timeout: 30_000 });
   expect(await additions(page)).toHaveLength(1);
-  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(3); // list, one description, one welcome line
+  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(2); // list and one description; nothing is said about it until asked (REQ-198)
   expect(errors).toEqual([]);
 });
 

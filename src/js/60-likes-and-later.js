@@ -22,6 +22,8 @@ function initHidden(){ const hide=new Set(HIDDEN); for(let i=BOOKS.length-1;i>=0
       TASTE.like=[...likes]; TASTE.dislike=[...dis.values()]; HIDDEN=[...ids]; store.set(TASTE_KEY,TASTE); store.set(HIDE_KEY,HIDDEN); HIDDEN.forEach(id=>{ if(BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook) hideNow(id); }); },()=>{}); }catch(e){} })(); }
 function tasteHTML(b){ if(b.nb) return ""; const liked=TASTE.like.includes(b.id),own=isOwned(b.id),n=ROOM_NOUN[DIM]||"item";
   return `<div class="taste" role="group" aria-label="Do you like it?"><span class="taste-q">Do you like it?</span><button type="button" class="jst ${liked?"on":""}" data-taste="like" aria-pressed="${liked}">👍 ${liked?"Liked":"I like it"}</button>${own?`<span class="taste-own">★ You own it, so it always stays</span>`:`<button type="button" class="jst" data-taste="no">👎 Not for me</button>`}<span class="taste-hint">${own?"":`Not for me takes this ${n} off the shelf and the Curator shelves a new one.`}</span></div>`; }
+/* "Tell me about this" on the first page of every item: how you ask the Curator (REQ-198; what she says is in 32-hologram.js) */
+{ const _rpT=renderPages; renderPages=function(b){ _rpT(b); try{ const fo=b&&!b.nb&&pagesEl.querySelector(".page .folio"); if(fo&&!pagesEl.querySelector("[data-tell-me]")) fo.insertAdjacentHTML("beforebegin",`<div class="tell-row"><button type="button" class="jst tell-me" data-tell-me>◉ Tell me about this</button></div>`); }catch(e){} }; }
 { const _rp9=renderPages; renderPages=function(b){ _rp9(b); try{ if(!b||b.nb) return; const j=pagesEl.querySelector(".journey"),act=pagesEl.querySelector(".actions,.src-acts"),html=tasteHTML(b);
     if(j) j.insertAdjacentHTML("beforeend",html); else if(act) act.insertAdjacentHTML("beforebegin",html); }catch(e){} }; }
 pagesEl.addEventListener("click",async e=>{ const t=e.target.closest("[data-taste]"); if(!t||!readingBook) return; const b=readingBook;
@@ -52,7 +54,7 @@ Reply with JSON only: {"title":"","creator":"","year":"","hook":"one sentence","
   if(!r){ toast(`Removed "${old.st||old.t}". The Curator couldn't pick a replacement just now; ask her later`); return; }
   let a=cleanAdd({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:"book",t:String(r.title),a:String(r.creator||""),y:String(r.year||""),w:old.w,note:`Chosen by the Curator to replace ${old.t}.`,hook:r.hook,syn:r.syn,why:r.why,best:r.best,lvl:r.lvl,len:r.len,tags:r.tags,by:"librarian",dim:DIM,added:Date.now()});
   if(!a) return; await addSave(a); const nb=BY_ID["u_"+a.id];
-  toast(`New on the shelf: "${a.t}"${a.a?" by "+a.a:""}`); try{ holoSay(`In its place I've shelved ${a.t}${a.a?" by "+a.a:""}. ${r.why||""}`,{offer:nb}); }catch(e){} }
+  toast(`New on the shelf: "${a.t}"${a.a?" by "+a.a:""}`); try{ holoSay(`In its place I've shelved ${a.t}${a.a?" by "+a.a:""}. ${r.why||""}`,{offer:nb,silent:true}); }catch(e){} }
 { const _atb3=addToBook; addToBook=function(a){ const b=_atb3(a); if(DIM==="games"&&!b.source){ b.psstore=b.psstore||(a.t); b.platforms=b.platforms||["PS5"]; } return b; }; }
 /* the Curator can mark things as owned when told ("I own Divenire") */
 { const _ha=holoAct; holoAct=async function(verb,arg){ if(verb==="own"&&BY_ID[arg]){ setOwned(arg,true); toast(`★ "${BY_ID[arg].st||BY_ID[arg].t}" is now golden: yours, and it always stays`); return; } if(verb==="like"&&BY_ID[arg]){ if(!TASTE.like.includes(arg)){ TASTE.like.push(arg); tasteSave(); } return; } return _ha(verb,arg); }; }
@@ -617,7 +619,7 @@ function moreMenu(){ const tools=document.querySelector(".tools"); if(!tools||do
   /* on a phone the menu sits inline in the sheet and stays shown, so its Atrium entry is always the way back (REQ-171) */
   const close=()=>{ if(pop.classList.contains("inline")) return; pop.hidden=true; btn.setAttribute("aria-expanded","false"); };
   btn.onclick=e=>{ e.stopPropagation(); pop.hidden=!pop.hidden; btn.setAttribute("aria-expanded",String(!pop.hidden)); };
-  pop.addEventListener("click",e=>{ if(e.target.closest("button")&&e.target!==bk) setTimeout(close,60); });
+  pop.addEventListener("click",e=>{ if(e.target.closest("button")&&e.target!==bk&&!e.target.closest("#exploreBtn")) setTimeout(close,60); });
   document.addEventListener("pointerdown",e=>{ if(!pop.hidden&&!pop.contains(e.target)&&e.target!==btn) close(); },true);
   window.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!pop.hidden){ close(); btn.focus(); } });
   // the phone's sheet shows everything, so put the buttons back in line there

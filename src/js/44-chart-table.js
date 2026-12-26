@@ -78,7 +78,7 @@ function centreHit(e){ if(!CENTRE.grp||!CENTRE.grp.visible||CENTRE.body.material
 function centreOpen(){ try{ renderMyList(); openDrawer(listDrawer); }catch(e){}
   try{ const s=CENTRE.stats||centreStats(); if(typeof holoSay==="function"&&HOLO.mode!=="off"){ const bits=[`You have finished ${s.year===0?"no books":s.year===1?"one book":s.year+" books"} so far in ${s.yr}`];
       if(s.reading) bits.push(`and ${s.reading===1?"one is":s.reading+" are"} open`); let line=bits.join(" ")+".";
-      if(s.p90.next) line+=` Next on your first 90 days: ${s.p90.next}.`; holoSay(line); } }catch(e){} }
+      if(s.p90.next) line+=` Next on your first 90 days: ${s.p90.next}.`; holoSay(line,{silent:true}); } }catch(e){} }
 window.addEventListener("pointerdown",e=>{ CENTRE.down=centreHit(e); if(CENTRE.down){ e.stopPropagation(); e.preventDefault(); } },true);
 window.addEventListener("pointerup",e=>{ if(CENTRE.down&&e.target===canvasEl) e.stopPropagation(); },true);
 window.addEventListener("click",e=>{ if(CENTRE.down){ CENTRE.down=false; e.stopPropagation(); centreOpen(); } },true);

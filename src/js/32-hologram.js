@@ -2,10 +2,10 @@
 /* =====================================================================
    v3 layer (14 Nov 2026): the hologram librarian
    A floating head that keeps beside you, speaks the librarian's answers
-   and offers remarks as you browse. Three draw calls, no extra lights.
+   when you ask. Three draw calls, no extra lights.
    ===================================================================== */
 const HOLO={root:null,u:{time:{value:0},amp:{value:0},mood:{value:0}},mode:store.get("reading-room-holo","voice"),tts:null,ttsOk:true,speaking:false,simUntil:0,thinking:false,
-  last:"",offer:null,quietUntil:0,seen:{},idleAt:0,pos:null,sc:1,blink:2,bubbleUntil:0,eyes:null,ring:null,lastG:null,gAt:0,down:false};
+  last:"",offer:null,pos:null,sc:1,blink:2,bubbleUntil:0,eyes:null,ring:null,down:false};
 // v4: the librarian is an original illustrated woman's face with glasses, drawn on a canvas (3 mouth shapes x eyes open/closed) and shown as a hologram portrait
 function holoFace(g,ox,oy,mouth,closed,glasses){ g.save(); g.translate(ox,oy); g.lineCap="round"; g.lineJoin="round";
   const hairG=g.createLinearGradient(40,30,220,300); hairG.addColorStop(0,"#e0622c"); hairG.addColorStop(.5,"#b23c1a"); hairG.addColorStop(1,"#842814");
@@ -79,29 +79,18 @@ function holoTarget(out){ const f=fwd(view.yaw),shelfM=cam.mode==="shelf",dist=s
     H.blink-=dt; if(H.blink<0) H.blink=2.5+Math.random()*4; { const av=H.u.amp.value; H.gl=(H.gl||0)+((talking?1:0)-(H.gl||0))*Math.min(1,dt*2.5); H.u.frame.value.set((av>.55?2:av>.2?1:0)+(H.gl>.5?3:0),H.blink<.12?1:0); }
     const bub=document.getElementById("holoSay"); if(bub&&!bub.hidden){ if(now>H.bubbleUntil&&!talking) bub.hidden=true; else { P.copy(H.root.position); P.y+=.3*H.sc; P.project(camera);
         const w=bub.offsetWidth,vis=H.root.visible,x=vis?Math.max(8,Math.min(innerWidth-w-8,(P.x*.5+.5)*innerWidth-w*.3)):12,y=vis?Math.max(8,(-P.y*.5+.5)*innerHeight-bub.offsetHeight-6):innerHeight-bub.offsetHeight-96; bub.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`; } }
-    // remarks as you browse: once per bookcase, and one suggestion after two quiet minutes
-    const g=currentGenre(); if(g!==H.lastG){ H.lastG=g; H.gAt=now; } else if(!H.seen[g]&&now-H.gAt>1800&&H.greeted&&holoFree(now)){ H.seen[g]=1; const r=holoCaseRemark(g); if(r) holoSay(r[0],{offer:r[1]}); }
-    if(H.greeted&&now-PERF.lastIn>120000&&now-H.idleAt>300000&&holoFree(now)){ H.idleAt=now; const pool=BOOKS.filter(b=>!b.source&&!b.inSeries&&!(JR[b.id]||{}).st),b=pool[Math.floor(Math.random()*pool.length)]; if(b) holoSay(`Still deciding? ${b.st} might suit you. ${b.hook}`,{offer:b}); }
   }catch(e){} }; }
-const holoFree=now=>HOLO.mode!=="off"&&cam.mode!=="shelf"&&readerEl.hidden&&!LIB.busy&&!HOLO.speaking&&now>HOLO.simUntil&&now>HOLO.quietUntil&&!document.querySelector(".drawer.open");
-function holoCaseRemark(g){ const bs=BOOKS.filter(b=>b.w===g&&!b.source&&!b.inSeries&&!b.series),st=id=>(JR[id]||{}).st,any=a=>a[Math.floor(Math.random()*a.length)];
-  const noted=bs.filter(b=>(JR[b.id]||{}).note); if(noted.length&&Math.random()<.35){ const n=any(noted); return [`From your own notes on ${n.st}: ${JR[n.id].note.slice(0,260)}`,n]; }
-  const rd=bs.find(b=>st(b.id)==="reading"); if(rd) return [`You are part-way through ${rd.st}. Shall I take you to it?`,rd];
-  const soon=bs.filter(b=>b.fresh&&!b.start&&b.status==="coming"&&b.date).map(b=>[daysTo(b.date),b]).filter(x=>x[0]>=0&&x[0]<=21).sort((a,b)=>a[0]-b[0])[0]; if(soon&&Math.random()<.5) return [`${soon[1].st} comes out in ${soon[0]} day${soon[0]===1?"":"s"}.`,soon[1]];
-  const own=bs.filter(b=>isOwned(b.id)&&!st(b.id)); if(own.length){ const p=any(own); return [`You own ${own.length} book${own.length>1?"s":""} on this bookcase that you have not marked as read. ${p.st} is one of them.`,p]; }
-  const step=BOOKS.filter(b=>b.start&&b.w===g).sort((a,b)=>a.rank-b.rank).find(b=>st(b.id)!=="done"); if(step) return [`Next on your path here is step ${step.rank}: ${step.st}.`,step];
-  const p=any(bs); return p?[`${WINGS[g].name}. If you would like a suggestion, ${p.st} is ${p.lvl==="Light"?"an easy read":p.lvl==="Demanding"?"a demanding one":"a solid choice"}. ${p.hook||""}`,p]:null; }
 const holoClean=t=>String(t||"").replace(/\[\[([^\]]+)\]\]/g,(m,id)=>BY_ID[id.trim()]?BY_ID[id.trim()].st:"").replace(/\{\{[^}]*\}\}?/g,"").replace(/[*_#`>]/g,"").replace(/\s+/g," ").trim();
 function holoSay(text,opt){ opt=opt||{}; const H=HOLO; if(H.mode==="off"||!H.root||H.hush) return; text=holoClean(text); if(!text) return; const now=performance.now();
   let spoken=text; if(spoken.length>620){ const cut=spoken.slice(0,620),k=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("? ")); spoken=k>200?cut.slice(0,k+1):cut+"…"; }
-  H.last=spoken; H.offer=opt.offer||null; H.quietUntil=now+30000; H.thinking=false;
+  H.last=spoken; H.offer=opt.offer||null; H.thinking=false;
   const bub=document.getElementById("holoSay"); if(bub){ bub.querySelector("p").textContent=!opt.long&&spoken.length>300?spoken.slice(0,297)+"…":spoken; const b=bub.querySelector("button"); H.more=opt.more||null; b.hidden=!H.offer&&!H.more; b.textContent=H.more?"Another insight":"Take me to it →"; bub.hidden=false; H.bubbleUntil=now+Math.max(5000,Math.min(16000,spoken.length*70)); }
   if(opt.silent) return; const sim=()=>{ H.simUntil=performance.now()+Math.max(1800,Math.min(11000,spoken.length*55)); };
   if(H.mode==="voice"&&H.tts&&H.ttsOk&&!extQuiet()){ try{ H.tts.speak(spoken,{voice:"glassy"}).catch(e=>{ const c=e&&e.code; if(c==="not_granted"||c==="rate_limited") H.ttsOk=false; if(c!=="stopped") sim(); }); }catch(e){ sim(); } } else if(H.mode==="voice"&&synthOK()&&!extQuiet()){ if(!synthSpeak(spoken)) sim(); } else sim(); }
 function holoStop(){ HOLO.convo=false; HOLO.convoWait=0; try{ if(HOLO.talk){ HOLO.talk=null; LIB.autoSend=false; if(LIB.listening&&LIB.dict) LIB.dict.stop().catch(()=>{}); } }catch(e){} try{ insightSeq++; if(insightCtl) insightCtl.abort(); insightCtl=null; }catch(e){} HOLO.thinking=false; HOLO.more=null; HOLO.offer=null; holoQuiet(); }
 function holoQuiet(){ const H=HOLO; H.simUntil=0; try{ if(SYN.q){ SYN.q=0; SYN.seq++; speechSynthesis.cancel(); H.speaking=false; } }catch(e){} try{ if(H.tts&&H.speaking) H.tts.stop(); }catch(e){} const bub=document.getElementById("holoSay"); if(bub) bub.hidden=true; }
 function holoHit(e){ if(!HOLO.root||!HOLO.root.visible||!has3D||e.target!==canvasEl) return false; const r=canvasEl.getBoundingClientRect(); ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc,camera); return ray.ray.distanceToPoint(HOLO.root.position)<.27*HOLO.sc; }
-function holoClick(){ const H=HOLO; H.greeted=true; H.hush=false; if(H.speaking||performance.now()<H.simUntil){ holoQuiet(); return; }
+function holoClick(){ const H=HOLO; H.hush=false; if(H.speaking||performance.now()<H.simUntil){ holoQuiet(); return; }
   if(H.offer&&performance.now()<H.bubbleUntil+20000){ const b=H.offer; H.offer=null; holoQuiet(); visitBook(b); return; }
   if(LIB.dict){ holoTalk(); return; }
   openDrawer(document.getElementById("libDrawer")); setTimeout(()=>{ const i=document.getElementById("libInput"); if(i) i.focus({preventScroll:true}); },320); holoSay(any3(["What are you in the mood for?","Tell me how long you have and what you feel like.","Ask me anything about these shelves."])); }
@@ -111,10 +100,11 @@ window.addEventListener("pointerup",e=>{ if(HOLO.down&&e.target===canvasEl) e.st
 window.addEventListener("click",e=>{ if(HOLO.down){ HOLO.down=false; e.stopPropagation(); holoClick(); } },true);
 window.addEventListener("pointermove",e=>{ if(e.target===canvasEl&&HOLO.root&&HOLO.root.visible&&!e.buttons&&holoHit(e)){ canvasEl.style.cursor="pointer"; HOLO.hov=true; } else if(HOLO.hov){ HOLO.hov=false; canvasEl.style.cursor=""; } },{passive:true});
 { const _la=libAsk; libAsk=async function(q){ HOLO.hush=false; HOLO.thinking=true; holoQuiet(); let r; try{ r=await _la(q); }finally{ HOLO.thinking=false; } try{ const t=LIB.turns[LIB.turns.length-1]; if(t&&t.a) holoSay(t.a); }catch(e){} return r; }; }
-{ const _sr=showReader; showReader=function(b){ _sr(b); try{ if(HOLO.mode==="off"||LIB.busy) return; HOLO.greeted=true; const j=JR[b.id]||{};
-    const line=b.source?"":j.note?`Your note on this one says: ${j.note.slice(0,260)}`:j.st==="done"?`You finished this one${j.rate?` and gave it ${j.rate} star${j.rate>1?"s":""}`:""}.`:j.st==="reading"?"You are reading this one now.":isOwned(b.id)?"You have this at home, so you could start tonight.":b.series?`A series of ${b.vols.length}. The reading order is on the next pages.`:`${b.lvl==="Light"?"An easy read":b.lvl==="Demanding"?"A demanding read":"A moderate read"}, and ${b.len==="Short"?"short":b.len==="Long"?"long":"of medium length"}.`;
-    holoInsight(b,line); }catch(e){} }; }
-{ const _sj=setJourney; setJourney=function(id,patch){ const was=(JR[id]||{}).st; _sj(id,patch); try{ if(patch.st==="done"&&was!=="done") holoSay("Well done. When you are ready, ask me what to read next."); }catch(e){} }; }
+/* She speaks only when asked (REQ-198): a question, Talk, a tap on her, or "Tell me about this" on an item. Nothing is said, and Claude
+   is not called, when you arrive, browse, open an item or finish one. Your note is mentioned, never read out. */
+function holoInsightLine(b){ const j=JR[b.id]||{};
+  return b.source?"":j.note?"You have a note of your own on this one.":j.st==="done"?`You finished this one${j.rate?` and gave it ${j.rate} star${j.rate>1?"s":""}`:""}.`:j.st==="reading"?"You are reading this one now.":isOwned(b.id)?"You have this at home, so you could start tonight.":b.series?`A series of ${b.vols.length}. The reading order is on the next pages.`:`${b.lvl==="Light"?"An easy read":b.lvl==="Demanding"?"A demanding read":"A moderate read"}, and ${b.len==="Short"?"short":b.len==="Long"?"long":"of medium length"}.`; }
+pagesEl.addEventListener("click",e=>{ const b=readingBook; if(!e.target.closest("[data-tell-me]")||!b||LIB.busy) return; holoQuiet(); HOLO.hush=false; holoInsight(b,holoInsightLine(b)); });
 { const _li2=libInputMsgs; libInputMsgs=function(q){ const m=_li2(q); try{ const notes=Object.keys(JR).filter(id=>BY_ID[id]&&JR[id].note).slice(0,10).map(id=>`${BY_ID[id].st}: "${JR[id].note.slice(0,200)}"`).join(" | ");
     const rule=`\n\nYou speak aloud as a hologram librarian, so keep to five short spoken sentences at most. Never quote or recite passages from the books themselves; describe them in your own words. You may quote the reader's own notes word for word${notes?`: ${notes}`:" when they have some (none yet)"}.`;
     if(Array.isArray(m)&&m.length&&typeof m[m.length-1].content==="string") m[m.length-1].content+=rule; else if(typeof m==="string") return m+rule; }catch(e){} return m; }; }
@@ -126,12 +116,10 @@ async function holoUI(){
   window.addEventListener("keydown",e=>{ if(e.code==="KeyQ"&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||"")){ const b=document.getElementById("holoSay"); if(HOLO.speaking||HOLO.thinking||performance.now()<HOLO.simUntil||(b&&!b.hidden)) holoStop(); } });
   bub.querySelector("button").onclick=()=>{ if(HOLO.more){ const m=HOLO.more; holoQuiet(); holoInsight(m,""); return; } const b=HOLO.offer; HOLO.offer=null; holoQuiet(); if(b) visitBook(b); };
   const hb=document.createElement("button"); hb.type="button"; hb.className="tool-btn lib-btn"; hb.id="holoBtn"; hb.title="The hologram librarian: spoken, text only, or hidden"; document.getElementById("openLib").after(hb);
-  const label=()=>{ hb.textContent=HOLO.mode==="voice"?"◉ Hologram: voice":HOLO.mode==="text"?"◉ Hologram: text":"○ Hologram: off"; hb.setAttribute("aria-pressed",String(HOLO.mode!=="off")); if(HOLO.root&&HOLO.mode==="off") HOLO.root.visible=false; };
-  hb.onclick=()=>{ const o=["voice","text","off"]; HOLO.mode=o[(o.indexOf(HOLO.mode)+1)%3]; store.set("reading-room-holo",HOLO.mode); holoQuiet(); label(); HOLO.greeted=true; HOLO.ttsOk=true; HOLO.hush=false;
+  const label=()=>{ hb.textContent=HOLO.mode==="voice"?"◉ Hologram: voice":HOLO.mode==="text"?"◉ Hologram: text":"○ Hologram: off"; hb.setAttribute("aria-pressed",String(HOLO.mode!=="off")); document.body.classList.toggle("holo-off",HOLO.mode==="off"); if(HOLO.root&&HOLO.mode==="off") HOLO.root.visible=false; };
+  hb.onclick=()=>{ const o=["voice","text","off"]; HOLO.mode=o[(o.indexOf(HOLO.mode)+1)%3]; store.set("reading-room-holo",HOLO.mode); holoQuiet(); label(); HOLO.ttsOk=true; HOLO.hush=false;
     if(HOLO.mode==="voice") holoSay(HOLO.tts||synthOK()?"Voice on. I will speak my answers.":"I cannot speak in this browser, so I will show my words instead."); else if(HOLO.mode==="text") holoSay("Text only. I will stay quiet and show my words."); };
   label();
-  const greet=()=>{ if(HOLO.greeted) return; HOLO.greeted=true; if(HOLO.mode==="off"||!HOLO.root) return; const h=new Date().getHours(); setTimeout(()=>{ if(holoFree(performance.now())) holoSay(`Good ${h<12?"morning":h<18?"afternoon":"evening"}. I am your librarian. Click me to ask for a book, or just browse and I will point things out.`); },900); };
-  ["pointerup","keyup"].forEach(ev=>window.addEventListener(ev,greet,{capture:true,once:true}));
   try{ if(window.claude&&typeof window.claude.use==="function"){ const t=await window.claude.use("tts"); if(t){ HOLO.tts=t; try{ t.onState(({state})=>{ const was=HOLO.speaking; HOLO.speaking=state==="speaking"||state==="starting"; if(was&&!HOLO.speaking) setTimeout(audioRevive,400); }); }catch(e){} } } }catch(e){}
 }
 
