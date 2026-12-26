@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 const { parseFile } = require('./render');
 
-const gs = vm.runInContext(fs.readFileSync(path.join(__dirname, 'apps-script.gs'), 'utf8') + '\n;({ parseChanges, statusKey, STATUS_WORDS })', vm.createContext({}));
+const gs = vm.runInContext(fs.readFileSync(path.join(__dirname, 'apps-script.gs'), 'utf8') + '\n;({ parseChanges, checkNew, statusKey, STATUS_WORDS, ROOM_WORDS })', vm.createContext({}));
 const BS = vm.runInContext(fs.readFileSync(path.join(__dirname, '../../src/js/05-book-state.js'), 'utf8') + '\n;({ nextJourney })', vm.createContext({}));
 const ROOM_OF = { B: 'books', M: 'music', T: 'screen', G: 'games' };
 const londonDay = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
@@ -15,6 +15,18 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 // "applied 2026-12-21T07:05:00.000Z change … .txt" → time in ms
 function appliedTime(name) { const m = String(name).match(/^applied (\d{4}-\d{2}-\d{2}T[\d:.]+Z) /); return m ? Date.parse(m[1]) : NaN; }
+
+// "applied <time> made <time> change …" → when the edit was made, which decides what is newest. Older names have no made time.
+function madeTime(name) { const m = String(name).match(/^applied \S+ made (\d{4}-\d{2}-\d{2}T[\d:.]+Z) /), at = appliedTime(name); return m ? Math.min(Date.parse(m[1]), at) : at; }
+
+// Where a new item goes when the edit names no wing: the broadest wing of each room.
+const DEFAULT_WING = { books: 'sci', music: 'sf', screen: 'ai', games: 'sci' };
+// The same item always gets the same id, so asking twice cannot add it twice.
+function additionId(room, title, creator) {
+  const key = [room, title, creator].join('|').toLowerCase();
+  let h = 5381; for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0;
+  return `v_${title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24)}_${h.toString(36)}`;
+}
 
 // db: { journey:{id:data}, state:{id:data}, additions:{id:data} }, versions: { 'journey/x': n, 'state/owned': n, … }
 // drive: { books, music, screen, games } the current Drive files; applied: [{ name, text }]; cat: load-catalogue's result.
@@ -28,15 +40,17 @@ function sync(db, versions, drive, applied, cat) {
   const journey = clone((db && db.journey) || {});
   const owned = clone((state.owned && state.owned.map) || {});
   const taste = Object.assign({ like: [], dislike: [], hidden: [] }, clone(state.taste || {}));
+  const additions = Object.assign({}, (db && db.additions) || {}), newAdds = {};
   const touched = { journey: new Set(), owned: false, taste: false };
   const report = { applied: [], skipped: [] };
   let newest = last;
 
-  const files = applied.map(f => ({ name: f.name, text: f.text, time: appliedTime(f.name) })).filter(f => f.time > last).sort((a, b) => a.time - b.time);
+  const files = applied.map(f => ({ name: f.name, text: f.text, at: appliedTime(f.name), time: madeTime(f.name) })).filter(f => f.at > last).sort((a, b) => a.time - b.time);
   for (const f of files) {
-    newest = Math.max(newest, f.time);
+    newest = Math.max(newest, f.at);
     const today = londonDay(f.time);
-    for (const ch of gs.parseChanges(f.text).changes) {
+    const parsed = gs.parseChanges(f.text);
+    for (const ch of parsed.changes) {
       const it = items.get(ch.code);
       if (!it || !it.id) { report.skipped.push(`${ch.code}: not in the Drive files`); continue; }
       const id = it.id, j = journey[id];
@@ -79,10 +93,22 @@ function sync(db, versions, drive, applied, cat) {
       }
       report.applied.push(`${ch.code} ${ch.field} → ${v || '(cleared)'}`);
     }
+    for (const raw of parsed.adds) {
+      const r = gs.checkNew(raw, P => (drive && drive[ROOM_OF[P]]) || '');
+      if (r.error) { report.skipped.push(r.error); continue; }
+      const n = r.item, room = ROOM_OF[n.P], id = additionId(room, n.title, n.creator);
+      if (additions[id]) { report.skipped.push(`new "${n.title}": already added`); continue; }
+      const w = n.wing ? wingKey(room, n.wing) : DEFAULT_WING[room];
+      additions[id] = newAdds[id] = { kind: 'book', dim: room, w, t: n.title, a: n.creator, y: n.year, url: n.link, note: n.notes, by: 'you', added: f.time };
+      if (n.st) { journey['u_' + id] = BS.nextJourney(undefined, Object.assign({ st: n.st }, n.st === 'reading' ? { started: today } : {}), f.time, today); touched.journey.add('u_' + id); }
+      if (n.owned) { owned['u_' + id] = true; touched.owned = true; }
+      report.applied.push(`new "${n.title}" → ${cat.wings[room][w]}`);
+    }
   }
 
   const ops = [];
   const withVersion = (op, p) => (versions[p] ? Object.assign(op, { ifVersion: versions[p] }) : op);
+  for (const id of Object.keys(newAdds)) ops.push({ op: 'set', path: 'additions/' + id, data: newAdds[id] });
   for (const id of touched.journey) {
     const p = 'journey/' + id;
     if (journey[id]) ops.push(withVersion({ op: 'set', path: p, data: journey[id] }, p));
@@ -94,4 +120,4 @@ function sync(db, versions, drive, applied, cat) {
   return { ops, report };
 }
 
-module.exports = { sync, appliedTime };
+module.exports = { sync, appliedTime, madeTime };

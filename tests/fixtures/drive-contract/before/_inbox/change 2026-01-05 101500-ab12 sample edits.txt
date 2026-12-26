@@ -1,0 +1,9 @@
+# from a chat
+B-0002 | status: Reading now
+B-0002 | notes: Listening on walks
+B-0006 | status: Finished
+B-0006 | rating: 4 stars
+M-0001 | owned: yes
+T-0001 | status: want
+G-0001 | liked: yes
+B-9999 | rating: 3

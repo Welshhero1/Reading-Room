@@ -124,4 +124,6 @@ The goal was to keep five Markdown files in Drive up to date with the whole coll
 
 Part 2 made the Drive files the master copy. A chat still can't edit a file, so a voice edit is a tiny "change" file in the same inbox, and the Apps Script edits just that item. The lesson: when two places can both change the same thing, decide up front who wins (here, the newest change) and make sure a slower copy can never overwrite a newer one (the Change log check does that).
 
+When two projects share files, write the agreement down and test it. Jarvis reads the same Drive files, so `docs/plans/drive-contract.md` says what neither side may change, and a small set of made-up sample files lets each project check itself without seeing the other's code. This is called a **contract test**.
+
 Try it: open `tools/drive-export/apps-script.gs` and find the `check` function. What would happen if an export accidentally lost its change log?

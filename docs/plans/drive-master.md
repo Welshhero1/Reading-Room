@@ -1,6 +1,6 @@
 # Plan: the Drive files as the master copy (Part 2)
 
-Date: 21 Dec 2026. Status: **built**, 21 Dec 2026. Requirements: REQ-183 to REQ-192 in `docs/requirements.md`. Part 1: `docs/plans/drive-export.md`.
+Date: 21 Dec 2026. Status: **built**, 21 Dec 2026. Updated 26 Dec 2026: edit dates and new items. Requirements: REQ-183 to REQ-197 in `docs/requirements.md`. Part 1: `docs/plans/drive-export.md`. The rules shared with Jarvis: `docs/plans/drive-contract.md`.
 
 ## What the owner asked for
 
@@ -44,7 +44,7 @@ A tap in the room goes the other way, as in Part 1: database â†’ daily export â†
 | started | a date `YYYY-MM-DD`, or empty | The room does not record this yet (REQ-181); Drive keeps it |
 | finished | a date `YYYY-MM-DD`, or empty | |
 
-- Everything else (IDs, titles, categories, counts) is never changed by a voice edit. Adding or removing items stays in the room for now.
+- Everything else (IDs, titles, categories, counts) is never changed by a voice edit. Removing items stays in the room for now. New items use an `add` file: see `drive-contract.md`.
 
 ## Rules (REQ-184 to REQ-192)
 
@@ -55,7 +55,9 @@ A tap in the room goes the other way, as in Part 1: database â†’ daily export â†
 - **Newest wins (REQ-188).** A change is skipped for an item if the room changed that item later (the journey's `upd` time). Owned and liked carry no per-item time, so the voice edit is applied.
 - **Started date (REQ-189).** Setting an item in progress by voice fills `started` with that day if empty. The room has no started field yet: the date is kept in Drive (and in the journey entry until the room next saves that item).
 - **How to update, in the files (REQ-190).** Overview.md has a "How to update" section that tells any Claude chat the inbox folder, the file name, the line format and the allowed values, so the owner only has to ask.
-- **Housekeeping (REQ-191).** The Apps Script deletes applied change files older than 14 days.
+- **Housekeeping (REQ-191).** The Apps Script deletes applied change files 14 days after they were applied.
+- **Edits count from when they were made (REQ-193).** If the Apps Script is off for a few days, a waiting edit keeps its own date and does not undo something done in the room since.
+- **New items (REQ-194, REQ-195).** The Apps Script checks an `add` file and files it; the morning session writes the item to the room's `additions`, and the export gives it an ID.
 - **Limits stated (REQ-192).** Typing straight into a Drive file is not picked up (use a voice edit or the room). A like removed by voice may come back if another device still has it (the room merges likes from every device). Counts and "In progress" in Overview catch up at the next morning's export.
 
 ## What changes
@@ -70,4 +72,4 @@ A tap in the room goes the other way, as in Part 1: database â†’ daily export â†
 
 ## Not in Part 2
 
-Adding or removing items by voice; the room reading Drive directly; a start date recorded by the room itself (REQ-181).
+Removing or moving items by voice; the room reading Drive directly; a start date recorded by the room itself (REQ-181).

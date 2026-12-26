@@ -274,7 +274,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-181 | The app records when an item was started (Reading now, Listening, Watching or Playing first set), so "started" can be filled; until then it stays empty. | Should | Unit | Proposed | Added 21 Dec. Not tracked today |
 | REQ-182 | The files are updated after every weekly refresh and whenever an item is added or removed or its status changes. | Must | Manual | Implemented | Added 21 Dec. Daily at 07:41 (Europe/London), so a change reaches Drive by the next morning |
 
-## The Drive files as the master copy (REQ-183 to REQ-192, plan: docs/plans/drive-master.md)
+## The Drive files as the master copy (REQ-183 to REQ-197, plans: docs/plans/drive-master.md, docs/plans/drive-contract.md)
 
 | ID | Requirement | Priority | Test | Status | Notes |
 |---|---|---|---|---|---|
@@ -286,5 +286,10 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-188 | Newest wins: a voice edit to status, rating, notes or dates is skipped for an item the room changed later (journey upd). Owned and liked have no per-item time, so the voice edit is applied. Writes carry ifVersion. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-189 | Setting an item in progress by voice fills "started" with that day if empty; the export keeps a started date from Drive, since the room does not record one yet. | Should | Unit | Implemented | Added 21 Dec |
 | REQ-190 | Overview.md has a "How to update" section giving any chat the inbox folder, the file name, the line format and the allowed fields. | Must | Unit | Implemented | Added 21 Dec |
-| REQ-191 | The Apps Script deletes applied change files older than 14 days. | Should | Manual | Implemented | Added 21 Dec |
-| REQ-192 | Stated limits: typing straight into a Drive file is not picked up; a like removed by voice can come back if another device still holds it; Overview counts and In progress catch up at the next export; items cannot be added or removed by voice. | Must | Manual | Implemented | Added 21 Dec |
+| REQ-191 | The Apps Script deletes applied change files 14 days after they were applied, however long they waited first. | Should | Unit | Implemented | Added 21 Dec. 26 Dec: counted from when applied, not created |
+| REQ-192 | Stated limits: typing straight into a Drive file is not picked up; a like removed by voice can come back if another device still holds it; Overview counts and In progress catch up at the next export; items cannot be removed by voice, nor moved to another wing. | Must | Manual | Implemented | Added 21 Dec. 26 Dec: adding is now REQ-194 |
+| REQ-193 | An edit counts from when its file was created, not when it was applied: that time sets started, finished and added to list, and decides which change is newest. The Change log line shows the day it was applied. | Must | Unit | Implemented | Added 26 Dec |
+| REQ-194 | A new item can be added by voice in any room: a file in Multimedia/_inbox whose name starts with "add", one item per line, `NEW \| room: … \| title: …`, with creator, year, wing, status, owned, notes and link optional. The Apps Script checks it; the morning session adds it to the room; that morning's export gives it its ID. | Must | Unit | Implemented | Added 26 Dec. A NEW line in a change file is accepted too |
+| REQ-195 | A new item without a title or room, with a bad value, or already listed is refused with the reason. Asking twice adds it once. | Must | Unit | Implemented | Added 26 Dec |
+| REQ-196 | The rules shared with Jarvis are written down with sample files, and the tests fail if the export, Apps Script or sync stops matching them. | Must | Unit | Implemented | Added 26 Dec. tests/fixtures/drive-contract |
+| REQ-197 | File names, item IDs, existing field names and status words do not change without a new contract version agreed with the Jarvis side; a new wing is agreed first. | Must | Review | Implemented | Added 26 Dec |

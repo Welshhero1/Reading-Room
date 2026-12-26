@@ -8,6 +8,9 @@
  *   1. "<name>.incoming"  the daily export of a whole file: checked, then written over Multimedia/<name>.
  *   2. "change …"          a voice edit from any Claude chat: lines "B-0042 | status: Finished", applied to
  *                          the item in Books.md / Music.md / TV and Films.md / Games.md, then filed in _inbox/applied.
+ *   3. "add …"             a new item: a line "NEW | room: Books | title: …", checked here and filed in _inbox/applied.
+ *                          The morning session adds it to the room, and that morning's export gives it its ID.
+ * The rules both this script and Jarvis rely on are in docs/plans/drive-contract.md.
  *
  * Setup (once, and again after pasting a new version): script.google.com → your "Multimedia inbox" project →
  * replace everything with this file → set FOLDER_ID below → Save → choose "install" → Run → allow access.
@@ -30,6 +33,10 @@ const STATUS_WORDS = {
   G: { want: 'Want to play', reading: 'Playing', done: 'Played' },
 };
 const NOT_STARTED = 'not started';
+const ROOM_WORDS = { B: /^(books?|(the )?reading room)$/i, M: /^(music|albums?|(the )?music room)$/i,
+  T: /^(tv and films|tv & films|tv|films?|movies?|series|(the )?screening room)$/i, G: /^(games?|(the )?games room)$/i };
+const NEW_FIELDS = { room: 'room', category: 'room', title: 'title', creator: 'creator', author: 'creator', artist: 'creator', director: 'creator',
+  year: 'year', wing: 'wing', status: 'status', owned: 'owned', notes: 'notes', note: 'notes', link: 'link' };
 const EDITABLE = ['status', 'rating', 'notes', 'owned', 'liked', 'started', 'finished'];
 
 function statusKey(v) {
@@ -42,17 +49,62 @@ function statusKey(v) {
   return '';
 }
 
-// Lines "B-0042 | field: value" → [{code, field, value}] and problems.
+// The rest of a line "NEW | room: Books | title: … | creator: …" → {room, title, creator, …}, values as written.
+function parseNew(rest) {
+  const item = {}, names = Object.keys(NEW_FIELDS).join('|');
+  String(rest).split(new RegExp(`\\s*\\|\\s*(?=(?:${names})\\s*:)`, 'i')).forEach(part => {
+    const m = part.match(/^\s*([a-z]+)\s*:\s*(.*)$/i), key = m && NEW_FIELDS[m[1].toLowerCase()];
+    if (key) item[key] = m[2].replace(/\s*\|\s*/g, ' / ').trim();
+  });
+  return item;
+}
+
+const plain = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+// Checks a new item against its room's file. Returns {item} with P (the ID letter) and tidy values, or {error}.
+function checkNew(raw, textFor) {
+  const name = raw.title ? `new "${raw.title.slice(0, 60)}"` : 'new item';
+  if (!raw.title) return { error: `${name}: it needs a title` };
+  if (raw.title.length > 160) return { error: `${name}: the title is over 160 characters` };
+  const P = Object.keys(ROOM_WORDS).find(k => ROOM_WORDS[k].test(raw.room || ''));
+  if (!P) return { error: `${name}: it needs a room (Books, Music, TV and Films or Games)` };
+  const text = textFor(P);
+  if (text == null) return { error: `${name}: ${ROOM_FILE[P]} not found` };
+  const blocks = text.split('\n### ').slice(1);
+  const same = blocks.find(b => {
+    const h = b.match(/^([BMTG]-\d{4}) \| (.*)/), by = (b.match(/\n- creator: (.*)/) || [])[1];
+    return h && plain(h[2]) === plain(raw.title) && (!raw.creator || !by || plain(by) === plain(raw.creator));
+  });
+  if (same) return { error: `${name}: already there as ${same.slice(0, 6)}` };
+  let wing = '';
+  if (raw.wing) {
+    const wings = (text.match(/^## .+ › /gm) || []).map(h => h.slice(3, -3));
+    wing = wings.find(w => plain(w) === plain(raw.wing));
+    if (!wing) return { error: `${name}: "${raw.wing}" is not a wing of that room` };
+  }
+  const st = raw.status ? statusKey(raw.status) : 'none';
+  if (!st) return { error: `${name} status: "${raw.status}" is not a status` };
+  const owned = (raw.owned || 'no').toLowerCase();
+  if (owned !== 'yes' && owned !== 'no') return { error: `${name} owned: "${raw.owned}" is not yes or no` };
+  if (raw.year && !/^\d{4}$/.test(raw.year)) return { error: `${name} year: "${raw.year}" is not a year` };
+  if (raw.link && !/^https:\/\/\S+$/.test(raw.link)) return { error: `${name} link: it must start with https://` };
+  return { item: { P, title: raw.title, creator: (raw.creator || '').slice(0, 120), year: raw.year || '', wing, st: st === 'none' ? '' : st, owned: owned === 'yes',
+    notes: (raw.notes || '').slice(0, 1200), link: raw.link || '' } };
+}
+
+// Lines "B-0042 | field: value" → changes [{code, field, value}], lines "NEW | …" → adds, and problems.
 function parseChanges(text) {
-  const out = [], problems = [];
+  const out = [], adds = [], problems = [];
   String(text || '').replace(/\r\n/g, '\n').split('\n').forEach(raw => {
     const line = raw.trim();
     if (!line || line.charAt(0) === '#') return;
+    const n = line.match(/^NEW\s*\|\s*(.*)$/i);
+    if (n) { adds.push(parseNew(n[1])); return; }
     const m = line.match(/^([BMTG]-\d{4})\s*\|\s*([a-z ]+?)\s*:\s?(.*)$/i);
     if (!m) { problems.push(`not understood: "${line.slice(0, 60)}"`); return; }
     out.push({ code: m[1].toUpperCase(), field: m[2].toLowerCase(), value: m[3].trim() });
   });
-  return { changes: out, problems };
+  return { changes: out, adds, problems };
 }
 
 // Applies one change to a room file's text. Returns {text, done: "B-0042 status → Finished"} or {text, error}.
@@ -107,9 +159,11 @@ function applyChange(text, ch, today) {
 // Adds one Change log line at the end of a file.
 function addLogLine(text, line) { return text.replace(/\n*$/, '\n') + line + '\n'; }
 
-// Applies a whole change file to the room files it touches. files: {name: text}. Returns {files, done[], skipped[]}.
-function applyChangeFile(files, changeText, today) {
-  const { changes, problems } = parseChanges(changeText);
+// Applies a whole change or add file to the room files it touches. files: {name: text}. Returns {files, done[], skipped[]}.
+// madeDay: the day the edit was asked for (dates in the item use it); logDay: the day it is applied (the Change log uses it).
+function applyChangeFile(files, changeText, madeDay, logDay) {
+  const today = madeDay;
+  const { changes, adds, problems } = parseChanges(changeText);
   const out = Object.assign({}, files), done = {}, skipped = problems.slice();
   changes.forEach(ch => {
     const name = ROOM_FILE[ch.code.charAt(0)];
@@ -118,8 +172,14 @@ function applyChangeFile(files, changeText, today) {
     if (r.error) { skipped.push(r.error); return; }
     out[name] = r.text; (done[name] = done[name] || []).push(r.done);
   });
+  adds.forEach(raw => {
+    const r = checkNew(raw, P => out[ROOM_FILE[P]]);
+    if (r.error) { skipped.push(r.error); return; }
+    const name = ROOM_FILE[r.item.P];
+    (done[name] = done[name] || []).push(`new "${r.item.title}" (gets its ID at the next export)`);
+  });
   Object.keys(done).forEach(name => {
-    out[name] = addLogLine(out[name], `- ${today} | voice edit | ${done[name].join('; ')}${skipped.length ? ` (skipped: ${skipped.join('; ')})` : ''} | Claude chat`);
+    out[name] = addLogLine(out[name], `- ${logDay || today} | voice edit | ${done[name].join('; ')}${skipped.length ? ` (skipped: ${skipped.join('; ')})` : ''} | Claude chat`);
   });
   return { files: out, done: [].concat(...Object.values(done)), skipped };
 }
@@ -136,6 +196,11 @@ function check(text, old) {
   }
   return '';
 }
+
+// An applied file's name keeps both times: when it was applied (what the morning session has already read) and when it was
+// made (which change is newest). appliedAt reads the first back; null for a name without one.
+const appliedName = (name, applied, made) => `applied ${applied.toISOString()} made ${made.toISOString()} ${name}`;
+const appliedAt = name => { const m = String(name).match(/^applied (\d{4}-\d{2}-\d{2}T[\d:.]+Z) /); return m ? Date.parse(m[1]) : null; };
 
 /* ------------------------------------------------------------------ the Drive part */
 
@@ -190,27 +255,27 @@ function appliedFolder(inbox) { const it = inbox.getFoldersByName(APPLIED); retu
 
 function applyChanges(folder, inbox) {
   const list = [], it = inbox.getFiles();
-  while (it.hasNext()) { const f = it.next(); if (/^change/i.test(f.getName())) list.push(f); }
+  while (it.hasNext()) { const f = it.next(); if (/^(change|add\b)/i.test(f.getName())) list.push(f); }
   if (!list.length) return;
   list.sort((a, b) => a.getDateCreated() - b.getDateCreated());   // oldest first, so a later change wins
-  const today = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd');
+  const dayOf = d => Utilities.formatDate(d, 'Europe/London', 'yyyy-MM-dd'), now = new Date();
   const targets = {}, files = {};
   Object.values(ROOM_FILE).forEach(n => { const f = realFile(folder, n); if (f) { targets[n] = f; files[n] = f.getBlob().getDataAsString('UTF-8'); } });
   let current = files;
   const done = [];
   list.forEach(f => {
-    const r = applyChangeFile(current, textOf(f), today);
+    const r = applyChangeFile(current, textOf(f), dayOf(f.getDateCreated()), dayOf(now));
     if (!r.done.length) { console.warn(`${f.getName()}: nothing applied (${r.skipped.join('; ')})`); f.setName('rejected ' + f.getName()); return; }
     current = r.files; done.push(f);
     console.log(`${f.getName()}: ${r.done.join('; ')}${r.skipped.length ? ` (skipped: ${r.skipped.join('; ')})` : ''}`);
   });
   Object.keys(targets).forEach(n => { if (current[n] !== files[n]) targets[n].setContent(current[n]); });
-  const to = appliedFolder(inbox), stamp = new Date().toISOString();
-  done.forEach(f => { f.setName(`applied ${stamp} ${f.getName()}`); f.moveTo(to); });
+  const to = appliedFolder(inbox);
+  done.forEach(f => { f.setName(appliedName(f.getName(), now, f.getDateCreated())); f.moveTo(to); });
 }
 
 function tidyApplied(inbox) {
   const it = inbox.getFoldersByName(APPLIED); if (!it.hasNext()) return;
   const cut = Date.now() - KEEP_APPLIED_DAYS * 864e5, files = it.next().getFiles();
-  while (files.hasNext()) { const f = files.next(); if (f.getDateCreated().getTime() < cut) f.setTrashed(true); }
+  while (files.hasNext()) { const f = files.next(), at = appliedAt(f.getName()); if ((at === null ? f.getDateCreated().getTime() : at) < cut) f.setTrashed(true); }
 }
