@@ -1,0 +1,2 @@
+NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | year: 1974 | wing: Science Fiction | status: Want to read | owned: yes | notes: A gift
+NEW | room: Games | title: An Example Puzzle
