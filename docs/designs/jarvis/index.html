@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis in the Reading Room</title>
+<meta name="claude:search" content="Three interactive design mockups for joining a voice assistant to a personal library app: a hidden door in a bookcase, a coat pocket and sand figures on brass plates. The reader switches between them, sees which one is recommended and why, and what would be built first. Dark, lamplit library look.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#100a07;color:#f4ecd9;font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.08;margin:0;color:#f4d98a}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:32px}h3{font-size:23px}
+p{margin:.5em 0 0;max-width:66ch}.in{max-width:1240px;margin:auto;padding:30px max(16px,3vw)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+nav button{min-height:64px;padding:10px 14px;text-align:left;border:1px solid #6d5426;border-radius:12px;background:#1d120b;color:#f4ecd9;font:600 16px/1.25 inherit;font-family:inherit;cursor:pointer}
+nav small{display:block;font-weight:400;font-size:14px;color:#d5c5a3;margin-top:3px}
+nav [aria-pressed=true]{background:#f2cf6b;color:#22150a;border-color:#f2cf6b}nav [aria-pressed=true] small{color:#4b3312}
+button:focus-visible{outline:3px solid #7fe0f5;outline-offset:3px}
+iframe{display:block;width:100%;height:min(860px,92vh);border:0;border-block:1px solid #6d5426;background:#0b0705}
+.steps{background:#f3ead3;color:#1f1710}.steps h2,.steps h3{color:#5a2413}
+ol{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+ul{padding-left:20px;margin:12px 0 0;max-width:70ch}li+li{margin-top:8px}ol li+li{margin:0}
+@media(max-width:700px){nav button{padding:10px}nav small{display:none}nav button{text-align:center;font-size:15px}ol{grid-template-columns:1fr;gap:18px}}
+</style></head><body>
+<div class="in"><h1>What you said on the walk is waiting on the table</h1>
+<p>Three designs for using Jarvis and the Reading Room together. I'd build the door. Try all three here; the notes and lines in them are samples.</p>
+<nav id="tabs"></nav><p id="say" aria-live="polite"></p></div>
+<iframe id="view" title="Interactive mockup"></iframe>
+<div class="in"><h2>Why the door</h2>
+<p>Two of the three designers reached the same loop separately: your words come in from Jarvis, and the Curator's question goes out to him. Each visit gives you a reason for the next.</p>
+<p>The door is the version that belongs in the Rotunda. It gives Jarvis a presence without a second face, and the Curator still speaks only when asked, because handing her the card is asking.</p>
+<p>From the pocket it takes one rule: one card at a time, with no badge or count. The brass plates could come later, as how a finished book is remembered.</p></div>
+<div class="steps"><div class="in"><h2>How it would arrive</h2>
+<ol><li><h3>First: your note</h3><p>The door, the tray and what you said, kept in the book at your chapter. Jarvis to the room only.</p></li>
+<li><h3>Then: the Curator's answer</h3><p>Hand her the card for one book and one question. Tried on 20 real notes before you see it.</p></li>
+<li><h3>Last: back to Jarvis</h3><p>Send him the question, talk it over, and your answer returns to the book.</p></li></ol>
+<h2 style="margin-top:36px">Before any building</h2>
+<ul><li><b>Jarvis needs a new, narrower view for the room.</b> Today's book view also returns a goal and journal mentions, which must never reach the page.</li>
+<li><b>One live call from the published page has to work</b>, on your iPhone and with the Mac asleep. It hasn't been tested yet.</li></ul></div></div>
+<script>{
+const D=[["duet","The door in the shelves","Recommended","Tap Hand it to the Curator, then send her question to Jarvis."],["day","Pockets","Empty them in the evening","Tap Empty your pockets, then open each thing on the tray."],["object","Sounding plates","Each talk draws a figure","Pull the bow back to replay earlier talks."]];
+const T=document.getElementById('tabs'),V=document.getElementById('view'),S=document.getElementById('say');
+const show=i=>{V.src=D[i][0]+'/mockup.html';V.title=D[i][1]+', interactive mockup';S.textContent=D[i][3];[...T.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
+T.innerHTML=D.map(d=>`<button type="button">${d[1]}<small>${d[2]}</small></button>`).join('');
+[...T.children].forEach((b,i)=>b.onclick=()=>show(i));show(0);
+}</script></body></html>

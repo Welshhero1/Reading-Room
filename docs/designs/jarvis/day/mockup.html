@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pockets: the Reading Room and Jarvis</title>
+<style>
+:root{--night:#120c09;--brass:#d1ab55;--gold:#f2cf6b;--parch:#f4ecd9;--ink:#2b1d12;--ai:#5fd3f0;--ember:#ff8a5c;
+--disp:"Cormorant Garamond",Georgia,"Times New Roman",serif;--ui:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--hand:"Bradley Hand","Noteworthy","Segoe Print",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f10;color:var(--parch);font:16px/1.5 var(--ui);overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+/* ---------- stage ---------- */
+.stage{position:relative;overflow:hidden;width:100%;isolation:isolate;background:
+ radial-gradient(90% 70% at 68% 34%,#1d3b44 0,#142830 42%,#0b1316 100%)}
+.stage .floor{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#3a2315,#1d110a 70%);border-top:2px solid #7c5a2d;box-shadow:0 -14px 40px #0007}
+.stage .floor:before{content:"";position:absolute;inset:0;opacity:.35;background:repeating-linear-gradient(1.2deg,transparent 0 11px,#0005 11px 12px,transparent 12px 27px,#5a371f55 27px 28px)}
+.lamp{position:absolute;inset:0;z-index:30;pointer-events:none;transition:opacity 1.2s;mix-blend-mode:soft-light;background:radial-gradient(60% 52% at var(--lx) var(--ly),#ffdf9ecc 0,#ffcf8a44 45%,transparent 75%)}
+.shade{position:absolute;inset:0;z-index:31;pointer-events:none;background:radial-gradient(70% 60% at var(--lx) var(--ly),transparent 40%,#040709aa 100%);transition:background-color 1.4s}
+.low .shade{background-color:#05080a66}.late .shade{background-color:#05080a99}.low .lamp{opacity:.6}.late .lamp{opacity:.25}
+.coat,.pfront,.pback{position:absolute;pointer-events:none}
+.coat{z-index:2}.pback{z-index:3}.pfront{z-index:12;transform-origin:50% 0}
+.coatwrap{position:absolute;inset:0;z-index:2;pointer-events:none}
+.phit{position:absolute;z-index:13;background:none;border:0;border-radius:10px 10px 26px 26px}
+.top{position:absolute;z-index:40;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.pill{min-height:44px;padding:0 18px;border-radius:24px;border:1.5px solid #d1ab5599;background:#170f0bd9;color:var(--gold);font-weight:600;font-size:14.5px}
+.pill:hover{border-color:var(--gold)}
+.txt{position:absolute;z-index:35;transition:opacity .35s}
+.txt h2{font:600 34px/1.06 var(--disp);margin:0 0 8px;color:#ffe9b0;letter-spacing:.002em;text-wrap:balance}
+.txt p{margin:0;font-size:16px;line-height:1.42;color:#f0e6d0;text-wrap:pretty}
+.desk .txt h2{font-size:56px}.desk .txt p{font-size:18px;max-width:34em}
+.txt b{color:var(--gold);font-weight:600}
+/* tray */
+.tray{position:absolute;z-index:4;border-radius:20px;background:linear-gradient(145deg,#6e2f27,#4b1c18);box-shadow:0 18px 30px #0009,inset 0 0 0 3px #8c4237,inset 0 0 0 10px #591f1a,inset 0 12px 30px 8px #1c0706cc}
+.tray:before{content:"";position:absolute;inset:14px;border:1.5px dashed #c98f6f66;border-radius:11px}
+.tray i{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#b58731 60%,#5d3f10);box-shadow:0 1px 2px #000a}
+.tray i:nth-child(1){left:9px;top:9px}.tray i:nth-child(2){right:9px;top:9px}.tray i:nth-child(3){left:9px;bottom:9px}.tray i:nth-child(4){right:9px;bottom:9px}
+.cta{position:absolute;z-index:14;min-height:52px;padding:0 26px;border-radius:28px;border:0;font-weight:700;font-size:17px;color:#2a1a07;background:linear-gradient(#ffe08a,#d9a942);box-shadow:0 6px 18px #000a,inset 0 1px #fff8;transform:translate(-50%,-50%);white-space:nowrap}
+.cta:hover{filter:brightness(1.07)}
+/* things */
+.thing{position:absolute;left:0;top:0;padding:0;border:0;background:none;z-index:6;color:var(--ink);filter:drop-shadow(0 5px 5px #0008);will-change:transform}
+.thing[disabled]{cursor:default}
+.thing:not([disabled]):hover{filter:drop-shadow(0 10px 9px #000a) brightness(1.05)}
+.slip{width:112px;height:80px}.slip span{position:absolute;inset:0;background:linear-gradient(174deg,#fffaf0 0 48%,#d9cdb2 49%,#f3e8d0 53%);clip-path:polygon(0 3%,99% 0,100% 96%,2% 100%)}
+.slip em{position:absolute;left:10px;right:8px;top:9px;font:italic 14px/1.15 var(--hand);text-align:left;color:#33405e;height:31px;overflow:hidden}
+.slip small,.tick small{position:absolute;left:10px;bottom:8px;font:600 12px var(--ui);color:#5b4931}
+.tick{width:116px;height:72px}.tick span{position:absolute;inset:0;background:radial-gradient(circle at 0 50%,transparent 9px,#f0a267 9.5px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 9px,#f0a267 9.5px) right/51% 100% no-repeat}
+.tick span:after{content:"";position:absolute;inset:6px 15px;border:1px solid #7a3b17aa}
+.tick em{position:absolute;left:21px;right:18px;top:12px;font:700 14px/1.05 var(--disp);text-align:left;color:#4a1f08}.tick small{left:21px;bottom:12px;color:#4a1f08}
+.rib{width:46px;height:122px}.rib svg{display:block}
+/* book */
+.book{position:absolute;z-index:4;border-radius:7px;background:#8f3a1d;box-shadow:0 22px 34px #000a,inset 0 0 0 2px #c4613a}
+.pg{position:absolute;top:6px;bottom:8px;width:calc(50% - 7px);background:#f3e9d2;color:var(--ink);padding:14px 13px;overflow:hidden}
+.pg.l{left:7px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,#f6eeda 70%,#c9b892)}
+.pg.r{right:7px;border-radius:0 4px 4px 0;background:linear-gradient(270deg,#f6eeda 70%,#c9b892)}
+.pg h3{font:700 19px/1.08 var(--disp);margin:0 0 5px}.pg p{margin:0;font-size:13px;color:#5b4931}
+.pg small{display:block;font:600 12px/1.3 var(--ui);color:#7a4a2c}
+.pg .where{position:absolute;left:13px;bottom:12px;right:10px}
+.lines{margin-top:10px;height:70px;background:repeating-linear-gradient(#b7a78877 0 2px,transparent 2px 9px)}
+.note{font:italic 15.5px/1.24 var(--hand);color:#2c3c66;margin-top:6px;clip-path:inset(0 0 100% 0);transition:clip-path 1.5s ease}
+.note.on{clip-path:inset(0 0 -4% 0)}.pg .blank{color:#6d5a3f;font-size:13px;margin-top:6px}
+.desk .pg{padding:20px 18px}.desk .pg h3{font-size:24px;padding-right:14px}.desk .note{font-size:18.5px}.desk .lines{height:62px;margin-top:14px}.desk .pg .where{left:18px;bottom:15px}.desk .pg small,.desk .pg p{font-size:13.5px}.pg.r{padding-left:24px}
+/* curator card */
+.ccard{position:absolute;left:0;top:0;z-index:7;background:linear-gradient(170deg,#fbf6e8,#e9dfc6);color:var(--ink);border-radius:5px;padding:12px 15px 12px 19px;box-shadow:0 10px 20px #0009;border-left:5px solid #2ba6c6;text-align:left;display:flex;flex-direction:column}
+.ccard small{font:600 12.5px var(--ui);color:#0f6379}.ccard q{quotes:none;font:600 18.5px/1.17 var(--disp);margin:4px 0 auto;text-wrap:pretty}
+.desk .ccard q{font-size:21px}
+.ccard button{min-height:44px;border-radius:22px;border:0;background:#2b1d12;color:#ffe3a0;font-weight:600;font-size:15px;padding:0 18px;align-self:flex-start}
+/* reading a thing */
+.dim{position:absolute;inset:0;z-index:50;background:#070b0dd9;display:grid;place-items:center;padding:18px;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:min(100%,430px);perspective:900px}
+.paper{background:repeating-linear-gradient(transparent 0 33px,#8fa3c033 33px 34px),#fbf5e6;color:var(--ink);padding:26px 26px 22px;box-shadow:0 24px 50px #000c;transform-origin:50% 0;animation:unfold .5s cubic-bezier(.2,.8,.3,1.1);clip-path:polygon(0 .6%,99.5% 0,100% 99.2%,.6% 100%)}
+@keyframes unfold{from{transform:rotateX(-70deg) scale(.6);opacity:.3}}
+.paper.t{background:#f0a267}.paper.r{background:#7e1f26;color:#ffe9dc}
+.paper .m{font:600 13px var(--ui);color:#6a5131}.paper.t .m{color:#4a1f08}.paper.r .m{color:#ffd0c0}
+.paper .w{font:italic 25px/1.36 var(--hand);color:#2c3c66;margin:12px 0 14px}.paper.t .w,.paper.r .w{font:700 32px/1.08 var(--disp);color:inherit}
+.paper .f{font-size:14.5px;line-height:1.42;margin:0}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.acts button{min-height:52px;border-radius:27px;font-weight:700;font-size:16.5px;border:1.5px solid #d1ab5588;background:#150e0a;color:var(--parch)}
+.acts button:first-child{background:linear-gradient(#ffe08a,#d9a942);color:#2a1a07;border:0}
+/* ---------- the page around it ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:56px 20px}
+.wrap h2{font:600 40px/1.1 var(--disp);color:#ffe9b0;margin:0 0 10px;text-wrap:balance}.wrap>p,.side>p{max-width:62ch;margin:0 0 26px;color:#d9d0bd}
+.bar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 20px;background:#070a0b;border-bottom:1px solid #263437;font-size:14px;color:#c9c0ad}
+.phoneframe{width:404px;max-width:100%;border:7px solid #05080a;outline:1.5px solid #4a5557;border-radius:44px;overflow:hidden;flex:none}
+.two{display:flex;gap:70px;align-items:center}.side{flex:1;min-width:0}
+.day{list-style:none;margin:0;padding:0}.day li{display:grid;grid-template-columns:74px 1fr;padding:15px 0;border-top:1px solid #2c3c3e}
+.day time{font:600 21px/1.2 var(--disp);color:var(--gold)}.day b{display:block;color:#fff3d6;font-weight:600}.day span{color:#cfc6b3;font-size:15px}.day q{color:#fff0c9;font-style:italic}
+.states{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.states figure{margin:0;min-width:0}.states figcaption{margin-top:12px;font-size:14.5px;color:#d3cab7}.states figcaption b{display:block;color:var(--gold);font-size:16px}
+.shrink{overflow:hidden;border-radius:26px;border:1.5px solid #46545699;position:relative}.shrink>.stage{width:390px;transform-origin:0 0;position:absolute}
+.only-s{display:none}
+/* item card state */
+.icard{position:absolute;z-index:40;left:0;right:0;bottom:0;background:#180f0bf7;border-top:1.5px solid var(--brass);border-radius:24px 24px 0 0;padding:26px 22px 30px}
+.icard h3{font:600 31px/1.08 var(--disp);margin:0 0 4px;color:#ffe9b0}.icard p{margin:0 0 18px;color:#dccfb8}
+.icard .row{display:flex;gap:10px;margin-bottom:18px}.chip{padding:11px 16px;border-radius:22px;border:1.5px solid #ff8a5c88;font-size:14.5px;color:#ffc2a6}
+.icard .ccard{position:static;box-shadow:none;height:auto;gap:12px}.spine{position:absolute;z-index:5;left:125px;top:120px;width:140px;height:205px;border-radius:4px 8px 8px 4px;background:linear-gradient(90deg,#6a2511,#b8522c 9%,#93391a);box-shadow:0 22px 40px #000b;padding:26px 16px;font:700 20px/1.1 var(--disp);color:#ffe3bd}
+@media(max-width:1000px){.two{display:block}.states{grid-template-columns:1fr 1fr}.not-s{display:none}.only-s{display:block}.day{margin-top:10px}}
+@media(max-width:560px){.states{grid-template-columns:1fr}.wrap{padding:44px 18px}.wrap h2{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="tw" width="20" height="16" patternUnits="userSpaceOnUse"><rect width="20" height="16" fill="#75684f"/><path d="M0 0 10 10M0 8 8 16M0 -8 10 2M20 0 10 10M20 8 12 16M20 -8 10 2M0 4 10 14M20 4 10 14M0 -4 10 6M20 -4 10 6M0 12 4 16M20 12 16 16" stroke="#a3947280" stroke-width="1.5"/><path d="M0 2 10 12M20 2 10 12M0 -6 10 4M20 -6 10 4M0 10 6 16M20 10 14 16" stroke="#3a322599" stroke-width="1.3"/></pattern>
+<pattern id="ck" width="120" height="144" patternUnits="userSpaceOnUse"><path d="M60 0V144M0 72H120" stroke="#b4532f" stroke-width="2.4" opacity=".6"/><path d="M66 0V144M0 78H120" stroke="#2f5a5a" stroke-width="1.6" opacity=".6"/></pattern>
+<linearGradient id="cs" x1="0" x2="1"><stop offset="0" stop-color="#0a0705" stop-opacity=".78"/><stop offset=".3" stop-color="#0a0705" stop-opacity=".12"/><stop offset=".72" stop-color="#ffe3a8" stop-opacity=".1"/><stop offset="1" stop-color="#0a0705" stop-opacity=".42"/></linearGradient>
+<linearGradient id="cv" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#0a0705" stop-opacity="0"/><stop offset="1" stop-color="#0a0705" stop-opacity=".6"/></linearGradient>
+<linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".2"/><stop offset=".6" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
+<radialGradient id="bt" cx=".35" cy=".3"><stop offset="0" stop-color="#a56a3a"/><stop offset="1" stop-color="#2f180a"/></radialGradient></defs></svg>
+
+<div class="bar"><span>Mock-up with sample notes</span><button class="pill" id="again">Start again</button></div>
+<main>
+<section aria-label="Emptying your pockets"><div id="hero"></div></section>
+<section class="wrap"><div class="two">
+ <div class="phoneframe not-s"><div id="ph"></div></div>
+ <div class="side"><h2>One pocket, there and back</h2><p>The Curator packs it. Jarvis carries it. You empty it at the end of the day.</p>
+ <ol class="day">
+ <li><time>05:30</time><div><b>Coffee</b><span>Jarvis closes the brief with: <q>And there's a card in your pocket, for the walk.</q></span></div></li>
+ <li><time>07:10</time><div><b>The walk</b><span><q>Jarvis, what's in my pocket?</q> Jarvis asks you the question. You talk. What you want to keep goes back in the same pocket.</span></div></li>
+ <li><time>20:30</time><div><b>The sofa</b><span>You open the room, and your coat is hanging there with something in it.</span></div></li>
+ <li><time>21:30</time><div><b>Wind-down</b><span>One card goes in for tomorrow. The lamp goes down and the phone goes away.</span></div></li>
+ </ol></div></div></section>
+<section class="wrap only-s"><h2>On the desktop</h2><div class="shrink" id="mini"></div></section>
+<section class="wrap"><h2>The other evenings</h2><p>The coat only appears when it has something to say. On most of these you would simply be in the room.</p>
+<div class="states">
+ <figure><div class="shrink" data-s="card"></div><figcaption><b>Packing from any book</b>Every item card gains one button. The pocket holds one card, so a new one replaces the old.</figcaption></figure>
+ <figure><div class="shrink" data-s="empty"></div><figcaption><b>Nothing brought back</b>Seen only if you go to the coat yourself.</figcaption></figure>
+ <figure><div class="shrink" data-s="away"></div><figcaption><b>Jarvis can't be reached</b>The pocket stays buttoned. Nothing is guessed at.</figcaption></figure>
+ <figure><div class="shrink" data-s="late"></div><figcaption><b>After ten</b>No things to sort, no questions. It keeps.</figcaption></figure>
+</div></section></main>
+<script>
+"use strict";
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const NOTE="Ford packed a towel. Arthur packed nothing, and has come off better so far. There's a lesson in there about plans.";
+const ASK="Arthur lost his house, then his planet. Which small thing of yours would you miss first?";
+const el=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+
+const POCKET=`<path d="M4 8Q100 -2 196 8L193 182Q190 214 158 218L42 218Q10 214 7 182Z" fill="url(#tw)"/><path d="M4 8Q100 -2 196 8L193 182Q190 214 158 218L42 218Q10 214 7 182Z" fill="url(#ck)"/><path d="M4 8Q100 -2 196 8L193 182Q190 214 158 218L42 218Q10 214 7 182Z" fill="url(#pk)" stroke="#2a2117" stroke-width="2"/><path d="M4 8Q100 -2 196 8L195 34Q100 25 5 34Z" fill="#4a2c1b"/><path d="M8 13Q100 3 192 13M8 29Q100 20 192 29" fill="none" stroke="#d9ab74" stroke-width="1.6" stroke-dasharray="6 4"/><path d="M13 40L16 180Q18 206 44 209L156 209Q182 206 184 180L187 40" fill="none" stroke="#d6c69c" stroke-width="1.7" stroke-dasharray="7 5" opacity=".75"/>`;
+const COAT=`<path d="M244 0v52" stroke="#d1ab55" stroke-width="7" stroke-linecap="round"/><path d="M210 62Q244 40 280 62" fill="none" stroke="#e2bd68" stroke-width="5"/>
+<path id="b" d="M196 78C150 90 95 108 78 135C60 190 40 400 28 590L92 604L106 420L98 760L392 760L384 420L398 604L460 590C448 400 430 190 410 135C392 108 340 90 292 78Z" fill="url(#tw)"/>
+<use href="#b" style="fill:url(#ck)"/><path d="M200 78L243 336L290 78C270 98 220 98 200 78Z" fill="#54201f"/><path d="M214 84Q244 112 276 84L262 150Q244 162 228 150Z" fill="#7a332d"/><rect x="230" y="122" width="29" height="13" fill="#e9d9b2"/>
+<path d="M196 78C150 90 95 108 78 135C60 190 40 400 28 590L92 604L106 420L98 760L392 760L384 420L398 604L460 590C448 400 430 190 410 135C392 108 340 90 292 78Z" fill="url(#cs)"/><path d="M98 300H392V760H98Z" fill="url(#cv)"/>
+<path d="M106 420L120 200M384 420L370 200" stroke="#1a130c" stroke-width="3" opacity=".7"/><path d="M243 336L247 760" stroke="#1a130c" stroke-width="3"/>
+<g stroke="#2a2016" stroke-width="2"><path d="M198 74L168 128L152 176L186 184L243 340L214 96Z" fill="url(#tw)"/><path d="M290 74L320 128L336 176L302 184L243 340L276 96Z" fill="url(#tw)"/></g><path d="M198 74L168 128L152 176L186 184L243 340L214 96Z" fill="#0a070555"/><path d="M290 74L320 128L336 176L302 184L243 340L276 96Z" fill="#ffe7b018"/>
+<g><circle cx="256" cy="356" r="9" fill="url(#bt)"/><circle cx="256" cy="397" r="9" fill="url(#bt)"/></g>`;
+
+function layout(W){
+ if(W>=1240){const c=W/2,s=1.25,cx=c-662,cy=-6;return{desk:1,H:800,floor:300,coat:{x:cx,y:cy,w:490*s,h:760*s},
+   pk:{x:cx+260*s,y:cy+420*s,w:153,h:168},tray:{x:c-26,y:444,w:272,h:248},book:{x:c+268,y:430,w:356,h:276},txt:{x:c-26,y:126,w:640},l:["56%","60%"]}}
+ const c=W/2,w=Math.min(W,440);return{H:804,floor:392,coat:null,pk:{x:c-100,y:252,w:200,h:154},tray:{x:c-w/2+16,y:428,w:w-32,h:166},book:{x:c-w/2+16,y:614,w:w-32,h:174},txt:{x:c-w/2+20,y:72,w:w-40},l:["55%","48%"]};
+}
+function scene(host,mode,W){
+ W=W||host.clientWidth;const L=layout(W),{pk,tray:T,book:B}=L,ph=pk.h;
+ const st=el(`<div class="stage ${L.desk?"desk":""}" style="height:${L.H}px;--lx:${L.l[0]};--ly:${L.l[1]}"></div>`);host.replaceChildren(st);
+ const add=h=>{const e=el(h);st.append(e);return e};
+ const box=r=>`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+ add(`<div class="floor" style="height:${L.floor}px"></div>`);
+ if(L.coat)add(`<svg class="coat" style="${box(L.coat)}" viewBox="0 0 490 760" aria-hidden="true">${COAT}</svg>`);
+ else add(`<svg class="coat" style="left:0;top:0;width:100%;height:408px;filter:drop-shadow(0 10px 14px #000a)" viewBox="0 0 ${W} 408" aria-hidden="true"><path id="pc" d="M0 0H${W}V392Q${W/2} 412 0 392Z" fill="url(#tw)"/><path d="M0 0H${W}V392Q${W/2} 412 0 392Z" fill="url(#ck)"/><path d="M0 0H${W}V408H0Z" fill="url(#cs)"/><path d="M34 0Q42 200 38 396" stroke="#1a130c" stroke-width="4" fill="none"/><circle cx="58" cy="226" r="13" fill="url(#bt)"/><circle cx="58" cy="342" r="13" fill="url(#bt)"/><rect width="${W}" height="250" fill="url(#pf)"/><defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1113" stop-opacity=".95"/><stop offset=".62" stop-color="#0b1113" stop-opacity=".8"/><stop offset="1" stop-color="#0b1113" stop-opacity="0"/></linearGradient></defs></svg>`);
+ add(`<div class="pback" style="left:${pk.x+4}px;top:${pk.y+1}px;width:${pk.w-8}px;height:26px;background:#150d08;border-radius:50%/40%"></div>`);
+ const front=add(`<svg class="pfront" style="left:${pk.x}px;top:${pk.y}px;width:${pk.w}px;height:${ph}px;filter:drop-shadow(0 5px 6px #0009)" viewBox="0 0 200 220" preserveAspectRatio="none" aria-hidden="true">${POCKET}${mode==="away"?'<path d="M50 6Q100 0 150 6L145 62Q100 84 55 62Z" fill="#4a2c1b" stroke="#d9ab74" stroke-width="1.5"/><circle cx="100" cy="52" r="11" fill="url(#bt)"/>':""}</svg>`);
+ add(`<div class="top"><button class="pill">‹ Atrium</button><button class="pill" data-later>${mode==="full"?"Later":"Reading Room ›"}</button></div>`);
+ const txt=add(`<div class="txt" aria-live="polite" style="left:${L.txt.x}px;top:${L.txt.y}px;width:${L.txt.w}px"></div>`);
+ const say=async(h,p)=>{txt.style.opacity=0;await wait(300);txt.innerHTML=`<h2>${h}</h2><p>${p}</p>`;txt.style.opacity=1};
+ add(`<div class="lamp"></div>`);add(`<div class="shade"></div>`);
+ if(mode==="card"){front.remove();st.querySelector(".pback").remove();txt.remove();
+  add(`<div class="spine">The Hitchhiker's Guide to the Galaxy</div>`);
+  add(`<div class="icard"><h3>The Hitchhiker's Guide to the Galaxy</h3><p>Douglas Adams · Reading now</p><div class="row"><span class="chip">Reading now</span><span class="chip">In your room</span></div><div class="ccard"><small>From the Curator, for the walk</small><q>${ASK}</q><button>Put it in my pocket</button></div></div>`);return}
+ const tray=add(`<div class="tray" style="${box(T)}"><i></i><i></i><i></i><i></i></div>`);
+ if(mode==="late")tray.style.filter="brightness(.6)";
+ const book=(mode==="full"||mode==="packed")&&add(`<div class="book" style="${box(B)}" aria-label="The Hitchhiker's Guide to the Galaxy, open"><div class="pg l"><h3>The Hitchhiker's Guide to the Galaxy</h3><p>Douglas Adams</p>${L.desk?'<div class="lines"></div>':""}<small class="where">You were at chapter 9</small></div><div class="pg r"><small>In your margin</small><p class="blank">Nothing here yet.</p><div class="note"></div></div></div>`);
+ // where things rest
+ const c={x:T.x+T.w/2,y:T.y+T.h/2},mouth={x:pk.x+pk.w/2,y:pk.y+20};
+ const put=(e,x,y,r=0,s=1)=>{e._p={x,y,r,s};e.style.transform=`translate(${x-e.offsetWidth/2}px,${y-e.offsetHeight/2}px) rotate(${r}deg) scale(${s})`};
+ const fly=async(e,x,y,r,s=1,ms=720,lift=110,out)=>{const a=e._p,ow=e.offsetWidth/2,oh=e.offsetHeight/2,f=(X,Y,R,S)=>`translate(${X-ow}px,${Y-oh}px) rotate(${R}deg) scale(${S})`;
+  const top=Math.min(a.y,y)-lift;if(!RM){const k=out?[{transform:f(a.x,a.y,a.r,a.s)},{transform:f(a.x,a.y-lift,a.r*.4,1),offset:.32,easing:"ease-in-out"},{transform:f(x,y,r,s)}]:[{transform:f(a.x,a.y,a.r,a.s),easing:"ease-out"},{transform:f((a.x+x)/2,top,(a.r+r)/2,1.06),offset:.5,easing:"ease-in"},{transform:f(x,y,r,s)}];
+   if(out)setTimeout(()=>e.style.zIndex=15,ms*.3);await e.animate(k,{duration:ms,easing:out?"ease-out":"linear"}).finished}put(e,x,y,r,s)};
+ const card=()=>{const w=L.desk?244:T.w-26,h=L.desk?218:148;return add(`<div class="ccard" style="width:${w}px;height:${h}px"><small>From the Curator, for the walk</small><q>${ASK}</q><button>Put it in my pocket</button></div>`)};
+ const pack=async k=>{k.querySelector("button").disabled=true;k.style.zIndex=9;const sc=(pk.w-26)/k.offsetWidth;await fly(k,mouth.x,pk.y-66,2,sc,620,30);await wait(80);k.style.zIndex=9;await fly(k,mouth.x,mouth.y+(L.desk?20:6),3,sc,420,0);k.inert=true;front.animate&&!RM&&front.animate([{transform:"scaleY(1)"},{transform:"scaleY(1.04)"},{transform:"scaleY(1)"}],300);
+  st.classList.add("low");st.querySelector("[data-later]").textContent="Reading Room ›";say("It's in your pocket.","When you're out, ask <b>“Jarvis, what's in my pocket?”</b> That's all for tonight.")};
+ if(mode==="empty"){txt.innerHTML="<h2>Nothing in your pockets.</h2><p>A walk can just be a walk. If you'd like company on the next one, here's a card.</p>";const k=card();put(k,c.x,c.y,-1);k.querySelector("button").onclick=()=>pack(k);return}
+ if(mode==="away"){txt.innerHTML="<h2>Jarvis isn't answering.</h2><p>I can't tell whether anything is waiting, so the pocket stays shut for now.</p>";add(`<button class="cta" style="left:${c.x}px;top:${c.y}px">Try again</button>`);return}
+ if(mode==="late"){st.classList.add("late");txt.innerHTML="<h2>It will keep till morning.</h2><p>Good night, Chris.</p>";return}
+ // full
+ txt.innerHTML=`<h2>You've brought something back.</h2><p>Left with Jarvis this morning, while you were on <b>The Hitchhiker's Guide</b>.</p>`;
+ const slip=add(`<button class="thing slip" aria-label="A folded note in your own words"><span></span><em>Ford packed a towel. Arthur…</em><small>Your words</small></button>`);
+ const rib=add(`<button class="thing rib" aria-label="A ribbon: your place, chapter 12"><svg width="46" height="122" viewBox="0 0 46 122"><path d="M9 5Q15 40 8 72Q5 96 12 118L23 106L35 117Q30 92 34 68Q39 40 34 5Z" fill="#c2303a"/><path d="M15 6Q21 40 14 72Q12 92 17 110" fill="none" stroke="#ff8d86" stroke-width="2.5" opacity=".6"/><rect x="5" y="1" width="34" height="25" rx="4" fill="#d9b159"/><text x="22" y="18.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#2b1d12">12</text></svg></button>`);
+ const tick=add(`<button class="thing tick" aria-label="A ticket: The Restaurant at the End of the Universe"><span></span><em>The Restaurant…</em><small>The next one?</small></button>`);
+ const all=[slip,rib,tick],sp=L.desk?1:1.15;
+ put(slip,mouth.x-22*sp,mouth.y-18,-8,.9);put(rib,mouth.x+(L.desk?20:46),mouth.y+8,9,.9);put(tick,mouth.x+(L.desk?14:20),mouth.y-1,6,.85);slip.style.zIndex=6;tick.style.zIndex=7;rib.style.zIndex=5;
+ all.forEach(e=>{e.tabIndex=-1;e.disabled=true});
+ const go=add(`<button class="cta" style="left:${c.x}px;top:${c.y}px">Empty your pockets</button>`);
+ const hit=add(`<button class="phit" aria-label="Empty your pockets" style="left:${pk.x}px;top:${pk.y-40}px;width:${pk.w}px;height:${ph+40}px"></button>`);
+ let left=3;
+ const spill=async()=>{if(go.disabled)return;go.disabled=hit.disabled=true;hit.remove();go.remove();
+  if(!RM)front.animate([{transform:"rotate(0)"},{transform:"rotate(-2deg) translateY(-5px)"},{transform:"rotate(2deg) translateY(3px)"},{transform:"rotate(0)"}],420);
+  const s=L.desk?[[c.x-68,c.y-46,-9],[c.x+94,c.y+4,14],[c.x-32,c.y+58,6]]:[[c.x-96,c.y-10,-8],[c.x+4,c.y,11],[c.x+94,c.y+8,-6]];
+  await Promise.all(all.map(async(e,i)=>{await wait([0,300,150][i]);await fly(e,...s[i],1,860,L.desk?120:80,true);e.disabled=false;e.tabIndex=0}));
+  say("Three things.","Open one. Put it where it belongs, or leave it with Jarvis.");slip.focus({preventScroll:true})};
+ go.onclick=hit.onclick=spill;
+ const next=async()=>{left--;if(left){const n=all.find(e=>e.isConnected&&!e.disabled);n&&n.focus({preventScroll:true});return}
+  await wait(500);say("All put away.","One card for tomorrow, if you'd like it. The pocket only holds one.");const k=card();put(k,c.x,c.y+40,4);if(!RM)k.animate([{opacity:0},{opacity:1}],300);await fly(k,c.x,c.y,-1,1,380,10);k.querySelector("button").onclick=()=>pack(k);k.querySelector("button").focus({preventScroll:true})};
+ const open=(e,cls,m,w,f,yes,no,keep)=>{const d=add(`<div class="dim" role="dialog" aria-modal="true" aria-label="${m}"><div class="sheet"><div class="paper ${cls}"><div class="m">${m}</div><div class="w">${w}</div><p class="f">${f}</p></div><div class="acts"><button>${yes}</button><button>${no}</button></div></div></div>`);
+  const[a,b]=d.querySelectorAll("button");a.focus({preventScroll:true});const shut=()=>{d.remove();e.focus({preventScroll:true})};
+  d.onclick=x=>{if(x.target===d)shut()};d.onkeydown=x=>{if(x.key==="Escape")shut();if(x.key==="Tab"){x.preventDefault();(document.activeElement===a?b:a).focus()}};
+  a.onclick=async()=>{d.remove();e.disabled=true;e.style.zIndex=15;await keep();next()};
+  b.onclick=async()=>{d.remove();e.disabled=true;await fly(e,mouth.x,mouth.y+90,0,.5,600,40);e.remove();next()}};
+ slip.onclick=()=>open(slip,"","You said this at 07:12",NOTE,"The Hitchhiker's Guide to the Galaxy, chapter 12","Keep it in the margin","Leave it with Jarvis",async()=>{await fly(slip,B.x+B.w*.75,B.y+B.h*.5,0,.9,640,50);book.querySelector(".blank").remove();const n=book.querySelector(".note");n.textContent=NOTE;n.offsetHeight;n.classList.add("on");if(!RM)await slip.animate([{opacity:1},{opacity:0}],350).finished;slip.remove()});
+ rib.onclick=()=>open(rib,"r","Your place","Chapter 12","You told Jarvis you'd got this far. The Curator won't mention anything past it either.","Move the ribbon","Leave it at chapter 9",async()=>{await fly(rib,B.x+B.w/2,B.y+(L.desk?44:42),0,1,640,40);rib.style.zIndex=5;book.querySelector(".where").textContent="You're at chapter 12"});
+ tick.onclick=()=>open(tick,"t","Jarvis had this put by","The Restaurant at the End of the Universe","Douglas Adams. The second in the series, and already on your shelves.","I want to read it","Not just now",async()=>{tick.style.zIndex=3;await fly(tick,B.x+B.w-(L.desk?74:70),B.y-(L.desk?18:8),3,1,640,50)});
+ st.querySelector("[data-later]").onclick=()=>{if(go.isConnected)say("Another time, then.","The coat will be by the Atrium door when you want it.")};
+}
+function draw(){const h=document.getElementById("hero");scene(h,"full");const p=document.getElementById("ph");if(p.offsetParent)scene(p,"full");
+ document.querySelectorAll("[data-s]").forEach(b=>{const s=b.clientWidth/390;scene(b,b.dataset.s,390);b.style.height=804*s+"px";b.firstChild.style.transform=`scale(${s})`});
+ const m=document.getElementById("mini");if(m.offsetParent){const s=m.clientWidth/1280;scene(m,"full",1280);m.firstChild.style.width="1280px";m.firstChild.style.transform=`scale(${s})`;m.style.height=800*s+"px";m.firstChild.inert=true}}
+let lw=innerWidth;draw();addEventListener("resize",()=>{if(innerWidth!==lw){lw=innerWidth;draw()}});
+document.getElementById("again").onclick=draw;
+</script></body></html>
