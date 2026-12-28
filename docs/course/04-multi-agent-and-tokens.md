@@ -110,6 +110,16 @@ Three things made this worth the tokens:
 2. **The roles were different**, so between them the reports found problems that one view alone might miss: an old reply appearing under a newer search, a failed save losing the list, and a double tap adding an album twice.
 3. **A human decided.** The agents recommended; the owner agreed the feature before any code was kept.
 
+### A standing team
+
+That panel was briefed by hand each time. On 28 December 2026 we made it permanent, by adapting the eleven-role team already built for Jarvis. There are three parts:
+
+- a **role card** for each role in `team/roles/`: its mission, what it signs off and the questions it always asks,
+- a small **agent file** in `.claude/agents/` that tells Claude Code which model and tools the role gets and points to its card,
+- a **command**, `/team-review <what you want>`, that runs the review in the same order every time.
+
+The reviewers have no file-editing tools, and their instructions forbid changing anything, so a review should not alter the app. A full review runs up to ten agents, so use fewer roles for a narrow question and none for a small change.
+
 ## Exercise
 
 1. Ask Claude to use a subagent to find every place in `src/js` that reads from localStorage, and to return a short list. Notice how brief the reply is compared with how much was searched.
