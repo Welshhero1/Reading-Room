@@ -4,6 +4,18 @@
 
 Rings: **Adopt** = use now. **Trial** = try on one feature. **Assess** = watch. **Hold** = not now.
 
+## How we keep it current
+
+| How often | Source | What it tells us |
+|---|---|---|
+| Each feature | Live search by the AI consultant | What is available today |
+| Monthly | This radar, plus release notes for the tools we use | What to try next, and what has been overtaken |
+| Twice a year | [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar) (latest seen: Volume 35, November 2026) | Which practices are lasting |
+
+Thoughtworks is one consultancy's informed opinion, and two editions a year cannot track AI releases, so it guides judgement rather than daily choices. Its fourth ring is now "Caution" (avoid, or look for alternatives); ours stays "Hold" (not now).
+
+## The radar
+
 "Caps tool" in the Source column means the artifact capability description tool (runtime contract 0.2.114), read on 28 December 2026. It has no public URL. "(title only)" means the link appeared in search results but the page was not opened.
 
 | Technology | Ring | What it would do for the Reading Room | Main catch | Reusable elsewhere? | Checked | Source |
