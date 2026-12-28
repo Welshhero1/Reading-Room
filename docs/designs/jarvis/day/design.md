@@ -46,7 +46,7 @@ The look moves on from brass on black: tweed, oxblood leather, paper and a blue-
 **Room to voice**
 1. The Curator writes one question with `sample`, from the catalogue entry and your bookmark only.
 2. You tap *Put it in my pocket*. The room calls `reading_room_update(op="pocket_set")` (**needs Jarvis**).
-3. At coffee the brief may end: "There's a card in your pocket, for the walk." Said once (**needs Jarvis**).
+3. Nothing is said at coffee: since v0.6.1 the morning brief stays silent about the Reading Room unless something is broken. Chris asks for the card.
 4. On the walk: "Jarvis, what's in my pocket?" Jarvis reads it and you talk, spoiler-locked as now.
 
 **Voice to room**
@@ -70,8 +70,8 @@ If you plainly tell Jarvis "I've finished it", that is already your decision. It
 
 **Jarvis**
 - `view="pocket"`, as plain JSON with an ID, a type, the item ID, the time and the words. Replies I saw today are prose with tone instructions on top, so a page would have to pick them apart
-- no journal, goals or calendar in that view. `companion` includes goals and journal mentions, so the room must not use it
-- `pocket_set`, tickets, and the one line in the brief
+- only Reading Room notes and bookmarks in that view. `companion` returns more than the room needs, so the room must not use it
+- `pocket_set` and tickets
 
 ## Smallest first slice
 **Notes and the ribbon, one way.** Jarvis adds `view="pocket"` for notes and bookmarks. The room shows the coat, the tray and the margin on your phone, for books you are reading now. The packing card shows the question and the sentence to say, with nothing sent. It proves the 20:30 moment. The return trip through `pocket_set` comes second.

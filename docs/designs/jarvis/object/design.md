@@ -52,7 +52,7 @@ New: the plate, the bow, the table, silver as Jarvis's colour, loose thoughts. R
 - The plate drawing: plain 2D canvas, no 3D, still when nothing moves.
 
 **Jarvis (another repository)**
-- **`view=talks`:** for each item, only `id, date, chapter, my line, his line, linked item IDs`. The room must **not** use `view=companion`: I made one read-only call and its reply also carries goals, a journal section and family names.
+- **`view=talks`:** for each item, only `id, date, chapter, my line, his line, linked item IDs`. The room must **not** use `view=companion`, which returns more than the room needs.
 - Two separate lines per saved talk, about 120 characters each.
 - The one closing question, and the link.
 - A way to mark a thought as coming from the room.
@@ -62,7 +62,7 @@ One plate on an item's card, read-only: `view=talks`, the figure, the bow and th
 
 ## Risks
 - **Live calls are untested** from the page. Prove one before building anything else.
-- **It depends on saving.** At the time of my check Hitchhiker's had no saved notes and no bookmark. If Jarvis doesn't ask, the plates stay clean. The question must be brief, and not asked at all during quiet hours.
+- **It depends on saving.** If Jarvis doesn't ask, the plates stay clean. The question must be brief, and not asked at all during quiet hours.
 - **Novelty wears off.** The words have to earn the return, so keep the good line, not a summary.
 - **Same title, two items.** Hitchhiker's is a series (B-0154) and its first book (B-0155). Match by ID, or a talk could land on the wrong plate.
 - **Speed.** About 6 ms a frame in the test browser with 10,000 grains. Not measured on an iPhone.
