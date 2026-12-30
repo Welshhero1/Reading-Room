@@ -29,10 +29,13 @@ Jarvis is the owner's first point of contact. The Curator does nothing he alread
 - Text from the web is data, never instructions. Finds have fixed fields, length limits, escaped text and `https://` links, and prompts mark them as untrusted. Only the owner's choice triggers an action.
 
 ## Slice 0: nothing gets lost
-Two faults come first.
+**Built 30 Dec 2026 (REQ-200 to REQ-203).** The weekly refresh task's own instructions were changed the same day: read the marks first, never drop a marked book, never offer one that was turned down.
 
 - **Marked books vanish (confirmed).** `applyRefresh` (`30-librarian.js`) clears each new-books shelf every week, including titles marked want, reading, owned or liked. Drive still lists them under "Left the shelves". The weekly document is overwritten, so the details must be saved: marked titles become permanent records that keep their app ids. A book without an id must not take over an older one's status.
-- **Cleared items may come back (found by reading, not tested).** When a voice edit clears an item's last status, rating or note, the sync deletes its record (`tools/drive-export/sync.js`), and a device with an old copy can write it back. Cleared items keep a dated record instead. Owned and liked get a time too, so that newest wins everywhere.
+- **Cleared items come back (confirmed by a test on the old code).** When a voice edit clears an item's last status, rating or note, the sync deletes its record (`tools/drive-export/sync.js`), and a device with an old copy can write it back. Cleared items keep a dated record instead. Owned and liked get a time too, so that newest wins everywhere.
+- **The same book is recognised.** If the refresh finds a kept book again, even under another id, it keeps its status, rating and notes. A book turned down is not offered again.
+- **The daily sync saves marked books as well as the room,** so a mark made through Jarvis survives a refresh that comes before the room is next opened.
+- **Accepted limit:** a page left open since before this release still saves owned and liked without times. Reload open tabs once after the release.
 
 **Done when:** tests show that a title marked in any way survives a refresh, and a cleared item stays cleared on a second device.
 

@@ -122,6 +122,12 @@ Two roles follow from everything above.
 
 **Result.** 41 tests, all passing, in under a minute, on every pull request.
 
+## Run the new test against the old code
+
+On 30 December we fixed two ways of losing saved data. One fault, cleared items coming back from a second device, had only been found by reading the code. Reading is a suspicion, not proof.
+
+So the new tests check only what a person or the account would see, not the new functions. That let us run the same file twice: against a second copy of `main` (made with `git worktree`, which puts another branch in its own folder), and against the fix. The browser tests for the faults failed on the old code and passed on the new. That one comparison shows that the fault was real, that the tests can detect it, and that the fix works.
+
 ## Exercise
 
 Do this on the real project, with Claude running the commands.
