@@ -1,6 +1,6 @@
 # The Reading Room and Jarvis: one experience
 
-27 Dec 2026, updated 28 Dec for Jarvis v0.7.0. Status: **design for the owner to approve**. Nothing in the app has changed.
+27 Dec 2026, updated 28 Dec for Jarvis v0.7.0. Status: **parked, 30 Dec 2026**. The owner was not convinced by the door. The current plan is `docs/plans/curator-and-jarvis.md`. Nothing in the app has changed.
 
 Three design agents answered the same question separately. Each folder has a `design.md` and an interactive `mockup.html` (sample notes and lines, not approved copy).
 

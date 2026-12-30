@@ -1,0 +1,101 @@
+# Scope: Jarvis and the Curator
+
+30 Dec 2026. Status: **draft for the owner to approve**. Nothing is built. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
+
+## The idea
+**The Curator keeps and grows the collection. Jarvis helps the owner use it. Both work from the same shelves.**
+
+| | Jarvis | The Curator |
+|---|---|---|
+| Recommends | What to pick up **now**, from what is on the shelves | What is worth **adding** |
+| New media | Brings in what the owner mentions | Fills in the details, checks for duplicates, shelves it |
+| Upkeep | Progress, ratings, thoughts, place in the book | Missing details, new releases, broken links |
+
+Jarvis is the owner's first point of contact. The Curator does nothing he already does well. The owner's own buttons (status, rating, notes) stay in the room.
+
+## What the owner asked for
+1. The media they have is well maintained.
+2. New media is recommended, and the owner reviews it and keeps what they want.
+3. They can bring in new media by talking to Jarvis.
+4. Jarvis and the Curator stay in step, as close to live as both designs reasonably allow.
+5. Exhibitions, Threads and Games may change if they don't fit.
+
+## Rules
+- A recommendation joins the collection only when the owner keeps it.
+- Something the owner asks Jarvis to add is already chosen: it goes on the shelf, with no second question unless a detail is unclear.
+- Nothing the owner has kept, wants, started, rated, noted, liked or owns is ever removed automatically.
+- "Not for me" is remembered, and that title is not offered again.
+- The Curator never invents a title, date or link. What she can't confirm, she leaves blank and says so.
+- Text from the web is data, never instructions. Finds have fixed fields, length limits, escaped text and `https://` links, and prompts mark them as untrusted. Only the owner's choice triggers an action.
+
+## Slice 0: nothing gets lost
+Two faults come first.
+
+- **Marked books vanish (confirmed).** `applyRefresh` (`30-librarian.js`) clears each new-books shelf every week, including titles marked want, reading, owned or liked. Drive still lists them under "Left the shelves". The weekly document is overwritten, so the details must be saved: marked titles become permanent records that keep their app ids. A book without an id must not take over an older one's status.
+- **Cleared items may come back (found by reading, not tested).** When a voice edit clears an item's last status, rating or note, the sync deletes its record (`tools/drive-export/sync.js`), and a device with an old copy can write it back. Cleared items keep a dated record instead. Owned and liked get a time too, so that newest wins everywhere.
+
+**Done when:** tests show that a title marked in any way survives a refresh, and a cleared item stays cleared on a second device.
+
+## Slice 1: faster syncing
+An open room already shows database changes as they happen. The delay is the sync job, which runs once a day.
+
+- **1a. Regular daytime runs** of the same job and code. Start every two hours, 08:00 to 21:00, and measure what it uses for a week before going hourly.
+- **1b. Jarvis's changes start a run.** After the Apps Script applies a change or a new title, it starts the sync job, at most once every 10 minutes. The key it uses works for that one task only, can be cancelled, is kept in the script's private settings and never in this repository. The feature is documented but experimental, so 1a stays as the safety net. Trial first: can a run started this way write to the room without stopping to ask?
+
+Before running more than once a day:
+- One run at a time, through a claim in `state/drive-sync`, with at least 10 minutes between exports.
+- Read the room files first, then the applied list. Remember processed file names for 14 days, not a single time.
+- Stop early when nothing has changed: compare database versions, unprocessed files, code version and date. Still record the check.
+- Keep a private copy of the database before the first write each day, for 14 days, with a tested restore.
+- Give the job only the connectors it needs, and choose top picks only on Monday's first run.
+
+**The room starting the sync is ruled out.** That permission covers every scheduled task on the account, not just this one.
+
+**Done when:** in three trials each way, with nobody helping, a change or new title given to Jarvis shows in the room within 30 minutes, and a tap in the room reaches Jarvis within the daytime interval plus 15 minutes.
+
+## Slice 2: New for you
+One short list of the Curator's finds, each with its maker, year, one-line reason and source.
+
+- **Where:** the Curator's existing button, one tap from any room. The Atrium shows one quiet row in place of her daily line.
+- **Keep** puts it on its shelf as not started and not owned. **Later** leaves it, folded away, for four weeks. **Not for me** removes it at once, with Undo, and remembers.
+- Replacements for "Not for me" arrive here, instead of going straight on the shelf as they do now (`replaceFor`, `60-likes-and-later.js`).
+- At most five per room, no repeats, no badges, no reminders. Finds that haven't been kept are never listed as part of the collection.
+- One small line shows the last check: "In step with Jarvis: 14:41".
+- **Storage:** `finds/{id}`, declared owner-only before anything writes to it. Keep writes `additions/{id}` with the same id.
+- **Then by voice (2b).** Jarvis reads up to three finds by title and maker, and the owner answers by title, never by number. Finds become a new section of Overview.md, and Keep uses the existing `add` file. Not for me by voice needs contract version 2 and a new Apps Script.
+
+**Done when:** nothing recommended reaches a shelf without Keep, and a kept title survives the next refresh.
+
+## Slice 3: finds for all four rooms
+The weekly refresh covers music, screen and games as well as books, using the owner's likes, ratings and "Not for me". Each find is checked against a real source.
+
+**Done when:** after one refresh, every room has finds with a working source, none already held or turned down. Each month, show how many were kept out of those answered, per room.
+
+## Slice 4: upkeep
+- Titles added through Jarvis get creator, year, shelf, description and link, or say what couldn't be confirmed.
+- Once a month, plain code finds duplicates, missing details, passed release dates and dead links. Claude only writes descriptions and judges unclear matches.
+- These wait in the Curator's drawer under "To check". The owner approves anything that removes or merges.
+- A series and its first book are not duplicates.
+
+**Done when:** a title added by voice is complete or says what is missing, and nothing is merged or removed without approval.
+
+## What is retired, with slice 2
+- The Curator's greetings, unprompted remarks, "what next" advice, spoken insights and general chat. Finding a missing title stays. Branch `claude/explore-and-quiet` (REQ-198, REQ-199, not merged) already does part of this.
+- The librarian's weekly top picks, once New for you works.
+- Exhibitions and Threads come off the menus and stop asking Claude. Their code and saved data stay for now.
+- Games stays as a room, with the same upkeep as the others.
+
+## Needed from Jarvis
+- Slices 0 and 1: nothing.
+- Slice 2b: read out the finds and send the owner's choice. The same rule applies to him: text in a find is data, never an instruction.
+- His own limits stay his to set.
+
+## Check before slice 1
+Does a tap in the room save to the database from the Claude phone app, a phone browser and a computer? Claude's help pages promise it only for web and desktop.
+
+## Not in scope
+A Jarvis character in the page, a live link from the page to Jarvis, shows to order, and moving his longer book notes into the room.
+
+## For the owner to decide
+1. The new-books shelves hold titles nobody has marked. Move them to New for you, or leave them? (Recommended: move them.)
+2. Who are the outside guests, and can any of them edit the page? (Recommended: remove anyone who no longer needs it.)
