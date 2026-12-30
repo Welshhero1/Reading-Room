@@ -19,4 +19,6 @@ function openItemAnywhere(id){ const dim=catDim(id);
   goRoom(dim); return true; }
 if(ARRIVAL){ let k=0; const w=()=>{ const ld=document.getElementById("loading");
     if(!(ld&&ld.classList.contains("done"))&&k++<300){ setTimeout(w,100); return; }
+    /* a kept new book (31b) is only placed once the week's list has arrived */
+    if(!BY_ID[ARRIVAL.id]&&KEPT[ARRIVAL.id]&&!REFRESH.settled&&k++<300){ setTimeout(w,100); return; }
     setTimeout(()=>{ const b=BY_ID[ARRIVAL.id]; if(b) openFoundNow(b); else toast("That one isn't on these shelves any more."); },400); }; w(); }

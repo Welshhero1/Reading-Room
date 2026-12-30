@@ -9,6 +9,7 @@ const { parseFile } = require('./render');
 
 const gs = vm.runInContext(fs.readFileSync(path.join(__dirname, 'apps-script.gs'), 'utf8') + '\n;({ parseChanges, checkNew, plain, statusKey, STATUS_WORDS, ROOM_WORDS })', vm.createContext({}));
 const BS = vm.runInContext(fs.readFileSync(path.join(__dirname, '../../src/js/05-book-state.js'), 'utf8') + '\n;({ nextJourney })', vm.createContext({}));
+const KR = vm.runInContext(fs.readFileSync(path.join(__dirname, '../../src/js/05b-kept-items.js'), 'utf8') + '\n;({ weeklyShelf, keepDue, keepRecord, KEEP_PREFIX })', vm.createContext({}));
 const ROOM_OF = { B: 'books', M: 'music', T: 'screen', G: 'games' };
 const londonDay = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -38,10 +39,10 @@ function sync(db, versions, drive, applied, cat) {
   const wingKey = (room, name) => Object.keys(cat.wings[room] || {}).find(k => cat.wings[room][k] === name) || 'ai';
 
   const journey = clone((db && db.journey) || {});
-  const owned = clone((state.owned && state.owned.map) || {});
-  const taste = Object.assign({ like: [], dislike: [], hidden: [] }, clone(state.taste || {}));
+  const owned = clone((state.owned && state.owned.map) || {}), ownedAt = clone((state.owned && state.owned.at) || {});
+  const taste = Object.assign({ like: [], dislike: [], hidden: [], at: {} }, clone(state.taste || {}));
   const additions = Object.assign({}, (db && db.additions) || {}), newAdds = {};
-  const touched = { journey: new Set(), owned: false, taste: false };
+  const touched = { ids: new Set(), journey: new Set(), owned: false, taste: false };
   const report = { applied: [], skipped: [] };
   let newest = last;
 
@@ -76,9 +77,12 @@ function sync(db, versions, drive, applied, cat) {
         if (!(j && j.st === 'done')) { report.skipped.push(`${ch.code} finished: not marked finished in the room`); continue; }
         patch = { done: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : j.done };
       } else if (ch.field === 'owned') {
-        owned[id] = v.toLowerCase() === 'yes'; touched.owned = true;
+        if (+ownedAt[id] > f.time) { report.skipped.push(`${ch.code} owned: changed in the room since`); continue; }
+        owned[id] = v.toLowerCase() === 'yes'; ownedAt[id] = f.time; touched.owned = true;
       } else if (ch.field === 'liked') {
+        if (+taste.at[id] > f.time) { report.skipped.push(`${ch.code} liked: changed in the room since`); continue; }
         const val = v.toLowerCase();
+        taste.at[id] = f.time;
         taste.like = taste.like.filter(x => x !== id);
         taste.dislike = taste.dislike.filter(x => x && x.id !== id);
         if (val === 'yes') taste.like.push(id);
@@ -88,9 +92,10 @@ function sync(db, versions, drive, applied, cat) {
       if (patch) {
         const nj = BS.nextJourney(j, patch, f.time, today);
         if (nj && !nj.started) delete nj.started;
-        if (nj) journey[id] = nj; else delete journey[id];
+        journey[id] = nj || { upd: f.time };   // cleared: a dated marker, so a device with an old copy can't bring it back (REQ-201)
         touched.journey.add(id);
       }
+      touched.ids.add(id);
       report.applied.push(`${ch.code} ${ch.field} → ${v || '(cleared)'}`);
     }
     for (const raw of parsed.adds) {
@@ -103,7 +108,7 @@ function sync(db, versions, drive, applied, cat) {
       const w = n.wing ? wingKey(room, n.wing) : DEFAULT_WING[room];
       additions[id] = newAdds[id] = { kind: 'book', dim: room, w, t: n.title, a: n.creator, y: n.year, url: n.link, note: n.notes, by: 'you', added: f.time };
       if (n.st || n.rate) { journey['u_' + id] = BS.nextJourney(undefined, Object.assign({}, n.st ? { st: n.st } : {}, n.rate ? { rate: n.rate } : {}, n.st === 'reading' ? { started: today } : {}), f.time, today); touched.journey.add('u_' + id); }
-      if (n.owned) { owned['u_' + id] = true; touched.owned = true; }
+      if (n.owned) { owned['u_' + id] = true; ownedAt['u_' + id] = f.time; touched.owned = true; }
       report.applied.push(`new "${n.title}" → ${cat.wings[room][w]}`);
     }
   }
@@ -113,11 +118,23 @@ function sync(db, versions, drive, applied, cat) {
   for (const id of Object.keys(newAdds)) ops.push({ op: 'set', path: 'additions/' + id, data: newAdds[id] });
   for (const id of touched.journey) {
     const p = 'journey/' + id;
-    if (journey[id]) ops.push(withVersion({ op: 'set', path: p, data: journey[id] }, p));
-    else if (versions[p]) ops.push({ op: 'delete', path: p, ifVersion: versions[p] });
+    ops.push(withVersion({ op: 'set', path: p, data: journey[id] }, p));
   }
-  if (touched.owned) ops.push(withVersion({ op: 'set', path: 'state/owned', data: { map: owned } }, 'state/owned'));
+  if (touched.owned) ops.push(withVersion({ op: 'set', path: 'state/owned', data: { map: owned, at: ownedAt } }, 'state/owned'));
   if (touched.taste) ops.push(withVersion({ op: 'set', path: 'state/taste', data: taste }, 'state/taste'));
+  // Marked new books are saved here too: a mark made by voice must survive a refresh that comes before the room is next opened (REQ-200).
+  const kept = {}, now = Date.now();
+  for (const [k, v] of Object.entries(state)) if (k.startsWith(KR.KEEP_PREFIX)) kept[k.slice(KR.KEEP_PREFIX.length)] = v;
+  const permanent = new Set(cat.books.filter(b => !(b.fresh && !b.start && !b.source)).map(b => b.id));
+  const S = { journey, owned: id => !!owned[id], like: taste.like, dislike: taste.dislike, hidden: taste.hidden, today: londonDay(now), permanent: id => permanent.has(id), kept,
+    time: id => Math.max(+(journey[id] || {}).upd || 0, +ownedAt[id] || 0, +taste.at[id] || 0) };
+  const due = new Map();
+  for (const [w, doc] of Object.entries((db && db.refresh) || {})) for (const { id, raw } of KR.weeklyShelf(doc && doc.books, w, S) || []) due.set(id, Object.assign({}, raw, { w }));
+  // Marked by voice, but dropped by a refresh before this sync ran: the built-in list or the Drive file still has its details.
+  for (const it of items.values()) if (it.room === 'books' && touched.ids.has(it.id) && !due.has(it.id) && !permanent.has(it.id) && !/^(u|nb)_/.test(it.id))
+    due.set(it.id, cat.books.find(b => b.id === it.id) || { w: wingKey('books', String(it.categories || '').split(' > ')[0]), t: it.title, a: it.creator, y: it.year });
+  for (const [id, raw] of due)
+    if (KR.keepDue(id, S)) { const p = 'state/' + KR.KEEP_PREFIX + id; ops.push(withVersion({ op: 'set', path: p, data: clone(KR.keepRecord(raw, now)) }, p)); }
   if (newest > last) ops.push(withVersion({ op: 'set', path: 'state/drive-sync', data: { last: newest } }, 'state/drive-sync'));
   return { ops, report };
 }

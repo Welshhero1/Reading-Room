@@ -9,6 +9,7 @@ function runLazy(){ const todo=books3d.filter(o=>o.lazy); if(!todo.length) retur
 /* ---------- reading journey ---------- */
 const JR_KEY="reading-room-journey-v1";
 let JR=store.get(JR_KEY,{})||{};
+const GONE_KEY="reading-room-journey-gone-v1"; let GONE=store.get(GONE_KEY,{})||{};   /* when an item was cleared (REQ-201) */
 /* One-off migration: the old stored reading list becomes Want (REQ-089). Then the list is always the journey's view. */
 { const legacy=store.get("reading-room-list-v1",null);
   if(Array.isArray(legacy)&&legacy.length){ const now=Date.now(),P=migrateList(legacy,JR,now); Object.keys(P).forEach(id=>{ JR[id]=nextJourney(JR[id],P[id],now,new Date().toISOString().slice(0,10)); }); store.set(JR_KEY,JR); }
@@ -16,9 +17,10 @@ let JR=store.get(JR_KEY,{})||{};
 myList=listFromJourney(JR);
 const todayISO=()=>new Date().toISOString().slice(0,10);
 const daysTo=iso=>Math.ceil((new Date(iso+"T00:00:00")-Date.now())/864e5);
-function setJourney(id,patch){ const j=nextJourney(JR[id],patch,Date.now(),todayISO());
-  if(!j){ delete JR[id]; syncDel("journey",id); } else { JR[id]=j; syncPush("journey",id,j); }
-  store.set(JR_KEY,JR); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList(); }
+function setJourney(id,patch){ const at=nextTime(Date.now(),(JR[id]||{}).upd,GONE[id]),j=nextJourney(JR[id],patch,at,todayISO());
+  if(!j){ if(JR[id]){ delete JR[id]; GONE[id]=at; syncPush("journey",id,{upd:GONE[id]}); } } else { JR[id]=j; delete GONE[id]; syncPush("journey",id,j); }
+  store.set(JR_KEY,JR); goneSave(); keepCheck(id); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList(); }
+function goneSave(){ const ids=Object.keys(GONE); if(ids.length>600) ids.sort((a,b)=>GONE[a]-GONE[b]).slice(0,ids.length-600).forEach(id=>delete GONE[id]); store.set(GONE_KEY,GONE); }
 /* Take an item off the list when it is removed from the shelves (hidden, deleted notebook or addition). */
 function leaveList(id){ if(JR[id]&&onListSt(JR[id].st)) setJourney(id,{st:""}); }
 function journeyHTML(b){ const j=JR[b.id]||{},st=j.st||"";
@@ -55,14 +57,14 @@ function journeySummary(){ const ids=Object.keys(JR).filter(id=>BY_ID[id]),by=k=
     if(Array.isArray(m)&&m.length&&typeof m[m.length-1].content==="string") m[m.length-1].content+=note; else if(typeof m==="string") return m+note; }catch(e){} return m; }; }
 
 /* ---------- sync: reading list, golden books and journey follow your account ---------- */
-const SYNC={db:null,ready:false,jready:false,live:false,mute:false,dirtyList:false,dirtyOwned:false,q:{},busy:{}};
+const SYNC={t0:Date.now(),db:null,ready:false,jready:false,live:false,mute:false,dirtyList:false,dirtyOwned:false,q:{},busy:{}};
 ["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{ SYNC.live=true; },{capture:true,once:true}));
 function syncFlush(key){ if(!SYNC.db||SYNC.busy[key]||!(key in SYNC.q)) return; const job=SYNC.q[key]; delete SYNC.q[key]; SYNC.busy[key]=true;
   const [col,id]=key.split("/"),ref=SYNC.db.collection(col).doc(id);
-  Promise.resolve().then(()=>job===null?ref.delete():ref.set(job)).catch(()=>{}).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
+  Promise.resolve().then(()=>job===null?ref.delete():ref.set(job)).catch(e=>console.warn("sync",key,e&&(e.code||e.message))).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
 function syncPush(col,id,data){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=JSON.parse(JSON.stringify(data)); setTimeout(()=>syncFlush(col+"/"+id),500); }
 function syncDel(col,id){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=null; setTimeout(()=>syncFlush(col+"/"+id),500); }
-{ const _so=setOwned; setOwned=function(id,v){ _so(id,v); SYNC.dirtyOwned=true; if(SYNC.ready) syncPush("state","owned",{map:ownOverrides}); }; }
+{ const _so=setOwned; setOwned=function(id,v){ _so(id,v); SYNC.dirtyOwned=true; if(SYNC.ready) syncPush("state","owned",{map:ownOverrides,at:ownAt}); }; }
 async function initSync(){
   let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db"); }catch(e){} if(!db) return; SYNC.db=db;
   try{ db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d={}; snap.docs.forEach(x=>d[x.id]=x.data()); const first=!SYNC.ready; SYNC.ready=true;
@@ -70,14 +72,17 @@ async function initSync(){
     // The account's old stored list (from before 12 Dec 2026): migrate it into the journey once, then delete it,
     // so a stale copy can never bring back items removed since (REQ-089).
     if(rl){ const P=migrateList(rl,JR,Date.now()); Object.keys(P).forEach(id=>setJourney(id,P[id])); syncDel("state","list"); }
-    const ro=d.owned&&d.owned.map&&typeof d.owned.map==="object"?d.owned.map:null;
-    if(first&&(SYNC.dirtyOwned||(!ro&&Object.keys(ownOverrides).length))) syncPush("state","owned",{map:ownOverrides});
-    else if(ro){ const ids=new Set([...Object.keys(ro),...Object.keys(ownOverrides)]),ch=[]; ids.forEach(id=>{ const a=id in ro?!!ro[id]:undefined,b=id in ownOverrides?!!ownOverrides[id]:undefined; if(a!==b){ if(a===undefined) delete ownOverrides[id]; else ownOverrides[id]=a; ch.push(id); } });
+    const ro=d.owned&&d.owned.map&&typeof d.owned.map==="object"&&(d.owned.at||Object.keys(d.owned.map).length)?d.owned.map:null;   /* an empty map with no times says nothing: never wipe this device's marks with it */
+    if(!ro){ if(first&&Object.keys(ownOverrides).length) syncPush("state","owned",{map:ownOverrides,at:ownAt}); }
+    else { const M=mergeOwned({map:ownOverrides,at:ownAt},{map:ro,at:d.owned.at},first?SYNC.t0:Infinity),ch=[]; new Set([...Object.keys(M.map),...Object.keys(ownOverrides)]).forEach(id=>{ const a=id in M.map?!!M.map[id]:undefined,b=id in ownOverrides?!!ownOverrides[id]:undefined; if(a!==b){ if(a===undefined) delete ownOverrides[id]; else ownOverrides[id]=a; ch.push(id); } });
+      Object.assign(ownAt,M.at); store.set("reading-room-owned-at-v1",ownAt); if(M.push) syncPush("state","owned",{map:ownOverrides,at:ownAt});
       if(ch.length){ store.set("reading-room-owned-v1",ownOverrides); updateBrand(); ch.forEach(id=>{ refreshGolden(id); const S=SERIES.find(x=>x.vols.some(q=>q.id===id)); if(S) refreshGolden(S.id); }); if(catOpen()) renderCatalogue(); } }
+    keptFromAccount(d);
   },()=>{}); }catch(e){}
   try{ db.collection("journey").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const r={}; snap.docs.forEach(x=>r[x.id]=x.data()); const first=!SYNC.jready; SYNC.jready=true;
-    Object.keys(JR).forEach(id=>{ if(!(id in r)){ if(first||("journey/"+id) in SYNC.q||SYNC.busy["journey/"+id]) syncPush("journey",id,JR[id]); else delete JR[id]; } });
-    Object.keys(r).forEach(id=>{ const a=r[id],b=JR[id]; if(a&&typeof a==="object"&&(!b||(+a.upd||0)>=(+b.upd||0))) JR[id]={st:["want","reading","done"].includes(a.st)?a.st:undefined,rate:Math.max(0,Math.min(5,+a.rate||0))||undefined,note:a.note?String(a.note).slice(0,1500):undefined,done:/^\d{4}-\d\d-\d\d$/.test(a.done||"")?a.done:undefined,since:+a.since||undefined,upd:+a.upd||0}; else if(b) syncPush("journey",id,b); });
+    const M=mergeJourney(JR,GONE,r,first,id=>("journey/"+id) in SYNC.q||SYNC.busy["journey/"+id]); GONE=M.gone; goneSave();
+    M.drop.forEach(id=>delete JR[id]); Object.keys(M.push).forEach(id=>syncPush("journey",id,M.push[id]));
+    Object.keys(M.take).forEach(id=>{ const a=M.take[id]; JR[id]={st:["want","reading","done"].includes(a.st)?a.st:undefined,rate:Math.max(0,Math.min(5,+a.rate||0))||undefined,note:a.note?String(a.note).slice(0,1500):undefined,done:/^\d{4}-\d\d-\d\d$/.test(a.done||"")?a.done:undefined,since:+a.since||undefined,upd:+a.upd||0}; });
     store.set(JR_KEY,JR); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList();
   },()=>{}); }catch(e){}
 }

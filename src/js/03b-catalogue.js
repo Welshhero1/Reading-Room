@@ -19,10 +19,12 @@ function catBase(){ if(CAT.base) return CAT.base; const out={books:[],music:[],s
 /* The owner's additions from every room (addList is loaded later, by 42-add-your-own.js). */
 function catAdditions(dim){ const L=typeof addList!=="undefined"&&Array.isArray(addList)?addList:[];
   return L.filter(a=>a&&a.id&&a.kind==="book"&&(a.dim||"books")===(dim||(a.dim||"books"))).map(a=>catEntry(Object.assign({},a,{id:"u_"+a.id}),a.dim||"books",{mine:true})); }
-function catByDim(dim){ return CAT_DIMS.includes(dim)?catBase()[dim].concat(catAdditions(dim)):[]; }
+/* New books the owner has marked, saved so they are never lost (31b-kept-books.js, REQ-200): known in every room. */
+function catKept(){ try{ return Object.keys(KEPT).filter(id=>keepLive(KEPT[id])&&!catBase().books.some(b=>b.id===id)).map(id=>catEntry(Object.assign({},KEPT[id],{id}),"books")); }catch(e){ return []; } }
+function catByDim(dim){ return CAT_DIMS.includes(dim)?catBase()[dim].concat(dim==="books"?catKept():[],catAdditions(dim)):[]; }
 function catAll(){ return CAT_DIMS.reduce((all,d)=>all.concat(catByDim(d)),[]); }
 function catGet(id){ if(!id) return null; for(const d of CAT_DIMS){ const x=catBase()[d].find(b=>b.id===id); if(x) return x; }
-  return String(id).startsWith("u_")?catAdditions(null).find(b=>b.id===id)||null:null; }
+  return String(id).startsWith("u_")?catAdditions(null).find(b=>b.id===id)||null:catKept().find(b=>b.id===id)||null; }
 /* Which room an item lives in, or "" if it is unknown. */
 function catDim(id){ const x=catGet(id); return x?x.dim:""; }
 /* Where the owner is with an item: want | doing | done | passed | owned | none. */

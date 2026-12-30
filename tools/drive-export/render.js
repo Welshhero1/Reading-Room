@@ -2,6 +2,11 @@
 // Pure: no files, no network, no clock (the date is passed in), so tests/drive-export.spec.js can check it.
 // Plan and requirements: docs/plans/drive-export.md, REQ-173 to REQ-182.
 'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+// Which weekly books show, and which marked ones are kept: the app's own rules (src/js/05b-kept-items.js, REQ-200, REQ-203).
+const KEPT_RULES = vm.runInContext(fs.readFileSync(path.join(__dirname, '../../src/js/05b-kept-items.js'), 'utf8') + '\n;({ weeklyShelf, keptShelf, KEEP_PREFIX })', vm.createContext({}));
 
 const ROOMS = ['books', 'music', 'screen', 'games'];
 const WING_KEYS = ['ai', 'sf', 'sci', 'lead'];
@@ -45,6 +50,7 @@ function tracking(db) {
     owned: (st.owned && st.owned.map) || {},
     like: new Set(Array.isArray(taste.like) ? taste.like : []),
     dislike: new Set((Array.isArray(taste.dislike) ? taste.dislike : []).map(x => x && x.id).filter(Boolean)),
+    dislikeList: Array.isArray(taste.dislike) ? taste.dislike : [],
     hidden: new Set(Array.isArray(taste.hidden) ? taste.hidden : []),
   };
 }
@@ -56,24 +62,17 @@ function freshRelease(b) {
 }
 
 // The weekly refresh replaces a wing's New & latest books (not its path steps), as applyRefresh does in 30-librarian.js.
-function refreshFor(db, wing, today, knownIds) {
+function refreshFor(db, wing, S) {
   const doc = db && db.refresh && db.refresh[wing];
-  if (!doc || !Array.isArray(doc.books)) return null;
-  const cut = Date.parse(today) - 150 * 864e5;
-  const raw = doc.books.filter(x => !x || !x.date || Date.parse(x.date) >= cut).slice(0, 10);
-  const seen = new Set();
-  const list = raw.map((x, i) => {
-    if (!x || typeof x !== 'object' || !x.t || !x.a) return null;
-    let id = String(x.id || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 40) || `r_${wing}_${i}`;
-    if (knownIds.has(id)) id = 'r_' + id;
+  const shelf = doc && KEPT_RULES.weeklyShelf(doc.books, wing, S);
+  if (!shelf) return null;
+  const list = shelf.map(({ id, raw: x }, i) => {
     const rank = Math.max(1, Math.min(99, parseInt(x.rank, 10) || i + 1));
-    if (seen.has(id)) id += '_' + rank;
-    seen.add(id);
     const status = x.status === 'coming' ? 'coming' : 'out';
     return { id, w: wing, t: x.t, a: x.a, y: x.y || String(x.date || '').slice(0, 4), fresh: true, rank, status, date: x.date,
       when: x.when || (status === 'coming' ? `Coming ${x.date || ''}` : `Out now · ${x.date || ''}`), hook: x.hook, refresh: true };
-  }).filter(Boolean);
-  return list.length >= 3 ? { list, updated: String(doc.updated || '') } : null;
+  });
+  return { list, updated: String(doc.updated || '') };
 }
 
 function buildItems(cat, db, today) {
@@ -86,10 +85,15 @@ function buildItems(cat, db, today) {
   const books = cat.books;
   const byId = new Map(books.map(b => [b.id, b]));
   const refreshed = {};
-  for (const w of WING_KEYS) refreshed[w] = refreshFor(db, w, today, new Set(books.filter(b => !(b.fresh && !b.start && !b.source)).map(b => b.id)));
+  const T = tracking(db), kept = {}, permanent = new Set(books.filter(b => !(b.fresh && !b.start && !b.source)).map(b => b.id));
+  for (const [k, v] of Object.entries((db && db.state) || {})) if (k.startsWith(KEPT_RULES.KEEP_PREFIX)) kept[k.slice(KEPT_RULES.KEEP_PREFIX.length)] = v;
+  const S = { journey: T.journey, owned: id => (id in T.owned) ? !!T.owned[id] : cat.ownedDefault.includes(id), like: [...T.like], dislike: T.dislikeList, hidden: [...T.hidden], today, permanent: id => permanent.has(id), kept };
+  for (const w of WING_KEYS) refreshed[w] = refreshFor(db, w, S);
   const replaced = books.filter(b => b.fresh && !b.start && !b.source && refreshed[b.w]);
   const bookList = books.filter(b => !replaced.includes(b));
   for (const w of WING_KEYS) if (refreshed[w]) bookList.push(...refreshed[w].list);
+  // Marked new books the refresh has since dropped sit with the Favourites, as in the room.
+  for (const k of KEPT_RULES.keptShelf(kept, bookList.filter(b => !b.source), S)) bookList.push({ id: k.id, w: WING_KEYS.includes(k.w) ? k.w : 'ai', t: k.t, a: k.a, y: k.y, hook: k.hook });
   for (const b of bookList) {
     if (!b || !b.id || !b.t || b.inSeries) continue;
     if (b.source) { push('books', { appId: b.id, wing: b.w, shelf: 'links', title: b.t, creator: b.a, type: (cat.kinds[b.kind] || {}).label || b.kind, link: safeUrl(b.url), hook: b.hook }); continue; }

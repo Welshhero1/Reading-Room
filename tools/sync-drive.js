@@ -17,7 +17,7 @@ const { FILES } = require('./drive-export/render');
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 if (!args.db || !args.prev) { console.error('usage: node tools/sync-drive.js --db <dir> --prev <dir> --applied <dir>'); process.exit(2); }
-const { db, versions } = readDb(args.db, ['journey', 'state', 'additions']);
+const { db, versions } = readDb(args.db, ['journey', 'state', 'additions', 'refresh']);
 const drive = {};
 for (const k of ['books', 'music', 'screen', 'games']) { const p = path.join(args.prev, FILES[k]); drive[k] = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; }
 const applied = args.applied && fs.existsSync(args.applied) ? fs.readdirSync(args.applied).map(name => ({ name, text: fs.readFileSync(path.join(args.applied, name), 'utf8') })) : [];

@@ -375,12 +375,10 @@ function addGarland(){
 }
 
 /* ---------- monthly refresh: new shelves updated from the artifact's data ---------- */
-const REFRESH={applied:{},seen:store.get("reading-room-refresh-seen",{})};
+const REFRESH={applied:{},docs:{},past:{},settled:false,seen:store.get("reading-room-refresh-seen",{})};
 const clean=(s,n)=>String(s==null?"":s).replace(/[<>]/g,"").slice(0,n);
-function sanitizeFresh(g,raw,i){
+function sanitizeFresh(g,raw,i,id){
   if(!raw||typeof raw!=="object"||!raw.t||!raw.a) return null;
-  let id=String(raw.id||"").toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,40)||("r_"+g+"_"+i);
-  if(BY_ID[id]&&!(BY_ID[id].fresh&&!BY_ID[id].start&&!BY_ID[id].source)) id="r_"+id;
   const date=/^\d{4}-\d{2}-\d{2}$/.test(raw.date)?raw.date:new Date().toISOString().slice(0,10);
   const status=raw.status==="coming"?"coming":"out";
   const b={id,fresh:true,w:g,rank:Math.max(1,Math.min(99,parseInt(raw.rank,10)||i+1)),t:clean(raw.t,160),a:clean(raw.a,90),y:clean(raw.y||date.slice(0,4),9),date,status,
@@ -395,13 +393,15 @@ function sanitizeFresh(g,raw,i){
 function applyRefresh(g,doc){
   if(typeof DIM!=="undefined"&&DIM!=="books") return;   /* these restocks are book shelves: never apply them in the Music, Screening or Games rooms */
   if(!GENRES.includes(g)||!doc||!Array.isArray(doc.books)) return;
-  { const cut=Date.now()-150*864e5; doc=Object.assign({},doc,{books:doc.books.filter(x=>!x||!x.date||new Date(x.date).getTime()>=cut)}); }
-  const sig=String(doc.updated||"")+":"+doc.books.length; if(REFRESH.applied[g]===sig) return;
-  const list=doc.books.slice(0,10).map((x,i)=>sanitizeFresh(g,x,i)).filter(Boolean);
-  if(list.length<3) return;
+  REFRESH.docs[g]=doc; if(REFRESH.settled&&(activeBook||readingBook)){ keptAgain(); return; }   /* wait until the open book is back on its shelf */
+  const shelf=weeklyShelf(doc.books,g,keepState()); if(!shelf) return;
+  const sig=String(doc.updated||"")+":"+shelf.map(x=>x.id).sort().join(); if(REFRESH.applied[g]===sig) return;
+  const list=shelf.map((x,i)=>sanitizeFresh(g,x.raw,i,x.id)).filter(Boolean);
   REFRESH.applied[g]=sig; setTimeout(normaliseFresh,0);
-  for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(b.w===g&&b.fresh&&!b.start&&!b.source){ BOOKS.splice(i,1); delete BY_ID[b.id]; } }
-  const seen=new Set(); list.forEach(b=>{ if(seen.has(b.id)) b.id+="_"+b.rank; seen.add(b.id); b.st=b.t.indexOf(": ")>0?b.t.slice(0,b.t.indexOf(": ")):b.t; b.sub=b.st===b.t?"":b.t.slice(b.st.length+2);
+  keepSweep();                                               /* save marked books before the shelf is cleared (REQ-200) */
+  keptHide(b=>shelf.some(x=>x.id===b.id));                   /* back on the weekly list: it moves from Favourites to the new shelf */
+  for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(b.w===g&&weeklyBook(b)){ REFRESH.past[b.id]=b; BOOKS.splice(i,1); delete BY_ID[b.id]; } }
+  list.forEach(b=>{ b.st=b.t.indexOf(": ")>0?b.t.slice(0,b.t.indexOf(": ")):b.t; b.sub=b.st===b.t?"":b.t.slice(b.st.length+2);
     b.col=FRESH_PAL[(b.rank*3+b.w.length)%FRESH_PAL.length]; b.pick=1000+b.rank; b.sur=b.a.split(/,| & | with /)[0].trim().split(" ").pop(); BOOKS.push(b); BY_ID[b.id]=b; });
   if(has3D&&scene&&cases[g]){
     books3d.filter(o=>o.caseKey===g&&grpOf(o.b)==="fresh"&&o!==activeBook).forEach(disposeBookObj);
@@ -415,8 +415,9 @@ function applyRefresh(g,doc){
 }
 async function initRefresh(){
   let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db"); }catch(e){}
-  if(!db) return;
-  try{ db.collection("refresh").onSnapshot(snap=>{ snap.docs.forEach(d=>{ try{ applyRefresh(d.id,d.data()); }catch(e){ console.warn("refresh",d.id,e); } }); },()=>{}); }catch(e){}
+  if(!db){ keptSettle(); return; }
+  setTimeout(keptSettle,8000);
+  try{ db.collection("refresh").onSnapshot(snap=>{ snap.docs.forEach(d=>{ try{ applyRefresh(d.id,d.data()); }catch(e){ console.warn("refresh",d.id,e); } }); keptSettle(); },keptSettle); }catch(e){ keptSettle(); }
 }
 
 /* ---------- loop ---------- */

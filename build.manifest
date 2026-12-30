@@ -15,6 +15,7 @@ src/js/03-games-data.js          3952  4870
 src/js/03b-catalogue.js          -     -
 src/js/04-state.js               4871  4957
 src/js/05-book-state.js          -     -
+src/js/05b-kept-items.js         -     -
 src/js/06-watch.js               -     -
 src/js/07-search.js              -     -
 src/js/08a-island-rules.js       -     -
@@ -28,6 +29,7 @@ src/js/20-scene-3d.js            5637  6627
 src/js/21-enchantment.js         6628  6893
 src/js/30-librarian.js           6894  7357
 src/js/31-journey-sync-ambience.js 7358 7509
+src/js/31b-kept-books.js         -     -
 src/js/32-hologram.js            7510  7663
 src/js/40-worlds.js              7664  7743
 src/js/41-world-lights.js        7744  7938
