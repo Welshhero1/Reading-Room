@@ -114,7 +114,7 @@ test.describe('[REQ-187] [REQ-188] [REQ-189] voice edits reach the room, newest 
     expect(byPath['journey/u_a1'].data.note).toBe('a gift');
     expect(byPath['state/owned'].data.map.nexus).toBe(true);
     expect(byPath['state/taste'].data.dislike).toEqual([expect.objectContaining({ id: 'coint', dim: 'books', w: 'ai' })]);
-    expect(byPath['state/drive-sync'].data).toEqual({ last: T0 });
+    expect(byPath['state/drive-sync'].data).toMatchObject({ last: T0, done: [appliedName(T0)] });
     // apply the writes, then export the next morning
     for (const o of ops) { const [col, id] = o.path.split('/'); db[col][id] = o.data; }
     const next = exportOf(db, Object.assign({}, files, dFiles, { overview: files.overview }), '2026-12-23');

@@ -40,6 +40,8 @@ Jarvis is the owner's first point of contact. The Curator does nothing he alread
 **Done when:** tests show that a title marked in any way survives a refresh, and a cleared item stays cleared on a second device.
 
 ## Slice 1: faster syncing
+**Code built 31 Dec 2026 (REQ-204 to REQ-209).** Details, and how to switch it on: `faster-sync.md`.
+
 An open room already shows database changes as they happen. The delay is the sync job, which runs once a day.
 
 - **1a. Regular daytime runs** of the same job and code. Start every two hours, 08:00 to 21:00, and measure what it uses for a week before going hourly.

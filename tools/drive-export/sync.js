@@ -20,6 +20,13 @@ function appliedTime(name) { const m = String(name).match(/^applied (\d{4}-\d{2}
 // "applied <time> made <time> change …" → when the edit was made, which decides what is newest. Older names have no made time.
 function madeTime(name) { const m = String(name).match(/^applied \S+ made (\d{4}-\d{2}-\d{2}T[\d:.]+Z) /), at = appliedTime(name); return m ? Math.min(Date.parse(m[1]), at) : at; }
 
+// Which applied files has the room not read yet? Read files are remembered by name (state/drive-sync done), because several can be
+// applied at the same moment and one may be listed later than another (REQ-205). Files from before the list was kept go by time.
+function unread(ds, names) {
+  const d = ds || {}, done = new Set(d.done || []), floor = d.done ? +d.floor || 0 : +d.last || 0;
+  return names.filter(n => appliedTime(n) > floor && !done.has(n));
+}
+
 // Where a new item goes when the edit names no wing: the broadest wing of each room.
 const DEFAULT_WING = { books: 'sci', music: 'sf', screen: 'ai', games: 'sci' };
 // The same item always gets the same id, so asking twice cannot add it twice.
@@ -33,7 +40,7 @@ function additionId(room, title, creator) {
 // drive: { books, music, screen, games } the current Drive files; applied: [{ name, text }]; cat: load-catalogue's result.
 function sync(db, versions, drive, applied, cat) {
   const state = (db && db.state) || {};
-  const last = +((state['drive-sync'] || {}).last) || 0;
+  const ds = state['drive-sync'] || {}, last = +ds.last || 0, toRead = new Set(unread(ds, applied.map(f => f.name)));
   const items = new Map();
   for (const room of ['books', 'music', 'screen', 'games']) for (const b of parseFile(drive && drive[room]).blocks.values()) items.set(b.code, Object.assign({ room }, b));
   const wingKey = (room, name) => Object.keys(cat.wings[room] || {}).find(k => cat.wings[room][k] === name) || 'ai';
@@ -46,7 +53,7 @@ function sync(db, versions, drive, applied, cat) {
   const report = { applied: [], skipped: [] };
   let newest = last;
 
-  const files = applied.map(f => ({ name: f.name, text: f.text, at: appliedTime(f.name), time: madeTime(f.name) })).filter(f => f.at > last).sort((a, b) => a.time - b.time);
+  const files = applied.map(f => ({ name: f.name, text: f.text, at: appliedTime(f.name), time: madeTime(f.name) })).filter(f => toRead.has(f.name)).sort((a, b) => a.time - b.time);
   for (const f of files) {
     newest = Math.max(newest, f.at);
     const today = londonDay(f.time);
@@ -135,8 +142,11 @@ function sync(db, versions, drive, applied, cat) {
     due.set(it.id, cat.books.find(b => b.id === it.id) || { w: wingKey('books', String(it.categories || '').split(' > ')[0]), t: it.title, a: it.creator, y: it.year });
   for (const [id, raw] of due)
     if (KR.keepDue(id, S)) { const p = 'state/' + KR.KEEP_PREFIX + id; ops.push(withVersion({ op: 'set', path: p, data: clone(KR.keepRecord(raw, now)) }, p)); }
-  if (newest > last) ops.push(withVersion({ op: 'set', path: 'state/drive-sync', data: { last: newest } }, 'state/drive-sync'));
+  if (files.length) {
+    const done = (ds.done || []).filter(n => appliedTime(n) > now - 21 * 864e5).concat(files.map(f => f.name));   // Drive drops applied files after 14 days
+    ops.push(withVersion({ op: 'set', path: 'state/drive-sync', data: Object.assign({}, ds, { last: newest, floor: ds.done ? +ds.floor || 0 : last, done }) }, 'state/drive-sync'));
+  }
   return { ops, report };
 }
 
-module.exports = { sync, appliedTime, madeTime };
+module.exports = { sync, unread, appliedTime, madeTime };
