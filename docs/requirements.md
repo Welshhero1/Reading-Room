@@ -129,7 +129,7 @@ How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] 
 - Music Room, Screening Room and Games Room, each with its own catalogue and four bookcases (01-music-data.js, 02-screen-data.js, 03-games-data.js, 50-music-room.js, 52-games-room.js).
 - The Rotunda hub with a door to each room and a room switcher (keys 1 to 4) (51-rotunda.js). The hub (the hall of doors and the Rooms list) is replaced by the Atrium as the way to choose a room (REQ-171, 13 Dec 2026), and its code was removed the same evening; the room switcher, keys 1 to 4 and the doors in each room's walls stay.
 - Constellation view (70-constellation.js).
-- The Curator persona and golden items steering replacements in every room (60-likes-and-later.js).
+- Golden items steering replacements in every room (60-likes-and-later.js). The Curator persona went with REQ-216.
 - Play buttons opening albums in Amazon Music or YouTube Music (60-likes-and-later.js).
 - Performance module with render scheduling (46-performance.js).
 - Unique painted walls per world and world lights (41-world-lights.js, 45-walls.js).
@@ -139,8 +139,8 @@ How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] 
 - Shelf-edge labels and zoom from the room centre (pinch, Ctrl+scroll, + and -) (60-likes-and-later.js).
 - Wheel-of-fortune spin: flick the rotunda and it coasts to the nearest bookcase (80-spin.js).
 - Phone layout with a Menu bottom sheet (42-add-your-own.js).
-- Hologram librarian with voice input, device voice choice and per-visit insights (30-librarian.js, 32-hologram.js).
-- "Do you like it?" taste feedback and a Curator who replaces disliked items (60-likes-and-later.js).
+- Hologram librarian with voice input, device voice choice and per-visit insights (30-librarian.js, 32-hologram.js). Retired 31 Dec by REQ-216.
+- "Do you like it?" taste feedback (60-likes-and-later.js). Replacements now wait in New for you (REQ-215).
 
 ## Book states in the galaxy (added 7 Dec 2026)
 
@@ -272,7 +272,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-179 | Overview.md holds: date of the last update; a key to every status, flag and allowed value; counts per room, per wing and shelf and per status; new this week; in progress across all rooms; the guides' top picks (from the owner's own catalogue only, never invented); needs attention. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-180 | Each file keeps its "Change log" section at the end and gains one line per update (date, version, what changed, who). | Must | Unit | Implemented | Added 21 Dec |
 | REQ-181 | The app records when an item was started (Reading now, Listening, Watching or Playing first set), so "started" can be filled; until then it stays empty. | Should | Unit | Proposed | Added 21 Dec. Not tracked today |
-| REQ-182 | The files are updated after every weekly refresh and whenever an item is added or removed or its status changes. | Must | Manual | Implemented | Added 21 Dec. Daily at 07:41 (Europe/London), so a change reaches Drive by the next morning |
+| REQ-182 | The files are updated after every weekly refresh and whenever an item is added or removed or its status changes. | Must | Manual | Implemented | Added 21 Dec. Every two hours from 07:41 to 19:41 since 31 Dec (REQ-209); daily before that |
 
 ## The Drive files as the master copy (REQ-183 to REQ-197, plans: docs/plans/drive-master.md, docs/plans/drive-contract.md)
 
@@ -281,15 +281,15 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-183 | A voice edit from any Claude chat is a plain-text file in Multimedia/_inbox whose name starts with "change", one change per line: `<ID> | <field>: <value>`. Only status, rating, notes, owned, liked, started and finished can change, with the values in Overview's Key; IDs, titles and categories never change, and owned cannot be set on a whole series. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-184 | The Apps Script applies change files every 5 minutes, oldest first, to the item in place, setting the side fields the room would (on my list, added to list, started, finished). Good lines are applied, bad ones skipped and named; a file with nothing usable is renamed "rejected" and left in the inbox. Applied files go to _inbox/applied. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-185 | Each voice edit adds one Change log line to the file it changed: date, "voice edit", what changed (and what was skipped), "Claude chat". | Must | Unit | Implemented | Added 21 Dec |
-| REQ-186 | A daily export never overwrites a newer voice edit: exports are applied before change files, and one that lacks a voice edit's Change log line is refused. | Must | Unit | Implemented | Added 21 Dec |
-| REQ-187 | Each morning the scheduled session turns applied change files newer than state/drive-sync into database writes with the room's own rules (nextJourney), records the new sync time, then exports. A change is never applied twice. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-186 | An export never overwrites a newer voice edit: exports are applied before change files, and one that lacks a voice edit's Change log line is refused. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-187 | At each run the scheduled session turns applied change files newer than state/drive-sync into database writes with the room's own rules (nextJourney), records the new sync time, then exports. A change is never applied twice. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-188 | Newest wins: a voice edit to status, rating, notes or dates is skipped for an item the room changed later (journey upd). Owned and liked follow REQ-202 where the room recorded a time; otherwise the voice edit is applied. Writes carry ifVersion. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-189 | Setting an item in progress by voice fills "started" with that day if empty; the export keeps a started date from Drive, since the room does not record one yet. | Should | Unit | Implemented | Added 21 Dec |
 | REQ-190 | Overview.md has a "How to update" section giving any chat the inbox folder, the file name, the line format and the allowed fields. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-191 | The Apps Script deletes applied change files 14 days after they were applied, however long they waited first. | Should | Unit | Implemented | Added 21 Dec. 26 Dec: counted from when applied, not created |
 | REQ-192 | Stated limits: typing straight into a Drive file is not picked up; a like removed by voice can come back if another device still holds it; Overview counts and In progress catch up at the next export; items cannot be removed by voice, nor moved to another wing. | Must | Manual | Implemented | Added 21 Dec. 26 Dec: adding is now REQ-194 |
 | REQ-193 | An edit counts from when its file was created, not when it was applied: that time sets started, finished and added to list, and decides which change is newest. The Change log line shows the day it was applied. | Must | Unit | Implemented | Added 26 Dec |
-| REQ-194 | A new item can be added by voice in any room: a file in Multimedia/_inbox whose name starts with "add", one item per line, `NEW \| room: … \| title: …`, with creator, year, wing, status, rating, owned, notes and link optional. The Apps Script checks it; the morning session adds it to the room; that morning's export gives it its ID. | Must | Unit | Implemented | Added 26 Dec. A NEW line in a change file is accepted too |
+| REQ-194 | A new item can be added by voice in any room: a file in Multimedia/_inbox whose name starts with "add", one item per line, `NEW \| room: … \| title: …`, with creator, year, wing, status, rating, owned, notes and link optional. The Apps Script checks it; the next sync adds it to the room, and that run's export gives it its ID. | Must | Unit | Implemented | Added 26 Dec. A NEW line in a change file is accepted too |
 | REQ-195 | A new item without a title or room, with a bad value, or already listed is refused with the reason. Asking twice adds it once. | Must | Unit | Implemented | Added 26 Dec |
 | REQ-196 | The rules shared with Jarvis are written down with sample files, and the tests fail if the export, Apps Script or sync stops matching them. | Must | Unit | Implemented | Added 26 Dec. tests/fixtures/drive-contract |
 | REQ-197 | File names, item IDs, existing field names and status words do not change without a new contract version agreed with the Jarvis side; a new wing is agreed first. | Must | Review | Implemented | Added 26 Dec |
@@ -329,3 +329,13 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-218 | The panel says when the rooms were last in step with Jarvis, in London time ("14:41", "yesterday 19:41" or a date), and says nothing when that is not recorded. | Should | Unit + E2E | Implemented | Added 31 Dec. Reads state/drive-sync `checked`, else `last` |
 | REQ-219 | The Drive export lists only marked or kept weekly books in Books.md, and lists each room's current finds, without ids, under "New for you" in Overview.md, before the Change log. | Must | Unit | Implemented (tools/drive-export/render.js) | Added 31 Dec. The section is left out when there are no finds |
 | REQ-220 | Threads and Exhibitions are in no menu and ask Claude only when the owner taps for it. Their saved data is kept. | Must | E2E | Implemented | Added 31 Dec. Supersedes REQ-164 and the automatic asking in REQ-157 and REQ-160 to REQ-163; "Thread this" (REQ-153) is off the item pages; amends REQ-111 |
+
+## Refresh the shelves (REQ-221 to REQ-225, slice 2c of docs/plans/curator-and-jarvis.md)
+
+| ID | Requirement | Priority | Level | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-221 | In every room, New for you opens Refresh the shelves: that room's items the owner has shown no interest in, shelf by shelf, oldest first. Never listed: anything owned (or a series owned or marked in part), liked, with a status, rating or note, added or kept by the owner, or a link. Something marked after it was chosen is not removed. | Must | Unit + E2E | Implemented (05d-shelves.js, 61-shelves.js) | Added 31 Dec. tests/shelves.spec.js |
+| REQ-222 | Stay takes an item off the list for good, on every device (`state/shelves`), with Undo; the newest answer wins. | Must | Unit + E2E | Implemented | Added 31 Dec |
+| REQ-223 | Remove works on one or several chosen items, with one Undo for all of them. Nothing goes without the owner choosing it, and removing never asks Claude. | Must | E2E | Implemented | Added 31 Dec |
+| REQ-224 | Removed items are not offered again and wait under Removed, newest first, with Put back, which returns them to their own shelf and does not list them for clearing again. A removal, or a change of mind in another tab, on another device or by voice, shows in an open room. | Must | Unit + E2E | Implemented (60-likes-and-later.js, sync.js) | Added 31 Dec. Uses the Not for me record, marked `cleared`, so replacements don't treat it as a dislike |
+| REQ-225 | On a 360-pixel phone the list fits with no sideways scrolling, every button is at least 44 pixels high, and the keyboard keeps its place after each choice. | Must | E2E | Implemented | Added 31 Dec |

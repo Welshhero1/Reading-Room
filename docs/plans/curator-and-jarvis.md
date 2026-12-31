@@ -1,6 +1,6 @@
 # Scope: Jarvis and the Curator
 
-30 Dec 2026. Status: **draft for the owner to approve**. Nothing is built. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
+30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0 and 1 are live, except that edits don't start a sync until the owner's set-up is done; slices 2 and 2c are built and wait for review; slices 3 and 4 are next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
 
 ## The idea
 **The Curator keeps and grows the collection. Jarvis helps the owner use it. Both work from the same shelves.**
@@ -42,7 +42,7 @@ Jarvis is the owner's first point of contact. The Curator does nothing he alread
 ## Slice 1: faster syncing
 **Code built 31 Dec 2026 (REQ-204 to REQ-209).** Details, and how to switch it on: `faster-sync.md`.
 
-An open room already shows database changes as they happen. The delay is the sync job, which runs once a day.
+An open room already shows database changes as they happen. The delay is the sync job, which ran once a day until 31 Dec and now runs every two hours in the daytime.
 
 - **1a. Regular daytime runs** of the same job and code. Start every two hours, 08:00 to 21:00, and measure what it uses for a week before going hourly.
 - **1b. Jarvis's changes start a run.** After the Apps Script applies a change or a new title, it starts the sync job, at most once every 10 minutes. The key it uses works for that one task only, can be cancelled, is kept in the script's private settings and never in this repository. The feature is documented but experimental, so 1a stays as the safety net. Trial first: can a run started this way write to the room without stopping to ask?
@@ -72,6 +72,16 @@ One short list of the Curator's finds, each with its maker, year, one-line reaso
 - **Then by voice (2b).** Jarvis reads up to three finds by title and maker, and the owner answers by title, never by number. Finds become a new section of Overview.md, and Keep uses the existing `add` file. Not for me by voice needs contract version 2 and a new Apps Script.
 
 **Done when:** nothing recommended reaches a shelf without Keep, and a kept title survives the next refresh.
+
+## Slice 2c: refresh the shelves
+**Built 31 Dec 2026** (REQ-221 to REQ-225), asked for by the owner the same day: "remove books from shelves I no longer want to keep ... replaced by new books as they come in. Therefore the room stays current. This applies for all the rooms".
+
+- New for you has a **Refresh the shelves** button in every room. It lists only what the owner has shown no interest in, and never anything owned, marked, liked, added or kept.
+- **Stay** or **Remove** each one; several can go together. Nothing goes on its own.
+- Removed items wait under **Removed**, with **Put back**.
+- New titles fill the gaps through New for you, when the owner keeps them. Until slice 3, only books get new titles each week.
+
+**Done when:** the owner can clear several items in any room in one go, put any of them back, and see the same shelves on another device.
 
 ## Slice 3: finds for all four rooms
 The weekly refresh covers music, screen and games as well as books, using the owner's likes, ratings and "Not for me". Each find is checked against a real source.
@@ -104,5 +114,5 @@ Does a tap in the room save to the database from the Claude phone app, a phone b
 A Jarvis character in the page, a live link from the page to Jarvis, shows to order, and moving his longer book notes into the room.
 
 ## For the owner to decide
-1. The new-books shelves hold titles nobody has marked. Move them to New for you, or leave them? (Recommended: move them.)
+1. **Decided 31 Dec: yes.** New weekly books wait in New for you until the owner keeps them.
 2. Who are the outside guests, and can any of them edit the page? (Recommended: remove anyone who no longer needs it.)

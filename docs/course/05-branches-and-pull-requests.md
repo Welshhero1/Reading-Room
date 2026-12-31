@@ -81,6 +81,10 @@ The branch was `fix/stale-coming-dates`. Two books still said they were "coming"
 9. **Owner review and merge.** You reviewed and merged; the merge commit is `a154364`.
 10. **Tidy up.** Claude pulled `main`, deleted the local branch and re-ran the tests: 11 passed.
 
+### Stacked pull requests (31 Dec 2026)
+
+Refresh the shelves needs the New for you panel, which was still waiting for review. So its branch starts from the New for you branch, not from `main`, and its pull request is compared with that branch. You see only the new work. The order matters: merge New for you first, then check the second one says it will merge into `main` before you merge it.
+
 ## Command reference
 
 | Command | What it does | When you would use it |

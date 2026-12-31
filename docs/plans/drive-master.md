@@ -26,7 +26,7 @@ A chat's Google Drive connector can read files and create new ones, but cannot c
          → the room shows it; the Overview counts and "in progress" catch up
 ```
 
-A tap in the room goes the other way, as in Part 1: database → daily export → inbox → Drive.
+A tap in the room goes the other way, as in Part 1: database → the next export → inbox → Drive.
 
 ## The change file (REQ-183)
 
@@ -40,7 +40,7 @@ A tap in the room goes the other way, as in Part 1: database → daily export �
 | rating | `1` to `5` (also `4/5`, `4 stars`), or empty to clear | |
 | notes | one line of text (up to 1,500 characters), or empty to clear | Replaces your note |
 | owned | `yes` or `no` | Not on a whole series: change its books |
-| liked | `yes`, `no`, `not for me` | |
+| liked | `yes`, `no`, `not for me` | `yes` or `no` also puts back something removed from the shelves (REQ-224) |
 | started | a date `YYYY-MM-DD`, or empty | The room does not record this yet (REQ-181); Drive keeps it |
 | finished | a date `YYYY-MM-DD`, or empty | |
 
@@ -48,17 +48,17 @@ A tap in the room goes the other way, as in Part 1: database → daily export �
 
 ## Rules (REQ-184 to REQ-192)
 
-- **Apply at once, safely (REQ-184).** The Apps Script runs every 5 minutes. It applies good lines, skips bad ones (unknown ID, field or value), and says what it skipped in the Change log line. A file with no good lines is renamed `rejected …` and left in the inbox; the daily session reports it.
+- **Apply at once, safely (REQ-184).** The Apps Script runs every 5 minutes. It applies good lines, skips bad ones (unknown ID, field or value), and says what it skipped in the Change log line. A file with no good lines is renamed `rejected …` and left in the inbox; the next sync reports it.
 - **Change log (REQ-185).** Each voice edit adds one line to the file it changed: `- date | voice edit | B-0042 status → Finished; B-0042 rating → 4/5 | Claude chat`.
-- **Exports never overwrite a newer edit (REQ-186).** The Apps Script applies waiting exports before change files. An export made before a voice edit lacks that edit's Change log line, so the existing check refuses it; the next day's export includes the edit.
-- **Into the room (REQ-187).** Each morning the session reads the applied change files newer than the last sync (kept in `state/drive-sync`), turns them into database writes with the room's own rules (`nextJourney`), and records the new sync time. It also saves any marked new book as a record of its own (`state/keep_<id>`, REQ-200), so its database copy must include `refresh`. Then it exports.
+- **Exports never overwrite a newer edit (REQ-186).** The Apps Script applies waiting exports before change files. An export made before a voice edit lacks that edit's Change log line, so the existing check refuses it; the next export includes the edit.
+- **Into the room (REQ-187).** At each run (every two hours in the daytime since 31 Dec) the session reads the applied change files it has not read before (their names are kept in `state/drive-sync`, REQ-205), turns them into database writes with the room's own rules (`nextJourney`), and records the new sync time. It also saves any marked new book as a record of its own (`state/keep_<id>`, REQ-200), so its database copy must include `refresh`. Then it exports.
 - **Newest wins (REQ-188).** A change is skipped for an item if the room changed that item later (the journey's `upd` time). Since 30 Dec owned and liked carry a time too (REQ-202); where there is none, the voice edit is applied. A cleared item keeps a dated marker instead of being deleted (REQ-201).
 - **Started date (REQ-189).** Setting an item in progress by voice fills `started` with that day if empty. The room has no started field yet: the date is kept in Drive (and in the journey entry until the room next saves that item).
 - **How to update, in the files (REQ-190).** Overview.md has a "How to update" section that tells any Claude chat the inbox folder, the file name, the line format and the allowed values, so the owner only has to ask.
 - **Housekeeping (REQ-191).** The Apps Script deletes applied change files 14 days after they were applied.
 - **Edits count from when they were made (REQ-193).** If the Apps Script is off for a few days, a waiting edit keeps its own date and does not undo something done in the room since.
-- **New items (REQ-194, REQ-195).** The Apps Script checks an `add` file and files it; the morning session writes the item to the room's `additions`, and the export gives it an ID.
-- **Limits stated (REQ-192).** Typing straight into a Drive file is not picked up (use a voice edit or the room). A like removed by voice may come back if another device still has it (the room merges likes from every device). Counts and "In progress" in Overview catch up at the next morning's export.
+- **New items (REQ-194, REQ-195).** The Apps Script checks an `add` file and files it; the next sync writes the item to the room's `additions`, and the export gives it an ID.
+- **Limits stated (REQ-192).** Typing straight into a Drive file is not picked up (use a voice edit or the room). A like removed by voice may come back if another device still has it that has not been opened since 30 Dec (REQ-202). Counts and "In progress" in Overview catch up at the next export.
 
 ## What changes
 
