@@ -59,4 +59,12 @@ async function openApp(page, options = {}) {
   await page.goto(URL);
   return { errors };
 }
-module.exports = { openApp, ROOT };
+// The same page, with the graphics card's drawing skipped: for tests about lists, taps and saved data that never look at the picture.
+// The whole app still runs, 3D objects included. GitHub's machines have no graphics card, and drawing a full room in software left
+// the page answering up to ten times slower than here, past any fair time limit. smoke.spec.js and others still draw for real.
+async function openAppNoDraw(page, options) {
+  await page.addInitScript(() => { for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) if (C)
+    for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) if (C.prototype[k]) C.prototype[k] = () => {}; });
+  return openApp(page, options);
+}
+module.exports = { openApp, openAppNoDraw, ROOT };

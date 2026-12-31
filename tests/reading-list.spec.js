@@ -1,7 +1,7 @@
 // My list is now a view of the journey: everything marked Want or Reading (REQ-072).
 // The old stored list, in the browser and in the account, is migrated once without losing anything (REQ-089).
 const { test, expect } = require('@playwright/test');
-const { openApp } = require('./helpers');
+const { openAppNoDraw: openApp } = require('./helpers');   // nothing here looks at the picture
 
 const ready = page => expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
 const state = page => page.evaluate(() => ({ list: myList.slice(), jr: JSON.parse(JSON.stringify(JR)), legacy: JSON.parse(localStorage.getItem('reading-room-list-v1')) }));

@@ -64,7 +64,7 @@ NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | year:
 | notes | no | one line, up to 1,200 characters |
 | link | no | starts with `https://` |
 
-- Within 5 minutes the line is checked, noted in the room's Change log and filed. The item itself appears, with its ID, after the next morning's export.
+- Within 5 minutes the line is checked, noted in the room's Change log and filed. The item itself appears, with its ID, after the next export (`faster-sync.md`).
 - An item already listed (same title, and same creator when both are given) is refused. Asking twice adds it once, ignoring capitals, accents and punctuation.
 - A `NEW` line inside a `change` file works too. Use `add` for new files.
 - Values must not contain `|` or a line break.
@@ -81,7 +81,7 @@ NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | year:
 |---|---|
 | `before/` | the five files, with three files waiting in `_inbox` |
 | `after/` | the four room files once the Apps Script has run |
-| `next/` | the five files after the next morning's export, with the new items and their IDs |
+| `next/` | the five files after the next export, with the new items and their IDs |
 | `expected.json` | every item's fields at each stage, and when the edits were made and applied |
 
 This repository's tests rebuild all of it and fail if anything differs. Jarvis should keep a copy and check that:

@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { openApp } = require('./helpers');
+const { openAppNoDraw: openApp } = require('./helpers');   // nothing here looks at the picture
 
 const today = new Date().toISOString().slice(0, 10);
 const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
@@ -12,14 +12,17 @@ const book = (n, extra) => Object.assign({ id: `r_sf_test_${n}`, rank: n, t: `Te
 const shelf = (...books) => ({ updated: today, books });
 const ready = page => page.waitForFunction(() => typeof SYNC !== 'undefined' && SYNC.jready && Object.keys(REFRESH.applied).length > 0, null, { timeout: 30000 });
 const has = (page, id) => page.evaluate(i => { const b = BY_ID[i]; return b ? { t: b.t, fresh: !!b.fresh, on: BOOKS.includes(b) } : null; }, id);
+// Wait for the account itself, not a fixed time: on a slow machine a save can take many seconds.
+const saved = (page, id, st) => page.waitForFunction(([i, want]) => { const d = window.__fakeDb.journey[i] || {}; return (d.st || '') === want && d.upd > 1000; }, [id, st], { timeout: 45000 });
 const restock = (page, doc) => page.evaluate(d => window.claude.use('db').then(db => db.collection('refresh').doc('sf').set(d)), doc);
 
 test.describe('[REQ-200] a marked new book never leaves', () => {
   test('marked in the room, dropped by the next refresh: it moves to Favourites with its status, rating and note', async ({ page }) => {
+    test.setTimeout(240000);   // two rooms, one after the other: too much for a slow machine's usual minute
     const { errors } = await openApp(page, { db: { state: {}, journey: {}, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3), book(4)) } } });
     await ready(page);
     await page.evaluate(() => { setJourney('r_sf_test_1', { st: 'want' }); setJourney('r_sf_test_1', { rate: 4, note: 'From a friend' }); });
-    await page.waitForTimeout(900);
+    await page.waitForFunction(() => (window.__fakeDb.journey.r_sf_test_1 || {}).note === 'From a friend', null, { timeout: 45000 });
     await restock(page, shelf(book(5), book(6), book(7)));
     await page.waitForFunction(() => BY_ID.r_sf_test_5);
     await expect.poll(() => has(page, 'r_sf_test_1')).toEqual({ t: 'Test Novel 1: A Story', fresh: false, on: true });
@@ -28,7 +31,8 @@ test.describe('[REQ-200] a marked new book never leaves', () => {
     expect(await page.evaluate(() => books3d.filter(o => o.b.id === 'r_sf_test_1').length)).toBe(1);
     // and it is still there on another device, from the account alone
     const data = await page.evaluate(() => window.__fakeDb);
-    const other = await page.context().browser().newPage();
+    const browser = page.context().browser(); await page.close();   // one 3D room at a time
+    const other = await browser.newPage();
     await openApp(other, { db: data }); await ready(other);
     await expect.poll(() => has(other, 'r_sf_test_1')).toEqual({ t: 'Test Novel 1: A Story', fresh: false, on: true });
     await expect.poll(() => other.evaluate(() => [JR.r_sf_test_1.st, JR.r_sf_test_1.rate, JR.r_sf_test_1.note])).toEqual(['want', 4, 'From a friend']);
@@ -56,7 +60,7 @@ test.describe('[REQ-200] a marked new book never leaves', () => {
   });
   test('found again under a new id: recognised as the same book, once, with its status', async ({ page }) => {
     await openApp(page, { db: { state: {}, journey: {}, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3)) } } });
-    await ready(page); await page.evaluate(() => setJourney('r_sf_test_1', { st: 'reading' })); await page.waitForTimeout(900);
+    await ready(page); await page.evaluate(() => setJourney('r_sf_test_1', { st: 'reading' })); await saved(page, 'r_sf_test_1', 'reading');
     await restock(page, shelf(book(5), book(6), book(7), book(1, { id: 'r_sf_other_name', t: 'Test Novel 1' })));
     await page.waitForFunction(() => BY_ID.r_sf_test_5);
     expect(await page.evaluate(() => BOOKS.filter(b => /^Test Novel 1\b/.test(b.t)).map(b => [b.id, !!b.fresh]))).toEqual([['r_sf_test_1', true]]);
@@ -74,12 +78,14 @@ test.describe('[REQ-203] a book turned down is not offered again', () => {
 
 test.describe('[REQ-201] a cleared item stays cleared', () => {
   test('an old copy on a second device does not bring it back', async ({ page }) => {
+    test.setTimeout(240000);
     const old = { st: 'want', since: 1000, upd: 1000 };
     await openApp(page, { local: { 'reading-room-journey-v1': { coint: old } }, db: { state: {}, journey: { coint: old }, additions: {}, refresh: {} } });
     await page.waitForFunction(() => typeof SYNC !== 'undefined' && SYNC.jready);
-    await page.evaluate(() => setJourney('coint', { st: '' })); await page.waitForTimeout(1200);
+    await page.evaluate(() => setJourney('coint', { st: '' })); await saved(page, 'coint', '');
     const data = await page.evaluate(() => window.__fakeDb);
-    const other = await page.context().browser().newPage();
+    const browser = page.context().browser(); await page.close();   // one 3D room at a time
+    const other = await browser.newPage();
     await openApp(other, { local: { 'reading-room-journey-v1': { coint: old } }, db: data });
     await other.waitForFunction(() => typeof SYNC !== 'undefined' && SYNC.jready); await other.waitForTimeout(1200);
     expect(await other.evaluate(() => [JR.coint, myList.includes('coint'), (window.__fakeDb.journey.coint || {}).st])).toEqual([undefined, false, undefined]);
@@ -116,7 +122,7 @@ test('[REQ-202] a mark made after a clear from a device with a fast clock still 
   const ahead = Date.now() + 36e5;
   await openApp(page, { db: { state: {}, journey: { coint: { upd: ahead } }, additions: {}, refresh: {} } });
   await page.waitForFunction(() => typeof SYNC !== 'undefined' && SYNC.jready);
-  await page.evaluate(() => setJourney('coint', { st: 'want' })); await page.waitForTimeout(1500);
+  await page.evaluate(() => setJourney('coint', { st: 'want' })); await saved(page, 'coint', 'want');
   expect(await page.evaluate(() => [JR.coint && JR.coint.st, window.__fakeDb.journey.coint.st])).toEqual(['want', 'want']);
 });
 
