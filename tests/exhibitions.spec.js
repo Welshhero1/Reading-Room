@@ -105,11 +105,12 @@ test.describe('Exhibitions in the app: this week\'s show', () => {
   });
   test.afterAll(async () => { await page.close(); });
 
-  test('[REQ-164] it opens from the Atrium\'s Places and from ⋯ More', async () => {
-    await expect(page.locator('#morePop [data-place-open="exhibitions"]')).toHaveText('🖼 Exhibitions');
-    await page.evaluate(() => placeOpen('atrium'));
-    await page.locator('#atrium .atr-pl [data-place-open="exhibitions"]').click();
+  test('[REQ-220] it is in no menu, and asks the Curator only when you tap', async () => {
+    await expect(page.locator('#morePop [data-place-open="exhibitions"]')).toHaveCount(0);
+    await page.evaluate(() => placeOpen('exhibitions'));
     await expect(page.locator('#exhibitions')).toBeVisible();
+    expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0);
+    await page.locator('[data-ex="retry"]').click();
   });
 
   test('[REQ-165] the show: theme, "Until Sunday", wall text by the Curator, pieces with titles from the catalogue', async () => {
@@ -166,6 +167,7 @@ test('[REQ-163] [REQ-167] a new week hangs a new show; last week\'s goes to Earl
   const { errors } = await openApp(page, { db: {}, sample: [SHOW2], local: Object.assign({ 'rotunda-exhibitions-v1': W51 }, LOCAL) });
   await ready(page);
   await page.evaluate(() => placeOpen('exhibitions'));
+  await page.locator('[data-ex="retry"]').click(); // "Ask for this week's show": nothing is asked until then (REQ-220)
   await expect(page.locator('#exhibitions .ex-title')).toHaveText('Winter light');
   await expect(page.locator('#exhibitions .ex-plate')).toHaveText('Until Sunday 27 December');
   await expect(page.locator('#exhibitions .ex-piece')).toHaveCount(7);
@@ -198,15 +200,19 @@ test('[REQ-163] [REQ-167] a new week hangs a new show; last week\'s goes to Earl
   expect(errors).toEqual([]);
 });
 
-test('[REQ-168] the Curator unavailable: an empty wall says a show comes each Monday, and Try again; nothing is made up', async ({ page }) => {
+test('[REQ-168] the Curator unavailable: an empty wall says and Try again after a failed request; nothing is made up', async ({ page }) => {
   await page.clock.setFixedTime(MON);
   const FIVE = Object.assign({}, SHOW, { pieces: SHOW.pieces.slice(0, 7) }); // only five usable: refused
   const { errors } = await openApp(page, { db: {}, sample: [{ throw: 'overloaded' }, FIVE, SHOW], local: LOCAL });
   await ready(page);
   await page.evaluate(() => placeOpen('exhibitions'));
   await expect(page.locator('#exhibitions .ex-title')).toHaveText('No show on the wall yet');
-  await expect(page.locator('#exhibitions')).toContainText('A new exhibition is hung each Monday');
+  await expect(page.locator('#exhibitions')).toContainText('A new exhibition can be hung each week');
   await expect(page.locator('#exhibitions .ex-piece')).toHaveCount(0);
+  await expect(page.locator('[data-ex="retry"]')).toHaveText("Ask for this week's show");
+  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0);
+  await page.locator('[data-ex="retry"]').click(); // the first ask fails
+  await expect(page.locator('[data-ex="retry"]')).toHaveText('Try again');
   await page.locator('[data-ex="retry"]').click();
   await expect.poll(() => page.evaluate(() => window.__samplePrompts.length)).toBe(2);
   await expect(page.locator('#exhibitions .ex-title')).toHaveText('No show on the wall yet');
@@ -221,6 +227,7 @@ test('[REQ-168] when this week\'s show cannot be hung, last week\'s stays up wit
   const { errors } = await openApp(page, { db: {}, sample: ['not json at all'], local: Object.assign({ 'rotunda-exhibitions-v1': W51 }, LOCAL) });
   await ready(page);
   await page.evaluate(() => placeOpen('exhibitions'));
+  await page.locator('[data-ex="retry"]').click(); // asked by hand (REQ-220), and it fails
   await expect(page.locator('#exhibitions .ex-held')).toContainText('The Curator is resting just now');
   await expect(page.locator('#exhibitions .ex-held')).toContainText('Last week\'s show stays up until it is.');
   await expect(page.locator('#exhibitions .ex-title')).toHaveText('Last week\'s show');
