@@ -344,8 +344,19 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 
 | ID | Requirement | Priority | Level | Status | Notes |
 |---|---|---|---|---|---|
-| REQ-226 | Once a week the Music, Screening and Games rooms each get new suggestions in New for you, never more than five waiting at a time. Nothing goes on a shelf until the owner keeps it. | Must | Unit + E2E + Manual | Built, not switched on (weekly-finds.js) | Added 31 Dec. tests/weekly-finds.spec.js |
+| REQ-226 | Once a week the Music, Screening and Games rooms each get new suggestions in New for you, never more than five waiting at a time. Nothing goes on a shelf until the owner keeps it. | Must | Unit + E2E + Manual | Implemented, on since 31 Dec (weekly-finds.js) | Added 31 Dec. tests/weekly-finds.spec.js |
 | REQ-227 | A suggestion is refused if it is already in the room, was turned down or removed, or was offered before, even when named a little differently (a season number, "The", another credit). | Must | Unit | Implemented | Added 31 Dec |
 | REQ-228 | A suggestion needs a maker, a year, a release date that has passed, a reason, and a named source with an https link. | Must | Unit | Implemented | Added 31 Dec. The code checks these are there; the task checks they are true by searching for each title |
 | REQ-229 | A suggestion unanswered for four weeks makes way for a new one, and only when there is a new one. One set aside with Later stays. | Must | Unit | Implemented | Added 31 Dec |
 | REQ-230 | The look sees titles, makers and what the owner loves, wants and turned down, never notes or dates. Once a month it reports, per room, how many suggestions were kept out of those answered. | Should | Unit | Implemented | Added 31 Dec |
+
+## Upkeep and To check (REQ-231 to REQ-236, slice 4, plan: docs/plans/upkeep.md)
+
+| ID | Requirement | Priority | Level | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-231 | A title the owner added has its blanks filled in (maker, year, description, link), only from a named source with an https link; nothing already there is changed. Its shelf may change only if it was added by voice with no shelf named. | Must | Unit | Built, not switched on (upkeep.js) | Added 31 Dec. tests/checks.spec.js |
+| REQ-232 | What could not be confirmed is left blank and said once under To check, and looked for again after three months. | Must | Unit + E2E | Built, not switched on | Added 31 Dec |
+| REQ-233 | Second copies in a room are listed. The copy the owner has marked stays; if both are marked, neither is listed. A series is not a copy of one of its books, and a remake is not a copy. Unclear pairs are listed only once Claude has confirmed them, and are asked about once. | Must | Unit | Built, not switched on | Added 31 Dec |
+| REQ-234 | Links are listed when the same address appears twice in a room, when the month they are about ended more than four weeks ago, or when the address answers "not found". A link that can't be tried is never called broken. | Must | Unit | Built, not switched on | Added 31 Dec. Most sites can't be reached from the cloud until the owner allows them |
+| REQ-235 | Nothing is removed or merged without the owner tapping Remove, and there is Undo. Leave it is remembered on every device. Anything the owner has marked since is not offered. | Must | Unit + E2E | Implemented (05e-checks.js, 47b-checks.js) | Added 31 Dec |
+| REQ-236 | To check sits at the foot of New for you, at most five at a time in each room, with no heading when there is nothing to check. It fits a 360-pixel phone, with buttons at least 44 pixels high. | Must | E2E | Implemented | Added 31 Dec |
