@@ -312,7 +312,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-206 | A run with nothing new stops early and records that it checked. | Must | Unit | Implemented (run-state.js, sync-run.js) | Added 31 Dec |
 | REQ-207 | After applying an edit the Apps Script starts the sync job, at most every 10 minutes and 24 times a day, with a token for that job only, kept in its private settings and never logged. A failure never stops edits being applied. | Must | Unit | Implemented (apps-script.gs) | Added 31 Dec. Needs the owner's set-up |
 | REQ-208 | Before the first writes of each day the job keeps a private copy of the database for 14 days, and a copy can be put back without another device undoing it. | Must | Unit | Implemented (backup.js) | Added 31 Dec |
-| REQ-209 | The sync job runs every two hours from 07:41 to 19:41, London time. | Must | Manual | To switch on after merging | Added 31 Dec |
+| REQ-209 | The sync job runs every two hours from 07:41 to 19:41, London time. | Must | Manual | Switched on 31 Dec | Added 31 Dec |
 
 ## New for you (REQ-210 to REQ-220, slice 2 of docs/plans/curator-and-jarvis.md)
 

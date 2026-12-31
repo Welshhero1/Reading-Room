@@ -62,7 +62,7 @@ Options, simplest first:
 ## How it runs (chosen 21 Dec 2026: Drive inbox, daily)
 
 ```
-07:41 every day (Europe/London), a scheduled Claude session:
+Every two hours from 07:41 to 19:41 (Europe/London; once a day until 31 Dec 2026, see `faster-sync.md`), a scheduled Claude session:
   account database ──db_list──▶ tools/export-drive.js ◀── current Drive files (IDs, change logs)
                                       │ only files that changed
                                       ▼

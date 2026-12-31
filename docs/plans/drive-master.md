@@ -21,7 +21,7 @@ A chat's Google Drive connector can read files and create new ones, but cannot c
   3. Within 5 minutes the Apps Script edits those lines in Books.md (status, on my list, finished date…),
      adds a Change log line "voice edit", and files the change under _inbox/applied
          → any chat reading Books.md now sees it
-  4. Next morning (07:41) the scheduled session copies applied changes into the room's database,
+  4. At its next run (every two hours, 07:41 to 19:41; `faster-sync.md`) the scheduled session copies applied changes into the room's database,
      newest change winning, then runs the export as before
          → the room shows it; the Overview counts and "in progress" catch up
 ```
