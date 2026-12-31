@@ -38,12 +38,12 @@ function findsRow(f,folded){ const by=[f.a,f.y].filter(Boolean).join(" · "),why
     <div class="fd-acts">${b("keep","Keep","Keep")}${folded?b("back","Bring back","Bring back"):b("later","Later","Later")}${b("no","Not for me","Not for me")}</div></li>`; }
 function renderFinds(force){ const body=document.getElementById("findsBody"); if(!body) return;
   const line=inStepLine(FINDS.checked,Date.now()),s=document.getElementById("findsSync"); s.textContent=line; s.hidden=!line;
-  const L=findsNow(),S=FINDS.said,open=!!body.querySelector(".fd-later[open]");
+  const L=findsNow(),S=FINDS.said,open=k=>!!body.querySelector(`[data-fold="${k}"][open]`);
   /* the message has a place of its own that is never redrawn, so a screen reader hears it change */
   const said=document.getElementById("findsSaid"),un=findsDrawer.querySelector('[data-fd="undo"]'),text=S?S.text:""; if(said.textContent!==text) said.textContent=text;
   un.hidden=!(S&&S.undo); un.setAttribute("aria-label",S&&S.undo?"Undo: "+S.text:"Undo");
   const html=`${L.show.length?`<ul class="fd-list">${L.show.map(f=>findsRow(f)).join("")}</ul>`:`<p class="empty">${findsEmpty}</p>`}
-    ${L.later.length?`<details class="fd-later"${open?" open":""}><summary>Set aside for later</summary><ul class="fd-list">${L.later.map(f=>findsRow(f,true)).join("")}</ul></details>`:""}`;
+    ${L.later.length?`<details class="fd-later" data-fold="later"${open("later")?" open":""}><summary>Set aside for later</summary><ul class="fd-list">${L.later.map(f=>findsRow(f,true)).join("")}</ul></details>`:""}${checksHTML(body.querySelector('[data-fold="checks"]'))}`;
   if(!force&&html===FINDS.was) return; FINDS.was=html;
   /* a change from elsewhere redraws the list: the keyboard stays where it was */
   const a=body.contains(document.activeElement)?document.activeElement:null,at=a&&{id:a.dataset.id,k:a.dataset.fd};
@@ -72,7 +72,8 @@ findsDrawer.addEventListener("click",e=>{
   if(e.target.closest("[data-fd-mood]")){ openLibrarian(); return; }
   const t=e.target.closest("[data-fd]"); if(!t||e.detail>1) return; /* a double tap must not act on the row that moves up */
   const k=t.dataset.fd;
-  if(k==="undo"){ const S=FINDS.said; FINDS.said=null; if(!S||!S.undo) return; S.undo(); renderFinds(true); findsFocus(`[data-fd="keep"][data-id="${CSS.escape(S.id)}"]`); findsChanged(); return; }
+  if(k==="undo"){ const S=FINDS.said; FINDS.said=null; if(!S||!S.undo) return; S.undo(); renderFinds(true); findsFocus(`[data-fd="keep"][data-id="${CSS.escape(S.id)}"],[data-check="${CSS.escape(S.id)}"] [data-fd]`); findsChanged(); return; }
+  if(k==="ckdrop"||k==="ckleave"){ checksAct(k,t.dataset.id).then(S=>{ FINDS.said=S; renderFinds(true); findsFocus(S?'[data-fd="undo"]':".fd-said"); findsChanged(); }); return; }
   const L=findsNow(),f=L.show.concat(L.later).find(x=>x.id===t.dataset.id); if(!f) { renderFinds(true); return; }
   if(k==="keep"){ FINDS.said={text:findsKeep(f)?`Kept "${f.t}". It is on your shelves, not started.`:`"${f.t}" couldn't be kept. Try again.`}; }
   else if(k==="later"){ findsSetLater(f,Date.now()+LATER_DAYS*864e5); FINDS.said={text:`"${f.t}" is set aside for four weeks.`}; }
