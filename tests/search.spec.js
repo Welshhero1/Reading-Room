@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { openApp } = require('./helpers');
+const { openAppNoDraw: openApp } = require('./helpers');   // nothing here looks at the picture
 
 // The Music Room is the heaviest room to load: on GitHub's runner these tests take about four times as long as locally
 // (opening the room alone took 40 s there), so they get two minutes each instead of the default one.
