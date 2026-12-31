@@ -1,6 +1,6 @@
 # Faster syncing between Jarvis and the Reading Room
 
-Date: 31 Dec 2026. Slice 1 of `curator-and-jarvis.md`. Requirements: REQ-204 to REQ-209. Status: **code built**; the two switches below are turned on after the pull request is merged.
+Date: 31 Dec 2026. Slice 1 of `curator-and-jarvis.md`. Requirements: REQ-204 to REQ-209. Status: **switch 1 turned on 31 Dec 2026**; switch 2 waits for the owner's set-up.
 
 ## What changes
 An open room already shows a database change at once. The wait is the sync job, which ran once a day at 07:41.

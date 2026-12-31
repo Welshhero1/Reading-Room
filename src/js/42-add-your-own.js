@@ -21,19 +21,31 @@ function addToBook(a){ const note=a.note||"Added by you.",lib=a.by==="librarian"
 function applyAdditions(){ const want=new Map(addList.filter(a=>(a.dim||"books")===DIM).map(a=>["u_"+a.id,a]));
   for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(!b.mine) continue; const a=want.get(b.id); if(!a||JSON.stringify(a)!==b._sig){ BOOKS.splice(i,1); delete BY_ID[b.id]; } }
   addList.forEach(a=>{ if((a.dim||"books")===DIM&&!BY_ID["u_"+a.id]) BOOKS.push(addToBook(a)); });
-  updateBrand(); if(catOpen()) renderCatalogue(); renderAddDrawer(); syncAdditions3D(); }
+  updateBrand(); if(catOpen()) renderCatalogue(); renderAddDrawer(); syncAdditions3D(); findsChanged(); }
 function syncAdditions3D(){ if(!has3D||!scene||!cases.ai) return; const relink=new Set(),relay=new Set();
   books3d.filter(o=>o.b.mine&&BY_ID[o.b.id]!==o.b&&o!==activeBook).forEach(o=>{ const c=cases[o.caseKey]; if(o.b.source) relink.add(o.caseKey); else { c.books=c.books.filter(x=>x!==o); c.order=c.order.filter(x=>x!==o); relay.add(o.caseKey); } disposeBookObj(o); });
   BOOKS.filter(b=>b.mine&&!books3d.some(o=>o.b===b)).forEach(b=>{ const c=cases[b.w],o=makeBookObj(c,b); if(b.source) relink.add(b.w); else { c.order.push(o); relay.add(b.w); } });
   relink.forEach(g=>sortSpecial(g,"links",cases[g].sp.links.mode,false)); relay.forEach(g=>{ try{ layoutCase(cases[g],false); }catch(e){ console.warn("layout",e); } }); }
-async function addCall(fn){ try{ await fn(); return true; }catch(e){ addDb=null; setAddStatus("Your additions can't be saved to your account from here, so they're kept in this browser."); return false; } }
-async function addSave(a){ addList=addList.filter(x=>x.id!==a.id).concat([a]); store.set(ADD_KEY,addList); applyAdditions(); if(addDb){ const d=Object.assign({},a); delete d.id; await addCall(()=>addDb.collection("additions").doc(a.id).set(d)); } }
-async function addRemove(id){ const a=addList.find(x=>x.id===id); addList=addList.filter(x=>x.id!==id); store.set(ADD_KEY,addList); leaveList("u_"+id); applyAdditions(); toast(`Removed "${a?a.t:"it"}" from your shelves`); if(addDb) await addCall(()=>addDb.collection("additions").doc(id).delete()); }
+/* What the account hasn't confirmed yet: {id:{s:stamp, rm:true when it is a removal}}. It outlives a reload, is laid over every copy
+   that comes back from the account, and is sent again until it is saved, so a refused save can never take a title off the shelf (REQ-212). */
+const ADD_PEND_KEY="rotunda-additions-pending-v1"; let addPend=store.get(ADD_PEND_KEY,{})||{},addBusy={},addWait=30000,addTimer=null;
+function addMark(id,rm){ addPend[id]=Object.assign({s:nextTime(Date.now(),(addPend[id]||{}).s)},rm?{rm:true}:{}); store.set(ADD_PEND_KEY,addPend); }
+async function addSend(id){ const p=addPend[id]; if(!addDb||!p||addBusy[id]) return; const a=addList.find(x=>x.id===id); let ok=false; addBusy[id]=true;
+  try{ if(p.rm) await addDb.collection("additions").doc(id).delete(); else if(a){ const d=Object.assign({},a); delete d.id; await addDb.collection("additions").doc(id).set(d); } ok=true; }catch(e){ console.warn("additions",id,e&&(e.code||e.message)); }
+  addBusy[id]=false;
+  if(ok){ if(addPend[id]&&addPend[id].s===p.s){ delete addPend[id]; store.set(ADD_PEND_KEY,addPend); } else return addSend(id); addWait=30000; if(!Object.keys(addPend).length) setAddStatus(""); }
+  else { setAddStatus("Your additions can't be saved to your account just now. They're kept in this browser and will be sent again."); clearTimeout(addTimer); addTimer=setTimeout(addFlush,addWait); addWait=Math.min(addWait*2,600000); } }
+function addFlush(){ Object.keys(addPend).forEach(addSend); }
+window.addEventListener("online",addFlush);
+/* The account's list with this browser's unsent changes laid over it. */
+function addOver(remote){ return remote.filter(a=>!addPend[a.id]).concat(addList.filter(a=>addPend[a.id]&&!addPend[a.id].rm)); }
+async function addSave(a){ addList=addList.filter(x=>x.id!==a.id).concat([a]); store.set(ADD_KEY,addList); addMark(a.id); applyAdditions(); await addSend(a.id); }
+async function addRemove(id){ const a=addList.find(x=>x.id===id); addList=addList.filter(x=>x.id!==id); store.set(ADD_KEY,addList); addMark(id,true); findsRemoved(id); leaveList("u_"+id); applyAdditions(); toast(`Removed "${a?a.t:"it"}" from your shelves`); await addSend(id); }
 function initAdditions(){ addList=(store.get(ADD_KEY,[])||[]).map(cleanAdd).filter(Boolean); addList.forEach(a=>{ if((a.dim||"books")===DIM&&!BY_ID["u_"+a.id]) BOOKS.push(addToBook(a)); });
   (async()=>{ let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db"); }catch(e){} if(!db) return; addDb=db;
     try{ db.collection("additions").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const remote=snap.docs.map(d=>cleanAdd(Object.assign({},d.data(),{id:d.id}))).filter(Boolean);
-      if(!addMigrated){ addMigrated=true; const ids=new Set(remote.map(a=>a.id)),local=addList.filter(a=>!ids.has(a.id)); local.forEach(a=>{ const d=Object.assign({},a); delete d.id; addCall(()=>db.collection("additions").doc(a.id).set(d)); }); remote.push(...local); }
-      addList=remote; store.set(ADD_KEY,addList); applyAdditions(); },()=>{ addDb=null; }); }catch(e){ addDb=null; } })(); }
+      if(!addMigrated){ addMigrated=true; const ids=new Set(remote.map(a=>a.id)),local=addList.filter(a=>!ids.has(a.id)); local.forEach(a=>{ if(!addPend[a.id]) addMark(a.id); }); addFlush(); }
+      addList=addOver(remote); store.set(ADD_KEY,addList); applyAdditions(); },()=>{ addDb=null; }); }catch(e){ addDb=null; } })(); }
 async function addFill(a){ const s=LIB.sample; if(!s) return a;
   const prompt=`Write a short catalogue entry for an item a reader is adding to their personal library. Reply with JSON only, no other text, in this shape:
 {"author":"","year":"","hook":"","syn":"","why":"","best":"","lvl":"Light|Moderate|Demanding","len":"Short|Medium|Long","tags":["",""]}
@@ -83,7 +95,7 @@ function addUI(){ const btn=document.createElement("button"); btn.className="too
 /* ---------- v23: phone layout. A slim bar with Librarian and Menu buttons; everything else in a sheet ---------- */
 const phoneMQ=window.matchMedia("(max-width:760px),(max-height:500px)");
 function phoneUI(){ const hud=document.querySelector(".hud-top"),tools=document.querySelector(".tools"); if(!hud||!tools) return;
-  const bar=document.createElement("div"); bar.className="phone-bar"; bar.innerHTML=`<button type="button" id="phLib" aria-label="Ask the Librarian">🦉</button><button type="button" id="phMenu" aria-label="Menu" aria-expanded="false">☰ Menu</button>`; hud.appendChild(bar);
+  const bar=document.createElement("div"); bar.className="phone-bar"; bar.innerHTML=`<button type="button" id="phLib" aria-label="New for you">🦉</button><button type="button" id="phMenu" aria-label="Menu" aria-expanded="false">☰ Menu</button>`; hud.appendChild(bar);
   const scrim=document.createElement("div"); scrim.className="menu-scrim"; document.body.appendChild(scrim);
   const setMenu=on=>{ document.body.classList.toggle("menu-open",on); document.getElementById("phMenu").setAttribute("aria-expanded",String(on)); document.getElementById("phMenu").textContent=on?"✕ Close":"☰ Menu"; };
   document.getElementById("phMenu").onclick=()=>setMenu(!document.body.classList.contains("menu-open"));

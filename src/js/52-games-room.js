@@ -114,7 +114,7 @@ function renderGamePages(b){
     <span class="folio">iii</span>
   </section>
   <section class="page right" data-p="3">
-    <h2>Shelved nearby</h2>${rel?`<p class="hint">If this one appeals, try one of these next.</p><ul class="related">${rel}</ul>`:`<p class="hint">Ask the Curator for something like it.</p>`}
+    <h2>Shelved nearby</h2>${rel?`<p class="hint">If this one appeals, try one of these next.</p><ul class="related">${rel}</ul>`:`<p class="hint">Nothing similar is shelved nearby yet.</p>`}
     <div class="actions">
       <button class="act primary ${onList?"onlist":""}" data-act="list">${onList?"On your play list ✓ (remove)":"Add to my play list"}</button>
       <button class="act goldact ${own?"own":""}" data-act="own">${own?"★ In my collection (tap to undo)":"☆ Mark as in my collection"}</button>

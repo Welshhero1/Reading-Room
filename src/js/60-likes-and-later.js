@@ -1,8 +1,8 @@
 
 /* =====================================================================
    v31 (16 Nov 2026): like it or not. In every room, say whether you like
-   an item. "Not for me" takes it off the shelf and the Curator shelves a
-   replacement. Anything golden (owned) always stays.
+   an item. "Not for me" takes it off the shelf and the Curator suggests a
+   replacement in New for you. Anything golden (owned) always stays.
    ===================================================================== */
 const TASTE_KEY="reading-room-taste-v1",HIDE_KEY="reading-room-hidden-v1";
 let TASTE=store.get(TASTE_KEY,{like:[],dislike:[]})||{like:[],dislike:[]}; if(!Array.isArray(TASTE.like)) TASTE.like=[]; if(!Array.isArray(TASTE.dislike)) TASTE.dislike=[];
@@ -24,9 +24,9 @@ function hideNow(id){ const b=BY_ID[id]; if(!b) return; try{ leaveList(id); }cat
 function initHidden(){ const hide=new Set(HIDDEN); for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(hide.has(b.id)&&!isOwned(b.id)){ BOOKS.splice(i,1); delete BY_ID[b.id]; } }
   (async()=>{ for(let k=0;k<40&&!SYNC.db;k++) await new Promise(r=>setTimeout(r,500)); if(!SYNC.db) return;
     try{ SYNC.db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d=snap.docs.find(x=>x.id==="taste"); const first=!tasteReady; tasteReady=true; if(!d){ if(TASTE.like.length||TASTE.dislike.length||HIDDEN.length) tastePush(); return; }
-      const M=mergeTaste(Object.assign(tasteNow(),{at:tasteAt}),d.data()||{},first?SYNC.t0:Infinity); TASTE.like=M.like; TASTE.dislike=M.dislike; HIDDEN=M.hidden; tasteAt=M.at; tasteKeep(); if(M.push) tastePush(); keepSweep(); keptAgain(); HIDDEN.forEach(id=>{ if(BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook) hideNow(id); }); },()=>{}); }catch(e){} })(); }
+      const M=mergeTaste(Object.assign(tasteNow(),{at:tasteAt}),d.data()||{},first?SYNC.t0:Infinity); TASTE.like=M.like; TASTE.dislike=M.dislike; HIDDEN=M.hidden; tasteAt=M.at; tasteKeep(); if(M.push) tastePush(); keepSweep(); keptAgain(); findsChanged(); HIDDEN.forEach(id=>{ if(BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook) hideNow(id); }); },()=>{}); }catch(e){} })(); }
 function tasteHTML(b){ if(b.nb) return ""; const liked=TASTE.like.includes(b.id),own=isOwned(b.id),n=ROOM_NOUN[DIM]||"item";
-  return `<div class="taste" role="group" aria-label="Do you like it?"><span class="taste-q">Do you like it?</span><button type="button" class="jst ${liked?"on":""}" data-taste="like" aria-pressed="${liked}">👍 ${liked?"Liked":"I like it"}</button>${own?`<span class="taste-own">★ You own it, so it always stays</span>`:`<button type="button" class="jst" data-taste="no">👎 Not for me</button>`}<span class="taste-hint">${own?"":`Not for me takes this ${n} off the shelf and the Curator shelves a new one.`}</span></div>`; }
+  return `<div class="taste" role="group" aria-label="Do you like it?"><span class="taste-q">Do you like it?</span><button type="button" class="jst ${liked?"on":""}" data-taste="like" aria-pressed="${liked}">👍 ${liked?"Liked":"I like it"}</button>${own?`<span class="taste-own">★ You own it, so it always stays</span>`:`<button type="button" class="jst" data-taste="no">👎 Not for me</button>`}<span class="taste-hint">${own?"":`Not for me takes this ${n} off the shelf. The Curator may suggest another in New for you.`}</span></div>`; }
 { const _rp9=renderPages; renderPages=function(b){ _rp9(b); try{ if(!b||b.nb) return; const j=pagesEl.querySelector(".journey"),act=pagesEl.querySelector(".actions,.src-acts"),html=tasteHTML(b);
     if(j) j.insertAdjacentHTML("beforeend",html); else if(act) act.insertAdjacentHTML("beforebegin",html); }catch(e){} }; }
 pagesEl.addEventListener("click",async e=>{ const t=e.target.closest("[data-taste]"); if(!t||!readingBook) return; const b=readingBook;
@@ -38,26 +38,29 @@ async function notForMe(b){ const n=ROOM_NOUN[DIM]||"item",title=b.st||b.t;
   TASTE.like=TASTE.like.filter(x=>x!==b.id); TASTE.dislike=TASTE.dislike.filter(x=>x.id!==b.id).concat([{id:b.id,t:b.t,a:b.a,y:b.y,w:b.w,dim:DIM}]);
   if(b.mine){ try{ await putBack(); }catch(e){} tasteSave(); addRemove(b.id.slice(2)); }
   else { if(!HIDDEN.includes(b.id)) HIDDEN.push(b.id); tasteSave(); try{ await putBack(); }catch(e){} await new Promise(r=>setTimeout(r,250)); hideNow(b.id); }
-  if(b.source){ toast(`Removed "${title}". Ask the Curator if you want another source here`); return; }
+  if(b.source){ toast(`Removed "${title}"`); return; }
   replaceFor(b); }
-async function replaceFor(old){ const n=ROOM_NOUN[DIM]||"item"; if(!LIB.sample){ toast(`Removed "${old.st||old.t}". Ask the Curator for a new ${n} when you're ready`); return; }
-  toast(`Removed "${old.st||old.t}". The Curator is choosing a new ${n}…`); HOLO.thinking=true;
+/* A suggestion in place of something turned down. It goes to New for you, never straight onto the shelf (REQ-215). */
+async function replaceFor(old){ const n=ROOM_NOUN[DIM]||"item",gone=`Removed "${old.st||old.t}".`; if(!LIB.sample){ toast(gone); return; }
+  toast(`${gone} The Curator is looking for another to suggest…`);
+  const waiting=findsNow(),have=findsHave().concat(waiting.show,waiting.later);
   const on=BOOKS.filter(x=>x.w===old.w&&!x.source).map(x=>x.t+" ("+x.a+")").slice(0,90),liked=TASTE.like.map(id=>BY_ID[id]).filter(Boolean).slice(-15).map(x=>x.t+" ("+x.a+")"),dis=TASTE.dislike.filter(x=>x.dim===DIM).slice(-20).map(x=>x.t+" ("+x.a+")");
-  const prompt=`You curate a private ${DIM==="books"?"library":DIM==="music"?"record collection":DIM==="screen"?"film and TV collection":"PS5 games collection"} for one person. Pick ONE ${n} to add to the shelf "${WINGS[old.w].name}" in place of "${old.t}" by ${old.a}, which they decided is not for them.
+  const prompt=`You curate a private ${DIM==="books"?"library":DIM==="music"?"record collection":DIM==="screen"?"film and TV collection":"PS5 games collection"} for one person. Suggest ONE ${n} for the shelf "${WINGS[old.w].name}" in place of "${old.t}" by ${old.a}, which they decided is not for them.
 Their taste: ${ROOM_TASTE[DIM]}.
 Their golden items, owned and treasured across every room, are the strongest guide to their taste; favour a pick with a real connection to them: ${(()=>{ try{ return goldenLine(25)||"(none yet)"; }catch(e){ return "(none yet)"; } })()}.
 They like: ${liked.join("; ")||"(nothing marked yet)"}.
 Not for them: ${dis.join("; ")}.
-Already on this shelf, do not repeat: ${on.join("; ")}.
+Already on this shelf or suggested, do not repeat: ${on.concat(waiting.show.map(f=>f.t+" ("+f.a+")")).join("; ")}.
 Rules: it must be a real, already released, well-known ${n} you are certain exists, with the correct creator and year${DIM==="games"?", and available on PS5":""}. Prefer something that fits this shelf and their likes, and differs from what they rejected. British English, plain text, no quotes from the work.
-Reply with JSON only: {"title":"","creator":"","year":"","hook":"one sentence","syn":"2 to 3 sentences","why":"1 to 2 sentences on why it suits them, naming the golden item it connects to when there is a real link","best":"who or when it suits","lvl":"Light|Moderate|Demanding","len":"Short|Medium|Long","tags":["",""]}`;
-  let r=null; for(let k=0;k<2&&!r;k++){ try{ const s=LIB.sample; let v=typeof s.json==="function"?await s.json(prompt,{modelTier:"default",cache:false}):JSON.parse(String((await s(prompt,{modelTier:"default",cache:false})).text||"").replace(/^[^{]*/,"").replace(/[^}]*$/,""));
-      if(v&&v.title&&!BOOKS.some(x=>x.t.toLowerCase()===String(v.title).toLowerCase())&&!TASTE.dislike.some(x=>String(x.t).toLowerCase()===String(v.title).toLowerCase())) r=v; }catch(e){ console.warn("replace",e); } }
-  HOLO.thinking=false;
-  if(!r){ toast(`Removed "${old.st||old.t}". The Curator couldn't pick a replacement just now; ask her later`); return; }
-  let a=cleanAdd({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:"book",t:String(r.title),a:String(r.creator||""),y:String(r.year||""),w:old.w,note:`Chosen by the Curator to replace ${old.t}.`,hook:r.hook,syn:r.syn,why:r.why,best:r.best,lvl:r.lvl,len:r.len,tags:r.tags,by:"librarian",dim:DIM,added:Date.now()});
-  if(!a) return; await addSave(a); const nb=BY_ID["u_"+a.id];
-  toast(`New on the shelf: "${a.t}"${a.a?" by "+a.a:""}`); try{ holoSay(`In its place I've shelved ${a.t}${a.a?" by "+a.a:""}. ${r.why||""}`,{offer:nb}); }catch(e){} }
+Reply with JSON only: {"title":"","creator":"","year":"","hook":"one sentence","why":"1 sentence on why it suits them, naming the golden item it connects to when there is a real link"}`;
+  let r=null; for(let k=0;k<2&&!r;k++){ try{ const v=await curAsk(prompt,45000);
+      const f=v&&v.title&&{t:String(v.title),a:String(v.creator||"")};
+      if(f&&!have.some(h=>sameFind(h,f))&&!TASTE.dislike.some(x=>(x.dim||"books")===DIM&&sameFind(x,f))) r=v; }catch(e){ console.warn("replace",e); } }
+  if(!r){ toast(`${gone} The Curator couldn't think of another just now.`); return; }
+  /* only the fields that have something in them: the account refuses empty values */
+  const doc=cleanFind({dim:DIM,w:old.w,t:r.title,a:r.creator,y:r.year,why:r.why,hook:r.hook,by:"curator",at:Date.now()},"f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  if(!doc) return; const id=doc.id; delete doc.id; Object.keys(doc).forEach(k=>{ if(!doc[k]) delete doc[k]; }); findsAdd(id,doc);
+  toast(`${gone} Another suggestion is waiting in New for you.`); }
 { const _atb3=addToBook; addToBook=function(a){ const b=_atb3(a); if(DIM==="games"&&!b.source){ b.psstore=b.psstore||(a.t); b.platforms=b.platforms||["PS5"]; } return b; }; }
 /* the Curator can mark things as owned when told ("I own Divenire") */
 { const _ha=holoAct; holoAct=async function(verb,arg){ if(verb==="own"&&BY_ID[arg]){ setOwned(arg,true); toast(`★ "${BY_ID[arg].st||BY_ID[arg].t}" is now golden: yours, and it always stays`); return; } if(verb==="like"&&BY_ID[arg]){ if(!TASTE.like.includes(arg)){ TASTE.like.push(arg); tasteSave(); } return; } return _ha(verb,arg); }; }

@@ -14,17 +14,19 @@ const ready = page => page.waitForFunction(() => typeof SYNC !== 'undefined' && 
 const has = (page, id) => page.evaluate(i => { const b = BY_ID[i]; return b ? { t: b.t, fresh: !!b.fresh, on: BOOKS.includes(b) } : null; }, id);
 // Wait for the account itself, not a fixed time: on a slow machine a save can take many seconds.
 const saved = (page, id, st) => page.waitForFunction(([i, want]) => { const d = window.__fakeDb.journey[i] || {}; return (d.st || '') === want && d.upd > 1000; }, [id, st], { timeout: 45000 });
+// Since 31 Dec 2026 an unmarked weekly book is a find, not a shelf book (REQ-211), so a new week is seen in the document that arrived.
+const restocked = page => page.waitForFunction(() => REFRESH.docs.sf && REFRESH.docs.sf.books.some(b => b.id === 'r_sf_test_5'));
 const restock = (page, doc) => page.evaluate(d => window.claude.use('db').then(db => db.collection('refresh').doc('sf').set(d)), doc);
 
 test.describe('[REQ-200] a marked new book never leaves', () => {
   test('marked in the room, dropped by the next refresh: it moves to Favourites with its status, rating and note', async ({ page }) => {
     test.setTimeout(240000);   // two rooms, one after the other: too much for a slow machine's usual minute
-    const { errors } = await openApp(page, { db: { state: {}, journey: {}, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3), book(4)) } } });
+    const { errors } = await openApp(page, { db: { state: {}, journey: { r_sf_test_1: { st: 'want', since: 1, upd: 1 } }, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3), book(4)) } } });
     await ready(page);
-    await page.evaluate(() => { setJourney('r_sf_test_1', { st: 'want' }); setJourney('r_sf_test_1', { rate: 4, note: 'From a friend' }); });
+    await page.evaluate(() => { setJourney('r_sf_test_1', { rate: 4, note: 'From a friend' }); });
     await page.waitForFunction(() => (window.__fakeDb.journey.r_sf_test_1 || {}).note === 'From a friend', null, { timeout: 45000 });
     await restock(page, shelf(book(5), book(6), book(7)));
-    await page.waitForFunction(() => BY_ID.r_sf_test_5);
+    await restocked(page);
     await expect.poll(() => has(page, 'r_sf_test_1')).toEqual({ t: 'Test Novel 1: A Story', fresh: false, on: true });
     expect(await page.evaluate(() => [JR.r_sf_test_1.st, JR.r_sf_test_1.rate, JR.r_sf_test_1.note, myList.includes('r_sf_test_1')])).toEqual(['want', 4, 'From a friend', true]);
     expect(await has(page, 'r_sf_test_2')).toBeNull();   // unmarked books still make way
@@ -44,7 +46,7 @@ test.describe('[REQ-200] a marked new book never leaves', () => {
       await openApp(page, { db: Object.assign({ state: {}, journey: {}, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3)) } }, extra) });
       await ready(page); await page.waitForTimeout(1500);
       await restock(page, shelf(book(5), book(6), book(7)));
-      await page.waitForFunction(() => BY_ID.r_sf_test_5);
+      await restocked(page);
       await expect.poll(() => has(page, 'r_sf_test_1')).toMatchObject({ fresh: false, on: true });
       expect(await page.evaluate(() => ownedRaw('r_sf_test_1') || TASTE.like.includes('r_sf_test_1') || (JR.r_sf_test_1 || {}).st === 'reading')).toBe(true);
     });
@@ -59,10 +61,10 @@ test.describe('[REQ-200] a marked new book never leaves', () => {
     expect(await page.evaluate(() => books3d.filter(o => o.b.id === 'r_sf_test_1').length)).toBe(1);
   });
   test('found again under a new id: recognised as the same book, once, with its status', async ({ page }) => {
-    await openApp(page, { db: { state: {}, journey: {}, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3)) } } });
-    await ready(page); await page.evaluate(() => setJourney('r_sf_test_1', { st: 'reading' })); await saved(page, 'r_sf_test_1', 'reading');
+    await openApp(page, { db: { state: {}, journey: { r_sf_test_1: { st: 'reading', since: 1, upd: 1 } }, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3)) } } });
+    await ready(page); await expect.poll(() => has(page, 'r_sf_test_1')).toMatchObject({ fresh: true }); await page.waitForTimeout(900);
     await restock(page, shelf(book(5), book(6), book(7), book(1, { id: 'r_sf_other_name', t: 'Test Novel 1' })));
-    await page.waitForFunction(() => BY_ID.r_sf_test_5);
+    await restocked(page);
     expect(await page.evaluate(() => BOOKS.filter(b => /^Test Novel 1\b/.test(b.t)).map(b => [b.id, !!b.fresh]))).toEqual([['r_sf_test_1', true]]);
   });
 });
@@ -72,7 +74,7 @@ test.describe('[REQ-203] a book turned down is not offered again', () => {
     await openApp(page, { db: { state: { taste: { like: [], dislike: [{ id: 'r_sf_test_1', t: 'Test Novel 1: A Story', a: 'Author Writer1', w: 'sf', dim: 'books' }], hidden: ['r_sf_test_1'] } }, journey: {}, additions: {},
       refresh: { sf: shelf(book(1, { id: 'r_sf_again' }), book(2), book(3), book(4)) } } });
     await ready(page); await expect.poll(() => has(page, 'r_sf_again')).toBeNull();
-    expect(await has(page, 'r_sf_test_2')).toMatchObject({ on: true });
+    expect(await page.evaluate(() => findsNow().show.map(f => f.id))).toEqual(['r_sf_test_2', 'r_sf_test_3', 'r_sf_test_4']);
   });
 });
 
@@ -128,7 +130,7 @@ test('[REQ-202] a mark made after a clear from a device with a fast clock still 
 
 /* ---------- the rules on their own ---------- */
 const src = path.join(__dirname, '../src/js/05b-kept-items.js');
-const rules = () => vm.runInContext(fs.readFileSync(src, 'utf8') + '\n;({ sameWork, weeklyShelf, keptShelf, mergeJourney, mergeOwned, mergeTaste, stampTaste })', vm.createContext({}));
+const rules = () => vm.runInContext(fs.readFileSync(src, 'utf8') + '\n;({ sameWork, weeklyList, weeklyShelf, keptShelf, mergeJourney, mergeOwned, mergeTaste, stampTaste })', vm.createContext({}));
 const state = extra => Object.assign({ journey: {}, owned: () => false, like: [], dislike: [], hidden: [], today, kept: {}, permanent: () => false }, extra);
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -145,16 +147,16 @@ test.describe('[REQ-200] [REQ-203] which weekly books show', () => {
     expect(sameWork({ t: '三体', a: 'Liu Cixin' }, { t: '三体', a: 'Cixin Liu' })).toBe(true);
     expect(sameWork({ t: 'Legacy', a: 'John Smith' }, { t: 'Legacy', a: 'Mary Smith' })).toBe(false);
   });
-  test('marked books are never cut off by the limit of ten', () => {
-    const { weeklyShelf } = rules(), list = Array.from({ length: 13 }, (_, i) => book(i + 1));
-    const ids = weeklyShelf(list, 'sf', state({ journey: { r_sf_test_13: { st: 'want' } } })).map(x => x.id);
-    expect(ids).toHaveLength(10); expect(ids[0]).toBe('r_sf_test_13');
+  test('[REQ-211] every marked book is on the shelf, however many; unmarked ones are not', () => {
+    const { weeklyShelf } = rules(), list = Array.from({ length: 13 }, (_, i) => book(i + 1)), journey = Object.fromEntries(list.slice(1).map(b => [b.id, { st: 'want' }]));
+    const ids = weeklyShelf(list, 'sf', state({ journey })).map(x => x.id);
+    expect(ids).toHaveLength(12); expect(ids).not.toContain('r_sf_test_1');
   });
   test('fewer than three usable books leaves the shelf alone', () => {
     expect(rules().weeklyShelf([book(1), book(2), book(3, { date: daysAgo(400) })], 'sf', state())).toBeNull();
   });
   test('a book with no id never takes over an older one\'s', () => {
-    const { weeklyShelf } = rules(), a = weeklyShelf([book(1, { id: '' }), book(2), book(3)], 'sf', state()), b = weeklyShelf([book(9, { id: '' }), book(2), book(3)], 'sf', state());
+    const { weeklyList: weeklyShelf } = rules(), a = weeklyShelf([book(1, { id: '' }), book(2), book(3)], 'sf', state()), b = weeklyShelf([book(9, { id: '' }), book(2), book(3)], 'sf', state());
     expect(a[0].id).not.toBe(b[0].id);
     const long = 'A Field Guide to Getting Lost in the Woods, Volume ', ids = ['三体', '黑暗森林', long + 'One', long + 'Two'].map(t => ({ t, a: 'Liu Cixin' }));
     const c = weeklyShelf(ids, 'sf', state()).map(x => x.id); expect(new Set(c).size).toBe(4); expect(weeklyShelf(ids, 'sf', state()).map(x => x.id)).toEqual(c);
@@ -215,7 +217,8 @@ test.describe('[REQ-200] [REQ-201] [REQ-202] the Drive sync and export', () => {
     expect(s.report.skipped).toHaveLength(2); expect(s.ops.map(o => o.path)).toEqual(['state/drive-sync']);
   });
   test('a mark made by voice is saved by the sync itself, so a refresh before the room is next opened cannot lose it', () => {
-    const db = base({ refresh: { sf: shelf(book(1), book(2), book(3)) } }), f = out(db);
+    // only a marked or kept weekly book is in the Drive files now (REQ-219); this one is marked and has no record of its own yet
+    const db = base({ journey: { r_sf_test_1: { st: 'reading', since: 1, upd: 1 } }, refresh: { sf: shelf(book(1), book(2), book(3)) } }), f = out(db);
     const r = sync(db, {}, f, applied(`${code(f, 'r_sf_test_1')} | status: want`), CAT);
     for (const o of r.ops) { const [c, id] = o.path.split('/'); db[c][id] = o.data; }
     expect(Object.keys(db.state)).toEqual(expect.arrayContaining(['keep_r_sf_test_1'])); expect(Object.keys(db.state).filter(k => /^keep_/.test(k))).toHaveLength(1);
@@ -225,7 +228,7 @@ test.describe('[REQ-200] [REQ-201] [REQ-202] the Drive sync and export', () => {
     expect(sync(db, {}, f, [], CAT).ops).toEqual([]);   // saved once
   });
   test('marked by voice after the last sync, and dropped by the refresh before the next one: still kept, from the Drive file', () => {
-    const f = out(base({ refresh: { sf: shelf(book(1), book(2), book(3)) } })), db = base({ refresh: { sf: shelf(book(5), book(6), book(7)) } });
+    const f = out(base({ journey: { r_sf_test_1: { st: 'reading', since: 1, upd: 1 } }, refresh: { sf: shelf(book(1), book(2), book(3)) } })), db = base({ refresh: { sf: shelf(book(5), book(6), book(7)) } });
     const r = sync(db, {}, f, applied(`${code(f, 'r_sf_test_1')} | status: want`), CAT);
     expect(r.ops.find(o => o.path === 'state/keep_r_sf_test_1').data).toMatchObject({ w: 'sf', t: 'Test Novel 1: A Story', a: 'Author Writer1', y: '2026' });
     expect(r.ops.filter(o => /keep_/.test(o.path))).toHaveLength(1);

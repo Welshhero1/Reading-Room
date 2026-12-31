@@ -88,10 +88,10 @@ test.describe('Threads in the app', () => {
   test.afterAll(async () => { await page.close(); });
 
   test('[REQ-151] Threads is a place in the menus and starts empty', async () => {
-    await expect(page.locator('#morePop [data-place-open="threads"]')).toHaveText('🧵 Threads');
+    await expect(page.locator('#morePop [data-place-open="threads"]')).toHaveCount(0); // out of the menus since 31 Dec (REQ-220)
     await page.evaluate(() => placeOpen('threads'));
     await expect(page.locator('#threads h3')).toHaveText('No threads yet');
-    await expect(page.locator('#threads')).toContainText('Thread this');
+    await expect(page.locator('#threads')).toContainText('choose a theme and one thing from each room');
     await page.keyboard.press('Escape');
     await expect(page.locator('#threads')).toHaveCount(0);
   });
@@ -100,7 +100,9 @@ test.describe('Threads in the app', () => {
     await page.evaluate(() => { window.__samplePrompts.length = 0; });
     const before = await page.evaluate(() => [localStorage.getItem('reading-room-journey-v1'), localStorage.getItem('reading-room-taste-v1')]);
     await page.evaluate(() => openFoundNow(BY_ID.coint));
-    await page.locator('[data-thread-this]').first().click();
+    await expect(page.locator('#reader')).toBeVisible();
+    await expect(page.locator('[data-thread-this]')).toHaveCount(0); // the button is gone (REQ-220); the flow behind it is kept
+    await page.evaluate(() => threadThis('coint'));
     await expect(page.locator('#threads')).toContainText('Starting from Co-Intelligence');
     await page.locator('#thTheme').fill('Thinking machines');
     await page.keyboard.press('Enter');
@@ -145,6 +147,7 @@ test.describe('Threads in the app', () => {
     await expect(card).toContainText('Thinking machines');
     await expect(card).toContainText('1 of 4 finished');
     await expect(card.locator('.th-chip')).toHaveText(['Read', 'Listening', 'Not yet', 'Not yet']);
+    await page.evaluate(() => thAskProps(2)); // asked by hand (REQ-220), and it fails
     await expect(page.locator('#threads .th-rest')).toContainText('The Curator is resting just now'); // the week's proposals failed: calm, nothing made up
     await card.click();
     await page.evaluate(() => { window.__went = []; goRoom = r => window.__went.push(r); });
@@ -302,6 +305,9 @@ test.describe('[REQ-157] proposals in the app', () => {
   test('this week\'s pair appear under Your threads, dashed and cyan, titles from the catalogue; the prompt holds nothing passed', async () => {
     const was = await before();
     await page.evaluate(() => placeOpen('threads'));
+    await expect(page.locator('#threads .th-card')).toHaveCount(1);
+    expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0); // nothing is asked unbidden (REQ-220)
+    await page.evaluate(() => thAskProps(2));
     await expect(page.locator('#threads .th-sec.cur')).toHaveText('From the Curator · 2 this week');
     const cards = page.locator('#threads .th-prop');
     await expect(cards).toHaveCount(2);
@@ -404,7 +410,7 @@ test('[REQ-159] when the Curator fails: what is stored still shows, the resting 
   await expect(page.locator('[data-th="ask3"]')).toBeVisible(); // back once none are showing and there are still no threads
   await page.locator('[data-th="ask3"]').click(); // a reply that is not usable
   await expect(page.locator('#threads .th-rest')).toContainText('The Curator is resting just now');
-  await expect(page.locator('#threads .th-rest')).toContainText('Thread this still works: choose the four yourself, and the note can wait until later.');
+  await expect(page.locator('#threads .th-rest')).toContainText('Starting a thread still works: choose the four yourself, and the note can wait until later.');
   await expect(page.locator('#threads .th-prop')).toHaveCount(0);
   await page.locator('[data-th="new"]').click(); // theme ideas fail too: name it yourself
   await expect(page.locator('#threads .th-crest')).toHaveText('The Curator is resting: name the theme yourself.');

@@ -1,7 +1,7 @@
 /* =====================================================================
    Places (13 Dec 2026, REQ-111 and REQ-112): the Atrium, the Island, Threads and Exhibitions, beside the four rooms.
    A place opens over the room, full screen, like the Constellation. Each place registers itself once:
-     placeRegister({id, name, icon, blurb, open(), close(), onKey(e)})
+     placeRegister({id, name, icon, blurb, hidden, open(), close(), onKey(e)})   (hidden: kept, but in no menu)
    open() builds its own screen (and its own 3D scene, if any); close() takes it all down again.
    This file does the rest, the same for every place:
    - only one place (or the Constellation) is open at a time;
@@ -35,6 +35,6 @@ window.addEventListener("keydown",e=>{ if(!PLACES.current) return; const p=place
 /* The menus. Called when a place registers and once the page has loaded (the ⋯ More menu is made at start-up). */
 function placesMenus(){ const btn=(p,cls)=>{ const b=document.createElement("button"); b.type="button"; b.className=cls; b.dataset.placeOpen=p.id; b.textContent=`${p.icon||""} ${p.name}`.trim(); if(p.blurb) b.title=p.blurb; return b; };
   const pop=document.getElementById("morePop");
-  if(pop) PLACES.list.slice().reverse().forEach(p=>{ if(!pop.querySelector(`[data-place-open="${p.id}"]`)) pop.prepend(btn(p,"tool-btn")); }); }
+  if(pop) PLACES.list.slice().reverse().forEach(p=>{ if(!p.hidden&&!pop.querySelector(`[data-place-open="${p.id}"]`)) pop.prepend(btn(p,"tool-btn")); }); }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-place-open]"); if(b){ e.preventDefault(); placeOpen(b.dataset.placeOpen); } });
 { let k=0; const w=()=>{ const ld=document.getElementById("loading"); if((ld&&ld.classList.contains("done"))||k++>300) placesMenus(); else setTimeout(w,100); }; w(); }

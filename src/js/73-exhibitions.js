@@ -15,7 +15,7 @@ function exSave(){ EX.doc.upd=Date.now(); store.set(EX_KEY,EX.doc); try{ syncPus
     if(u>EX.doc.upd){ EX.doc=exStateClean(v,exWeekNow()); EX.doc.upd=u; store.set(EX_KEY,EX.doc); if(EX.el) exRender(false); }
     else if(EX.doc.upd&&u<EX.doc.upd) syncPush("state","exhibitions",EX.doc); },()=>{}); }catch(e){} })();
 const EX_ROMAN=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
-/* Ask the Curator for this week's show: once a week, or when the owner taps Try again. */
+/* Ask the Curator for this week's show: only when the owner taps the button. Opening the place asks nothing (REQ-220). */
 async function exAsk(){ if(EX.ask==="busy") return; const D=exDoc(),wk=D.week; EX.tried=wk;
   if(!LIB.sample){ EX.ask="rest"; exRender(false); return; }
   EX.ask="busy"; exRender(false);
@@ -25,7 +25,6 @@ async function exAsk(){ if(EX.ask==="busy") return; const D=exDoc(),wk=D.week; E
   catch(e){ if(e&&e.code==="not_granted") LIB.sample=null; console.warn("exhibition",e); } finally{ clearTimeout(tm); }
   const D2=exDoc(); if(show&&D2.week===show.week){ D2.show=show; exSave(); }
   EX.ask=show?"idle":"rest"; if(EX.el) exRender(false); }
-function exMaybeAsk(){ const D=exDoc(); if(!D.show&&EX.ask!=="busy"&&EX.tried!==D.week) exAsk(); }
 function exHead(back,label,mid,right){ return `<div class="ex-top"><button type="button" class="ex-pill" data-ex="${back}">‹ ${label}</button><span class="ex-mid">${mid}</span><span class="ex-tr">${right||""}<button type="button" class="ex-x" data-ex="close" aria-label="Close Exhibitions">×</button></span></div>`; }
 function exCount(items){ const n=d=>items.filter(id=>catDim(id)===d).length,W={books:["book","books"],music:["album","albums"],screen:["on screen","on screen"],games:["game","games"]};
   return THREAD_DIMS.filter(n).map(d=>`${n(d)} ${W[d][n(d)===1?0:1]}`).join(" · "); }
@@ -52,8 +51,8 @@ function exShowHTML(s,kind){ const paras=s.note?s.note.split(/\n\n/):[];
 function exEmptyHTML(){ const busy=EX.ask==="busy";
   return `<div class="ex-wallbg">${exHead("close","Room","Exhibition",`<button type="button" class="ex-pill" data-ex="archive">Earlier shows</button>`)}<div class="ex-empty">
     <h1 class="ex-title" tabindex="-1" data-ex-focus>${busy?"Hanging this week's show":"No show on the wall yet"}</h1>
-    ${busy?`<p role="status">The Curator is choosing from your shelves…</p>`:`<p>A new exhibition is hung each Monday, chosen by the Curator from your own shelves, and stays up until Sunday.</p>
-    <p role="status">The Curator is resting just now, so this week's show isn't ready.</p><button type="button" class="ex-btn pri" data-ex="retry">Try again</button>`}</div></div>`; }
+    ${busy?`<p role="status">The Curator is choosing from your shelves…</p>`:`<p>A new exhibition can be hung each week, chosen by the Curator from your own shelves, and stays up until Sunday.</p>
+    ${EX.ask==="rest"?`<p role="status">The Curator is resting just now, so this week's show isn't ready.</p>`:""}<button type="button" class="ex-btn pri" data-ex="retry">${EX.ask==="rest"?"Try again":"Ask for this week's show"}</button>`}</div></div>`; }
 function exArchiveHTML(){ const D=exDoc(),list=D.past.filter(s=>!(exHeld()===s));
   const rows=list.map(s=>`<h3 class="ex-wk">Week of ${esc(exDay(s.from,true))}</h3><button type="button" class="ex-arow" data-ex-past="${esc(s.week)}"><span class="ex-mini" aria-hidden="true">${s.items.slice(0,4).map(id=>{ const e=catGet(id); return e?thCover(e,e.dim):""; }).join("")}</span>
     <span class="ex-aw"><b class="ex-at">${esc(s.title)}</b><span class="ex-am">${s.items.length} pieces · closed ${esc(exDay(s.to))}</span></span><span class="th-chev" aria-hidden="true">›</span></button>`).join("");
@@ -64,8 +63,7 @@ function exHeld(){ const D=exDoc(); return !D.show&&EX.ask==="rest"?D.past[0]||n
 function exRender(focus){ if(!EX.el) return; const D=exDoc(),past=EX.view==="past"&&D.past.find(s=>s.week===EX.open);
   if(EX.view==="past"&&!past) EX.view="archive";
   EX.el.innerHTML=EX.view==="archive"?exArchiveHTML():past?exShowHTML(past,"past"):D.show?exShowHTML(D.show,"now"):exHeld()?exShowHTML(exHeld(),"held"):exEmptyHTML();
-  const f=focus!==false&&EX.el.querySelector(typeof focus==="string"?focus:"[data-ex-focus]"); if(f) try{ f.focus({preventScroll:true}); }catch(e){}
-  if(EX.view==="show") exMaybeAsk(); }
+  const f=focus!==false&&EX.el.querySelector(typeof focus==="string"?focus:"[data-ex-focus]"); if(f) try{ f.focus({preventScroll:true}); }catch(e){} }
 const exReduced=()=>{ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
 function exAlong(dir){ const r=EX.el&&EX.el.querySelector(".ex-rail"),p=r&&r.querySelector(".ex-piece"); if(!r||!p) return false;
   const horiz=r.scrollWidth>r.clientWidth+2; if(!horiz) return false;
@@ -79,7 +77,7 @@ function exClick(e){ const q=s=>e.target.closest(s);
   if(a==="show"){ EX.view="show"; exRender(); return; }
   if(a==="retry"){ EX.tried=""; EX.ask="idle"; exAsk(); return; }
   if(a==="prev"||a==="next") exAlong(a==="prev"?-1:1); }
-placeRegister({id:"exhibitions",name:"Exhibitions",icon:"🖼",blurb:"This week's show, hung from your own shelves",
+placeRegister({id:"exhibitions",hidden:true,name:"Exhibitions",icon:"🖼",blurb:"This week's show, hung from your own shelves",
   open(){ const el=document.createElement("div"); el.id="exhibitions"; el.className="th-place ex-place"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Exhibitions");
     el.addEventListener("click",exClick); document.body.appendChild(el); EX.el=el; EX.view="show"; exRender(); },
   close(){ if(EX.el) EX.el.remove(); EX.el=null; },

@@ -1,10 +1,10 @@
 /* =====================================================================
    The Atrium (13 Dec 2026, REQ-140 to REQ-149; design: docs/designs/atrium/). The arrival hall: a calm 2D page over
    the paused room, on the first open of each day (a day starts at 4 am). It shows what is on the go in all four rooms,
-   what was lately finished, one line from the Curator, the four room doors and the places. The rules are in 08b.
+   what was lately finished, a way to New for you, the four room doors and the places. The rules are in 08b.
    ===================================================================== */
 const ATR_COL={books:"var(--room-books,#ff8a5c)",music:"var(--room-music,#3fd0c0)",screen:"var(--room-screen,#b08cff)",games:"var(--room-games,#7fd87a)"};
-const ATR_KEY={day:"rotunda-atrium-day",line:"rotunda-atrium-line",name:"rotunda-owner-name"};
+const ATR_KEY={day:"rotunda-atrium-day",name:"rotunda-owner-name"};
 function atrName(){ return atrCleanName(store.get(ATR_KEY.name,"")); }
 function atrTitleHTML(h,name){ return esc(atrGreeting(h))+(name?`, <button type="button" class="atr-name" data-atr-name title="Change the name I use">${esc(name)}</button>`:""); }
 const ATR_IC={books:'<path d="M3 5.5c3-1.2 6-1 9 1v13c-3-2-6-2.2-9-1z"/><path d="M21 5.5c-3-1.2-6-1-9 1v13c3-2 6-2.2 9-1z"/>',
@@ -14,7 +14,7 @@ const ATR_IC={books:'<path d="M3 5.5c3-1.2 6-1 9 1v13c-3-2-6-2.2-9-1z"/><path d=
   arch:'<path d="M6 21V10a6 6 0 0 1 12 0v11"/><path d="M4 21h16"/>',dome:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M2.5 17h19"/><path d="M12 9v8M8 10.5l1 6.5M16 10.5l-1 6.5"/><path d="M12 9V6.5"/>',
   chev:'<path d="M9 6l6 6-6 6"/>'};
 const atrIc=k=>`<svg class="atr-ic" viewBox="0 0 24 24" aria-hidden="true">${ATR_IC[k]||""}</svg>`;
-const ATRIUM={el:null,auto:false,going:false,galaxy:store.get("rotunda-view-"+DIM,"room")==="galaxy",lineSeq:0};
+const ATRIUM={el:null,auto:false,going:false,galaxy:store.get("rotunda-view-"+DIM,"room")==="galaxy"};
 const atrRoom=r=>ATR_WORDS[r].room;
 /* The skylight: today's time of day, and the weather at the windows (31-…: WX). Offline it shows the time of day only. */
 function atrWeather(){ try{ wxResolve(); return WX.kind; }catch(e){ return "clear"; } }
@@ -31,11 +31,11 @@ function atrRowHTML(r,now){ const x=r.item,here=r.dim===DIM;
   return `<li><button type="button" class="atr-row" data-atr-item="${esc(r.id)}" style="--rc:${ATR_COL[r.dim]}">${atrCover(x)}<span class="atr-tx"><span class="atr-t">${esc(atrShort(x.t))}</span><span class="atr-m">${esc(x.a||"")}</span><span class="atr-cue">${esc(atrCue(r.dim,r.since,now))}</span></span>
     <span class="atr-where${here?" here":""}">${here?atrIc(r.dim)+"Here":atrIc("arch")+esc(atrRoom(r.dim))}</span></button></li>`; }
 function atrHTML(){ const now=Date.now(),d=new Date(now),h=d.getHours(),jr=(typeof JR==="object"&&JR)||{},offline=navigator.onLine===false,kind=offline?"clear":atrWeather();
-  const og=atrOnGo(jr,catGet,now),lf=og.length?atrLately(jr,catGet,now,6):[],counts=atrRoomCounts(jr,catGet,now),back=atrRoom(DIM),places=PLACES.list.filter(p=>p.id!=="atrium");
+  const og=atrOnGo(jr,catGet,now),lf=og.length?atrLately(jr,catGet,now,6):[],counts=atrRoomCounts(jr,catGet,now),back=atrRoom(DIM),places=PLACES.list.filter(p=>p.id!=="atrium"&&!p.hidden);
   const doors=ATR_DIMS.filter(r=>ROOMS[r]).map(r=>`<button type="button" class="atr-door${r===DIM?" cur":""}" data-atr-room="${r}" style="--rc:${ATR_COL[r]}"${r===DIM?' aria-current="true"':""}><span class="atr-arch">${atrIc(r)}</span><b>${esc(atrRoom(r))}</b><small>${r===DIM?"You were here":counts[r]?counts[r]+" on the go":"Nothing yet"}</small></button>`).join("");
   return `<div class="atr-in"><div class="atr-top"><span class="atr-kick">THE ROTUNDA<b> · ATRIUM</b></span><button type="button" class="atr-back" data-atr-back><span class="atr-ph">${esc(back)}</span><span class="atr-dk">Back to the ${esc(back)}</span>${atrIc("chev")}</button></div>
   ${atrSky(kind,h)}<div class="atr-greet"><h2 id="atrTitle">${atrTitleHTML(h,atrName())}</h2><p>${esc(atrDateLine(now))}${offline?"":` · <span class="atr-wx">${esc(atrMood(kind,h))}</span>`}</p>${offline?`<p><span class="atr-chip">Offline · everything on your shelves is still here</span></p>`:""}${atrName()?"":`<p class="atr-askp"><button type="button" class="atr-ask" data-atr-ask>What should I call you?</button></p>`}</div>
-  <div class="atr-cur" id="atrCur" hidden><span class="atr-ava" aria-hidden="true"></span><div><span class="atr-k">THE CURATOR</span><q id="atrLine"></q></div></div>
+  <button type="button" class="atr-new" data-atr-new hidden><span>New for you</span>${atrIc("chev")}</button>
   <div class="atr-grid"><div class="atr-col"><div class="atr-sh"><h3>On the go</h3>${og.length?`<small>${og.length} thing${og.length>1?"s":""} · newest first</small>`:""}</div>
     ${og.length?`<ul class="atr-og">${og.map(r=>atrRowHTML(r,now)).join("")}</ul>`:`<div class="atr-empty"><h4>Nothing on the go yet</h4><p>Start a book, an album, a film or a game in any room, and it will wait for you here.</p></div>`}
     ${lf.length?`<div class="atr-sh"><h3>Lately finished</h3><small>last two weeks</small></div><ul class="atr-lf">${lf.map(r=>`<li><button type="button" class="atr-fin" data-atr-item="${esc(r.id)}" style="--rc:${ATR_COL[r.dim]}">${atrCover(r.item)}<span class="atr-t">${esc(atrShort(r.item.t))}</span><span class="atr-d">${esc(atrDoneCue(r.dim,r.done))}</span></button></li>`).join("")}</ul>`:""}</div>
@@ -45,7 +45,7 @@ function atrHTML(){ const now=Date.now(),d=new Date(now),h=d.getHours(),jr=(type
 function atrOpen(){ const el=document.createElement("div"); el.id="atrium"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","atrTitle");
   el.innerHTML=atrHTML(); document.body.appendChild(el); ATRIUM.el=el; ATRIUM.going=false;
   el.addEventListener("click",atrClick); requestAnimationFrame(()=>el.classList.add("on"));
-  const b=el.querySelector("[data-atr-back]"); if(b) b.focus({preventScroll:true}); atrLine(); atrNameFromAccount(); }
+  const b=el.querySelector("[data-atr-back]"); if(b) b.focus({preventScroll:true}); atrShowNew(); atrNameFromAccount(); }
 /* The name: asked once, saved in browser storage and the account (state/profile), so every device greets the same way. */
 function atrShowName(name){ const el=ATRIUM.el; if(!el) return; const t=el.querySelector("#atrTitle"); if(t) t.innerHTML=atrTitleHTML(new Date().getHours(),name);
   const ask=el.querySelector(".atr-askp"); if(ask&&name) ask.remove(); const f=el.querySelector(".atr-nameform"); if(f) f.remove(); }
@@ -58,38 +58,19 @@ function atrAskName(){ const el=ATRIUM.el; if(!el||el.querySelector(".atr-namefo
   const f=g.querySelector(".atr-nameform"),i=f.querySelector("input"); i.focus();
   f.addEventListener("submit",e=>{ e.preventDefault(); atrSaveName(i.value); });
   i.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); f.remove(); atrShowName(atrName()); if(!atrName()) atrSaveName(""); } }); }
-function atrClose(){ const el=ATRIUM.el; ATRIUM.el=null; ATRIUM.lineSeq++; if(el) el.remove();
+function atrClose(){ const el=ATRIUM.el; ATRIUM.el=null; if(el) el.remove();
   const g=ATRIUM.galaxy&&!ATRIUM.going; ATRIUM.galaxy=false; ATRIUM.auto=false; if(g) setTimeout(()=>{ try{ constOpen(); }catch(e){} },60); }
 function atrClick(e){ const t=e.target.closest("button,a"); if(!t) return;
   if(t.dataset.placeOpen){ ATRIUM.going=true; return; } /* the registry opens the place (62-places.js) */
   if(t.hasAttribute("data-atr-back")){ placeClose(); return; }
+  if(t.hasAttribute("data-atr-new")){ ATRIUM.going=true; placeClose(); openFinds(); return; }
   if(t.hasAttribute("data-atr-ask")||t.hasAttribute("data-atr-name")){ atrAskName(); return; }
   if(t.hasAttribute("data-atr-namex")){ const f=t.closest(".atr-nameform"); if(f) f.remove(); if(!atrName()) atrSaveName(""); return; }
   const room=t.dataset.atrRoom; if(room){ ATRIUM.going=room!==DIM; placeClose(); if(room!==DIM) goRoom(room); return; }
   const id=t.dataset.atrItem; if(id){ ATRIUM.going=true; const away=catDim(id)!==DIM; t.classList.add("going"); if(away&&ATRIUM.el) ATRIUM.el.classList.add("leaving");
     setTimeout(()=>openItemAnywhere(id),reduceMotion?0:250); } }
-/* The Curator's one line: made once a day, kept, and the same on every device (the account's state/atrium document).
-   Offline, without Claude, or if the reply names anything not on the shelves, there is simply no line. */
-function atrShowLine(parts){ const el=ATRIUM.el,q=el&&el.querySelector("#atrLine"); if(!q||!parts) return;
-  q.innerHTML=parts.map(p=>p.id?`<button type="button" class="atr-title" data-atr-item="${esc(p.id)}">${esc(p.text)}</button>`:esc(p.text)).join(""); el.querySelector("#atrCur").hidden=false; }
-function atrLinePrompt(now){ const jr=(typeof JR==="object"&&JR)||{},og=atrOnGo(jr,catGet,now),lf=atrLately(jr,catGet,now,4),seen=new Set(),pick=[];
-  const add=(x,why)=>{ if(x&&!seen.has(x.id)&&pick.length<16){ seen.add(x.id); pick.push(`- [[${atrShort(x.t)}]] by ${x.a} (${ATR_WORDS[x.dim].room}; ${why})`); } };
-  og.forEach(r=>add(r.item,"on the go")); lf.forEach(r=>add(r.item,"just finished"));
-  Object.keys(jr).filter(id=>jr[id]&&jr[id].st==="want").sort((a,b)=>(+jr[b].upd||0)-(+jr[a].upd||0)).forEach(id=>add(catGet(id),"wants to start"));
-  if(pick.length<6) catAll().filter(x=>!x.coming&&catStatus(x.id)==="owned").slice(0,8).forEach(x=>add(x,"on their shelves"));
-  if(!pick.length) return "";
-  return `You are the Curator of the Rotunda, a private home of four rooms (books, music, films and series, games) for one person. It is ${atrDateLine(now)}, ${atrMood(atrWeather(),new Date(now).getHours())}. Write ONE short, warm sentence (under 30 words) to greet them in the entrance hall, nudging them gently towards one or two of these:
-${pick.join("\n")}
-Rules: name only titles from this list, each written exactly as shown inside [[double brackets]]. No other titles. No counts, streaks or pressure. British English, plain text, no quotation marks.`; }
-async function atrLine(){ if(navigator.onLine===false) return; const my=++ATRIUM.lineSeq,now=Date.now(),day=atrDayKey(now);
-  const show=text=>{ const parts=atrParseLine(text,catAll()); if(my===ATRIUM.lineSeq) atrShowLine(parts); return !!parts; };
-  const kept=store.get(ATR_KEY.line,null); if(kept&&kept.day===day&&kept.text){ show(kept.text); return; }
-  try{ if(SYNC.db){ const d=await SYNC.db.collection("state").doc("atrium").get(); const v=d&&d.exists?d.data():null; if(v&&v.day===day&&v.text&&show(v.text)){ store.set(ATR_KEY.line,{day,text:v.text}); return; } } }catch(e){}
-  let s=null; try{ s=LIB.sample||(window.claude&&typeof window.claude.use==="function"?await window.claude.use("sample"):null); }catch(e){} if(!s) return;
-  const prompt=atrLinePrompt(now); if(!prompt) return; const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
-  try{ const r=await s(prompt,{modelTier:"default",cache:false,signal:ctl.signal}),text=String((r&&r.text)||"").trim();
-    if(atrParseLine(text,catAll())){ store.set(ATR_KEY.line,{day,text}); try{ syncPush("state","atrium",{day,text}); }catch(e){} show(text); } }
-  catch(e){ /* quietly absent */ } finally{ clearTimeout(t); } }
+/* One quiet row in place of the Curator's daily line, only while New for you has something for this room (REQ-217). */
+function atrShowNew(){ const b=ATRIUM.el&&ATRIUM.el.querySelector("[data-atr-new]"); if(b) b.hidden=!findsNow().show.length; }
 placeRegister({id:"atrium",name:"The Atrium",icon:"⌂",blurb:"The arrival hall: what you're in the middle of, in every room",open:atrOpen,close:atrClose});
 /* Getting back: the room plate's "THE ROTUNDA" becomes the Atrium button, and the Atrium leads the ⋯ More menu. */
 function atrPlate(){ const k=document.getElementById("rotKicker"); if(!k||document.getElementById("atriumBtn")) return;

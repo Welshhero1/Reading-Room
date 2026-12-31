@@ -5,8 +5,10 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-// Which weekly books show, and which marked ones are kept: the app's own rules (src/js/05b-kept-items.js, REQ-200, REQ-203).
-const KEPT_RULES = vm.runInContext(fs.readFileSync(path.join(__dirname, '../../src/js/05b-kept-items.js'), 'utf8') + '\n;({ weeklyShelf, keptShelf, KEEP_PREFIX })', vm.createContext({}));
+// Which weekly books show, which marked ones are kept, and what New for you holds: the app's own rules (src/js/05b-kept-items.js
+// and 05c-finds.js, REQ-200, REQ-203, REQ-219).
+const appRules = f => fs.readFileSync(path.join(__dirname, '../../src/js', f), 'utf8');
+const KEPT_RULES = vm.runInContext(appRules('05b-kept-items.js') + '\n' + appRules('05c-finds.js') + '\n;({ weeklyShelf, keptShelf, KEEP_PREFIX, cleanFind, refreshFinds, findsList, findReason })', vm.createContext({}));
 
 const ROOMS = ['books', 'music', 'screen', 'games'];
 const WING_KEYS = ['ai', 'sf', 'sci', 'lead'];
@@ -41,7 +43,7 @@ const safeUrl = u => { try { const x = new URL(String(u)); return /^https?:$/.te
 const norm = s => one(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /* ---------------- the database snapshot ---------------- */
-// db: { journey:{id:entry}, state:{id:data}, additions:{id:data}, refresh:{wing:data}, notebooks:{id:data} }
+// db: { journey:{id:entry}, state:{id:data}, additions:{id:data}, refresh:{wing:data}, notebooks:{id:data}, finds:{id:data} }
 function tracking(db) {
   const st = (db && db.state) || {};
   const taste = st.taste || {};
@@ -136,7 +138,7 @@ function buildItems(cat, db, today) {
   }
   // Built-in new books the weekly refresh took off the shelf: kept aside so tracked ones can go under Left the shelves.
   const spare = replaced.map(b => ({ room: 'books', appId: b.id, wing: b.w, wingName: wingName('books', b.w), shelf: 'left', shelfName: SHELF.fresh.books, title: b.t, creator: b.a, year: b.y, type: 'Book', release: freshRelease(b), hook: b.hook, left: true }));
-  return { items, issues, refreshed, spare };
+  return { items, issues, refreshed, spare, weekly: KEPT_RULES.refreshFinds((db && db.refresh) || {}, S) };
 }
 
 /* ---------------- the previous files: stable ids, blocks, change logs ---------------- */
@@ -188,7 +190,7 @@ function render(cat, db, prev, opts) {
   const today = opts.date;
   const who = opts.who || 'Claude';
   const T = tracking(db);
-  const { items, issues, refreshed, spare } = buildItems(cat, db, today);
+  const { items, issues, refreshed, spare, weekly } = buildItems(cat, db, today);
   const parsed = {}; for (const room of ROOMS) parsed[room] = parseFile(prev && prev[room]);
   const parsedOverview = parseFile(prev && prev.overview);
   const next = nextFromOverview(prev && prev.overview);
@@ -274,7 +276,8 @@ function render(cat, db, prev, opts) {
     const sec = String(prev.overview).split("## Librarian's top picks")[1] || '';
     picks = sec.split('\n## ')[0].split('\n').map(l => l.match(/^- ([BMTG]-\d{4}) \| .*?\): (.+)$/)).filter(Boolean).map(m => ({ id: appOf.get(m[1]), why: m[2] }));
   }
-  const ov = overview(cat, db, T, items, issues, refreshed, today, picks, next, opts);
+  const finds = newForYou(db, T, items, weekly, today);
+  const ov = overview(cat, db, T, items, issues, refreshed, today, picks, next, opts, finds);
   const prevOvBody = parsedOverview.body.replace(/^Last updated: .*$/m, '');
   const ovChanged = ROOMS.some(r => changes[r]) || norm(prevOvBody) !== norm(ov.replace(/^Last updated: .*$/m, ''));
   const ovLog = parsedOverview.log.slice();
@@ -300,7 +303,20 @@ function summarise(prevParsed, fieldsByCode, list) {
   return parts.join('; ') || 'layout updated';
 }
 
-function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts) {
+// Each room's finds as New for you shows them (REQ-219). No ids: a find is not part of the collection until it is kept.
+// Titles and reasons come from the web, so each is put on one line: it can never start a heading or a field.
+function newForYou(db, T, items, weekly, today) {
+  const docs = Object.entries((db && db.finds) || {}).map(([id, d]) => KEPT_RULES.cleanFind(d, id)).filter(Boolean);
+  const added = Object.keys((db && db.additions) || {}).map(id => ({ id, t: '', a: '' }));
+  const later = (((db && db.state) || {}).finds || {}).later || {};
+  return ROOMS.flatMap(r => KEPT_RULES.findsList({ dim: r, docs, refresh: weekly, have: added.concat(items[r].map(it => ({ id: it.appId, t: one(it.title), a: one(it.creator), y: one(it.year) }))),
+    dislike: T.dislikeList, hidden: [...T.hidden], later, now: Date.parse(today) }).show.map(f => {
+    const why = KEPT_RULES.findReason(f);
+    return `- ${ROOM_TITLE[r]}: ${one(f.t)}${f.a ? ` by ${one(f.a)}` : ''}${f.y ? ` (${one(f.y)})` : ''}${why ? `: ${one(why)}` : ''}`;
+  }));
+}
+
+function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts, finds) {
   const L = ['# Multimedia overview', '', 'Your whole collection across the four rooms of Multimedia (The Reading Room), exported from the app. One file per room: Books.md, Music.md, TV and Films.md, Games.md.', '', `Last updated: ${today}`, `- next ids: ${ROOMS.map(r => `${PREFIX[r]}-${pad(next[PREFIX[r]])}`).join(', ')}`, ''];
   // Key
   L.push('## Key', '', 'Every item is written in the same shape, one field per line, in this order. Empty fields are left in place.', '');
@@ -351,8 +367,8 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts
   L.push('## New this week', '', `The seven days to ${today}.`, '');
   const recent = d => d && daysBetween(d, today) >= 0 && daysBetween(d, today) < 7;
   let any = false;
-  for (const w of WING_KEYS) { const R = refreshed[w]; if (R && recent(R.updated)) { any = true;
-    L.push(`- Weekly refresh, ${cat.wings.books[w]} › New & latest, restocked ${R.updated}: ${items.books.filter(it => it.refresh && it.wing === w).map(it => `${it.code} ${one(it.title)}`).join('; ')}`); } }
+  for (const w of WING_KEYS) { const R = refreshed[w], on = items.books.filter(it => it.refresh && it.wing === w); if (R && recent(R.updated) && on.length) { any = true;
+    L.push(`- Weekly refresh, ${cat.wings.books[w]} › New & latest, restocked ${R.updated}: ${on.map(it => `${it.code} ${one(it.title)}`).join('; ')}`); } }
   for (const r of ROOMS) for (const it of items[r]) {
     const j = T.journey[it.appId];
     if (it.mine && recent(day(it.added))) { any = true; L.push(`- Added by you: ${it.code} | ${one(it.title)} (${ROOM_TITLE[r]})`); }
@@ -378,6 +394,8 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts
   // Needs attention
   L.push('## Needs attention', '');
   L.push(...(issues.length ? issues.map(x => `- ${x}`) : ['- Nothing.']), '');
+  // New for you: suggestions, not the collection. Left out altogether when there are none. The Change log follows.
+  if (finds.length) L.push('## New for you', '', 'Suggestions waiting in the app. They are not in your collection until you keep one.', '', ...finds, '');
   return L.join('\n');
 }
 const itemFieldsOwned = (it, T, cat) => (it.appId in T.owned) ? !!T.owned[it.appId] : cat.ownedDefault.includes(it.appId);

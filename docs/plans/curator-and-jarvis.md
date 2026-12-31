@@ -59,6 +59,8 @@ Before running more than once a day:
 **Done when:** in three trials each way, with nobody helping, a change or new title given to Jarvis shows in the room within 30 minutes, and a tap in the room reaches Jarvis within the daytime interval plus 15 minutes.
 
 ## Slice 2: New for you
+**Built 31 Dec 2026** (REQ-210 to REQ-220; 2b, by voice, is not built). Before it is published, `finds` must be declared owner-only in the artifact's capabilities.
+
 One short list of the Curator's finds, each with its maker, year, one-line reason and source.
 
 - **Where:** the Curator's existing button, one tap from any room. The Atrium shows one quiet row in place of her daily line.

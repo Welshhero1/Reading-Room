@@ -116,7 +116,7 @@ function renderAlbumPages(b){
     <span class="folio">iii</span>
   </section>
   <section class="page right" data-p="3">
-    <h2>Shelved nearby</h2>${rel?`<p class="hint">If this one appeals, try one of these next.</p><ul class="related">${rel}</ul>`:`<p class="hint">Ask the Critic for something like it.</p>`}
+    <h2>Shelved nearby</h2>${rel?`<p class="hint">If this one appeals, try one of these next.</p><ul class="related">${rel}</ul>`:`<p class="hint">Nothing similar is shelved nearby yet.</p>`}
     <div class="actions">
       <button class="act primary ${onList?"onlist":""}" data-act="list">${onList?"On your listening list ✓ (remove)":"Add to my listening list"}</button>
       <button class="act goldact ${own?"own":""}" data-act="own">${own?"★ In my collection (tap to undo)":"☆ Mark as in my collection"}</button>
@@ -134,9 +134,9 @@ function musicUI(){
   const root=document.documentElement.style; root.setProperty("--ai",WINGS.ai.color); root.setProperty("--sf",WINGS.sf.color); root.setProperty("--sci",WINGS.sci.color);
   document.querySelectorAll(".wing-btn[data-go]").forEach(x=>{ const g=x.dataset.go; if(WINGS[g]){ x.textContent=WINGS[g].name; x.style.setProperty("--wc",WINGS[g].color); } });
   const set=(sel,t)=>{ const el=document.querySelector(sel); if(el) el.textContent=t; };
-  set("#openCat","Find an album"); set("#catDrawer h2","Find an album"); set("#listDrawer h2","My listening list"); set("#libDrawer h2","🎧 The Critic"); set("#phLib","🎧");
+  set("#openCat","Find an album"); set("#catDrawer h2","Find an album"); set("#listDrawer h2","My listening list"); set("#phLib","🎧");
   const ol=document.getElementById("openList"); if(ol&&ol.firstChild&&ol.firstChild.nodeType===3) ol.firstChild.textContent="Listening list ";
-  const lb=document.getElementById("openLib"); if(lb) lb.textContent="🎧 Ask the Critic";
+  const lb=document.getElementById("openLib"); if(lb) lb.textContent="🎧 New for you";
   const wk=document.getElementById("holoWake"); if(wk) wk.textContent="🤫 The Critic is quiet · tap to wake";
   ["openNb","worldBtn"].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display="none"; });
   const li=document.getElementById("libInput"); if(li) li.placeholder="e.g. something to focus to, or an album like Keane";

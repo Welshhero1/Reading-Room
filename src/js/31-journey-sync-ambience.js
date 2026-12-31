@@ -35,7 +35,7 @@ function journeyHTML(b){ const j=JR[b.id]||{},st=j.st||"";
 pagesEl.addEventListener("click",e=>{ if(!readingBook) return; const b=readingBook,j=JR[b.id]||{};
   const s=e.target.closest("[data-jst]"),r=e.target.closest("[data-jrate]"); if(!s&&!r) return;
   if(s){ const k=s.dataset.jst,off=j.st===k; setJourney(b.id,{st:off?"":k,done:!off&&k==="done"?(j.done||todayISO()):""});
-    toast(off?`Cleared your status for "${b.st}"`:k==="done"?`Finished "${b.st}". Ask the 🦉 Librarian what to read next`:k==="reading"?`Reading "${b.st}" now`:`"${b.st}" marked as want to read`); }
+    toast(off?`Cleared your status for "${b.st}"`:k==="done"?`Finished "${b.st}"`:k==="reading"?`Reading "${b.st}" now`:`"${b.st}" marked as want to read`); }
   else { const n=+r.dataset.jrate; setJourney(b.id,{rate:j.rate===n?0:n}); }
   const sp=spread; renderPages(b); spread=sp; applySpread(); });
 pagesEl.addEventListener("change",e=>{ if(e.target.id==="jnote"&&readingBook){ setJourney(readingBook.id,{note:e.target.value.trim().slice(0,1500)}); toast("Note saved"); } });
@@ -60,8 +60,8 @@ function journeySummary(){ const ids=Object.keys(JR).filter(id=>BY_ID[id]),by=k=
 const SYNC={t0:Date.now(),db:null,ready:false,jready:false,live:false,mute:false,dirtyList:false,dirtyOwned:false,q:{},busy:{}};
 ["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{ SYNC.live=true; },{capture:true,once:true}));
 function syncFlush(key){ if(!SYNC.db||SYNC.busy[key]||!(key in SYNC.q)) return; const job=SYNC.q[key]; delete SYNC.q[key]; SYNC.busy[key]=true;
-  const [col,id]=key.split("/"),ref=SYNC.db.collection(col).doc(id);
-  Promise.resolve().then(()=>job===null?ref.delete():ref.set(job)).catch(e=>console.warn("sync",key,e&&(e.code||e.message))).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
+  const [col,id]=key.split("/");
+  Promise.resolve().then(()=>{ const ref=SYNC.db.collection(col).doc(id); return job===null?ref.delete():ref.set(job); }).catch(e=>console.warn("sync",key,e&&(e.code||e.message))).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
 function syncPush(col,id,data){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=JSON.parse(JSON.stringify(data)); setTimeout(()=>syncFlush(col+"/"+id),500); }
 function syncDel(col,id){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=null; setTimeout(()=>syncFlush(col+"/"+id),500); }
 { const _so=setOwned; setOwned=function(id,v){ _so(id,v); SYNC.dirtyOwned=true; if(SYNC.ready) syncPush("state","owned",{map:ownOverrides,at:ownAt}); }; }
@@ -77,8 +77,9 @@ async function initSync(){
     else { const M=mergeOwned({map:ownOverrides,at:ownAt},{map:ro,at:d.owned.at},first?SYNC.t0:Infinity),ch=[]; new Set([...Object.keys(M.map),...Object.keys(ownOverrides)]).forEach(id=>{ const a=id in M.map?!!M.map[id]:undefined,b=id in ownOverrides?!!ownOverrides[id]:undefined; if(a!==b){ if(a===undefined) delete ownOverrides[id]; else ownOverrides[id]=a; ch.push(id); } });
       Object.assign(ownAt,M.at); store.set("reading-room-owned-at-v1",ownAt); if(M.push) syncPush("state","owned",{map:ownOverrides,at:ownAt});
       if(ch.length){ store.set("reading-room-owned-v1",ownOverrides); updateBrand(); ch.forEach(id=>{ refreshGolden(id); const S=SERIES.find(x=>x.vols.some(q=>q.id===id)); if(S) refreshGolden(S.id); }); if(catOpen()) renderCatalogue(); } }
-    keptFromAccount(d);
+    keptFromAccount(d); findsFromAccount(d);
   },()=>{}); }catch(e){}
+  findsWatch(db);
   try{ db.collection("journey").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const r={}; snap.docs.forEach(x=>r[x.id]=x.data()); const first=!SYNC.jready; SYNC.jready=true;
     const M=mergeJourney(JR,GONE,r,first,id=>("journey/"+id) in SYNC.q||SYNC.busy["journey/"+id]); GONE=M.gone; goneSave();
     M.drop.forEach(id=>delete JR[id]); Object.keys(M.push).forEach(id=>syncPush("journey",id,M.push[id]));

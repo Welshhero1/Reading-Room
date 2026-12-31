@@ -20,7 +20,7 @@ if (!args.db || !args.out || !/^\d{4}-\d{2}-\d{2}$/.test(args.date || '')) {
 }
 
 const { readDb } = require('./drive-export/db-files');
-const { db } = readDb(args.db, ['journey', 'state', 'additions', 'refresh', 'notebooks']);
+const { db } = readDb(args.db, ['journey', 'state', 'additions', 'refresh', 'notebooks', 'finds']);   // finds may not exist yet: then there are none
 const prev = {};
 for (const [k, f] of Object.entries(FILES)) { const p = args.prev && path.join(args.prev, f); prev[k] = p && fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; }
 const picks = args.picks ? JSON.parse(fs.readFileSync(args.picks, 'utf8')) : [];

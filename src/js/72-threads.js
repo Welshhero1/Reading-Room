@@ -37,7 +37,7 @@ function thPropCard(p){ const es=p.items.map(catGet),names=es.map(e=>e?threadSho
   return `<article class="th-card th-prop" style="--th:#7fd8ee" aria-label="From the Curator: ${esc(p.title)}"><span class="th-top"><b class="th-ct">${esc(p.title)}</b></span>${p.note?`<p class="th-pnote">${esc(p.note)}</p>`:""}
     <span class="th-strip">${THREAD_PATH}${slots}</span><p class="th-pnames"><span aria-hidden="true">${esc(names)}</span><span class="sr">${esc(full)}</span></p>
     <div class="th-pacts"><button type="button" class="th-btn pri" data-th-keep="${esc(p.id)}">Keep</button><button type="button" class="th-btn" data-th-notnow="${esc(p.id)}">Not now</button></div></article>`; }
-const TH_REST=`<div class="th-rest" role="status"><span class="th-holo" aria-hidden="true">✦</span><div><h4>The Curator is resting just now</h4><p>New proposals will be back when the Curator is. Your threads and their notes are all here.</p><p><b>Thread this still works:</b> choose the four yourself, and the note can wait until later.</p></div></div>`;
+const TH_REST=`<div class="th-rest" role="status"><span class="th-holo" aria-hidden="true">✦</span><div><h4>The Curator is resting just now</h4><p>New proposals will be back when the Curator is. Your threads and their notes are all here.</p><p><b>Starting a thread still works:</b> choose the four yourself, and the note can wait until later.</p></div></div>`;
 function thPropsHTML(){ const shown=threadPropsShown(thWk(),catDim,catStatus);
   if(shown.length) return `<div class="th-sec cur"><span>From the Curator · ${shown.length} this week</span></div><div class="th-cards">${shown.map(thPropCard).join("")}</div>`;
   if(TH.prop==="busy") return `<div class="th-sec cur"><span>From the Curator</span></div><p class="th-none th-cwait" role="status">The Curator is choosing from your shelves…</p>`;
@@ -52,7 +52,6 @@ async function thAskProps(n){ if(TH.prop==="busy") return; const wk=thWk().week;
   const W=thWk(); if(got.length&&W.week===wk){ const have=new Set(W.props.map(p=>p.id)); W.props=W.props.concat(got.filter(p=>!have.has(p.id))).slice(-6); thWkSave(); }
   TH.prop=got.length?"idle":"rest"; if(TH.el&&TH.view==="home") thRender(false); }
 /* Once a week, when you have a thread of your own and nothing has come this week yet (not again on every open). */
-function thMaybeAsk(){ const W=thWk(); if(TH.list.length&&!W.props.length&&TH.prop!=="busy"&&TH.propTried!==W.week) thAskProps(2); }
 function thKeep(pid){ const W=thWk(),p=W.props.find(x=>x.id===pid); if(!p) return;
   const t={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:"thread",title:p.title,note:p.note,noteBy:p.note?"curator":"",items:threadOrder(p.items,catDim),by:"curator",created:Date.now()};
   const bad=threadProblems(t,catDim,catStatus); if(bad.length){ toast(bad[0]); return; }
@@ -61,7 +60,7 @@ function thHead(back,label,mid){ return `<div class="th-hd"><button type="button
 /* With no threads, Ask the Curator for three shows only while no proposals are on screen (back once they are all kept or set aside). */
 function thHomeHTML(){ const n=TH.list.length,asking=!n&&!threadPropsShown(thWk(),catDim,catStatus).length;
   const body=n?`<div class="th-sec"><span>Your threads · ${n}</span><button type="button" class="th-act" data-th="new">Start a thread</button></div><div class="th-cards">${TH.list.map(thCard).join("")}</div>`
-    :`<div class="th-empty"><h3>No threads yet</h3><p>A thread ties one book, one album, one film or series and one game together by a theme, with a note from the Curator on why they belong.</p><p>To start one, open anything you love and tap <b>Thread this</b>.</p><div class="th-stack">${asking?`<button type="button" class="th-btn pri" data-th="ask3"${TH.prop==="busy"?" disabled":""}>Ask the Curator for three</button>`:""}<button type="button" class="th-btn${asking?"":" pri"}" data-th="new">Start with a theme</button></div><p class="th-small">Threads are only ever made from things on your own shelves.</p></div>`;
+    :`<div class="th-empty"><h3>No threads yet</h3><p>A thread ties one book, one album, one film or series and one game together by a theme, with a note from the Curator on why they belong.</p><p>To start one, choose a theme and one thing from each room.</p><div class="th-stack">${asking?`<button type="button" class="th-btn pri" data-th="ask3"${TH.prop==="busy"?" disabled":""}>Ask the Curator for three</button>`:""}<button type="button" class="th-btn${asking?"":" pri"}" data-th="new">Start with a theme</button></div><p class="th-small">Threads are only ever made from things on your own shelves.</p></div>`;
   return `<div class="th-panel">${thHead("close","Room",`<h2 class="th-ttl" tabindex="-1" data-th-focus>Threads</h2>`)}${body}${thPropsHTML()}</div>`; }
 function thViewHTML(t){ const p=threadProgress(t.items,catStatus),E=TH.edit;
   const rows=t.items.map(id=>{ const e=catGet(id); if(!e) return `<li><div class="th-irow gone">No longer in the Rotunda</div></li>`; const W=THREAD_WORDS[e.dim];
@@ -116,7 +115,7 @@ function thRender(focusSel){ if(!TH.el) return; const a=document.activeElement,m
   TH.el.innerHTML=TH.view==="make"&&TH.draft?thMakeHTML():TH.view==="thread"?thViewHTML(thById(TH.open)):thHomeHTML();
   const f=(focusSel&&TH.el.querySelector(focusSel))||(keep&&keep.sel&&TH.el.querySelector(keep.sel))||(focusSel!==false&&TH.el.querySelector("[data-th-focus]"));
   if(f){ try{ f.focus({preventScroll:true}); if(keep&&f.id===keep.id&&typeof keep.pos==="number") f.setSelectionRange(keep.pos,keep.pos); }catch(e){} }
-  if(TH.view==="home") thMaybeAsk(); }
+  }
 function thStart(startId){ const D={start:startId||null,title:"",picks:{},step:1,note:"",noteBy:"",noteState:"idle",noteEdit:false,pick:null,q:"",themes:[],themeState:"idle"};
   if(startId&&catDim(startId)) D.picks[catDim(startId)]=startId; else D.start=null;
   TH.draft=D; TH.view="make"; TH.menu=false; TH.edit=""; const ask=thAskThemes(D); thRender("#thTheme"); return ask; }
@@ -166,7 +165,7 @@ function thInput(e){ const D=TH.draft; if(!D) return;
   if(e.target.id==="thSearch"&&D.pick){ D.q=e.target.value; const r=document.getElementById("thResults"); if(r) r.innerHTML=thResultsHTML(D.pick,D.q); }
   if(e.target.id==="thMyNote") D.note=e.target.value; }
 function threadThis(id){ if(PLACES.current==="threads"){ thStart(id); return; } TH.pending=id||null; placeOpen("threads"); }
-placeRegister({id:"threads",name:"Threads",icon:"🧵",blurb:"Four things from your shelves on one string",
+placeRegister({id:"threads",hidden:true,name:"Threads",icon:"🧵",blurb:"Four things from your shelves on one string",
   open(){ const el=document.createElement("div"); el.id="threads"; el.className="th-place"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Threads");
     el.addEventListener("click",thClick); el.addEventListener("input",thInput); document.body.appendChild(el); TH.el=el;
     const p=TH.pending; TH.pending=null; if(p) thStart(p); else { TH.view=TH.view==="thread"&&thById(TH.open)?"thread":"home"; thRender(); } },
@@ -177,8 +176,4 @@ placeRegister({id:"threads",name:"Threads",icon:"🧵",blurb:"Four things from y
     if(TH.draft&&TH.draft.pick){ TH.draft.pick=null; thRender(); return true; }
     if(TH.view!=="home"&&!(TH.view==="make"&&TH.draft&&TH.draft.start)){ TH.view="home"; TH.draft=null; TH.noteSeq++; thRender(); return true; }
     return false; }});
-/* "Thread this" in the reader, under the status, for anything in the catalogue (not links or notebooks). */
-{ const _rp=renderPages; renderPages=function(b){ _rp(b); try{ if(!b||!catDim(b.id)||catStatus(b.id)==="passed"||pagesEl.querySelector("[data-thread-this]")) return;
-    const html=`<div class="th-this-row"><button type="button" class="jst th-this" data-thread-this>🧵 Thread this</button></div>`,j=pagesEl.querySelector(".journey .jrow"),act=pagesEl.querySelector(".actions,.src-acts");
-    if(j) j.insertAdjacentHTML("afterend",html); else if(act) act.insertAdjacentHTML("beforebegin",html); }catch(e){} }; }
-pagesEl.addEventListener("click",e=>{ if(e.target.closest("[data-thread-this]")&&readingBook) threadThis(readingBook.id); });
+/* Out of the menus and off the item pages since 31 Dec 2026 (REQ-220). The place, threadThis and saved threads are kept. */
