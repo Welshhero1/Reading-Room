@@ -37,7 +37,6 @@ Each module uses a real piece of work from this project as its example rather th
 - **Working with Jarvis:** the collection is kept in five Google Drive files that Jarvis reads. Edits by voice come back through an inbox, and a scheduled job syncs both every two hours in the daytime ([the plan](../plans/curator-and-jarvis.md)).
 - **Newest:** New for you (suggestions wait until you keep them) and Refresh the shelves (clear what you no longer want).
 - **Every Monday:** suggestions for music, films and games ([how it works](../plans/weekly-finds.md)), and upkeep of missing details, second copies and old links ([how it works](../plans/upkeep.md)).
-- **Being reviewed:** podcasts, channels and sites in Refresh the shelves, the weekly suggestions and through Jarvis.
 - **Next:** the first refactor (Module 7).
 
 ## Daily workflow cheat sheet
