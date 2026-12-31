@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const os = require('os');
 const { execFileSync } = require('child_process');
-const { openApp } = require('./helpers');
+const { openAppNoDraw: openApp } = require('./helpers');   // nothing here looks at the picture
 const { render } = require('../tools/drive-export/render');
 
 const today = new Date().toISOString().slice(0, 10);
