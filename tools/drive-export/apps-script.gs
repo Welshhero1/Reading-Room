@@ -1,7 +1,7 @@
 /**
  * Multimedia inbox: keeps the five files in the Drive folder "Multimedia" up to date, in place.
  * Plans: docs/plans/drive-export.md (Part 1, REQ-173) and docs/plans/drive-master.md (Part 2, REQ-183 to REQ-192).
- * Runs in the owner's own Google account, as the owner, every 5 minutes. It needs no password, key or token.
+ * Runs in the owner's own Google account, as the owner, every 5 minutes.
  *
  * Claude's Google Drive connector can create files but cannot change a file's contents, so everything arrives
  * as a new file in Multimedia/_inbox, and this script writes it into the real file (same file, same ID, same link):
@@ -9,7 +9,9 @@
  *   2. "change …"          a voice edit from any Claude chat: lines "B-0042 | status: Finished", applied to
  *                          the item in Books.md / Music.md / TV and Films.md / Games.md, then filed in _inbox/applied.
  *   3. "add …"             a new item: a line "NEW | room: Books | title: …", checked here and filed in _inbox/applied.
- *                          The morning session adds it to the room, and that morning's export gives it its ID.
+ *                          The sync job adds it to the room, and its export gives it its ID.
+ * After applying an edit it can start the job that carries it into the room (docs/plans/faster-sync.md). That needs two Script
+ * Properties, SYNC_URL and SYNC_TOKEN (Project Settings), which never go in this file. Without them everything else still works.
  * The rules both this script and Jarvis rely on are in docs/plans/drive-contract.md.
  *
  * Setup (once, and again after pasting a new version): script.google.com → your "Multimedia inbox" project →
@@ -199,16 +201,63 @@ function check(text, old) {
   return '';
 }
 
-// An applied file's name keeps both times: when it was applied (what the morning session has already read) and when it was
+// An applied file's name keeps both times: when it was applied (what the sync job has already read) and when it was
 // made (which change is newest). appliedAt reads the first back; null for a name without one.
 const appliedName = (name, applied, made) => `applied ${applied.toISOString()} made ${made.toISOString()} ${name}`;
 const appliedAt = name => { const m = String(name).match(/^applied (\d{4}-\d{2}-\d{2}T[\d:.]+Z) /); return m ? Date.parse(m[1]) : null; };
 
+// Should the sync job be started now? p: the Script Properties as strings; now in ms; day: today in London.
+// At most once every 10 minutes and 24 times a day. After a failure it waits longer each time, up to 2 hours; after a refusal
+// (a wrong or cancelled token) it stops until the token is put right and install is run again.
+const SYNC_GAP = 10 * 60000, SYNC_DAILY = 24;
+function syncDue(p, now, day) {
+  if (!p.SYNC_WAITING || !p.SYNC_TOKEN || p.SYNC_OFF) return false;
+  if (!/^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/trig_[A-Za-z0-9]+\/fire$/.test(p.SYNC_URL || '')) return false;
+  if ((p.SYNC_DAY || '') === day && +(p.SYNC_COUNT || 0) >= SYNC_DAILY) return false;
+  const gap = Math.min(SYNC_GAP * Math.pow(2, +(p.SYNC_FAILS || 0)), 12 * SYNC_GAP);
+  return now - +(p.SYNC_LAST || 0) >= gap;
+}
+// What to remember after trying. code: the answer's HTTP status, or 0 when there was none.
+function syncAfter(p, code) {
+  const ok = code >= 200 && code < 300, out = {};
+  if (ok) { out.SYNC_WAITING = ''; out.SYNC_FAILS = '0'; }
+  else { out.SYNC_FAILS = String(+(p.SYNC_FAILS || 0) + 1); if ([400, 401, 403, 404].indexOf(code) >= 0) out.SYNC_OFF = String(code); }
+  return out;
+}
+
 /* ------------------------------------------------------------------ the Drive part */
+
+// Starts the sync job (and only that one: the token works for nothing else). Never logs the token.
+function startSync(force) {
+  const props = PropertiesService.getScriptProperties(), p = props.getProperties(), now = Date.now(), day = Utilities.formatDate(new Date(now), 'Europe/London', 'yyyy-MM-dd');
+  if (force) p.SYNC_WAITING = p.SYNC_WAITING || String(now);
+  if (!syncDue(force ? Object.assign({}, p, { SYNC_LAST: '0' }) : p, now, day)) return 0;
+  // Counted before it is sent: if saving fails, nothing is sent, so it can never start the job over and over.
+  props.setProperties({ SYNC_LAST: String(now), SYNC_DAY: day, SYNC_COUNT: String((p.SYNC_DAY === day ? +(p.SYNC_COUNT || 0) : 0) + 1) });
+  let code = 0, link = '';
+  try {
+    const r = UrlFetchApp.fetch(p.SYNC_URL, { method: 'post', contentType: 'application/json', payload: '{}', muteHttpExceptions: true, followRedirects: false,
+      headers: { Authorization: 'Bearer ' + p.SYNC_TOKEN, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01' } });
+    code = r.getResponseCode();
+    try { link = JSON.parse(r.getContentText()).claude_code_session_url || ''; } catch (e) { link = ''; }
+  } catch (e) { console.warn('The sync job could not be reached.'); }
+  props.setProperties(syncAfter(p, code));
+  console.log(code >= 200 && code < 300 ? `Sync started. ${link}` : `Sync not started (answer ${code || 'none'}). The regular runs carry on.`);
+  return code;
+}
+
+// Run this once by hand after saving SYNC_URL and SYNC_TOKEN: the log should say "Sync started".
+function testSync() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  if (!p.SYNC_URL || !p.SYNC_TOKEN) { console.log('Add SYNC_URL and SYNC_TOKEN in Project Settings, under Script Properties, first.'); return; }
+  PropertiesService.getScriptProperties().deleteProperty('SYNC_OFF');
+  if (!startSync(true)) console.log('Nothing was started. Check that SYNC_URL is the whole address, ending in /fire.');
+}
 
 function install() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'applyIncoming').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('applyIncoming').timeBased().everyMinutes(5).create();
+  const props = PropertiesService.getScriptProperties(); props.deleteProperty('SYNC_OFF'); props.deleteProperty('SYNC_FAILS');   // a fresh start after a new token
   applyIncoming();
 }
 
@@ -223,6 +272,7 @@ function applyIncoming() {
     applyExports(folder, inbox);   // first, so an export made before a voice edit is checked against it (REQ-186)
     applyChanges(folder, inbox);
     tidyApplied(inbox);
+    try { startSync(false); } catch (e) { console.warn('The sync was not started; the regular runs carry on.'); }   // never in the way of applying edits
   } finally {
     lock.releaseLock();
   }
@@ -257,7 +307,9 @@ function appliedFolder(inbox) { const it = inbox.getFoldersByName(APPLIED); retu
 
 function applyChanges(folder, inbox) {
   const list = [], it = inbox.getFiles();
-  while (it.hasNext()) { const f = it.next(); if (/^(change|add\b)/i.test(f.getName())) list.push(f); }
+  while (it.hasNext()) { const f = it.next();
+    if (appliedAt(f.getName()) !== null) { f.moveTo(appliedFolder(inbox)); continue; }   // applied before, but not filed: the room only reads the applied folder
+    if (/^(change|add\b)/i.test(f.getName())) list.push(f); }
   if (!list.length) return;
   list.sort((a, b) => a.getDateCreated() - b.getDateCreated());   // oldest first, so a later change wins
   const dayOf = d => Utilities.formatDate(d, 'Europe/London', 'yyyy-MM-dd'), now = new Date();
@@ -274,6 +326,7 @@ function applyChanges(folder, inbox) {
   Object.keys(targets).forEach(n => { if (current[n] !== files[n]) targets[n].setContent(current[n]); });
   const to = appliedFolder(inbox);
   done.forEach(f => { f.setName(appliedName(f.getName(), now, f.getDateCreated())); f.moveTo(to); });
+  if (done.length) try { PropertiesService.getScriptProperties().setProperty('SYNC_WAITING', String(now.getTime())); } catch (e) { console.warn('The next regular run will carry this edit into the room.'); }
 }
 
 function tidyApplied(inbox) {

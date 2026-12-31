@@ -303,6 +303,17 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-202 | Owned, liked, Not for me and hidden record when each item last changed, and the newest change wins between devices, the account and Jarvis. With no times, the old rules hold. | Must | E2E, Unit | Implemented (mergeOwned, mergeTaste, sync.js) | Added 30 Dec. Amends REQ-188 |
 | REQ-203 | A book the owner turned down is not offered again by the weekly refresh, even under another id. | Must | E2E, Unit | Implemented (weeklyShelf) | Added 30 Dec |
 
+## Faster syncing (REQ-204 to REQ-209, plan: docs/plans/faster-sync.md)
+
+| ID | Requirement | Priority | Level | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-204 | Only one sync run works at a time; a run that died gives up its place after 20 minutes. | Must | Unit | Implemented (run-state.js) | Added 31 Dec. tests/faster-sync.spec.js |
+| REQ-205 | Each applied voice edit is read exactly once, remembered by file name. | Must | Unit | Implemented (sync.js) | Added 31 Dec. Replaces the single time in REQ-187 |
+| REQ-206 | A run with nothing new stops early and records that it checked. | Must | Unit | Implemented (run-state.js, sync-run.js) | Added 31 Dec |
+| REQ-207 | After applying an edit the Apps Script starts the sync job, at most every 10 minutes and 24 times a day, with a token for that job only, kept in its private settings and never logged. A failure never stops edits being applied. | Must | Unit | Implemented (apps-script.gs) | Added 31 Dec. Needs the owner's set-up |
+| REQ-208 | Before the first writes of each day the job keeps a private copy of the database for 14 days, and a copy can be put back without another device undoing it. | Must | Unit | Implemented (backup.js) | Added 31 Dec |
+| REQ-209 | The sync job runs every two hours from 07:41 to 19:41, London time. | Must | Manual | To switch on after merging | Added 31 Dec |
+
 ## New for you (REQ-210 to REQ-220, slice 2 of docs/plans/curator-and-jarvis.md)
 
 | ID | Requirement | Priority | Level | Status | Notes |
@@ -318,4 +329,3 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-218 | The panel says when the rooms were last in step with Jarvis, in London time ("14:41", "yesterday 19:41" or a date), and says nothing when that is not recorded. | Should | Unit + E2E | Implemented | Added 31 Dec. Reads state/drive-sync `checked`, else `last` |
 | REQ-219 | The Drive export lists only marked or kept weekly books in Books.md, and lists each room's current finds, without ids, under "New for you" in Overview.md, before the Change log. | Must | Unit | Implemented (tools/drive-export/render.js) | Added 31 Dec. The section is left out when there are no finds |
 | REQ-220 | Threads and Exhibitions are in no menu and ask Claude only when the owner taps for it. Their saved data is kept. | Must | E2E | Implemented | Added 31 Dec. Supersedes REQ-164 and the automatic asking in REQ-157 and REQ-160 to REQ-163; "Thread this" (REQ-153) is off the item pages; amends REQ-111 |
-
