@@ -7,13 +7,14 @@ on:
     branches: [main]
 jobs:
   test:
-    # The suite is split into three parts that run side by side, so each stays well under the time limit.
+    # The suite is split into six parts that run side by side. --fully-parallel shares it out test by test, not file by file:
+    # the search tests alone take most of the time, and GitHub's machines can be twice as slow from one day to the next.
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm test -- --shard=${{ matrix.shard }}/3   # builds dist/ first (tests/global-setup.js), then runs this third of the tests
+      - run: npm test -- --fully-parallel --shard=${{ matrix.shard }}/6   # builds dist/ first (tests/global-setup.js), then runs this sixth of the tests
       - name: Keep the report and screenshots when something fails
         if: failure()
         uses: actions/upload-artifact@v4
