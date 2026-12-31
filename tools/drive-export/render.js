@@ -126,7 +126,7 @@ function buildItems(cat, db, today) {
     const room = ROOMS.includes(a.dim) ? a.dim : 'books';
     const wing = WING_KEYS.includes(a.w) ? a.w : 'ai';
     const isItem = a.kind === 'book';
-    push(room, { appId: 'u_' + id, wing, shelf: isItem ? 'main' : 'links', title: a.t, creator: a.a || '', year: a.y || '', type: isItem ? ADDED_TYPE[room] : ((cat.kinds[a.kind] || {}).label || a.kind), link: safeUrl(a.url), note: a.note, mine: true, added: a.added, hook: a.hook });
+    push(room, { appId: 'u_' + id, wing, shelf: isItem ? 'main' : 'links', title: a.t, creator: a.a || '', year: a.y || '', type: a.isA ? (cat.kinds[a.isA] || {}).label || a.isA : isItem ? ADDED_TYPE[room] : ((cat.kinds[a.kind] || {}).label || a.kind), link: safeUrl(a.url), note: a.note, mine: true, added: a.added, hook: a.hook });
   }
 
   // One entry per app id in a room; an id seen twice is kept once and reported (REQ-178).
@@ -351,7 +351,7 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts
     'Fields that can be changed: status (not started, or the room\'s own words in the table above), rating (1 to 5, or empty), notes (one line, or empty), owned (yes or no; not on a whole series), liked (yes, no or not for me), started and finished (a date YYYY-MM-DD, or empty). Nothing else changes: not IDs, titles or categories, and items cannot be removed this way.', '',
     'To add something new, check it is not already listed, then create a file in the same folder named `add <date> <title>.txt` with one line per item, for example:', '',
     '```', 'NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | wing: Science Fiction | status: Want to read | owned: yes', '```', '',
-    'Only room (Books, Music, TV and Films or Games) and title are needed. The others are optional: creator, year, wing (one of the room\'s wings in the Counts table below), status, owned (yes or no), notes and link (https). It appears here, with its ID, after the next morning\'s export.', '',
+    'Only room (Books, Music, TV and Films or Games) and title are needed. The others are optional: creator, year, wing (one of the room\'s wings in the Counts table below), status, owned (yes or no), notes and link (https). For a podcast, YouTube channel, Substack, newsletter or website, start the title with that word, as in `title: Podcast: The Rest Is History`, and give its link if you have it. It appears here, with its ID, after the next morning\'s export.', '',
     'Within 5 minutes the file is updated and a "voice edit" line is added to its Change log; the room catches up at its next sync, within about two hours in the daytime and often sooner. If nothing changed after 10 minutes, look in Multimedia/_inbox for a file renamed "rejected".');
   L.push('', 'Headings in each room file: `## Wing › Shelf`. Shelves in each wing, in the room\'s order: the new shelf (New & latest, New & upcoming or New & trending), Favourites, then Links (Links & notebooks in Books). "Left the shelves" at the end keeps items you track that are no longer on a shelf. IDs (B-, M-, T-, G- and four digits) never change and are never reused.', '');
   // Counts

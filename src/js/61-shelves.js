@@ -5,7 +5,9 @@
    ===================================================================== */
 const SHELF_KEY="rotunda-shelves-stay-v1",SHELF={stay:store.get(SHELF_KEY,{})||{},ready:false,pick:new Set(),said:null,open:null,was:""};
 const SHELF_NOUN={books:["book","books"],music:["album","albums"],screen:["title","titles"],games:["game","games"]}[DIM];
-const shelfCount=n=>n+" "+SHELF_NOUN[n===1?0:1];
+/* "3 albums", "2 links", or "5 items" when it is some of each. */
+const shelfCount=list=>{ const n=list.length,links=list.filter(b=>b.source).length,noun=!links?SHELF_NOUN:links===n?["link","links"]:["item","items"]; return n+" "+noun[n===1?0:1]; };
+const shelfName=g=>g==="links"?"Top shelf: podcasts, channels and sites":WINGS[g].name;
 function shelfStay(ids,on){ ids.forEach(id=>{ SHELF.stay[id]={on,at:nextTime(Date.now(),(SHELF.stay[id]||{}).at)}; }); store.set(SHELF_KEY,SHELF.stay); if(SHELF.ready) syncPush("state","shelves",{stay:SHELF.stay}); }
 /* Called with the account's state (31-journey-sync-ambience.js). */
 function shelfFromAccount(state){ const M=mergeStay(SHELF.stay,(state.shelves||{}).stay); SHELF.stay=M.stay; SHELF.ready=true; store.set(SHELF_KEY,SHELF.stay); if(M.push) syncPush("state","shelves",{stay:SHELF.stay}); shelfChanged(); }
@@ -24,15 +26,15 @@ const shelfDrawer=(()=>{ const d=document.createElement("aside"); d.className="d
   <div class="list" id="shelfBody"></div><footer><button type="button" class="tool-btn primary" data-sh="remove" disabled>Choose what to remove</button><button type="button" class="tool-btn" data-sh="finds">New for you</button></footer>`;
   document.body.appendChild(d); return d; })();
 { const _dr=DRAWERS; DRAWERS=()=>_dr().concat(shelfDrawer); }
-function shelfRow(b){ const on=SHELF.pick.has(b.id),by=[b.a,b.y].filter(Boolean).join(" · ");
+function shelfRow(b){ const on=SHELF.pick.has(b.id),by=(b.source?[(KINDS[b.kind]||{}).label,b.a===b.t?"":b.a,WINGS[b.w].name]:[b.a,b.y]).filter(Boolean).join(" · ");
   return `<li class="sh-row${on?" on":""}"><div class="sh-what"><h4>${esc(b.t)}</h4>${by?`<p class="fd-by">${esc(by)}</p>`:""}</div>
     <button type="button" class="tool-btn" data-sh="stay" data-id="${esc(b.id)}" aria-label="Stay: ${esc(b.t)}">Stay</button><button type="button" class="tool-btn sh-pick" data-sh="pick" data-id="${esc(b.id)}" aria-pressed="${on}" aria-label="Remove: ${esc(b.t)}">${on?"✓ Remove":"Remove"}</button></li>`; }
 function renderShelves(force){ const list=shelfNow(),have=new Set(list.map(b=>b.id)),gone=shelfGone(); SHELF.pick.forEach(id=>{ if(!have.has(id)) SHELF.pick.delete(id); });
-  const by=GENRES.map(g=>[g,list.filter(b=>b.w===g)]).filter(x=>x[1].length); if(SHELF.open===null||(SHELF.open!=="gone"&&SHELF.open&&!by.some(x=>x[0]===SHELF.open))) SHELF.open=by.length?by[0][0]:"";
-  document.getElementById("shelfIntro").textContent=list.length?`${shelfCount(list.length)} you don't own and haven't marked, rated or liked. Nothing goes unless you choose it.`:"";
+  const by=GENRES.map(g=>[g,list.filter(b=>b.w===g&&!b.source)]).concat([["links",list.filter(b=>b.source)]]).filter(x=>x[1].length); if(SHELF.open===null||(SHELF.open!=="gone"&&SHELF.open&&!by.some(x=>x[0]===SHELF.open))) SHELF.open=by.length?by[0][0]:"";
+  document.getElementById("shelfIntro").textContent=list.length?`${shelfCount(list)} you don't own and haven't marked, rated or liked. Nothing goes unless you choose it.`:"";
   const S=SHELF.said,said=document.getElementById("shelfSaid"),un=shelfDrawer.querySelector('[data-sh="undo"]'),text=S?S.text:""; if(said.textContent!==text) said.textContent=text; un.hidden=!(S&&S.undo); un.setAttribute("aria-label",S&&S.undo?"Undo: "+S.text:"Undo");
-  const n=SHELF.pick.size,go=shelfDrawer.querySelector('[data-sh="remove"]'); go.disabled=!n; go.textContent=n?`Remove ${shelfCount(n)}`:"Choose what to remove";
-  const html=(by.length?by.map(([g,L])=>`<details class="fd-later" data-shelf="${g}"${SHELF.open===g?" open":""}><summary>${esc(WINGS[g].name)} <span class="sh-n">${L.length}</span></summary><ul class="fd-list">${L.map(shelfRow).join("")}</ul></details>`).join(""):`<p class="empty">Everything on these shelves is something you own, marked or chose to keep.</p>`)
+  const n=SHELF.pick.size,go=shelfDrawer.querySelector('[data-sh="remove"]'); go.disabled=!n; go.textContent=n?`Remove ${shelfCount([...SHELF.pick].map(id=>BY_ID[id]))}`:"Choose what to remove";
+  const html=(by.length?by.map(([g,L])=>`<details class="fd-later" data-shelf="${g}"${SHELF.open===g?" open":""}><summary>${esc(shelfName(g))} <span class="sh-n">${L.length}</span></summary><ul class="fd-list">${L.map(shelfRow).join("")}</ul></details>`).join(""):`<p class="empty">Everything on these shelves is something you own, marked or chose to keep.</p>`)
     +(gone.length?`<details class="fd-later" data-shelf="gone"${SHELF.open==="gone"?" open":""}><summary>Removed <span class="sh-n">${gone.length}</span></summary><ul class="fd-list">${gone.map(b=>`<li class="sh-row"><div class="sh-what"><h4>${esc(b.t)}</h4>${b.a?`<p class="fd-by">${esc(b.a)}</p>`:""}</div><button type="button" class="tool-btn" data-sh="back" data-id="${esc(b.id)}" aria-label="Put back: ${esc(b.t)}">Put back</button></li>`).join("")}</ul></details>`:"");
   if(!force&&html===SHELF.was) return; SHELF.was=html; const body=document.getElementById("shelfBody"),a=body.contains(document.activeElement)?document.activeElement:null,at=a&&a.dataset.sh?`[data-sh="${a.dataset.sh}"][data-id="${CSS.escape(a.dataset.id)}"]`:"",top=body.scrollTop;
   body.innerHTML=html; body.scrollTop=top; if(at) shelfFocus(at); }
@@ -50,5 +52,5 @@ shelfDrawer.addEventListener("click",async e=>{
   if(k==="stay"){ const row=t.closest("li"),near=row.nextElementSibling||row.previousElementSibling,next=near&&near.querySelector('[data-sh="stay"]').dataset.id; SHELF.pick.delete(id); shelfStay([id],true);
     SHELF.said={text:`"${b.t}" stays. It won't be listed here again.`,undo:()=>shelfStay([id],false)}; renderShelves(true); shelfFocus(next?`[data-sh="stay"][data-id="${CSS.escape(next)}"]`:".fd-said"); return; }
   if(k==="back"){ shelfRestore([id]); shelfStay([id],true); SHELF.said={text:`"${b.t}" is back on its shelf.`}; renderShelves(true); shelfFocus(".fd-said"); return; }
-  if(k==="remove"){ const ids=await shelfRemove([...SHELF.pick]); SHELF.pick.clear(); SHELF.said=ids.length?{text:`Removed ${shelfCount(ids.length)}. You can put anything back from Removed.`,undo:()=>shelfRestore(ids)}:null; renderShelves(true); shelfFocus('[data-sh="undo"]'); } });
+  if(k==="remove"){ const ids=await shelfRemove([...SHELF.pick]),gone=ids.map(x=>OFFSHELF[x]||{}); SHELF.pick.clear(); SHELF.said=ids.length?{text:`Removed ${shelfCount(gone)}. You can put anything back from Removed.`,undo:()=>shelfRestore(ids)}:null; renderShelves(true); shelfFocus('[data-sh="undo"]'); } });
 { const b=document.createElement("button"); b.type="button"; b.className="tool-btn"; b.dataset.fdShelves=""; b.textContent="Refresh the shelves"; b.onclick=e=>{ e.stopPropagation(); openShelves(); }; findsDrawer.querySelector("footer").appendChild(b); }

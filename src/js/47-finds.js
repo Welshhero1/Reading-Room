@@ -9,7 +9,7 @@ const FINDS={docs:{},mine:store.get(FINDS_MINE_KEY,{})||{},later:store.get(FINDS
 const FIND_YOURSELF={books:"Find a book…",music:"Find an album…",screen:"Find a film or series…",games:"Find a game…"};
 const findsEmpty="Nothing new to look at. The next look is on Monday.";
 /* What is already in this room's collection. Built-in new books the weekly list has replaced are not on a shelf, so they don't count. */
-function findsHave(){ return DIM!=="books"?catByDim(DIM):BOOKS.filter(b=>!b.source).concat(BOOKS_ALL.filter(b=>!b.source&&!weeklyBook(b)),catKept(),catAdditions("books")); }
+function findsHave(){ return BOOKS.filter(b=>b.source).concat(DIM!=="books"?catByDim(DIM):BOOKS.filter(b=>!b.source).concat(BOOKS_ALL.filter(b=>!b.source&&!weeklyBook(b)),catKept(),catAdditions("books"))); }
 function findsNow(){
   const have=findsHave().concat(addList.map(a=>({id:a.id,t:a.t,a:a.a,y:a.y}))),docs=Object.entries(Object.assign({},FINDS.mine,FINDS.docs)).map(([id,d])=>cleanFind(d,id)).filter(Boolean);
   return findsList({dim:DIM,docs,refresh:DIM==="books"?refreshFinds(REFRESH.docs,keepState()):[],have,dislike:TASTE.dislike,hidden:HIDDEN,later:FINDS.later,now:Date.now()}); }
@@ -32,9 +32,10 @@ const findsDrawer=(()=>{ const d=document.createElement("aside"); d.className="d
   <div class="fd-said" tabindex="-1"><span id="findsSaid" role="status"></span><button type="button" class="tool-btn" data-fd="undo" hidden>Undo</button></div>
   <div class="list" id="findsBody"></div><footer><button type="button" class="tool-btn" data-fd-find>${FIND_YOURSELF[DIM]}</button><button type="button" class="tool-btn" data-fd-mood>Time and mood</button></footer>`;
   document.body.appendChild(d); return d; })();
-function findsRow(f,folded){ const by=[f.a,f.y].filter(Boolean).join(" · "),why=findReason(f),b=(k,l,aria)=>`<button type="button" class="tool-btn" data-fd="${k}" data-id="${esc(f.id)}" aria-label="${esc(aria+": "+f.t)}">${l}</button>`;
+function findsRow(f,folded){ const by=[LINK_KINDS[f.kind],f.a,f.y].filter(Boolean).join(" · "),why=findReason(f),b=(k,l,aria)=>`<button type="button" class="tool-btn" data-fd="${k}" data-id="${esc(f.id)}" aria-label="${esc(aria+": "+f.t)}">${l}</button>`;
   return `<li class="fd-row" data-find="${esc(f.id)}"><h3>${esc(f.t)}</h3>${by?`<p class="fd-by">${esc(by)}</p>`:""}${why?`<p class="fd-why">${esc(why)}</p>`:""}
-    ${f.src?`<a class="fd-src" href="${esc(safeUrl(f.src.url))}" target="_blank" rel="noopener noreferrer">Source${f.src.name?": "+esc(f.src.name):""} <span aria-hidden="true">↗</span></a>`:""}
+    ${f.url?`<a class="fd-src" href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener noreferrer">Open it <span aria-hidden="true">↗</span></a>`:""}
+    ${f.src&&f.src.url!==f.url?`<a class="fd-src" href="${esc(safeUrl(f.src.url))}" target="_blank" rel="noopener noreferrer">Source${f.src.name?": "+esc(f.src.name):""} <span aria-hidden="true">↗</span></a>`:""}
     <div class="fd-acts">${b("keep","Keep","Keep")}${folded?b("back","Bring back","Bring back"):b("later","Later","Later")}${b("no","Not for me","Not for me")}</div></li>`; }
 function renderFinds(force){ const body=document.getElementById("findsBody"); if(!body) return;
   const line=inStepLine(FINDS.checked,Date.now()),s=document.getElementById("findsSync"); s.textContent=line; s.hidden=!line;
@@ -60,8 +61,8 @@ function findsClearNo(f){ TASTE.dislike=TASTE.dislike.filter(d=>!(d&&(d.id===f.i
 function findsRemoved(id){ if(!FINDS.docs[id]&&!FINDS.mine[id]) return; if(!HIDDEN.includes(id)) HIDDEN.push(id); tasteSave(); }
 function findsKeep(f){
   if(f.raw){ const b=sanitizeFresh(f.wing,f.raw,0,f.id),k=KEPT[f.id]||{}; if(!b) return false; findsClearNo(f); keepPut(f.id,Object.assign(keepRecord(b,nextTime(Date.now(),k.at,k.gone)),{chosen:true})); keptAgain(); return true; }
-  const w=GENRES.includes(f.w)?f.w:findRoom(DIM).fallback,url=f.src?f.src.url:"";
-  const a=cleanAdd({id:f.id,kind:"book",t:f.t,a:f.a,y:f.y,w,url,note:"Found by the Curator.",hook:f.hook||f.why,syn:f.hook||f.why,why:f.why,by:"librarian",dim:DIM,added:Date.now()});
+  const w=GENRES.includes(f.w)?f.w:findRoom(DIM).fallback,url=f.url||(f.src?f.src.url:"");
+  const a=cleanAdd({id:f.id,kind:f.kind||"book",t:f.t,a:f.a,y:f.y,w,url,note:"Found by the Curator.",hook:f.hook||f.why,syn:f.hook||f.why,why:f.why,by:"librarian",dim:DIM,added:Date.now()});
   if(!a) return false; findsClearNo(f); addSave(a).catch(e=>console.warn("finds keep",e)); return true; }
 function findsNotForMe(f){ const was=TASTE.dislike.find(x=>x.id===f.id);
   TASTE.dislike=TASTE.dislike.filter(x=>x.id!==f.id).concat([{id:f.id,t:f.t,a:f.a,y:f.y,w:f.w||findRoom(DIM).fallback,dim:DIM}]); tasteSave();
@@ -75,7 +76,7 @@ findsDrawer.addEventListener("click",e=>{
   if(k==="undo"){ const S=FINDS.said; FINDS.said=null; if(!S||!S.undo) return; S.undo(); renderFinds(true); findsFocus(`[data-fd="keep"][data-id="${CSS.escape(S.id)}"],[data-check="${CSS.escape(S.id)}"] [data-fd]`); findsChanged(); return; }
   if(k==="ckdrop"||k==="ckleave"){ checksAct(k,t.dataset.id).then(S=>{ FINDS.said=S; renderFinds(true); findsFocus(S?'[data-fd="undo"]':".fd-said"); findsChanged(); }); return; }
   const L=findsNow(),f=L.show.concat(L.later).find(x=>x.id===t.dataset.id); if(!f) { renderFinds(true); return; }
-  if(k==="keep"){ FINDS.said={text:findsKeep(f)?`Kept "${f.t}". It is on your shelves, not started.`:`"${f.t}" couldn't be kept. Try again.`}; }
+  if(k==="keep"){ FINDS.said={text:findsKeep(f)?`Kept "${f.t}". ${f.kind?"It is on the top shelf.":"It is on your shelves, not started."}`:`"${f.t}" couldn't be kept. Try again.`}; }
   else if(k==="later"){ findsSetLater(f,Date.now()+LATER_DAYS*864e5); FINDS.said={text:`"${f.t}" is set aside for four weeks.`}; }
   else if(k==="back"){ findsSetLater(f,0); FINDS.said={text:`"${f.t}" is back on the list.`}; }
   else if(k==="no"){ FINDS.said={text:`"${f.t}" won't be offered again.`,undo:findsNotForMe(f),id:f.id}; }

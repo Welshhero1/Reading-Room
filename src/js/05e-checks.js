@@ -12,11 +12,11 @@ function cleanCheck(d){ if(!d||typeof d!=="object"||!CHECK_KINDS.includes(d.kind
   if(c.kind==="old"){ c.month=/^20\d\d-(0[1-9]|1[0-2])$/.test(d.month||"")?d.month:""; if(!c.month) return null; }
   if(c.kind==="gap"){ c.gaps=(Array.isArray(d.gaps)?d.gaps:[]).filter(g=>Object.hasOwn(CHECK_GAPS,g)); if(!c.gaps.length) return null; }
   return c; }
-/* What to show in one room. get(id): the item on the shelves now, or nothing. S: keepState() (05b). said: {id:{on,at}}.
+/* What to show in one room. get(id): the item on the shelves now, or nothing. S: keepState() (05b). said: {id:{on,at}}. stay: what they chose to keep in Refresh the shelves.
    Something the owner has marked since the job looked is never offered for removal. */
 function checksList(list,o){ const out=[];
   (Array.isArray(list)?list:[]).map(cleanCheck).forEach(c=>{ if(!c||c.dim!==o.dim||((o.said||{})[c.id]||{}).on||out.some(x=>x.item===c.item)) return;
-    const b=o.get(c.item),k=c.kind==="dup"?o.get(c.keep):null; if(!b||(c.kind==="dup"&&!k)||(c.kind!=="gap"&&isMarked(c.item,o.S))) return;
+    const b=o.get(c.item),k=c.kind==="dup"?o.get(c.keep):null; if(!b||(c.kind==="dup"&&!k)||(c.kind!=="gap"&&isMarked(c.item,o.S))||(c.kind==="old"&&((o.stay||{})[c.item]||{}).on)) return;
     out.push(Object.assign({b,k},c)); });
   return out.slice(0,CHECKS_MAX); }
 const checkMonth=m=>["January","February","March","April","May","June","July","August","September","October","November","December"][+m.slice(5)-1]+" "+m.slice(0,4);

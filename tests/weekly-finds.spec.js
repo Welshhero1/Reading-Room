@@ -13,7 +13,7 @@ const doc = (t, days, x) => Object.assign({ dim: 'music', w: 'ai', t, a: 'Maker 
 test('[REQ-226] good finds become finds documents, at most five a room, best first', () => {
   const r = run([1, 2, 3, 4, 5, 6].map(n => c('Album ' + 'abcdef'[n - 1])).concat([c('A Film', { room: 'screen', wing: 'sci' }), c('A Game', { room: 'games', wing: 'lead' }), c('A Book', { room: 'books' })]));
   expect(r.added).toEqual(['music: Album a', 'music: Album b', 'music: Album c', 'music: Album d', 'music: Album e', 'screen: A Film', 'games: A Game']);
-  expect(r.refused).toEqual(['A Book: the room must be music, screen or games', 'Album f: no space this week']);
+  expect(r.refused).toEqual(['Album f: no space this week', 'A Book: new books come from their own weekly task']);
   expect(r.ops.every(o => o.op === 'set' && /^finds\/f_[a-z0-9_]{1,38}$/.test(o.path))).toBe(true);
   expect(new Set(r.ops.map(o => o.path)).size).toBe(7);
   expect(r.ops[5].data).toEqual({ dim: 'screen', w: 'sci', t: 'A Film', a: 'Maker of A Film', y: '2026', why: 'Why it suits.', hook: 'What it is.', by: 'curator', at: NOW, src: { name: 'A review', url: 'https://example.com/a' } });

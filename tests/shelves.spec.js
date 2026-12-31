@@ -14,7 +14,7 @@ test('[REQ-221] the list holds only what the owner has shown no interest in, old
   const S = { journey: { want: { st: 'want' }, rated: { rate: 3 }, noted: { note: 'n' }, vol2: { st: 'done' } }, owned: id => id === 'own' || id === 'v1', like: ['liked'], dislike: [], hidden: [], kept: { chosen: { t: 'T', a: 'A', at: 1, chosen: true } } };
   const items = [b('new', '2024'), b('old', '1998'), b('want', '1'), b('rated', '1'), b('noted', '1'), b('own', '1'), b('liked', '1'), b('chosen', '1'), b('added', '1', { mine: true }), b('link', '1', { source: true }),
     b('stay', '1'), b('undone', '2010'), b('series', '1', { vols: [{ id: 'v1' }] }), b('read', '1', { vols: [{ id: 'vol2' }] }), b('untouched', '2001', { vols: [{ id: 'v9' }] })];
-  expect(shelfCandidates(items, S, { stay: { on: true, at: 1 }, undone: { on: false, at: 2 } }).map(x => x.id)).toEqual(['old', 'untouched', 'undone', 'new']);
+  expect(shelfCandidates(items, S, { stay: { on: true, at: 1 }, undone: { on: false, at: 2 } }).map(x => x.id)).toEqual(['old', 'untouched', 'undone', 'new', 'link']);   // REQ-237: a link has no year, so it comes last
 });
 test('[REQ-222] Stay: the newest answer wins between devices', () => {
   expect(plain(mergeStay({ a: { on: true, at: 5 }, b: { on: true, at: 1 } }, { a: { on: false, at: 2 }, b: { on: false, at: 3 } }))).toEqual({ stay: { a: { on: true, at: 5 }, b: { on: false, at: 3 } }, push: true });

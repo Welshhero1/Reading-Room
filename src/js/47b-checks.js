@@ -6,7 +6,7 @@ const CHECKS_KEY="rotunda-checks-said-v1",CHECKS={list:[],said:store.get(CHECKS_
 function checksFromAccount(state){ const M=mergeStay(CHECKS.said,(state["checks-said"]||{}).said); CHECKS.said=M.stay; CHECKS.ready=true; CHECKS.list=(state.checks||{}).list; store.set(CHECKS_KEY,CHECKS.said); if(M.push) checksPush(); findsChanged(); }
 function checksPush(){ syncPush("state","checks-said",{said:CHECKS.said}); }
 function checksSay(id,on){ CHECKS.said[id]={on,at:nextTime(Date.now(),(CHECKS.said[id]||{}).at)}; store.set(CHECKS_KEY,CHECKS.said); if(CHECKS.ready) checksPush(); }
-const checksNow=()=>checksList(CHECKS.list,{dim:DIM,get:id=>BY_ID[id],S:keepState(),said:CHECKS.said});
+const checksNow=()=>checksList(CHECKS.list,{dim:DIM,get:id=>BY_ID[id],S:keepState(),said:CHECKS.said,stay:SHELF.stay});
 /* was: the section as it is on the page now. It stays open or shut as the owner left it, even when it empties and Undo refills it. */
 function checksHTML(was){ if(was) CHECKS.open=was.open; const L=checksNow(); if(!L.length) return "";
   const b=(k,l,c,aria)=>`<button type="button" class="tool-btn" data-fd="${k}" data-id="${esc(c.id)}" aria-label="${esc(aria+": "+c.b.t)}">${l}</button>`;
