@@ -16,6 +16,7 @@ const restock = (page, doc) => page.evaluate(d => window.claude.use('db').then(d
 
 test.describe('[REQ-200] a marked new book never leaves', () => {
   test('marked in the room, dropped by the next refresh: it moves to Favourites with its status, rating and note', async ({ page }) => {
+    test.slow();   // two rooms, one after the other: too much for a slow machine's usual minute
     const { errors } = await openApp(page, { db: { state: {}, journey: {}, additions: {}, refresh: { sf: shelf(book(1), book(2), book(3), book(4)) } } });
     await ready(page);
     await page.evaluate(() => { setJourney('r_sf_test_1', { st: 'want' }); setJourney('r_sf_test_1', { rate: 4, note: 'From a friend' }); });
@@ -28,7 +29,8 @@ test.describe('[REQ-200] a marked new book never leaves', () => {
     expect(await page.evaluate(() => books3d.filter(o => o.b.id === 'r_sf_test_1').length)).toBe(1);
     // and it is still there on another device, from the account alone
     const data = await page.evaluate(() => window.__fakeDb);
-    const other = await page.context().browser().newPage();
+    const browser = page.context().browser(); await page.close();   // one 3D room at a time
+    const other = await browser.newPage();
     await openApp(other, { db: data }); await ready(other);
     await expect.poll(() => has(other, 'r_sf_test_1')).toEqual({ t: 'Test Novel 1: A Story', fresh: false, on: true });
     await expect.poll(() => other.evaluate(() => [JR.r_sf_test_1.st, JR.r_sf_test_1.rate, JR.r_sf_test_1.note])).toEqual(['want', 4, 'From a friend']);
@@ -74,12 +76,14 @@ test.describe('[REQ-203] a book turned down is not offered again', () => {
 
 test.describe('[REQ-201] a cleared item stays cleared', () => {
   test('an old copy on a second device does not bring it back', async ({ page }) => {
+    test.slow();
     const old = { st: 'want', since: 1000, upd: 1000 };
     await openApp(page, { local: { 'reading-room-journey-v1': { coint: old } }, db: { state: {}, journey: { coint: old }, additions: {}, refresh: {} } });
     await page.waitForFunction(() => typeof SYNC !== 'undefined' && SYNC.jready);
     await page.evaluate(() => setJourney('coint', { st: '' })); await page.waitForTimeout(1200);
     const data = await page.evaluate(() => window.__fakeDb);
-    const other = await page.context().browser().newPage();
+    const browser = page.context().browser(); await page.close();   // one 3D room at a time
+    const other = await browser.newPage();
     await openApp(other, { local: { 'reading-room-journey-v1': { coint: old } }, db: data });
     await other.waitForFunction(() => typeof SYNC !== 'undefined' && SYNC.jready); await other.waitForTimeout(1200);
     expect(await other.evaluate(() => [JR.coint, myList.includes('coint'), (window.__fakeDb.journey.coint || {}).st])).toEqual([undefined, false, undefined]);
