@@ -127,3 +127,12 @@ Part 2 made the Drive files the master copy. A chat still can't edit a file, so 
 When two projects share files, write the agreement down and test it. Jarvis reads the same Drive files, so `docs/plans/drive-contract.md` says what neither side may change, and a small set of made-up sample files lets each project check itself without seeing the other's code. This is called a **contract test**.
 
 Try it: open `tools/drive-export/apps-script.gs` and find the `check` function. What would happen if an export accidentally lost its change log?
+
+## Case study: switching things off (31 Dec 2026)
+
+Building "New for you" also meant retiring the Curator's chat and two places. Three lessons.
+
+- **Hide before you delete.** Threads and Exhibitions are out of the menus, but their code and saved data stay, so changing your mind costs one line.
+- **Tests tell you what you changed.** Retiring a feature makes its tests fail. Each one is either rewritten for the new behaviour, with a reason, or the change was a mistake. Deleting a red test to get green hides which.
+- **Branches in parallel need agreed edges.** Another slice was being built at the same time, so each had its own branch, its own folder (a git *worktree*: a second checkout of the same repository) and a list of files it must not touch. That keeps the two pull requests from colliding.
+
