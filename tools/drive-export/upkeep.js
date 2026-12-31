@@ -6,8 +6,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const src = f => fs.readFileSync(path.join(__dirname, '../../src/js', f), 'utf8');
-const A = vm.runInContext(['05b-kept-items.js', '05e-checks.js'].map(src).join('\n') + '\n;({ isMarked, sameWork, plainTitle, cleanCheck, CHECK_GAPS })', vm.createContext({}));
+const A = vm.runInContext(['05b-kept-items.js', '05c-finds.js', '05e-checks.js'].map(src).join('\n') + '\n;({ isMarked, sameWork, plainTitle, cleanCheck, LINK_KINDS })', vm.createContext({}));
 
+const KIND = A.LINK_KINDS;   // undefined for a book, album, title or game
 const ROOMS = ['books', 'music', 'screen', 'games'], DAY = 86400000, AGAIN = 90 * DAY, OLD_DAYS = 28;
 const list = x => (Array.isArray(x) ? x : []);
 const text = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -19,7 +20,7 @@ function onShelves(cat, db, dim) {
   // The built-in new books come and go with the weekly refresh, so they are left to it.
   const base = R ? [...(R.albums || R.titles || []), ...(R.fresh || []), ...(R.links || []).map(b => Object.assign({}, b, { source: true }))] : cat.books.filter(b => !(b.fresh && !b.start));
   const own = Object.entries(db.additions || {}).filter(([, a]) => a && a.t && (a.dim || 'books') === dim)
-    .map(([id, a]) => ({ id: 'u_' + id, add: id, t: a.t, a: a.a || '', y: a.y || '', w: a.w, url: a.url || '', source: a.kind !== 'book', mine: true, noted: !!a.note, raw: a }));
+    .map(([id, a]) => ({ id: 'u_' + id, add: id, t: a.t, a: a.a || '', y: a.y || '', w: a.w, url: a.url || '', source: a.kind !== 'book' || !!a.isA, mine: true, noted: !!a.note, raw: a }));
   return base.filter(b => b && b.id && b.t && !b.inSeries && !off.has(b.id)).concat(own);
 }
 function marks(cat, db) {
@@ -32,7 +33,7 @@ function marks(cat, db) {
 function gapsOf(a) {
   const g = [];
   if (!a.a) g.push('creator');
-  if (!a.y && a.kind === 'book') g.push('year');
+  if (!a.y && a.kind === 'book' && !a.isA) g.push('year');
   if (!a.hook || list(a.tags).includes('Unverified')) g.push('hook');
   if (!a.url) g.push('link');
   return g;
@@ -42,7 +43,7 @@ const pairId = (x, y) => [x.id, y.id].sort().join('|');
 // 'yes' (certainly the same), 'maybe' (Claude looks), or ''. A series is never the same thing as one of its books.
 function alike(dim, x, y) {
   if (!!x.source !== !!y.source || !!x.series !== !!y.series) return '';
-  if (x.source) return urlKey(x.url) && urlKey(x.url) === urlKey(y.url) ? 'yes' : '';
+  if (x.source) return (urlKey(x.url) && urlKey(x.url) === urlKey(y.url)) || A.sameWork(x, y) ? 'yes' : '';
   if (A.sameWork(x, y)) return 'yes';
   if (!A.plainTitle(x.t) || A.plainTitle(x.t) !== A.plainTitle(y.t)) return '';
   const a = parseInt(x.y, 10), b = parseInt(y.y, 10);
@@ -72,7 +73,7 @@ function brief(cat, db, now) {
   for (const dim of ROOMS) {
     const items = onShelves(cat, db, dim);
     for (const b of items) {
-      if (b.mine) { const missing = gapsOf(b.raw); if (missing.length && !(now - +tried[b.add] < AGAIN)) details.push({ id: b.add, room: dim, title: b.t, creator: b.a, year: b.y, link: b.url, missing, shelf: b.raw.anyShelf ? 'choose' : 'chosen', wings: b.raw.anyShelf ? cat.wings[dim] : undefined }); }
+      if (b.mine) { const missing = gapsOf(b.raw); if (missing.length && !(now - +tried[b.add] < AGAIN)) details.push({ id: b.add, room: dim, title: b.t, creator: b.a, year: b.y, link: b.url, missing, is: KIND[b.raw.isA || b.raw.kind], shelf: b.raw.anyShelf ? 'choose' : 'chosen', wings: b.raw.anyShelf ? cat.wings[dim] : undefined }); }
       if (b.fresh && !b.start && b.status === 'coming' && b.date && b.date <= today && b.date >= since) dates.push({ room: dim, title: b.t, creator: b.a, date: b.date });
     }
     for (let i = 0; i < items.length; i++) for (let k = i + 1; k < items.length; k++)
@@ -101,7 +102,7 @@ function check(cat, db, found, tried, versions, now) {
       if (q.missing.includes('creator') && text(d.creator, 120)) patch.a = text(d.creator, 120);
       if (q.missing.includes('year') && /^\d{4}$/.test(String(d.year || ''))) patch.y = String(d.year);
       if (q.missing.includes('hook') && text(d.hook, 300)) { patch.hook = text(d.hook, 300); patch.syn = text(d.about, 1500) || patch.hook; patch.by = 'librarian'; if (list(a.tags).includes('Unverified')) patch.tags = a.tags.filter(t => t !== 'Unverified'); }
-      if (q.missing.includes('link')) patch.url = https(d.link) || url;
+      if (q.missing.includes('link')) { const link = https(d.link) || (a.isA ? '' : url); if (link) patch.url = link; if (link && a.isA) { patch.kind = a.isA; patch.isA = { __delete__: true }; } }
       if (a.anyShelf && d.wing) { if (cat.wings[q.room][d.wing]) { if (d.wing !== a.w) patch.w = d.wing; patch.anyShelf = { __delete__: true }; } else no(q.title, 'no such shelf in this room'); }
     }
     looked[d.id] = now;

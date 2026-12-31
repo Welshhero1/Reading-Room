@@ -14,19 +14,41 @@ test('[REQ-221] the list holds only what the owner has shown no interest in, old
   const S = { journey: { want: { st: 'want' }, rated: { rate: 3 }, noted: { note: 'n' }, vol2: { st: 'done' } }, owned: id => id === 'own' || id === 'v1', like: ['liked'], dislike: [], hidden: [], kept: { chosen: { t: 'T', a: 'A', at: 1, chosen: true } } };
   const items = [b('new', '2024'), b('old', '1998'), b('want', '1'), b('rated', '1'), b('noted', '1'), b('own', '1'), b('liked', '1'), b('chosen', '1'), b('added', '1', { mine: true }), b('link', '1', { source: true }),
     b('stay', '1'), b('undone', '2010'), b('series', '1', { vols: [{ id: 'v1' }] }), b('read', '1', { vols: [{ id: 'vol2' }] }), b('untouched', '2001', { vols: [{ id: 'v9' }] })];
-  expect(shelfCandidates(items, S, { stay: { on: true, at: 1 }, undone: { on: false, at: 2 } }).map(x => x.id)).toEqual(['old', 'untouched', 'undone', 'new']);
+  expect(shelfCandidates(items, S, { stay: { on: true, at: 1 }, undone: { on: false, at: 2 } }).map(x => x.id)).toEqual(['old', 'untouched', 'undone', 'new', 'link']);   // REQ-237: a link has no year, so it comes last
 });
 test('[REQ-222] Stay: the newest answer wins between devices', () => {
   expect(plain(mergeStay({ a: { on: true, at: 5 }, b: { on: true, at: 1 } }, { a: { on: false, at: 2 }, b: { on: false, at: 3 } }))).toEqual({ stay: { a: { on: true, at: 5 }, b: { on: false, at: 3 } }, push: true });
   expect(plain(mergeStay({}, { a: { on: true, at: 5 } })).push).toBe(false);
 });
+const { sync } = require('../tools/drive-export/sync'), { render, parseFile } = require('../tools/drive-export/render'), CAT = require('../tools/drive-export/load-catalogue').loadCatalogue();
+const T0 = '2026-12-30T10:00:00.000Z', voice = (db, files, text) => sync(db, {}, files, [{ name: `applied ${T0} made ${T0} change x.txt`, text }], CAT);
+const gone = (id, at) => ({ taste: { like: [], dislike: [{ id, t: 'x', a: 'y', dim: 'books', cleared: true }], hidden: [id], at: { [id]: at || 5 } } });
+const data = x => Object.assign({ journey: {}, state: {}, additions: {}, refresh: {}, notebooks: {} }, x), out = (db, prev) => render(CAT, db, prev || {}, { date: '2026-12-30' });
 test('[REQ-224] by voice: changing your mind puts a removed item back on the shelf', () => {
-  const { sync } = require('../tools/drive-export/sync'), { render, parseFile } = require('../tools/drive-export/render'), CAT = require('../tools/drive-export/load-catalogue').loadCatalogue();
-  const db = { journey: {}, state: { taste: { like: [], dislike: [{ id: 'coint', t: 'x', a: 'y', dim: 'books', cleared: true }], hidden: ['coint'], at: { coint: 5 } } }, additions: {}, refresh: {}, notebooks: {} };
-  const files = render(CAT, db, {}, { date: '2026-12-30' }).files, B = parseFile(files.books).blocks.get('coint');
-  expect(files.books).toContain('not for me (hidden)');
-  const ops = sync(db, {}, files, [{ name: 'applied 2026-12-30T10:00:00.000Z made 2026-12-30T09:59:00.000Z change x.txt', text: `${B.code} | liked: no` }], CAT).ops;
-  expect(ops.find(o => o.path === 'state/taste').data).toMatchObject({ dislike: [], hidden: [] });
+  // The edit was made while the Drive file still listed it.
+  const files = out(data()).files, B = parseFile(files.books).blocks.get('coint'), r = voice(data({ state: gone('coint') }), files, `${B.code} | liked: no`);
+  expect(r.ops.find(o => o.path === 'state/taste').data).toMatchObject({ dislike: [], hidden: [] });
+});
+test('[REQ-240] Jarvis\'s files leave out what was removed, but remember its number', () => {
+  const before = out(data()), code = parseFile(before.files.books).ids.get('coint'), db = data({ state: gone('coint') }), after = out(db, before.files), P = parseFile(after.files.books);
+  expect(P.blocks.has('coint')).toBe(false); expect(P.removed.get('coint')).toMatchObject({ code, title: 'Co-Intelligence: Living and Working with AI' });
+  expect(after.items.books).toHaveLength(before.items.books.length - 1); expect(after.changes.books).toBe(`taken off the shelves: ${code}`);
+  expect(after.files.overview).toContain('took them off the shelves: Books 1.'); expect(before.files.overview).not.toContain('took them off');
+  const again = out(db, after.files); expect(again.files).toEqual(after.files);   // nothing new: nothing rewritten
+  const back = out(data(), after.files); expect(parseFile(back.files.books).blocks.get('coint').code).toBe(code); expect(back.changes.books).toBe(`put back: ${code}`);
+  expect(parseFile(back.files.books).removed.size).toBe(0);
+});
+test('[REQ-240] something of the owner\'s own stays listed, and a removed series takes its unread books with it', () => {
+  for (const x of [{ journey: { coint: { rate: 4, upd: 1 } } }, { journey: { coint: { note: 'n', upd: 1 } } }, { state: Object.assign({ owned: { map: { coint: true } } }, gone('coint')) }])
+    expect(parseFile(out(data(Object.assign({ state: gone('coint') }, x))).files.books).blocks.has('coint')).toBe(true);
+  const s = CAT.books.find(b => b.series && !b.vols.some(v => CAT.ownedDefault.includes(v.id))), v = s.vols.map(x => x.id), P = parseFile(out(data({ state: gone(s.id), journey: { [v[0]]: { st: 'done', upd: 1 } } })).files.books);
+  expect([s.id, ...v].filter(id => P.blocks.has(id))).toEqual([v[0]]);
+});
+test('[REQ-241] by voice: adding a removed item again brings the same one back, with its marks', () => {
+  const db = data({ state: gone('coint') }), files = out(db).files, line = 'NEW | room: Books | title: Co-Intelligence: Living and Working with AI | status: Want to read';
+  const r = voice(db, files, line); expect(r.ops.map(o => o.path).sort()).toEqual(['journey/coint', 'state/drive-sync', 'state/taste']);
+  expect(r.ops.find(o => o.path === 'state/taste').data).toMatchObject({ dislike: [], hidden: [] }); expect(r.ops.find(o => o.path === 'journey/coint').data.st).toBe('want');
+  const late = voice(data({ state: gone('coint', Date.parse(T0) + 1) }), files, line); expect(late.ops.map(o => o.path)).toEqual(['state/drive-sync']); expect(late.report.skipped[0]).toContain('removed in the room since');
 });
 
 /* ---------- in the room ---------- */

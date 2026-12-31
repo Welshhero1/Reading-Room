@@ -27,6 +27,15 @@ function unread(ds, names) {
   return names.filter(n => appliedTime(n) > floor && !done.has(n));
 }
 
+// A podcast, channel, newsletter or site goes on the top shelf. Its title says so ("Podcast: The Rest Is History"), or its link does (REQ-239).
+const TOP_WORDS = { podcast: 'podcast', 'youtube channel': 'youtube', youtube: 'youtube', substack: 'substack', newsletter: 'newsletter', website: 'site' };
+function topShelf(title, link) {
+  const m = String(title).match(/^(podcast|youtube channel|youtube|substack|newsletter|website)\s*:\s*(\S.*)$/i);
+  if (m) return { kind: TOP_WORDS[m[1].toLowerCase()], title: m[2].trim() };
+  const u = String(link || ''), kind = /^https:\/\/(podcasts\.apple\.com\/|open\.spotify\.com\/show\/)/i.test(u) ? 'podcast' : /^https:\/\/(www\.|m\.)?youtube\.com\/(@|channel\/|c\/)/i.test(u) ? 'youtube' : /^https:\/\/[\w-]+\.substack\.com(\/|$)/i.test(u) ? 'substack' : '';
+  return { kind, title };
+}
+
 // Where a new item goes when the edit names no wing: the broadest wing of each room.
 const DEFAULT_WING = { books: 'sci', music: 'sf', screen: 'ai', games: 'sci' };
 // The same item always gets the same id, so asking twice cannot add it twice.
@@ -109,12 +118,26 @@ function sync(db, versions, drive, applied, cat) {
     for (const raw of parsed.adds) {
       const r = gs.checkNew(raw, P => (drive && drive[ROOM_OF[P]]) || '');
       if (r.error) { report.skipped.push(r.error); continue; }
-      const n = r.item, room = ROOM_OF[n.P], id = additionId(room, n.title, n.creator);
+      const n = r.item, room = ROOM_OF[n.P], top = topShelf(n.title, n.link); n.title = top.title;
+      const id = additionId(room, n.title, n.creator);
+      // Asked for again after being taken off the shelves: the same item goes back, not a second copy (REQ-241).
+      const off = [...parseFile(drive && drive[room]).removed.values()].find(x => (taste.hidden || []).includes(x.id) && gs.plain(x.title) === gs.plain(n.title) && (!n.creator || !x.creator || gs.plain(x.creator) === gs.plain(n.creator)));
+      if (off) {
+        if (+taste.at[off.id] > f.time) { report.skipped.push(`new "${n.title}": removed in the room since`); continue; }
+        taste.hidden = taste.hidden.filter(x => x !== off.id); taste.dislike = taste.dislike.filter(x => x && x.id !== off.id); taste.at[off.id] = f.time; touched.taste = true;
+        const mark = Object.assign({}, n.st ? { st: n.st } : {}, n.rate ? { rate: n.rate } : {}, n.notes ? { note: n.notes } : {}, n.st === 'reading' ? { started: today } : {});
+        if (Object.keys(mark).length) { journey[off.id] = BS.nextJourney(journey[off.id], mark, f.time, today); touched.journey.add(off.id); }
+        if (n.owned) { owned[off.id] = true; ownedAt[off.id] = f.time; touched.owned = true; }
+        touched.ids.add(off.id); report.applied.push(`${off.code} "${off.title}" → back on its shelf`); continue;
+      }
+      const linksHere = (room === 'books' ? cat.books.filter(b => b.source) : cat[room].links || []).filter(b => !(taste.hidden || []).includes(b.id));
+      if (top.kind && linksHere.some(b => gs.plain(b.t) === gs.plain(n.title))) { report.skipped.push(`new "${n.title}": already on the top shelf`); continue; }
       // The same title counts as the same item unless both name a different creator.
-      const same = a => a && a.kind === 'book' && a.dim === room && gs.plain(a.t) === gs.plain(n.title) && (!a.a || !n.creator || gs.plain(a.a) === gs.plain(n.creator));
+      const same = a => a && (a.kind !== 'book' || !!a.isA) === !!top.kind && a.dim === room && gs.plain(a.t) === gs.plain(n.title) && (!a.a || !n.creator || gs.plain(a.a) === gs.plain(n.creator));
       if (additions[id] || Object.values(additions).some(same)) { report.skipped.push(`new "${n.title}": already added`); continue; }
       const w = n.wing ? wingKey(room, n.wing) : DEFAULT_WING[room];
-      additions[id] = newAdds[id] = { kind: 'book', dim: room, w, t: n.title, a: n.creator, y: n.year, url: n.link, note: n.notes, by: 'you', added: f.time };
+      additions[id] = newAdds[id] = { kind: top.kind && n.link ? top.kind : 'book', dim: room, w, t: n.title, a: n.creator, y: n.year, url: n.link, note: n.notes, by: 'you', added: f.time };
+      if (top.kind && !n.link) additions[id].isA = top.kind;   // the top shelf needs an address: upkeep finds it, then moves it there (REQ-239)
       if (!n.wing) additions[id].anyShelf = true;   // no shelf was asked for: upkeep may choose a better one (REQ-231)
       if (n.st || n.rate) { journey['u_' + id] = BS.nextJourney(undefined, Object.assign({}, n.st ? { st: n.st } : {}, n.rate ? { rate: n.rate } : {}, n.st === 'reading' ? { started: today } : {}), f.time, today); touched.journey.add('u_' + id); }
       if (n.owned) { owned['u_' + id] = true; ownedAt['u_' + id] = f.time; touched.owned = true; }

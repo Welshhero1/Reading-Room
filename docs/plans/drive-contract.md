@@ -1,6 +1,6 @@
 # The Drive contract: what the Reading Room and Jarvis both rely on
 
-Version 1, 26 Dec 2026. Requirements: REQ-183 to REQ-197. Background: `drive-export.md` (Part 1) and `drive-master.md` (Part 2).
+Version 1.1, 31 Dec 2026 (version 1: 26 Dec). 1.1 adds a way to say what kind of thing a new item is, in its title, and a last section, "Removed from the shelves". Every version 1 edit still works, except an edit to a removed item: add it again instead. Requirements: REQ-183 to REQ-197. Background: `drive-export.md` (Part 1) and `drive-master.md` (Part 2).
 
 Two projects use the Multimedia folder in Google Drive: this one, which writes the five files, and Jarvis, which reads them and leaves edits in the inbox. The folder is the only link between them. Neither reads the other's code or database. This page is the agreement; the sample files prove both sides keep it.
 
@@ -22,6 +22,12 @@ Changing any of these needs a new contract version, agreed on both sides first:
 - the status words of each room, `not started`, and the values of owned, liked and rating
 - an ID is never changed or reused
 - `Last updated: YYYY-MM-DD` in Overview.md, and `## Change log` as the last section of every file
+
+## Items the owner removed (REQ-240, REQ-241)
+
+- They are not items in the file any more: no `###` heading and no count. A reader must not list, count or suggest them.
+- `## Removed from the shelves` comes just before the Change log and has one line for each: `- B-0019 | <title> | <maker> | id <app id>`. It is there only when something has been removed.
+- To bring one back, use a `NEW` line with its title. It returns to its own shelf with the same ID.
 
 ## What may be added at any time
 
@@ -66,6 +72,7 @@ NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | year:
 
 - Within 5 minutes the line is checked, noted in the room's Change log and filed. The item itself appears, with its ID, after the next export (`faster-sync.md`).
 - An item already listed (same title, and same creator when both are given) is refused. Asking twice adds it once, ignoring capitals, accents and punctuation.
+- For a podcast, YouTube channel, Substack, newsletter or website, start the title with that word: `title: Podcast: The Rest Is History`. It goes on the top shelf. Without a link it waits on the ordinary shelves until the Monday upkeep finds one (REQ-239).
 - A `NEW` line inside a `change` file works too. Use `add` for new files.
 - Values must not contain `|` or a line break.
 

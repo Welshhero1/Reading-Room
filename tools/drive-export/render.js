@@ -31,6 +31,7 @@ const SHELF = {
 };
 const SHELF_ORDER = ['fresh', 'main', 'links'];
 const LEFT_SHELF = 'Left the shelves';
+const REMOVED = 'Removed from the shelves';   // one line each, not items: a reader of the files must not take them for the collection (REQ-240)
 // The fixed shape of every item: these lines, in this order, always present (REQ-176).
 const FIELDS = ['id', 'creator', 'year', 'categories', 'also in', 'type', 'release', 'status', 'on my list', 'owned', 'liked', 'rating',
   'added to list', 'started', 'finished', 'notes', 'link'];
@@ -126,7 +127,7 @@ function buildItems(cat, db, today) {
     const room = ROOMS.includes(a.dim) ? a.dim : 'books';
     const wing = WING_KEYS.includes(a.w) ? a.w : 'ai';
     const isItem = a.kind === 'book';
-    push(room, { appId: 'u_' + id, wing, shelf: isItem ? 'main' : 'links', title: a.t, creator: a.a || '', year: a.y || '', type: isItem ? ADDED_TYPE[room] : ((cat.kinds[a.kind] || {}).label || a.kind), link: safeUrl(a.url), note: a.note, mine: true, added: a.added, hook: a.hook });
+    push(room, { appId: 'u_' + id, wing, shelf: isItem ? 'main' : 'links', title: a.t, creator: a.a || '', year: a.y || '', type: a.isA ? (cat.kinds[a.isA] || {}).label || a.isA : isItem ? ADDED_TYPE[room] : ((cat.kinds[a.kind] || {}).label || a.kind), link: safeUrl(a.url), note: a.note, mine: true, added: a.added, hook: a.hook });
   }
 
   // One entry per app id in a room; an id seen twice is kept once and reported (REQ-178).
@@ -143,7 +144,7 @@ function buildItems(cat, db, today) {
 
 /* ---------------- the previous files: stable ids, blocks, change logs ---------------- */
 function parseFile(text) {
-  const out = { ids: new Map(), blocks: new Map(), log: [], body: '' };
+  const out = { ids: new Map(), blocks: new Map(), removed: new Map(), log: [], body: '' };
   if (!text) return out;
   const t = String(text).replace(/\r\n/g, '\n');
   const li = t.search(/^## Change log[ \t]*$/m);
@@ -156,6 +157,8 @@ function parseFile(text) {
     for (const line of m[3].split('\n')) { const k = line.match(/^- ([a-z ]+):[ ]?(.*)$/); if (k) f[k[1]] = k[2]; }
     if (f.id) { out.ids.set(f.id, m[1]); out.blocks.set(f.id, Object.assign({ code: m[1], title: m[2] }, f)); }
   }
+  // Removed items keep their number here, so one that is put back is still the same item.
+  for (const l of (out.body.split(`\n## ${REMOVED}\n`)[1] || '').split('\n')) { const r = l.match(/^- ([BMTG]-\d{4}) \| (.*) \| (.*) \| id (\S+)$/); if (r) { out.ids.set(r[4], r[1]); out.removed.set(r[4], { id: r[4], code: r[1], title: r[2], creator: r[3] }); } }
   return out;
 }
 const nextFromOverview = text => { const m = String(text || '').match(/^- next ids: (.*)$/m), o = {};
@@ -184,6 +187,10 @@ function itemFields(it, T, cat, prevBlock) {
 function itemText(code, title, f) { return [`### ${code} | ${one(title)}`].concat(FIELDS.map(k => `- ${k}: ${f[k] == null ? '' : f[k]}`.replace(/ +$/, ''))).join('\n'); }
 const hasTracking = (id, T) => { const j = T.journey[id]; return !!(j && (j.st || j.rate || j.note)) || (id in T.owned && T.owned[id]) || T.like.has(id) || T.dislike.has(id); };
 
+// Taken off the shelves by the owner, with nothing of theirs on it. Something they rated, noted, finished, liked or own stays listed.
+const isRemoved = (it, T, cat) => { const j = T.journey[it.appId], own = id => (id in T.owned ? !!T.owned[id] : cat.ownedDefault.includes(id));
+  return (T.hidden.has(it.appId) || T.hidden.has(it.seriesId)) && !(j && (j.st || j.rate || j.note)) && !it.note && !own(it.appId) && !(it.vols || []).some(own) && !T.like.has(it.appId); };
+
 /* ---------------- the whole export ---------------- */
 // prev: { books, music, screen, games, overview } previous file texts (any may be empty); opts: { date, picks:[{id, why}], who }
 function render(cat, db, prev, opts) {
@@ -196,7 +203,7 @@ function render(cat, db, prev, opts) {
   const next = nextFromOverview(prev && prev.overview);
 
   // Stable ids: keep every number already given; new items take the next number, never a used one (REQ-175).
-  const codeOf = new Map();
+  const codeOf = new Map(), removed = {};
   for (const room of ROOMS) {
     const P = PREFIX[room];
     let max = Math.max(0, (next[P] || 1) - 1, ...[...parsed[room].ids.values()].map(codeNum));
@@ -222,6 +229,13 @@ function render(cat, db, prev, opts) {
       items.books.push(it); codeOf.set(it.appId, it.code);
     }
     next[P] = max + 1;
+    const off = items[room].filter(it => isRemoved(it, T, cat)), bar = v => one(v).replace(/ \| /g, ' / ');
+    items[room] = items[room].filter(it => !off.includes(it));
+    off.forEach(it => codeOf.delete(it.appId));
+    removed[room] = off.map(it => ({ id: it.appId, code: it.code, title: bar(it.title), creator: bar(it.creator) }));
+    // One the room no longer has a record of (a past weekly book) is remembered while it is still turned down.
+    for (const r of parsed[room].removed.values()) if (T.hidden.has(r.id) && !codeOf.has(r.id) && !removed[room].some(x => x.id === r.id)) removed[room].push(r);
+    removed[room].sort((a, b) => codeNum(a.code) - codeNum(b.code));
   }
   // "also in": the same title and maker twice in a room (e.g. an addition made in two wings) (REQ-178).
   for (const room of ROOMS) {
@@ -254,11 +268,13 @@ function render(cat, db, prev, opts) {
       bodyParts.push(`## ${LEFT_SHELF}`, '', 'Items no longer on a shelf in the room (a past weekly refresh or a removed addition), kept here because you track them.', '');
       for (const it of left) { const f = itemFields(it, T, cat, parsed[room].blocks.get(it.appId)); f.categories = [it.wingName, it.shelfName].filter(Boolean).join(' > '); fieldsByCode.set(it.code, f); bodyParts.push(itemText(it.code, it.title, f), ''); }
     }
+    if (removed[room].length) bodyParts.push(`## ${REMOVED}`, '', `Taken off the shelves by the owner. Not part of the collection: don't list, count or suggest them. To bring one back, add it again (see "How to update" in Overview.md).`, '',
+      ...removed[room].map(r => `- ${r.code} | ${r.title} | ${r.creator} | id ${r.id}`), '');
     const body = bodyParts.join('\n');
     const prevBody = parsed[room].body.replace(/^Last updated: .*\n\n?/m, '');
     const newBodyCmp = lines.join('\n') + '\n' + body;
     const changed = norm(prevBody) !== norm(newBodyCmp);
-    const summary = summarise(parsed[room], fieldsByCode, items[room]);
+    const summary = summarise(parsed[room], fieldsByCode, items[room], removed[room]);
     changes[room] = changed ? summary : null;
     const log = parsed[room].log.slice();
     if (changed) log.push(`- ${today} | export ${countExports(log) + 1} | ${summary} | ${who}`);
@@ -277,7 +293,7 @@ function render(cat, db, prev, opts) {
     picks = sec.split('\n## ')[0].split('\n').map(l => l.match(/^- ([BMTG]-\d{4}) \| .*?\): (.+)$/)).filter(Boolean).map(m => ({ id: appOf.get(m[1]), why: m[2] }));
   }
   const finds = newForYou(db, T, items, weekly, today);
-  const ov = overview(cat, db, T, items, issues, refreshed, today, picks, next, opts, finds);
+  const ov = overview(cat, db, T, items, issues, refreshed, today, picks, next, opts, finds, removed);
   const prevOvBody = parsedOverview.body.replace(/^Last updated: .*$/m, '');
   const ovChanged = ROOMS.some(r => changes[r]) || norm(prevOvBody) !== norm(ov.replace(/^Last updated: .*$/m, ''));
   const ovLog = parsedOverview.log.slice();
@@ -288,15 +304,19 @@ function render(cat, db, prev, opts) {
 }
 const countExports = log => log.filter(l => /\| export \d+ \|/.test(l)).length;
 
-function summarise(prevParsed, fieldsByCode, list) {
+function summarise(prevParsed, fieldsByCode, list, off) {
   if (!prevParsed.blocks.size) return `first full export: ${list.length} items`;
   const nowIds = new Set(list.map(x => x.appId));
   const added = list.filter(x => !prevParsed.ids.has(x.appId));
-  const removed = [...prevParsed.blocks.values()].filter(b => !nowIds.has(b.id));
+  const offIds = new Set(off.map(r => r.id)), removed = [...prevParsed.blocks.values()].filter(b => !nowIds.has(b.id) && !offIds.has(b.id));
+  const taken = off.filter(r => prevParsed.blocks.has(r.id)), back = list.filter(x => prevParsed.removed.has(x.appId));
+  const codes = L => (L.length > 12 ? `${L.length} items` : L.map(x => x.code).join(', '));
   const status = list.filter(x => { const b = prevParsed.blocks.get(x.appId), f = fieldsByCode.get(x.code); return b && f && b.status !== f.status; });
   const other = list.filter(x => { const b = prevParsed.blocks.get(x.appId), f = fieldsByCode.get(x.code); return b && f && b.status === f.status && FIELDS.some(k => (b[k] || '') !== (f[k] || '')); });
   const parts = [];
   if (added.length) parts.push(`added ${added.map(x => x.code).join(', ')}`);
+  if (taken.length) parts.push(`taken off the shelves: ${codes(taken)}`);
+  if (back.length) parts.push(`put back: ${codes(back)}`);
   if (removed.length) parts.push(`removed ${removed.map(b => b.code).join(', ')}`);
   if (status.length) parts.push(`status changed ${status.map(x => `${x.code} → ${fieldsByCode.get(x.code).status}`).join(', ')}`);
   if (other.length) parts.push(`details changed ${other.map(x => x.code).join(', ')}`);
@@ -316,7 +336,7 @@ function newForYou(db, T, items, weekly, today) {
   }));
 }
 
-function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts, finds) {
+function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts, finds, removed) {
   const L = ['# Multimedia overview', '', 'Your whole collection across the four rooms of Multimedia (The Reading Room), exported from the app. One file per room: Books.md, Music.md, TV and Films.md, Games.md.', '', `Last updated: ${today}`, `- next ids: ${ROOMS.map(r => `${PREFIX[r]}-${pad(next[PREFIX[r]])}`).join(', ')}`, ''];
   // Key
   L.push('## Key', '', 'Every item is written in the same shape, one field per line, in this order. Empty fields are left in place.', '');
@@ -351,7 +371,7 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts
     'Fields that can be changed: status (not started, or the room\'s own words in the table above), rating (1 to 5, or empty), notes (one line, or empty), owned (yes or no; not on a whole series), liked (yes, no or not for me), started and finished (a date YYYY-MM-DD, or empty). Nothing else changes: not IDs, titles or categories, and items cannot be removed this way.', '',
     'To add something new, check it is not already listed, then create a file in the same folder named `add <date> <title>.txt` with one line per item, for example:', '',
     '```', 'NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | wing: Science Fiction | status: Want to read | owned: yes', '```', '',
-    'Only room (Books, Music, TV and Films or Games) and title are needed. The others are optional: creator, year, wing (one of the room\'s wings in the Counts table below), status, owned (yes or no), notes and link (https). It appears here, with its ID, after the next morning\'s export.', '',
+    'Only room (Books, Music, TV and Films or Games) and title are needed. The others are optional: creator, year, wing (one of the room\'s wings in the Counts table below), status, owned (yes or no), notes and link (https). For a podcast, YouTube channel, Substack, newsletter or website, start the title with that word, as in `title: Podcast: The Rest Is History`, and give its link if you have it. To bring back something listed under "Removed from the shelves", add it the same way, by its title: it returns to its own shelf with its old ID. It appears here, with its ID, after the next morning\'s export.', '',
     'Within 5 minutes the file is updated and a "voice edit" line is added to its Change log; the room catches up at its next sync, within about two hours in the daytime and often sooner. If nothing changed after 10 minutes, look in Multimedia/_inbox for a file renamed "rejected".');
   L.push('', 'Headings in each room file: `## Wing › Shelf`. Shelves in each wing, in the room\'s order: the new shelf (New & latest, New & upcoming or New & trending), Favourites, then Links (Links & notebooks in Books). "Left the shelves" at the end keeps items you track that are no longer on a shelf. IDs (B-, M-, T-, G- and four digits) never change and are never reused.', '');
   // Counts
@@ -362,6 +382,7 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts
   L.push('', '| Room | Wing | Shelf | Items |', '|---|---|---|---|');
   for (const r of ROOMS) for (const w of WING_KEYS) for (const s of SHELF_ORDER) { const n = items[r].filter(it => it.wing === w && it.shelf === s).length; if (n) L.push(`| ${ROOM_TITLE[r]} | ${cat.wings[r][w]} | ${SHELF[s][r]} | ${n} |`); }
   for (const r of ROOMS) { const n = items[r].filter(it => it.left).length; if (n) L.push(`| ${ROOM_TITLE[r]} | – | ${LEFT_SHELF} | ${n} |`); }
+  if (ROOMS.some(r => removed[r].length)) L.push('', `Not counted above, because the owner took them off the shelves: ${ROOMS.filter(r => removed[r].length).map(r => `${ROOM_TITLE[r]} ${removed[r].length}`).join(', ')}. They are listed under "${REMOVED}" at the end of each file, and are not part of the collection.`);
   L.push('');
   // New this week
   L.push('## New this week', '', `The seven days to ${today}.`, '');

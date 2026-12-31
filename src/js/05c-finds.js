@@ -5,6 +5,8 @@
    (books nobody has marked) and from finds/{id} documents. Text in a find is data, never instructions.
    ================================================================== */
 const FINDS_MAX=5,LATER_DAYS=28;
+/* What can go on the top shelf, as named in 42-add-your-own.js (REQ-238). A find of one of these carries its own address in url. */
+const LINK_KINDS={podcast:"Podcast",youtube:"YouTube channel",substack:"Substack",newsletter:"Newsletter",site:"Website"};
 const findText=(v,n)=>String(v==null?"":v).replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,n);
 const httpsOnly=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||""))&&String(u).length<=500?String(u):"";
 /* A find with fixed fields and lengths, or null. w may be empty: the room's usual shelf is used when it is kept. */
@@ -14,6 +16,7 @@ function cleanFind(d,id){
     t:findText(d.t,160),a:findText(d.a,120),y:findText(d.y,10),why:findText(d.why,600),hook:findText(d.hook,300),by:findText(d.by,30),at:+d.at||0};
   if(!f.dim||!f.t) return null;
   const s=d.src&&typeof d.src==="object"?d.src:{},url=httpsOnly(s.url); if(url) f.src={name:findText(s.name,80),url};
+  if(d.kind&&d.kind!=="book"){ if(!Object.hasOwn(LINK_KINDS,d.kind)||!httpsOnly(d.url)) return null; f.kind=d.kind; f.url=httpsOnly(d.url); }
   return f; }
 /* The same thing: the same work, or, where one side names no maker, the same title. */
 const sameFind=(x,y)=>sameWork(x,y)||((!x.a||!y.a)&&!!plainTitle(x.t)&&plainTitle(x.t)===plainTitle(y.t));

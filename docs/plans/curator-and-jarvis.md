@@ -1,6 +1,6 @@
 # Scope: Jarvis and the Curator
 
-30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1, 2 and 2c are live, except that edits don't start a sync until the owner's set-up is done; slice 3 is on; slice 4 is built and waiting for review. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
+30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1, 2 and 2c are live, except that edits don't start a sync until the owner's set-up is done; slice 3 is on; slice 4 is on. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
 
 ## The idea
 **The Curator keeps and grows the collection. Jarvis helps the owner use it. Both work from the same shelves.**
@@ -76,6 +76,7 @@ One short list of the Curator's finds, each with its maker, year, one-line reaso
 ## Slice 2c: refresh the shelves
 **Built 31 Dec 2026** (REQ-221 to REQ-225), asked for by the owner the same day: "remove books from shelves I no longer want to keep ... replaced by new books as they come in. Therefore the room stays current. This applies for all the rooms".
 
+- What is removed also leaves the lists Jarvis reads (REQ-240, REQ-241). At first it was only marked there, and Jarvis went on offering it.
 - New for you has a **Refresh the shelves** button in every room. It lists only what the owner has shown no interest in, and never anything owned, marked, liked, added or kept.
 - **Stay** or **Remove** each one; several can go together. Nothing goes on its own.
 - Removed items wait under **Removed**, with **Put back**.
@@ -91,7 +92,7 @@ The weekly refresh covers music, screen and games as well as books, using the ow
 **Done when:** after one refresh, every room has finds with a working source, none already held or turned down. Each month, show how many were kept out of those answered, per room.
 
 ## Slice 4: upkeep
-**Built 31 Dec 2026** (REQ-231 to REQ-236), not switched on yet. Details, and a review of the top shelf: `upkeep.md`. It runs with the Monday task: missing details every week, links and release dates once a month.
+**Built 31 Dec 2026** (REQ-231 to REQ-236) and switched on the same day. Details: `upkeep.md`, which also covers joining up the top shelf (REQ-237 to REQ-239), asked for by the owner after a review. It runs with the Monday task: missing details every week, links and release dates once a month.
 
 - Titles added through Jarvis get creator, year, shelf, description and link, or say what couldn't be confirmed.
 - Once a month, plain code finds duplicates, missing details, passed release dates and dead links. Claude only writes descriptions and judges unclear matches.
