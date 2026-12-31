@@ -8,7 +8,7 @@ A 3D reading room (and music, screening and games rooms) built with Three.js and
 |---|---|
 | `src/html/` | The page shell: head, body markup, closing tags |
 | `src/css/styles.css` | All styles |
-| `src/js/` | The app, one file per area (data per room, reader, 3D scene, worlds, New for you, Refresh the shelves, the places, start-up) |
+| `src/js/` | The app, one file per area (data per room, reader, 3D scene, worlds, New for you, To check, Refresh the shelves, the places, start-up) |
 | `build.manifest` | The order the source files are joined in |
 | `build.sh` | Builds `dist/index.html`, the page that gets published |
 | `original/index.html` | The page as downloaded from the artifact before the split (the baseline) |

@@ -115,6 +115,7 @@ function sync(db, versions, drive, applied, cat) {
       if (additions[id] || Object.values(additions).some(same)) { report.skipped.push(`new "${n.title}": already added`); continue; }
       const w = n.wing ? wingKey(room, n.wing) : DEFAULT_WING[room];
       additions[id] = newAdds[id] = { kind: 'book', dim: room, w, t: n.title, a: n.creator, y: n.year, url: n.link, note: n.notes, by: 'you', added: f.time };
+      if (!n.wing) additions[id].anyShelf = true;   // no shelf was asked for: upkeep may choose a better one (REQ-231)
       if (n.st || n.rate) { journey['u_' + id] = BS.nextJourney(undefined, Object.assign({}, n.st ? { st: n.st } : {}, n.rate ? { rate: n.rate } : {}, n.st === 'reading' ? { started: today } : {}), f.time, today); touched.journey.add('u_' + id); }
       if (n.owned) { owned['u_' + id] = true; ownedAt['u_' + id] = f.time; touched.owned = true; }
       report.applied.push(`new "${n.title}" → ${cat.wings[room][w]}`);

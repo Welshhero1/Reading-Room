@@ -1,6 +1,6 @@
 # Scope: Jarvis and the Curator
 
-30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1 and 2 are live, except that edits don't start a sync until the owner's set-up is done; slices 2c and 3 are built; slice 4 is next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
+30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1, 2 and 2c are live, except that edits don't start a sync until the owner's set-up is done; slice 3 is on; slice 4 is built and waiting for review. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
 
 ## The idea
 **The Curator keeps and grows the collection. Jarvis helps the owner use it. Both work from the same shelves.**
@@ -84,13 +84,15 @@ One short list of the Curator's finds, each with its maker, year, one-line reaso
 **Done when:** the owner can clear several items in any room in one go, put any of them back, and see the same shelves on another device.
 
 ## Slice 3: finds for all four rooms
-**Built 31 Dec 2026** (REQ-226 to REQ-230), not switched on yet. Details: `weekly-finds.md`. Books keep their own weekly task.
+**Built 31 Dec 2026** (REQ-226 to REQ-230) and switched on the same day. Details: `weekly-finds.md`. Books keep their own weekly task.
 
 The weekly refresh covers music, screen and games as well as books, using the owner's likes, ratings and "Not for me". Each find is checked against a real source.
 
 **Done when:** after one refresh, every room has finds with a working source, none already held or turned down. Each month, show how many were kept out of those answered, per room.
 
 ## Slice 4: upkeep
+**Built 31 Dec 2026** (REQ-231 to REQ-236), not switched on yet. Details, and a review of the top shelf: `upkeep.md`. It runs with the Monday task: missing details every week, links and release dates once a month.
+
 - Titles added through Jarvis get creator, year, shelf, description and link, or say what couldn't be confirmed.
 - Once a month, plain code finds duplicates, missing details, passed release dates and dead links. Claude only writes descriptions and judges unclear matches.
 - These wait in the Curator's drawer under "To check". The owner approves anything that removes or merges.
