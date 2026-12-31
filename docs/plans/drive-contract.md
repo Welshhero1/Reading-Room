@@ -1,6 +1,6 @@
 # The Drive contract: what the Reading Room and Jarvis both rely on
 
-Version 1, 26 Dec 2026. Requirements: REQ-183 to REQ-197. Background: `drive-export.md` (Part 1) and `drive-master.md` (Part 2).
+Version 1.1, 31 Dec 2026 (version 1: 26 Dec). 1.1 adds only a way to say what kind of thing a new item is, in its title; every version 1 file still works the same. Requirements: REQ-183 to REQ-197. Background: `drive-export.md` (Part 1) and `drive-master.md` (Part 2).
 
 Two projects use the Multimedia folder in Google Drive: this one, which writes the five files, and Jarvis, which reads them and leaves edits in the inbox. The folder is the only link between them. Neither reads the other's code or database. This page is the agreement; the sample files prove both sides keep it.
 
@@ -66,6 +66,7 @@ NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | year:
 
 - Within 5 minutes the line is checked, noted in the room's Change log and filed. The item itself appears, with its ID, after the next export (`faster-sync.md`).
 - An item already listed (same title, and same creator when both are given) is refused. Asking twice adds it once, ignoring capitals, accents and punctuation.
+- For a podcast, YouTube channel, Substack, newsletter or website, start the title with that word: `title: Podcast: The Rest Is History`. It goes on the top shelf. Without a link it waits on the ordinary shelves until the Monday upkeep finds one (REQ-239).
 - A `NEW` line inside a `change` file works too. Use `add` for new files.
 - Values must not contain `|` or a line break.
 

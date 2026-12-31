@@ -1,6 +1,6 @@
 # Upkeep: details, second copies and old links
 
-Date: 31 Dec 2026. Slice 4 of `curator-and-jarvis.md`. Requirements: REQ-231 to REQ-236. Status: **built, not switched on**. It starts once this page is on `main` and live, as part of the Monday task in `weekly-finds.md`.
+Date: 31 Dec 2026. Slice 4 of `curator-and-jarvis.md`. Requirements: REQ-231 to REQ-236. Status: **on** since 31 Dec 2026, as part of the Monday task in `weekly-finds.md`. Its first run is Monday 4 January 2027.
 
 ## What it does
 **Fills in blanks, without asking.** A title the owner added, by voice or in the room, gets whatever it is missing: maker, year, description, link. If it was added by voice with no shelf named, it can also move to a better shelf. Only blanks are filled, and only from a named source.
@@ -37,6 +37,7 @@ The same rules apply: keep the database copy in your scratchpad, never commit or
    - The description is your own words in British English: `hook` is one sentence, `about` two to four.
    - `wing` only when `shelf` is `choose`, and only if another shelf clearly suits it better.
    - The link is the maker's, publisher's or a well-known shop's page, copied exactly from a result.
+   - Where `is` names a kind (Podcast, YouTube channel…), `link` must be that podcast's or channel's own page. With it, the title moves to the top shelf.
    - For each pair in `maybe`, answer only if a result settles it.
 4. **Write it down** in `$S/upkeep.json`:
    `{"details": [{"id": "", "creator": "", "year": "2026", "hook": "", "about": "", "link": "https://…", "wing": "", "source": {"name": "", "url": "https://…"}}], "same": [{"pair": "", "same": true}]}`
@@ -50,17 +51,18 @@ The same rules apply: keep the database copy in your scratchpad, never commit or
 - A release date that moved is reported, not corrected: those dates are part of the app and change through a pull request.
 - Two weekly books that are really the same are handled by the weekly books rules (REQ-200), not here.
 
-## The top shelf (podcasts, channels, sites), reviewed 31 Dec 2026
-85 links came with the four rooms. They open, can be saved, liked or removed one by one, and Jarvis can see and mark them.
+## The top shelf (podcasts, channels, sites)
+85 links came with the four rooms. A review on 31 Dec 2026 found they could be opened, saved, liked and removed one by one, but were left out of other things. REQ-237 to REQ-239 close those gaps:
 
-| | State |
-|---|---|
-| Repeats and out-of-date links | Listed under To check from this slice |
-| Refresh the shelves | Leaves links out (REQ-221) |
-| Weekly suggestions | Never include a podcast, channel or site |
-| Added through Jarvis | Goes on as a book, album, film or game, not on the top shelf |
-| Search across all rooms | Leaves links out |
-| Variety | Books has 8 podcasts; Music has 1; Screening and Games have none |
+| | Before | Now |
+|---|---|---|
+| Repeats and out-of-date links | Nobody looked | Listed under To check |
+| Refresh the shelves | Left links out | Has a Top shelf group |
+| Weekly suggestions | Never a podcast, channel or site | Up to one a week in each room |
+| Added through Jarvis | Went on as a book, album, film or game | Say "podcast" in the title, or give its link |
+| Variety | Books has 8 podcasts, Music 1, Screening and Games none | Grows through the weekly suggestions |
+
+The shared catalogue (`03b-catalogue.js`) still leaves links out on purpose: only the Harbour, Threads and Exhibitions use it, and they are about titles.
 
 ## Done when
 A title added by voice is complete or says what is missing, and nothing is merged or removed without approval.
