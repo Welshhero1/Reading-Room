@@ -128,7 +128,7 @@ How IDs are used: tests cite the ID in their name, for example `test('[REQ-012] 
 
 - Music Room, Screening Room and Games Room, each with its own catalogue and four bookcases (01-music-data.js, 02-screen-data.js, 03-games-data.js, 50-music-room.js, 52-games-room.js).
 - The Rotunda hub with a door to each room and a room switcher (keys 1 to 4) (51-rotunda.js). The hub (the hall of doors and the Rooms list) is replaced by the Atrium as the way to choose a room (REQ-171, 13 Dec 2026), and its code was removed the same evening; the room switcher, keys 1 to 4 and the doors in each room's walls stay.
-- Constellation view (70-constellation.js).
+- Space view, once called the Constellation (69-galaxy-rules.js, 69b-galaxy-art.js, 70-constellation.js).
 - Golden items steering replacements in every room (60-likes-and-later.js). The Curator persona went with REQ-216.
 - Play buttons opening albums in Amazon Music or YouTube Music (60-likes-and-later.js).
 - Performance module with render scheduling (46-performance.js).
@@ -181,7 +181,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-109 | One catalogue of everything is available in every room: books, albums, films and series, games (with their new and upcoming lists) and the owner's additions from every room, each with its room. The books are copied before another room empties the shelves. | Must | Unit + E2E | Implemented | Added 13 Dec |
 | REQ-110 | For any item from any room, the catalogue says where the owner is with it: want, on the go, finished, passed on, owned or none. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-111 | A place (the Atrium, the Island, Threads, Exhibitions) registers once and then appears in the ⋯ More menu and in the Atrium's Places list (REQ-171; this replaced "in Rooms", the hall of doors or the Rooms list, both removed 13 Dec). While it is open the room behind pauses and gets no keys; Escape closes it and focus returns. | Must | E2E | Implemented | Added 13 Dec |
-| REQ-112 | Only one place, or the Constellation, is open at a time: opening one closes the other. | Must | E2E | Implemented | Added 13 Dec |
+| REQ-112 | Only one place, or the space view, is open at a time: opening one closes the other. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-113 | Any item can be opened from any place: an item from this room opens here; one from another room goes through that room's door and opens on arrival (in the room, not its galaxy). An unknown item says so. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-114 | The note left for the next page is read and deleted at once, so it can never loop; it is ignored when older than 90 seconds; an item no longer on the shelves is reported gently. | Must | E2E | Implemented | Added 13 Dec |
 | REQ-115 | One set of room colours is used everywhere: books ember, music teal, screen violet, games green. The CSS variables `--room-*`, the doors in each room's walls and the sky's galaxies all use the same values (the door hall named here first was removed 13 Dec); gold is kept for "yours". | Must | E2E | Implemented | Added 13 Dec (owner approved the palette) |
@@ -385,3 +385,18 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-244 | The shelves can be filtered by group, and a search for a group's name finds what is in it, after any titles that match. The galaxy's search finds group names too. | Must | Unit + E2E | Implemented (12-drawers.js, 70-constellation.js) | Added 31 Dec |
 | REQ-245 | A series taken off the shelves takes its books out of the room's lists and the galaxy, except any the owner marked or owns; putting it back brings them back. An open galaxy redraws, from the same viewpoint, when something leaves or joins the shelves. | Must | E2E | Implemented (60-likes-and-later.js, 70-constellation.js) | Added 31 Dec. Matches REQ-240 |
 | REQ-246 | Each item in the Drive files has a last field, group, by the same rule as the app. It is empty for links and notebooks. The first export that adds it says so once in the Change log. | Must | Unit | Implemented (render.js) | Added 31 Dec, so Jarvis can answer "what have I got on the cosmos?" |
+
+## The space view (REQ-247 to REQ-254)
+
+How it fits together: [the space view](plans/space-view.md).
+
+| ID | Requirement | Priority | Level | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-247 | The space view has four levels: the universe (all four rooms), a galaxy (one room), a sun or the Core, and a planet. Back, the trail at the top, the row along the bottom, tapping, and zooming all move between them. It opens on this room's galaxy. Entering another room's galaxy goes through that room's door and opens its galaxy on arrival. | Must | E2E | Implemented (69, 69b, 70) | Added 31 Dec. Replaces the single flat galaxy. The owner approved the mock-up |
+| REQ-248 | An arm is a bookcase and a sun is a group in it. A group with fewer than three items shares a sun with a neighbour on the same arm. Every item appears exactly once. | Must | Unit + E2E | Implemented (69-galaxy-rules.js) | Added 31 Dec. Builds on REQ-242 |
+| REQ-249 | Round a sun, what the owner wants next is closest, in a green band; then the rest in the shelves' own order; finished ones are outermost and dim. Nearer planets go round faster, by Kepler's third law, and arms trail. A gold ring means owned; a longer item is a bigger planet. | Must | Unit | Implemented (69-galaxy-rules.js) | Added 31 Dec. Distances mean something now; before, they were scattered |
+| REQ-250 | A series is one planet and is counted once; its books are its moons, listed on its card, and each opens. It is at the Core if any of its books is on the go. An album's moons are its standout tracks. The Core holds everything on the go. | Must | Unit + E2E | Implemented (69, 70) | Added 31 Dec. REQ-078 and 087 still hold |
+| REQ-251 | Search in the space view covers groups and items here, then the other three rooms. An item from another room opens in that room's galaxy. If nothing matches, it says so. | Must | E2E | Implemented (70-constellation.js) | Added 31 Dec. REQ-113 still opens items in the room itself, from other places |
+| REQ-252 | Filters (yours, new, on the go, my list, mood, length) dim what doesn't match, at every level inside a room, and say how many do. An item without a hand-given length uses its own. | Must | E2E | Implemented (70-constellation.js) | Added 31 Dec.  |
+| REQ-253 | A waiting suggestion is a comet, with Keep, Later and Not for me on its card; kept, it becomes a planet. Podcasts, channels and sites are space stations at the end of their bookcase's arm. | Must | E2E | Implemented (70-constellation.js) | Added 31 Dec. Uses the same rules as New for you |
+| REQ-254 | The view works on a phone (no sideways scroll, targets of at least 44 px), by touch, mouse and keys, and with reduced motion (nothing drifts). A Fit button appears once the view has moved. A slow device gets a softer picture, not a jerky one, and an idle view draws less. The Curator's picks can be drawn, toured and kept. | Must | E2E + Manual | Implemented (69b, 70) | Added 31 Dec. Speed on a real phone is a manual check |
