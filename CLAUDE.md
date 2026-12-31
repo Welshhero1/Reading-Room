@@ -7,7 +7,7 @@
 - Every change goes on a branch and reaches `main` through a pull request that the owner reviews.
 
 ## Runtime facts
-- Published as a claude.ai artifact (slug 144a6ea6-a919-4762-af57-9341cbc031e6). It uses the artifact runtime's capabilities: `sample` (Claude calls, `LIB.sample`), `tts`, `dictation`, and the account database (`db`, owner-only paths: notebooks, refresh, journey, state, wishes, additions, and finds once declared). Browser storage holds local conveniences. None of these exist in the offline tests: stub them.
+- Published as a claude.ai artifact (slug 144a6ea6-a919-4762-af57-9341cbc031e6). It uses the artifact runtime's capabilities: `sample` (Claude calls, `LIB.sample`), `tts`, `dictation`, and the account database (`db`, owner-only paths: notebooks, refresh, journey, state, wishes, additions, finds). Browser storage holds local conveniences. None of these exist in the offline tests: stub them.
 - Three.js r128 from cdnjs.
 
 ## Publishing

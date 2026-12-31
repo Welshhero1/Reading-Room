@@ -35,7 +35,7 @@ Each module uses a real piece of work from this project as its example rather th
 - **Tests:** more than 300 automated tests (rules, data and browser), plus a manual release check for things only a person on real devices can check.
 - **Releases:** published from `main` after merge, the live file checked against the build by its fingerprint (sha256), and every publish logged in `docs/releases.md`.
 - **Working with Jarvis:** the collection is kept in five Google Drive files that Jarvis reads. Edits by voice come back through an inbox, and a scheduled job syncs both every two hours in the daytime ([the plan](../plans/curator-and-jarvis.md)).
-- **Built, waiting for review:** New for you (suggestions wait until you keep them) and Refresh the shelves (clear what you no longer want).
+- **Newest:** New for you (suggestions wait until you keep them) and Refresh the shelves (clear what you no longer want).
 - **Next:** weekly suggestions for music, films and games; then upkeep of details and duplicates; then the first refactor (Module 7).
 
 ## Daily workflow cheat sheet

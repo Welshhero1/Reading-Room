@@ -1,6 +1,6 @@
 # Scope: Jarvis and the Curator
 
-30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0 and 1 are live, except that edits don't start a sync until the owner's set-up is done; slices 2 and 2c are built and wait for review; slices 3 and 4 are next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
+30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1 and 2 are live, except that edits don't start a sync until the owner's set-up is done; slice 2c is built; slices 3 and 4 are next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
 
 ## The idea
 **The Curator keeps and grows the collection. Jarvis helps the owner use it. Both work from the same shelves.**
@@ -59,7 +59,7 @@ Before running more than once a day:
 **Done when:** in three trials each way, with nobody helping, a change or new title given to Jarvis shows in the room within 30 minutes, and a tap in the room reaches Jarvis within the daytime interval plus 15 minutes.
 
 ## Slice 2: New for you
-**Built 31 Dec 2026** (REQ-210 to REQ-220; 2b, by voice, is not built). Before it is published, `finds` must be declared owner-only in the artifact's capabilities.
+**Built 31 Dec 2026** (REQ-210 to REQ-220; 2b, by voice, is not built). Live since 31 Dec; `finds` is declared owner-only in the artifact's capabilities.
 
 One short list of the Curator's finds, each with its maker, year, one-line reason and source.
 
