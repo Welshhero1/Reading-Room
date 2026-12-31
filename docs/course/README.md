@@ -27,15 +27,16 @@ Every lesson has the same shape: a goal, why it matters, the concepts, what we a
 
 Each module uses a real piece of work from this project as its example rather than a hypothetical.
 
-## Where the project stands (12 Dec 2026)
+## Where the project stands (31 Dec 2026)
 
-- **Source:** the 1.2 MB single page is split into `src/` (HTML, CSS and about 30 JavaScript files) and rebuilt into `dist/index.html` by `build.sh`. The first split was proved byte-identical to the original; the app has since been changed on purpose.
-- **GitHub:** every change goes through a pull request (13 so far). GitHub runs the tests on each one.
-- **Specification:** `docs/requirements.md` lists requirements REQ-001 to REQ-097, each with its test level and status.
-- **Tests:** 41 automated tests (unit, data and browser), under a minute, plus a manual release check with screenshots for things only a person on real devices can check.
+- **Source:** the page is split into `src/` (HTML, CSS and about 45 JavaScript files) and rebuilt into `dist/index.html` by `build.sh`.
+- **GitHub:** every change goes through a pull request. GitHub runs the tests on each one, in six parts side by side.
+- **Specification:** `docs/requirements.md` lists requirements up to REQ-225, each with its test level and status.
+- **Tests:** more than 300 automated tests (rules, data and browser), plus a manual release check for things only a person on real devices can check.
 - **Releases:** published from `main` after merge, the live file checked against the build by its fingerprint (sha256), and every publish logged in `docs/releases.md`.
-- **Features since the move to Code:** book states that agree everywhere (Want, Reading, Finished; My list = Want + Reading), the galaxy updating live, and the Screening Room linked to your streaming services with checked UK availability.
-- **Next:** branch protection on `main`, a setup script for faster sessions, the phone menu fix, the visible Want · Reading · Finished redesign, and the first refactor (Module 7).
+- **Working with Jarvis:** the collection is kept in five Google Drive files that Jarvis reads. Edits by voice come back through an inbox, and a scheduled job syncs both every two hours in the daytime ([the plan](../plans/curator-and-jarvis.md)).
+- **Newest:** New for you (suggestions wait until you keep them) and Refresh the shelves (clear what you no longer want).
+- **Next:** weekly suggestions for music, films and games; then upkeep of details and duplicates; then the first refactor (Module 7).
 
 ## Daily workflow cheat sheet
 

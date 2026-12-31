@@ -77,7 +77,7 @@ async function initSync(){
     else { const M=mergeOwned({map:ownOverrides,at:ownAt},{map:ro,at:d.owned.at},first?SYNC.t0:Infinity),ch=[]; new Set([...Object.keys(M.map),...Object.keys(ownOverrides)]).forEach(id=>{ const a=id in M.map?!!M.map[id]:undefined,b=id in ownOverrides?!!ownOverrides[id]:undefined; if(a!==b){ if(a===undefined) delete ownOverrides[id]; else ownOverrides[id]=a; ch.push(id); } });
       Object.assign(ownAt,M.at); store.set("reading-room-owned-at-v1",ownAt); if(M.push) syncPush("state","owned",{map:ownOverrides,at:ownAt});
       if(ch.length){ store.set("reading-room-owned-v1",ownOverrides); updateBrand(); ch.forEach(id=>{ refreshGolden(id); const S=SERIES.find(x=>x.vols.some(q=>q.id===id)); if(S) refreshGolden(S.id); }); if(catOpen()) renderCatalogue(); } }
-    keptFromAccount(d); findsFromAccount(d);
+    keptFromAccount(d); findsFromAccount(d); shelfFromAccount(d);
   },()=>{}); }catch(e){}
   findsWatch(db);
   try{ db.collection("journey").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const r={}; snap.docs.forEach(x=>r[x.id]=x.data()); const first=!SYNC.jready; SYNC.jready=true;

@@ -17,6 +17,7 @@ src/js/04-state.js               4871  4957
 src/js/05-book-state.js          -     -
 src/js/05b-kept-items.js         -     -
 src/js/05c-finds.js              -     -
+src/js/05d-shelves.js            -     -
 src/js/06-watch.js               -     -
 src/js/07-search.js              -     -
 src/js/08a-island-rules.js       -     -
@@ -45,6 +46,7 @@ src/js/50-music-room.js          8413  8558
 src/js/51-rotunda.js             8559  8729
 src/js/52-games-room.js          8730  8883
 src/js/60-likes-and-later.js     8884  9577
+src/js/61-shelves.js             -     -
 src/js/62-places.js              -     -
 src/js/63-open-item.js           -     -
 src/js/70-constellation.js       9578  9957

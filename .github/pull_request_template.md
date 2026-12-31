@@ -11,6 +11,7 @@
 - [ ] `npm test` passes (CI is green)
 - [ ] New or changed behaviour has a test named with its REQ id
 - [ ] Each new test was seen to **fail** without the change
+- [ ] Documentation updated: requirements, plan, course, and anything this makes untrue
 - [ ] Screenshot checked for any visible change (attach or describe)
 
 ## Risk and rollback
