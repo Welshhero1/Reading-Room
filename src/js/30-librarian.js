@@ -408,6 +408,7 @@ function applyRefresh(g,doc){
     list.forEach(b=>{ const o=makeBookObj(cases[g],b); if(GLOW.on) glowLook(o); });
     sortSpecial(g,"fresh",cases[g].sp.fresh.mode,false);
   }
+  keepSweep();                                               /* a mark that came from elsewhere put it here: save it now (REQ-200) */
   if(catOpen()) renderCatalogue(); saveList();
 }
 async function initRefresh(){

@@ -684,8 +684,8 @@ body.const-open #holoSay{display:none!important}
 #findsDrawer footer .tool-btn{flex:1 1 auto}
 .fd-sync{margin:0;font-size:12.5px;color:#a8977a}
 .fd-sync[hidden]{display:none}
-.fd-said{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 8px;font-size:13.5px;line-height:1.45;color:#e8d9b8}
-.fd-said:empty{margin:0}
+.fd-said{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;flex:none;margin:0 18px;font-size:13.5px;line-height:1.45;color:#e8d9b8}
+#findsSaid:not(:empty){padding:10px 0;flex:1 1 180px}.fd-said [hidden]{display:none}
 .fd-list{list-style:none;margin:0;padding:0}
 .fd-row{padding:14px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
 .fd-row:last-child{border-bottom:0}

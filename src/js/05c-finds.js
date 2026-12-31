@@ -26,19 +26,21 @@ function refreshFinds(docs,S){ const out=[];
     const f=cleanFind({dim:"books",w,t:x.t,a:x.a,y:x.y||String(x.date||"").slice(0,4),why:x.hook||x.why,src:x.src},o.id); if(f) out.push(Object.assign(f,{wing:w,raw:x,order:(parseInt(x.rank,10)||i+1)*10+n})); }); });
   return out.sort((a,b)=>a.order-b.order); }
 /* What New for you holds for one room. o: {dim, docs:[cleaned finds/ documents], refresh:[refreshFinds], have:[{id,t,a,y}] already
-   in the collection, dislike:[{id,t,a,dim}], hidden:[id], later:{id:{until,at}}, now}. Returns {show: at most five, later: folded away}. */
+   in the collection, dislike:[{id,t,a,dim}], hidden:[id], later:{id:{until,at,t,a,dim}}, now}. Returns {show: at most five, later: folded away}. */
 function findsList(o){
   const docs=(o.docs||[]).filter(f=>f&&f.dim===o.dim).sort((a,b)=>b.at-a.at||(a.id<b.id?-1:1));
   const all=docs.concat(o.dim==="books"?o.refresh||[]:[]),have=o.have||[],ids=new Set(have.map(h=>h.id));
   const passed=f=>(o.hidden||[]).includes(f.id)||(o.dislike||[]).some(d=>d&&(d.id===f.id||((d.dim||"books")===f.dim&&sameFind(d,f))));
+  const away=Object.entries(o.later||{}).filter(([,x])=>+(x||{}).until>o.now),aside=f=>away.some(([id,x])=>id===f.id||(x.dim===f.dim&&sameFind(x,f)));   /* also when the refresh gives it a new id */
   const show=[],later=[],seen=[];
   all.forEach(f=>{ if(ids.has(f.id)||passed(f)||seen.some(s=>s.id===f.id||sameFind(s,f))||have.some(h=>sameFind(h,f))) return; seen.push(f);
-    if(+((o.later||{})[f.id]||{}).until>o.now) later.push(f); else if(show.length<FINDS_MAX) show.push(f); });
+    if(aside(f)) later.push(f); else if(show.length<FINDS_MAX) show.push(f); });
   return {show,later}; }
+const laterRecord=(until,at,f)=>Object.assign({until,at},f&&f.t?{t:findText(f.t,160),a:findText(f.a,120),dim:findText(f.dim,10)}:{});
 /* Later: newest wins per find. {later, push: this copy has something the other lacks}. */
 function mergeLater(local,remote){ const good=x=>x&&typeof x==="object"&&+x.at>0,out={},L=local||{},R=remote&&typeof remote==="object"?remote:{}; let push=false;
   new Set([...Object.keys(L),...Object.keys(R)]).forEach(id=>{ const l=good(L[id])?L[id]:null,r=good(R[id])?R[id]:null; if(!l&&!r) return;
-    const mine=!!l&&(!r||+l.at>+r.at),x=mine?l:r; if(mine) push=true; out[id]={until:+x.until||0,at:+x.at}; });
+    const mine=!!l&&(!r||+l.at>+r.at),x=mine?l:r; if(mine) push=true; out[id]=laterRecord(+x.until||0,+x.at,x); });
   return {later:Object.fromEntries(Object.entries(out).sort((a,b)=>b[1].at-a[1].at).slice(0,300)),push}; }
 /* "In step with Jarvis: 14:41", "… yesterday 19:41" or "… 28 December", in London time; empty when never checked. */
 function inStepLine(ms,now){ if(!(+ms>0)) return "";

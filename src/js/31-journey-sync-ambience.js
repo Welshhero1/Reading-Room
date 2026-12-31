@@ -60,8 +60,8 @@ function journeySummary(){ const ids=Object.keys(JR).filter(id=>BY_ID[id]),by=k=
 const SYNC={t0:Date.now(),db:null,ready:false,jready:false,live:false,mute:false,dirtyList:false,dirtyOwned:false,q:{},busy:{}};
 ["pointerdown","keydown"].forEach(ev=>window.addEventListener(ev,()=>{ SYNC.live=true; },{capture:true,once:true}));
 function syncFlush(key){ if(!SYNC.db||SYNC.busy[key]||!(key in SYNC.q)) return; const job=SYNC.q[key]; delete SYNC.q[key]; SYNC.busy[key]=true;
-  const [col,id]=key.split("/"),ref=SYNC.db.collection(col).doc(id);
-  Promise.resolve().then(()=>job===null?ref.delete():ref.set(job)).catch(e=>console.warn("sync",key,e&&(e.code||e.message))).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
+  const [col,id]=key.split("/");
+  Promise.resolve().then(()=>{ const ref=SYNC.db.collection(col).doc(id); return job===null?ref.delete():ref.set(job); }).catch(e=>console.warn("sync",key,e&&(e.code||e.message))).then(()=>{ SYNC.busy[key]=false; syncFlush(key); }); }
 function syncPush(col,id,data){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=JSON.parse(JSON.stringify(data)); setTimeout(()=>syncFlush(col+"/"+id),500); }
 function syncDel(col,id){ if(!SYNC.db) return; SYNC.q[col+"/"+id]=null; setTimeout(()=>syncFlush(col+"/"+id),500); }
 { const _so=setOwned; setOwned=function(id,v){ _so(id,v); SYNC.dirtyOwned=true; if(SYNC.ready) syncPush("state","owned",{map:ownOverrides,at:ownAt}); }; }

@@ -29,7 +29,7 @@ function fakeRuntime(opts) {
       onSnapshot: (cb) => { (subs[col] = subs[col] || []).push(cb); setTimeout(() => cb(snap(col)), 50); return () => {}; },
       get: async () => snap(col),
       doc: id => ({
-        set: async v => { (data[col] = data[col] || {})[id] = JSON.parse(JSON.stringify(v)); tell(col); },
+        set: async v => { if ((window.__dbRefuse || {})[col]) throw new Error('refused'); (data[col] = data[col] || {})[id] = JSON.parse(JSON.stringify(v)); tell(col); },
         delete: async () => { if (data[col]) delete data[col][id]; tell(col); },
         get: async () => ({ exists: !!(data[col] && data[col][id]), data: () => data[col] && data[col][id] }),
       }),

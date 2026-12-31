@@ -3,6 +3,8 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const os = require('os');
+const { execFileSync } = require('child_process');
 const { openApp } = require('./helpers');
 const { render } = require('../tools/drive-export/render');
 
@@ -80,6 +82,20 @@ test.describe('the rules', () => {
     expect(ov.match(/^## Change log$/gm)).toHaveLength(1);
     expect(render(CAT, DB(), {}, { date: today }).files.overview).not.toContain('## New for you');
   });
+});
+
+test('[REQ-219] the export command itself reads the finds', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'finds-')), docs = { finds: [{ id: 'g1', data: find('Copper Tides', { dim: 'games', y: '' }), version: 1 }] };
+  for (const c of ['journey', 'state', 'additions', 'refresh', 'notebooks', 'finds']) fs.writeFileSync(path.join(dir, c + '.txt'), (docs[c] || []).map(d => JSON.stringify(d)).join('\n'));
+  execFileSync('node', ['tools/export-drive.js', '--db', dir, '--prev', path.join(dir, 'none'), '--out', path.join(dir, 'out'), '--date', today], { cwd: path.join(__dirname, '..'), stdio: 'pipe' });
+  expect(fs.readFileSync(path.join(dir, 'out/Overview.md'), 'utf8')).toContain('- Games: Copper Tides by Bo Maker');
+  fs.rmSync(dir, { recursive: true });
+});
+test('[REQ-213] set aside also holds when the weekly list gives the book a new id', () => {
+  const { findsList, cleanFind, mergeLater } = rules(), f = cleanFind(find('Copper Tides'), 'new_id');
+  const later = plain(mergeLater({}, { old_id: { until: 2000, at: 1, t: 'Copper Tides', a: 'Bo Maker', dim: 'books' } })).later;
+  const L = findsList({ dim: 'books', docs: [f], later, now: 1000 }); expect([L.show.length, L.later.length]).toEqual([0, 1]);
+  expect(findsList({ dim: 'books', docs: [f], later, now: 3000 }).show).toHaveLength(1);
 });
 
 /* ---------- in the room ---------- */
@@ -166,6 +182,7 @@ test('[REQ-214] Not for me: gone at once, remembered with its year, and Undo bri
   await row(page, 'Copper Tides').getByRole('button', { name: /^Not for me/ }).click();
   await expect(rows(page)).toHaveText(['Glass Orbit']);
   await expect(panel(page).locator('[data-fd="undo"]')).toBeFocused();
+  await expect(panel(page).locator('[data-fd="undo"]')).toHaveAttribute('aria-label', /^Undo: "Copper Tides"/);
   await expect.poll(() => page.evaluate(() => ((window.__fakeDb.state || {}).taste || {}).dislike || [])).toEqual([{ id: 'fx1', t: 'Copper Tides', a: 'Bo Maker', y: '2025', w: 'sf', dim: 'books' }]);
   await page.keyboard.press('Enter');
   await expect(rows(page)).toHaveText(['Copper Tides', 'Glass Orbit']);
@@ -243,5 +260,55 @@ test('[REQ-220] Threads and Exhibitions are in no menu, and opening either asks 
   await expect(page.locator('#threads')).toBeVisible();
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-212] a Keep the account refuses stays on the shelf, survives other changes, and is sent again', async ({ page }) => {
+  const { errors } = await open(page, { db: DB({ finds: { fx1: find('Copper Tides') } }) });
+  await page.evaluate(() => { window.__dbRefuse = { additions: true }; });
+  await openPanel(page);
+  await row(page, 'Copper Tides').getByRole('button', { name: /^Keep/ }).click();
+  await expect.poll(() => page.evaluate(() => /sent again/.test(document.getElementById('addStatus').textContent))).toBe(true);
+  // another device adds something: the account's copy arrives without the kept title
+  await page.evaluate(() => { window.__dbRefuse = {}; return window.claude.use('db').then(db => db.collection('additions').doc('other').set({ kind: 'book', t: 'Glass Orbit', a: 'Bo Maker', w: 'sf', dim: 'books', added: 1 })); });
+  await page.waitForFunction(() => BY_ID.u_other);
+  expect(await page.evaluate(() => [!!BY_ID.u_fx1, !!window.__fakeDb.additions.fx1, Object.keys(JSON.parse(localStorage.getItem('rotunda-additions-pending-v1')))])).toEqual([true, false, ['fx1']]);
+  await expect(panel(page).locator('.empty')).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => page.evaluate(() => [(window.__fakeDb.additions.fx1 || {}).t, localStorage.getItem('rotunda-additions-pending-v1')])).toEqual(['Copper Tides', '{}']);
+  // taking it off the shelf again does not offer it again
+  await page.evaluate(() => addRemove('fx1'));
+  await expect.poll(() => page.evaluate(() => 'fx1' in window.__fakeDb.additions)).toBe(false);
+  await expect(panel(page).locator('.empty')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-212] [REQ-202] Keep beats an older Not for me that arrives afterwards from another device', async ({ page }) => {
+  const { errors } = await open(page, { db: DB({ refresh: { sf: shelf(book(1), book(2), book(3)) } }) });
+  await openPanel(page);
+  await row(page, 'The Paper Orchard').getByRole('button', { name: /^Keep/ }).click();
+  await expect.poll(() => page.evaluate(() => !!BY_ID.r_sf_test_2)).toBe(true);
+  await expect.poll(() => page.evaluate(() => (((window.__fakeDb.state || {}).taste || {}).at || {}).r_sf_test_2 > 0)).toBe(true);
+  await page.evaluate(b => window.claude.use('db').then(db => db.collection('state').doc('taste').set({ like: [], hidden: [], dislike: [{ id: b.id, t: b.t, a: b.a, dim: 'books' }], at: { [b.id]: Date.now() - 36e5 } })), book(2));
+  await expect.poll(() => page.evaluate(() => window.__fakeDb.state.taste.dislike)).toEqual([]);   // corrected in the account
+  expect(await page.evaluate(() => !!BY_ID.r_sf_test_2)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-200] a mark that arrives from elsewhere shelves the weekly book and saves it', async ({ page }) => {
+  const { errors } = await open(page, { db: DB({ refresh: { sf: shelf(book(1), book(2), book(3)) } }) });
+  await page.waitForFunction(() => SYNC.jready && REFRESH.docs.sf);
+  await page.evaluate(() => window.claude.use('db').then(db => db.collection('journey').doc('r_sf_test_1').set({ st: 'want', upd: Date.now() })));
+  await expect.poll(() => page.evaluate(() => [!!BY_ID.r_sf_test_1, (window.__fakeDb.state.keep_r_sf_test_1 || {}).t])).toEqual([true, 'The Paper Lantern']);
+  expect(errors).toEqual([]);
+});
+
+test('[REQ-210] without 3D the weekly finds still appear', async ({ page }) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; });
+  const { errors } = await open(page, { db: DB({ refresh: { sf: shelf(book(1), book(2), book(3)) }, journey: { r_sf_test_3: { st: 'want', upd: 1 } } }) });
+  await expect(page.locator('#nogl')).toBeVisible();
+  await page.evaluate(() => openFinds());
+  await expect(rows(page)).toHaveText(['The Paper Lantern', 'The Paper Orchard']);
+  expect(await page.evaluate(() => !!BY_ID.r_sf_test_3)).toBe(true);
   expect(errors).toEqual([]);
 });

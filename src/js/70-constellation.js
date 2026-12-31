@@ -317,8 +317,7 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
     <div class="cst-cur-panel" hidden><p class="cst-cur-say">${CUR_HINT}</p>
     <form class="cst-cur-form"><input type="text" aria-label="Ask the ${CUR_NAME}" placeholder="Ask the ${CUR_NAME}…" autocomplete="off"><button type="submit" class="tool-btn">Ask</button></form>
     <div class="cst-cur-acts" hidden><button type="button" class="tool-btn" data-tour="1">▶ Tour</button><button type="button" class="tool-btn" data-keep="1">☆ Keep this constellation</button><button type="button" class="tool-btn" data-clear="1">Clear</button></div></div>`;
-  /* her chat in the galaxy is retired (31 Dec 2026, REQ-216): it is built but not put on screen */
-  const curBtn=cw.querySelector(".cst-cur-btn"),curPanel=cw.querySelector(".cst-cur-panel"),curSay=cw.querySelector(".cst-cur-say"),curActs=cw.querySelector(".cst-cur-acts"),curIn=cw.querySelector("input");
+  el.appendChild(cw); const curBtn=cw.querySelector(".cst-cur-btn"),curPanel=cw.querySelector(".cst-cur-panel"),curSay=cw.querySelector(".cst-cur-say"),curActs=cw.querySelector(".cst-cur-acts"),curIn=cw.querySelector("input");
   curBtn.onclick=()=>{ if(CUR.tour){ stopTour(); curPanel.hidden=false; return; } curPanel.hidden=!curPanel.hidden; curBtn.setAttribute("aria-expanded",String(!curPanel.hidden)); if(!curPanel.hidden) setTimeout(()=>curIn.focus(),50); };
   const sayOut=t=>{ curSay.textContent=t; try{ holoSay(t,{long:true}); }catch(e){} };
   function stopTour(){ if(CUR.tour){ clearTimeout(CUR.tour); CUR.tour=null; } el.classList.remove("touring"); cw.querySelector(".cst-cur-lab").textContent="Curator"; }
