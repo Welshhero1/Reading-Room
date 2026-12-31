@@ -339,3 +339,13 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-223 | Remove works on one or several chosen items, with one Undo for all of them. Nothing goes without the owner choosing it, and removing never asks Claude. | Must | E2E | Implemented | Added 31 Dec |
 | REQ-224 | Removed items are not offered again and wait under Removed, newest first, with Put back, which returns them to their own shelf and does not list them for clearing again. A removal, or a change of mind in another tab, on another device or by voice, shows in an open room. | Must | Unit + E2E | Implemented (60-likes-and-later.js, sync.js) | Added 31 Dec. Uses the Not for me record, marked `cleared`, so replacements don't treat it as a dislike |
 | REQ-225 | On a 360-pixel phone the list fits with no sideways scrolling, every button is at least 44 pixels high, and the keyboard keeps its place after each choice. | Must | E2E | Implemented | Added 31 Dec |
+
+## The weekly look (REQ-226 to REQ-230, slice 3, plan: docs/plans/weekly-finds.md)
+
+| ID | Requirement | Priority | Level | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-226 | Once a week the Music, Screening and Games rooms each get new suggestions in New for you, never more than five waiting at a time. Nothing goes on a shelf until the owner keeps it. | Must | Unit + E2E + Manual | Built, not switched on (weekly-finds.js) | Added 31 Dec. tests/weekly-finds.spec.js |
+| REQ-227 | A suggestion is refused if it is already in the room, was turned down or removed, or was offered before, even when named a little differently (a season number, "The", another credit). | Must | Unit | Implemented | Added 31 Dec |
+| REQ-228 | A suggestion needs a maker, a year, a release date that has passed, a reason, and a named source with an https link. | Must | Unit | Implemented | Added 31 Dec. The code checks these are there; the task checks they are true by searching for each title |
+| REQ-229 | A suggestion unanswered for four weeks makes way for a new one, and only when there is a new one. One set aside with Later stays. | Must | Unit | Implemented | Added 31 Dec |
+| REQ-230 | The look sees titles, makers and what the owner loves, wants and turned down, never notes or dates. Once a month it reports, per room, how many suggestions were kept out of those answered. | Should | Unit | Implemented | Added 31 Dec |

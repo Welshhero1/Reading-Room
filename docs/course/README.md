@@ -31,12 +31,13 @@ Each module uses a real piece of work from this project as its example rather th
 
 - **Source:** the page is split into `src/` (HTML, CSS and about 45 JavaScript files) and rebuilt into `dist/index.html` by `build.sh`.
 - **GitHub:** every change goes through a pull request. GitHub runs the tests on each one, in six parts side by side.
-- **Specification:** `docs/requirements.md` lists requirements up to REQ-225, each with its test level and status.
+- **Specification:** `docs/requirements.md` lists requirements up to REQ-230, each with its test level and status.
 - **Tests:** more than 300 automated tests (rules, data and browser), plus a manual release check for things only a person on real devices can check.
 - **Releases:** published from `main` after merge, the live file checked against the build by its fingerprint (sha256), and every publish logged in `docs/releases.md`.
 - **Working with Jarvis:** the collection is kept in five Google Drive files that Jarvis reads. Edits by voice come back through an inbox, and a scheduled job syncs both every two hours in the daytime ([the plan](../plans/curator-and-jarvis.md)).
 - **Newest:** New for you (suggestions wait until you keep them) and Refresh the shelves (clear what you no longer want).
-- **Next:** weekly suggestions for music, films and games; then upkeep of details and duplicates; then the first refactor (Module 7).
+- **Being switched on:** weekly suggestions for music, films and games ([how it works](../plans/weekly-finds.md)).
+- **Next:** upkeep of details and duplicates; then the first refactor (Module 7).
 
 ## Daily workflow cheat sheet
 
