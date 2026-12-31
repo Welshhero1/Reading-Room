@@ -57,7 +57,7 @@ test('[REQ-242] [REQ-243] the galaxy shows a new book on its own bookcase\'s arm
   const additions = Object.fromEntries([add('k1', { t: 'Before the Bang', hook: 'A cosmologist on the birth of the universe.' }), add('k2', { w: 'sf', t: 'The Long Dark', hook: 'A lone starship crosses a ravaged galaxy.' })]);
   const { errors } = await openApp(page, { db: { state: {}, journey: {}, additions, finds: {}, refresh: {} } }); await ready(page);
   await page.waitForFunction(() => BY_ID.u_k1 && BY_ID.u_k2);
-  const r = await page.evaluate(() => ({ g: ['u_k1', 'u_k2'].map(id => CX.SYS[constThemes(BY_ID[id])[0]].key), arms: CX.SYS.every(s => CX.armOf(s.key) === { sf: 0, ai: 1, lead: 2, sci: 3 }[s.arm]), off: BOOKS.filter(b => !b.source && !b.nb && CX.SYS[constThemes(b)[0]].arm !== b.w).map(b => b.id) }));
+  const r = await page.evaluate(() => ({ g: ['u_k1', 'u_k2'].map(id => CX.SYS[constThemes(BY_ID[id])[0]].key), arms: spaceSuns(constData().items, CX.SYS, GENRES).every(s => s.w === GENRES[s.arm] && s.items.every(i => i.b.w === s.w)), off: BOOKS.filter(b => !b.source && !b.nb && CX.SYS[constThemes(b)[0]].arm !== b.w).map(b => b.id) }));
   expect(r).toEqual({ g: ['n_cosmos', 'f_space'], arms: true, off: [] }); expect(errors).toEqual([]);
 });
 test('[REQ-244] the shelves can be filtered and searched by group, and so can the galaxy', async ({ page }) => {

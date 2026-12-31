@@ -1,10 +1,10 @@
 /* =====================================================================
    Places (13 Dec 2026, REQ-111 and REQ-112): the Atrium, the Island, Threads and Exhibitions, beside the four rooms.
-   A place opens over the room, full screen, like the Constellation. Each place registers itself once:
+   A place opens over the room, full screen, like the space view (70-constellation.js). Each place registers itself once:
      placeRegister({id, name, icon, blurb, hidden, open(), close(), onKey(e)})   (hidden: kept, but in no menu)
    open() builds its own screen (and its own 3D scene, if any); close() takes it all down again.
    This file does the rest, the same for every place:
-   - only one place (or the Constellation) is open at a time;
+   - only one place (or the space view) is open at a time;
    - the room behind pauses: its 3D loop stops (30-librarian.js), the Curator's words hide, and keys stop reaching it;
    - Escape closes the place and focus returns to where it was;
    - the places appear in the ⋯ More menu (and the Atrium lists them: since 13 Dec 2026 it is the way to choose a room or place).
