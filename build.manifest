@@ -16,6 +16,7 @@ src/js/03b-catalogue.js          -     -
 src/js/04-state.js               4871  4957
 src/js/05-book-state.js          -     -
 src/js/05b-kept-items.js         -     -
+src/js/05c-finds.js              -     -
 src/js/06-watch.js               -     -
 src/js/07-search.js              -     -
 src/js/08a-island-rules.js       -     -
@@ -38,6 +39,7 @@ src/js/43-soundscapes.js         8033  8104
 src/js/44-chart-table.js         8105  8191
 src/js/45-walls.js               8192  8321
 src/js/46-performance.js         8322  8412
+src/js/47-finds.js                -     -
 src/js/48-curator-find.js        -     -
 src/js/50-music-room.js          8413  8558
 src/js/51-rotunda.js             8559  8729

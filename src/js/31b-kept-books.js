@@ -11,7 +11,7 @@ function keepPut(id,rec){ KEPT[id]=rec; store.set(KEPT_KEY,KEPT); syncPush("stat
 function keepDrop(id){ if(keepLive(KEPT[id])) keepPut(id,{gone:Date.now()}); }
 /* After the owner changes one book: save it if it is now marked. Unmarked while still on the weekly shelf, it is only a new book again. */
 function keepCheck(id){ if(DIM!=="books") return; const b=BY_ID[id]; if(!weeklyBook(b)) return;
-  if(isMarked(id,keepState())){ if(!keepLive(KEPT[id])) keepPut(id,keepRecord(b,Date.now())); } else keepDrop(id); }
+  if(isMarked(id,keepState())){ if(!keepLive(KEPT[id])) keepPut(id,keepRecord(b,Date.now())); } else if(!(KEPT[id]||{}).chosen) keepDrop(id); }   /* a book kept from New for you stays */
 /* Save every marked book on the new shelves, including those marked on another device or through Jarvis.
    REFRESH.past holds what the refresh has taken off since the page opened: on a new device the marks can arrive after it. */
 function keepSweep(){ if(DIM!=="books") return; const S=keepState(); BOOKS.filter(weeklyBook).concat(Object.values(REFRESH.past).filter(b=>!BY_ID[b.id])).forEach(b=>{ if(keepDue(b.id,S)) keepPut(b.id,keepRecord(b,Date.now())); }); }

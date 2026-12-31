@@ -21,7 +21,7 @@
   <div class="plate tools">
     <button class="tool-btn" id="magicBtn" aria-pressed="true" title="Turn the room's animation on or off">✨ Magic on</button>
     <button class="tool-btn" id="musicBtn" aria-pressed="false">♪ Play music</button>
-    <button class="tool-btn lib-btn" id="openLib" title="Ask the librarian, or light up books for your time and mood">🦉 Ask the Librarian</button>
+    <button class="tool-btn lib-btn" id="openLib" title="New for you: the Curator's finds">🦉 New for you</button>
     <button class="tool-btn" id="surprise">Surprise me</button>
     <button class="tool-btn" id="openCat">Find a book</button>
     <button class="tool-btn" id="openNb">📓 My notebooks <span class="count" id="nbCount">0</span></button>
@@ -43,7 +43,7 @@
     <li><b>Next shelf down:</b> new &amp; coming soon, ranked by excitement (on Leadership &amp; DevOps: the latest AI + DevOps books, then your first-90-days reading order). <kbd>N</kbd> hops between the top shelves</li>
     <li><b>Series Books:</b> a series sits on the shelf as one thick box set with the number of books on its spine. Open it for the reading order. If you own any of it, a gold band shows which book</li>
     <li><b>Spine symbols</b> show what each book is about, and a gold rosette marks award winners</li>
-    <li><b>🦉 Ask the Librarian:</b> say or type what you're after and the librarian picks from your shelves and takes you to the book. Pick a <b>time &amp; mood</b> there and matching books glow</li>
+    <li><b>🦉 New for you:</b> a few things the Curator has found. <b>Keep</b> one to shelve it, leave it for <b>Later</b>, or say <b>Not for me</b>. <b>Time and mood</b> there makes matching books glow</li>
     <li><b>The windows</b> follow the real sky over London, and the candles brighten in the evening. Click the ☾/☀ chip to preview other times of day</li>
     <li><span class="gold">Sparkling gold books</span> are the ones on your own shelves at home</li>
   </ul>
@@ -56,10 +56,10 @@
 <div class="plate sortpop" id="sortPop" role="dialog" aria-label="Sort the shelf">
   <h3 id="sortTitle">Sort the shelf</h3>
   <form class="ask" id="askForm">
-    <input id="askInput" type="text" placeholder="Ask the librarian, e.g. “oldest first”" aria-label="Ask the librarian how to sort the shelf" autocomplete="off">
-    <button type="submit">Ask</button>
+    <input id="askInput" type="text" placeholder="Type a sort, e.g. “oldest first”" aria-label="Type how to sort the shelf" autocomplete="off">
+    <button type="submit">Sort</button>
   </form>
-  <p class="ask-hint">Anything that isn't a sort goes to the 🦉 Librarian. Try “golden books first”, “shortest reads”, “by author”, “easiest first”, “sort every shelf by year” or “top shelf by release date”.</p>
+  <p class="ask-hint">Try “golden books first”, “shortest reads”, “by author”, “easiest first”, “sort every shelf by year” or “top shelf by release date”.</p>
   <div class="sort-grid" id="sortGrid"></div>
   <div class="scope">Apply to:
     <button class="chip" id="scopeOne" aria-pressed="true">This shelf</button>
@@ -109,14 +109,13 @@
   <footer id="listFooter"></footer>
 </aside>
 
-<aside class="drawer" id="libDrawer" aria-label="Ask the Librarian">
+<aside class="drawer" id="libDrawer" aria-label="Time and mood">
   <header>
-    <div class="row"><h2>🦉 The Librarian</h2><button class="icon-btn" data-closedrawer aria-label="Close the librarian">×</button></div>
-    <h3>Time &amp; mood</h3>
+    <div class="row"><h2>Time and mood</h2><button class="icon-btn" data-closedrawer aria-label="Close time and mood">×</button></div>
     <p class="lib-intro">Pick how long you have and what you feel like. The books that fit will glow on the shelves.</p>
     <div id="moodBox"></div>
   </header>
-  <div class="lib-chat">
+  <div class="lib-chat" hidden><!-- chat retired from view, 31 Dec 2026 (REQ-216) -->
     <div class="lib-chat-head"><h3>Ask the Librarian</h3><button type="button" id="libClear">Start again</button></div>
     <p class="lib-status" id="libStatus"></p>
     <div id="libLog" aria-live="polite"></div>

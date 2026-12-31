@@ -126,7 +126,7 @@ async function open(page, options = {}) {
 }
 const LINE = 'A quiet Sunday for [[Co-Intelligence]], with [[Divenire]] playing underneath.';
 
-test('[REQ-140] [REQ-141] [REQ-142] [REQ-144] [REQ-145] the first open of the day arrives in the Atrium, and nothing changes until you choose', async ({ page }) => {
+test('[REQ-140] [REQ-141] [REQ-142] [REQ-145] [REQ-216] the first open of the day arrives in the Atrium, and nothing changes until you choose', async ({ page }) => {
   const errors = await open(page, { local: { 'reading-room-journey-v1': JOURNEY }, db: {}, sample: [LINE] });
   const atr = page.locator('#atrium');
   await expect(atr).toBeVisible({ timeout: 10_000 });
@@ -147,15 +147,12 @@ test('[REQ-140] [REQ-141] [REQ-142] [REQ-144] [REQ-145] the first open of the da
   await expect(atr.locator('.atr-door[data-atr-room="music"] small')).toHaveText('1 on the go');
   await expect(atr.locator('.atr-door[data-atr-room="screen"] small')).toHaveText('Nothing yet');
   await expect(atr.locator('.atr-foot')).toContainText('Tomorrow you\'ll arrive here again');
-  // the Curator's line, with tappable titles; kept for the day and shared through the account
-  await expect(page.locator('#atrLine')).toHaveText(LINE.replace(/\[\[|\]\]/g, ''), { timeout: 10_000 });
-  await expect(page.locator('#atrLine [data-atr-item]')).toHaveCount(2);
-  const prompt = await page.evaluate(() => window.__samplePrompts.find(p => p.includes('Curator of the Rotunda')));
-  expect(prompt).toContain('[[Co-Intelligence]]');
-  expect(prompt).not.toContain('Arrival'); // untouched for 40 days: not offered
-  await expect.poll(() => page.evaluate(() => window.__fakeDb.state && window.__fakeDb.state.atrium), { timeout: 5000 }).toEqual({ day: '2026-12-13', text: LINE });
+  // no daily line since 31 Dec (REQ-216): Claude is not asked, and with nothing new there is no row either
+  await expect(page.locator('#atrLine')).toHaveCount(0);
+  await expect(atr.locator('[data-atr-new]')).toBeHidden();
+  expect(await page.evaluate(() => [window.__samplePrompts.length, (window.__fakeDb.state || {}).atrium])).toEqual([0, undefined]);
   // every target is at least 44 px tall
-  const small = await atr.locator('button').evaluateAll(bs => bs.filter(b => b.offsetParent && !b.classList.contains('atr-title') && b.getBoundingClientRect().height < 44).map(b => b.className));
+  const small = await atr.locator('button').evaluateAll(bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.className));
   expect(small).toEqual([]);
   // looking changes nothing in the journey or the library
   const before = await page.evaluate(() => [localStorage.getItem('reading-room-journey-v1'), localStorage.getItem('reading-room-owned-v1'), JSON.stringify(JR)]);
@@ -198,23 +195,19 @@ test('[REQ-146] [REQ-147] the Atrium button and the More menu reopen it; items a
   expect(errors).toEqual([]);
 });
 
-test('[REQ-148] quiet states: nothing on the go, Claude unavailable, and offline', async ({ page, context }) => {
-  const errors = await open(page, { local: { 'rotunda-atrium-day': '2026-12-13' }, sample: [{ throw: 'unavailable' }] });
+test('[REQ-148] quiet states: nothing on the go, and offline', async ({ page, context }) => {
+  const errors = await open(page, { local: { 'rotunda-atrium-day': '2026-12-13' }, sample: [] });
   await page.evaluate(() => placeOpen('atrium'));
   const atr = page.locator('#atrium');
   await expect(atr.locator('.atr-empty')).toContainText('Nothing on the go yet');
   await expect(atr.locator('.atr-lf')).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => window.__samplePrompts.filter(p => p.includes('Curator of the Rotunda')).length)).toBe(1);
-  await page.waitForTimeout(300);
-  await expect(page.locator('#atrCur')).toBeHidden(); // Claude is down: no line, no error
   await expect(atr.locator('.atr-chip')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await context.setOffline(true);
   await page.evaluate(() => placeOpen('atrium'));
   await expect(atr.locator('.atr-chip')).toHaveText('Offline · everything on your shelves is still here');
   await expect(atr.locator('.atr-wx')).toHaveCount(0);
-  await expect(page.locator('#atrCur')).toBeHidden();
-  expect(await page.evaluate(() => window.__samplePrompts.filter(p => p.includes('Curator of the Rotunda')).length)).toBe(1); // not asked offline
+  expect(await page.evaluate(() => window.__samplePrompts.length)).toBe(0); // nothing asked, online or off
   await context.setOffline(false);
   expect(errors).toEqual([]);
 });

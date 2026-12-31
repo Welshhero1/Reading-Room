@@ -1,10 +1,10 @@
 /* ==================================================================
    What is kept, and which change wins (30 Dec 2026, REQ-200 to REQ-203). Rules only: no 3D and no page code, so they are
    unit-tested (tests/kept-items.spec.js) and shared with the Drive tools (tools/drive-export).
-   The weekly refresh replaces each new-books shelf. A book the owner has marked is saved as a record of its own
+   The weekly refresh replaces each new-books shelf. A book the owner has marked (or kept from New for you) is saved as a record of its own
    (state/keep_<id>) and never leaves; a book they turned down never comes back under another id.
    ================================================================== */
-const KEEP_PREFIX="keep_",WEEKLY_MAX=10,WEEKLY_DAYS=150;
+const KEEP_PREFIX="keep_",WEEKLY_DAYS=150;
 const plainWords=s=>String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g," and ").replace(/['’]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const plainTitle=t=>plainWords(String(t==null?"":t).replace(/\s*\([^)]*\)\s*$/,"")).replace(/^(the|a|an) (?=.)/,"");
 const mainTitle=t=>{ const s=String(t==null?"":t),k=s.indexOf(":"); return plainTitle(k>0?s.slice(0,k):s); };
@@ -24,14 +24,16 @@ function workId(x,wing){ const k=(String(x.t)+"|"+String(x.a)).trim().toLowerCas
   return "r_"+wing+"_"+plainWords(x.t).replace(/[^a-z0-9]+/g,"_").slice(0,20)+"_"+h.toString(36); }
 /* Has the owner marked it? S: { journey:{id:entry}, owned:id=>bool, like:[id], dislike:[{id,t,a}], hidden:[id] } */
 function isMarked(id,S){ const j=(S.journey||{})[id]; return !!(j&&(j.st||j.rate||j.note))||!!S.owned(id)||(S.like||[]).includes(id); }
+const keepLive=k=>!!(k&&k.t&&k.a&&!k.gone);
+/* Wanted on a shelf: marked, or kept from New for you (its record says chosen). */
+function isWanted(id,S){ const k=(S.kept||{})[id]; return isMarked(id,S)||(keepLive(k)&&!!k.chosen); }
 /* Turned down: by id, or the same work under another id. Anything owned stays. */
 function isPassed(x,S){ if(S.owned(x.id)) return false;
   if((S.hidden||[]).includes(x.id)||(S.dislike||[]).some(d=>d&&d.id===x.id)) return true;
-  return !isMarked(x.id,S)&&(S.dislike||[]).some(d=>d&&(d.dim||"books")==="books"&&sameWork(d,x)); }
-const keepLive=k=>!!(k&&k.t&&k.a&&!k.gone);
-/* The weekly list as the shelf shows it: [{id, raw}], or null when it is too short to use.
+  return !isWanted(x.id,S)&&(S.dislike||[]).some(d=>d&&(d.dim||"books")==="books"&&sameWork(d,x)); }
+/* The usable books of a weekly list, with the id each one goes by: [{id, raw}], or null when it is too short to use.
    S also has: today "YYYY-MM-DD", permanent(id) (already a book of its own on the shelves), kept {id:record}. */
-function weeklyShelf(books,wing,S){
+function weeklyList(books,wing,S){
   const cut=Date.parse(S.today)-WEEKLY_DAYS*864e5,kept=S.kept||{};
   const good=(Array.isArray(books)?books:[]).filter(x=>x&&typeof x==="object"&&x.t&&x.a&&(!x.date||!(Date.parse(x.date)<cut)));
   if(good.length<3) return null;
@@ -47,12 +49,13 @@ function weeklyShelf(books,wing,S){
     const twin=out.find(o=>o.id===id); if(twin&&sameWork(twin.raw,raw)) return;
     if(seen.has(id)) id+="_"+(parseInt(raw.rank,10)||out.length+1);
     seen.add(id); out.push({id,raw}); });
-  /* marked books first, so the limit on the shelf never cuts one off */
-  const m=out.filter(o=>isMarked(o.id,S)); return m.concat(out.filter(o=>!m.includes(o))).slice(0,Math.max(WEEKLY_MAX,m.length)); }
+  return out; }
+/* What goes on the new shelf: only what the owner wants (REQ-211). The rest are finds, in New for you (05c-finds.js). */
+function weeklyShelf(books,wing,S){ const list=weeklyList(books,wing,S); return list&&list.filter(o=>isWanted(o.id,S)); }
 /* Marked, but not saved yet. A record dropped on purpose stays dropped unless the mark is newer (S.time: when it was last marked). */
 function keepDue(id,S){ const k=(S.kept||{})[id]; return isMarked(id,S)&&!keepLive(k)&&!(k&&k.gone&&S.time(id)<=+k.gone); }
 const KEEP_FIELDS=["w","t","a","y","date","dateText","status","when","lvl","len","hook","syn","why","best","buzz"];
-function keepRecord(b,at){ const r={at}; KEEP_FIELDS.forEach(k=>{ if(b[k]) r[k]=String(b[k]).replace(/\s+/g," ").trim().slice(0,1600); }); if(Array.isArray(b.tags)&&b.tags.length) r.tags=b.tags.slice(0,6).map(x=>String(x).slice(0,30)); return r; }
+function keepRecord(b,at){ const r={at}; KEEP_FIELDS.forEach(k=>{ if(b[k]) r[k]=String(b[k]).replace(/\s+/g," ").trim().slice(0,1600); }); if(Array.isArray(b.tags)&&b.tags.length) r.tags=b.tags.slice(0,6).map(x=>String(x).slice(0,30)); if(b.chosen) r.chosen=true; return r; }
 /* A record from the account can be trusted to replace this device's copy only if it is whole. */
 const keepWhole=r=>!!(r&&typeof r==="object"&&(+r.gone>0||(r.t&&r.a)));
 /* Kept books that need a place of their own: not on a shelf already, not turned down, and not a second copy of a marked book. */

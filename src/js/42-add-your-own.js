@@ -21,7 +21,7 @@ function addToBook(a){ const note=a.note||"Added by you.",lib=a.by==="librarian"
 function applyAdditions(){ const want=new Map(addList.filter(a=>(a.dim||"books")===DIM).map(a=>["u_"+a.id,a]));
   for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(!b.mine) continue; const a=want.get(b.id); if(!a||JSON.stringify(a)!==b._sig){ BOOKS.splice(i,1); delete BY_ID[b.id]; } }
   addList.forEach(a=>{ if((a.dim||"books")===DIM&&!BY_ID["u_"+a.id]) BOOKS.push(addToBook(a)); });
-  updateBrand(); if(catOpen()) renderCatalogue(); renderAddDrawer(); syncAdditions3D(); }
+  updateBrand(); if(catOpen()) renderCatalogue(); renderAddDrawer(); syncAdditions3D(); findsChanged(); }
 function syncAdditions3D(){ if(!has3D||!scene||!cases.ai) return; const relink=new Set(),relay=new Set();
   books3d.filter(o=>o.b.mine&&BY_ID[o.b.id]!==o.b&&o!==activeBook).forEach(o=>{ const c=cases[o.caseKey]; if(o.b.source) relink.add(o.caseKey); else { c.books=c.books.filter(x=>x!==o); c.order=c.order.filter(x=>x!==o); relay.add(o.caseKey); } disposeBookObj(o); });
   BOOKS.filter(b=>b.mine&&!books3d.some(o=>o.b===b)).forEach(b=>{ const c=cases[b.w],o=makeBookObj(c,b); if(b.source) relink.add(b.w); else { c.order.push(o); relay.add(b.w); } });
@@ -83,7 +83,7 @@ function addUI(){ const btn=document.createElement("button"); btn.className="too
 /* ---------- v23: phone layout. A slim bar with Librarian and Menu buttons; everything else in a sheet ---------- */
 const phoneMQ=window.matchMedia("(max-width:760px),(max-height:500px)");
 function phoneUI(){ const hud=document.querySelector(".hud-top"),tools=document.querySelector(".tools"); if(!hud||!tools) return;
-  const bar=document.createElement("div"); bar.className="phone-bar"; bar.innerHTML=`<button type="button" id="phLib" aria-label="Ask the Librarian">🦉</button><button type="button" id="phMenu" aria-label="Menu" aria-expanded="false">☰ Menu</button>`; hud.appendChild(bar);
+  const bar=document.createElement("div"); bar.className="phone-bar"; bar.innerHTML=`<button type="button" id="phLib" aria-label="New for you">🦉</button><button type="button" id="phMenu" aria-label="Menu" aria-expanded="false">☰ Menu</button>`; hud.appendChild(bar);
   const scrim=document.createElement("div"); scrim.className="menu-scrim"; document.body.appendChild(scrim);
   const setMenu=on=>{ document.body.classList.toggle("menu-open",on); document.getElementById("phMenu").setAttribute("aria-expanded",String(on)); document.getElementById("phMenu").textContent=on?"✕ Close":"☰ Menu"; };
   document.getElementById("phMenu").onclick=()=>setMenu(!document.body.classList.contains("menu-open"));

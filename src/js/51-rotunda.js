@@ -135,7 +135,7 @@ function renderScreenPages(b){
     <span class="folio">iii</span>
   </section>
   <section class="page right" data-p="3">
-    <h2>Shelved nearby</h2>${rel?`<p class="hint">If this one appeals, try one of these next.</p><ul class="related">${rel}</ul>`:`<p class="hint">Ask the Curator for something like it.</p>`}
+    <h2>Shelved nearby</h2>${rel?`<p class="hint">If this one appeals, try one of these next.</p><ul class="related">${rel}</ul>`:`<p class="hint">Nothing similar is shelved nearby yet.</p>`}
     <div class="actions">
       <button class="act primary ${onList?"onlist":""}" data-act="list">${onList?"On your watchlist ✓ (remove)":"Add to my watchlist"}</button>
       <button class="act goldact ${own?"own":""}" data-act="own">${own?"★ In my collection (tap to undo)":"☆ Mark as in my collection"}</button>
@@ -150,10 +150,9 @@ function screenUI(){
   const h1=document.querySelector(".brand h1"); if(h1){ if(!document.getElementById("rotKicker")){ const k=document.createElement("div"); k.id="rotKicker"; k.className="rot-kicker"; k.textContent="THE ROTUNDA"; h1.before(k); } h1.textContent=R.name; }
   document.title=R.name+" · The Rotunda";
   const set=(sel,t)=>{ const el=document.querySelector(sel); if(el) el.textContent=t; };
-  set("#libDrawer h2",`${R.gIcon} The Curator · ${R.guide}`);
-  const lb=document.getElementById("openLib"); if(lb) lb.textContent=`${R.gIcon} Ask the Curator`;
+  const lb=document.getElementById("openLib"); if(lb) lb.textContent=`${R.gIcon} New for you`;
   const wk=document.getElementById("holoWake"); if(wk) wk.textContent="🤫 The Curator is quiet · tap to wake";
-  const ph=document.getElementById("phLib"); if(ph){ ph.textContent=R.gIcon; ph.setAttribute("aria-label","Ask the Curator"); }
+  const ph=document.getElementById("phLib"); if(ph){ ph.textContent=R.gIcon; ph.setAttribute("aria-label","New for you"); }
   /* REQ-171: the old Rooms button is now the way to the Atrium, the front door with the four room doors and the places.
      The places registry (62-places.js) opens it through data-place-open, and counts it as the menu's Atrium entry. */
   const db=document.getElementById("dimBtn"); if(db){ db.textContent="⌂ Atrium"; db.title="The Atrium: the four room doors and the places"; db.onclick=null; db.dataset.placeOpen="atrium"; }

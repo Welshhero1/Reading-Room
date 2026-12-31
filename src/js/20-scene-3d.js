@@ -761,7 +761,7 @@ document.getElementById("sortGrid").onclick=e=>{ const b=e.target.closest("[data
 document.getElementById("scopeOne").onclick=()=>{ sortAll=false; renderSortGrid(); };
 document.getElementById("scopeAll").onclick=()=>{ sortAll=true; renderSortGrid(); };
 document.getElementById("askForm").onsubmit=e=>{ e.preventDefault(); const inp=document.getElementById("askInput"); const r=parseRequest(inp.value);
-  if(!r){ const q=inp.value.trim(); if(!q) return; inp.value=""; closeSortPop(); openLibrarian(false); libAsk(q); return; }
+  if(!r){ const q=inp.value.trim(); if(!q) return; toast("That isn't a sort I know. Try \"by author\" or \"oldest first\"."); return; }
   inp.value=""; closeSortPop(); doSort(r.key,r.all||sortAll); };
 document.addEventListener("pointerdown",e=>{ if(sortPop.classList.contains("open")&&!sortPop.contains(e.target)&&!e.target.closest("[data-opensort]")) closeSortPop(); });
 

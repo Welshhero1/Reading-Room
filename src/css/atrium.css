@@ -18,13 +18,8 @@
 .atr-wx{color:#a9c1d6}
 .atr-chip{display:inline-flex;align-items:center;gap:7px;margin-top:6px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);border-radius:999px;padding:6px 12px;font-size:12.5px;color:#d2c2a2}
 .atr-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#8d7c60}
-.atr-cur{margin:14px 16px 0;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;background:rgba(24,15,11,.86);border:1px solid rgba(209,171,85,.35);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.atr-cur[hidden]{display:none}
-.atr-ava{width:38px;height:38px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 78%,#f2d2b8 0 26%,transparent 27%),radial-gradient(circle at 50% 46%,#f2d2b8 0 22%,transparent 23%),radial-gradient(circle at 50% 30%,#c4502a 0 40%,transparent 41%),#3a2416;box-shadow:0 0 0 1.5px rgba(95,211,240,.7),0 0 12px rgba(95,211,240,.35)}
-.atr-k{font:700 10.5px var(--font-ui);letter-spacing:.2em;color:var(--brass);display:block;margin-bottom:3px}
-.atr-cur q{quotes:none;font:italic 17px/1.4 var(--font-display);color:#f4ecd9}
-.atr-title{all:unset;cursor:pointer;color:#f2cf6b;font-style:normal;text-decoration:underline dotted;text-underline-offset:3px;padding:10px 0;margin:-10px 0}
-.atr-title:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.atr-new{width:calc(100% - 32px);margin:14px 16px 0;padding:10px 14px;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;cursor:pointer;background:rgba(24,15,11,.86);border:1px solid rgba(209,171,85,.35);border-radius:14px;color:#f4ecd9;font:600 19px var(--font-display)}
+.atr-new[hidden]{display:none}
 .atr-sh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 20px 6px}
 .atr-sh h3{margin:0;font:600 22px var(--font-display);color:#f1d58e}
 .atr-sh small{font-size:12.5px;color:#a8977a}
@@ -73,7 +68,7 @@
   .atr-sky{max-width:500px;margin-top:-34px}
   .atr-greet{margin-top:-40px}
   .atr-greet h2{font-size:42px}
-  .atr-cur{max-width:760px;margin:12px auto 0}
+  .atr-new{width:calc(100% - 32px);max-width:760px;margin:12px auto 0}
   .atr-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:44px;padding:0 44px;margin-top:10px}
   .atr-sh{margin:14px 2px 8px}
   .atr-og{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0}

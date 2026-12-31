@@ -105,14 +105,14 @@ function renderGuide(){
     guideBar.innerHTML=`<span class="gb-ic" aria-hidden="true">🕯</span><span class="gb-txt"><b>${esc(moodLabel())}</b> · ${MOOD.ids.length} glowing${MOOD.idx>=0?` · ${MOOD.idx+1} of ${MOOD.ids.length}`:""}</span>
       <button data-gb="prev" aria-label="Previous glowing book">◂</button><button data-gb="next">${MOOD.idx<0?"Show me":"Next"} ▸</button><button data-gb="mood">Change</button><button data-gb="clear" aria-label="Stop the glow">×</button>`;
   } else if(LIB.picks.length){ guideMode="lib";
-    guideBar.innerHTML=`<span class="gb-ic" aria-hidden="true">🦉</span><span class="gb-txt">The librarian suggests</span>${LIB.picks.slice(0,3).map(id=>`<button data-gb-book="${id}">${esc(BY_ID[id].st)}</button>`).join("")}<button data-gb="lib">Ask again</button><button data-gb="dismiss" aria-label="Hide the suggestions">×</button>`;
+    guideBar.innerHTML=`<span class="gb-ic" aria-hidden="true">🦉</span><span class="gb-txt">The librarian suggests</span>${LIB.picks.slice(0,3).map(id=>`<button data-gb-book="${id}">${esc(BY_ID[id].st)}</button>`).join("")}<button data-gb="lib">Time and mood</button><button data-gb="dismiss" aria-label="Hide the suggestions">×</button>`;
   } else { guideMode=null; guideBar.innerHTML=""; }
   guideBar.hidden=!guideMode; document.body.classList.toggle("has-guide",!!guideMode);
 }
 guideBar.addEventListener("click",e=>{
   const bk=e.target.closest("[data-gb-book]"); if(bk){ const b=BY_ID[bk.dataset.gbBook]; if(b) visitBook(b); return; }
   const a=e.target.closest("[data-gb]"); if(!a) return; const k=a.dataset.gb;
-  if(k==="next") moodNext(1); else if(k==="prev") moodNext(-1); else if(k==="clear") clearMood(); else if(k==="mood"||k==="lib") openLibrarian(k==="mood");
+  if(k==="next") moodNext(1); else if(k==="prev") moodNext(-1); else if(k==="clear") clearMood(); else if(k==="mood"||k==="lib") openLibrarian();
   else if(k==="dismiss"){ LIB.picks=[]; renderGuide(); }
 });
 
@@ -134,9 +134,9 @@ libMic.onclick=()=>{ const d=LIB.dict; if(!d) return;
   if(LIB.listening){ LIB.autoSend=true; d.stop().catch(()=>{}); return; }
   LIB.base=libInput.value.trim(); LIB.autoSend=false;
   d.start().catch(e=>{ if(e&&e.code==="not_granted"){ libMic.hidden=true; toast("No problem, type your question instead."); } }); };
-function openLibrarian(focusMood){ renderMoodPanel(); renderLib(); openDrawer(libDrawer);
-  setTimeout(()=>{ if(focusMood){ const f=libDrawer.querySelector(".moodchip"); if(f) f.focus({preventScroll:true}); } else libInput.focus({preventScroll:true}); },320); }
-document.getElementById("openLib").onclick=()=>libDrawer.classList.contains("open")?closeDrawers():openLibrarian(false);
+/* The drawer is now time and mood only; her chat is retired from view (31 Dec 2026). The Curator's button opens New for you (47-finds.js). */
+function openLibrarian(){ renderMoodPanel(); renderLib(); openDrawer(libDrawer);
+  setTimeout(()=>{ const f=libDrawer.querySelector(".moodchip"); if(f) f.focus({preventScroll:true}); },320); }
 
 function libCatalogue(){
   const cut=(s,n)=>{ s=String(s||"").replace(/\s+/g," ").trim(); return s.length>n?s.slice(0,n-1)+"…":s; };
@@ -375,7 +375,7 @@ function addGarland(){
 }
 
 /* ---------- monthly refresh: new shelves updated from the artifact's data ---------- */
-const REFRESH={applied:{},docs:{},past:{},settled:false,seen:store.get("reading-room-refresh-seen",{})};
+const REFRESH={applied:{},docs:{},past:{},settled:false};
 const clean=(s,n)=>String(s==null?"":s).replace(/[<>]/g,"").slice(0,n);
 function sanitizeFresh(g,raw,i,id){
   if(!raw||typeof raw!=="object"||!raw.t||!raw.a) return null;
@@ -393,7 +393,7 @@ function sanitizeFresh(g,raw,i,id){
 function applyRefresh(g,doc){
   if(typeof DIM!=="undefined"&&DIM!=="books") return;   /* these restocks are book shelves: never apply them in the Music, Screening or Games rooms */
   if(!GENRES.includes(g)||!doc||!Array.isArray(doc.books)) return;
-  REFRESH.docs[g]=doc; if(REFRESH.settled&&(activeBook||readingBook)){ keptAgain(); return; }   /* wait until the open book is back on its shelf */
+  REFRESH.docs[g]=doc; findsChanged(); if(REFRESH.settled&&(activeBook||readingBook)){ keptAgain(); return; }   /* wait until the open book is back on its shelf */
   const shelf=weeklyShelf(doc.books,g,keepState()); if(!shelf) return;
   const sig=String(doc.updated||"")+":"+shelf.map(x=>x.id).sort().join(); if(REFRESH.applied[g]===sig) return;
   const list=shelf.map((x,i)=>sanitizeFresh(g,x.raw,i,x.id)).filter(Boolean);
@@ -409,9 +409,6 @@ function applyRefresh(g,doc){
     sortSpecial(g,"fresh",cases[g].sp.fresh.mode,false);
   }
   if(catOpen()) renderCatalogue(); saveList();
-  const upd=String(doc.updated||"");
-  if(upd&&REFRESH.seen[g]!==upd){ REFRESH.seen[g]=upd; store.set("reading-room-refresh-seen",REFRESH.seen); REFRESH.fresh=(REFRESH.fresh||[]).concat(WINGS[g].short);
-    clearTimeout(REFRESH.t); REFRESH.t=setTimeout(()=>{ toast(`✨ New shelves restocked: ${REFRESH.fresh.join(", ")}`); REFRESH.fresh=[]; },1500); }
 }
 async function initRefresh(){
   let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db"); }catch(e){}

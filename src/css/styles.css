@@ -673,3 +673,31 @@ body.const-open #holoSay{display:none!important}
 .cat-doing{flex:none;min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid rgba(209,171,85,.55);background:rgba(209,171,85,.08);color:#f3dfae;font:600 13px var(--font-ui);cursor:pointer}.cat-doing:hover{background:rgba(209,171,85,.2)}.cat-doing:focus-visible{outline:2px solid #ffe6a0;outline-offset:2px}.cat-doing[disabled]{opacity:.5;cursor:wait}
 .cat-choice.passed{opacity:.7}.cat-row .lv.passed{color:#d9b9a2;border-style:dashed}.cat-row .lv.add{color:#f3dfae;border-color:rgba(209,171,85,.6)}
 .cat-fetch .cur-note{margin:0 6px 6px;font-size:12.5px}
+
+/* New for you (47-finds.js, REQ-210 to REQ-220) */
+.lib-chat[hidden]{display:none}
+#libDrawer header{overflow:auto;min-height:0}
+#findsDrawer{visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+#findsDrawer.open{visibility:visible;transition:transform .3s ease}
+#findsDrawer .icon-btn{width:44px;height:44px;flex:none}
+#findsDrawer .tool-btn{min-height:44px;justify-content:center}
+#findsDrawer footer .tool-btn{flex:1 1 auto}
+.fd-sync{margin:0;font-size:12.5px;color:#a8977a}
+.fd-sync[hidden]{display:none}
+.fd-said{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 8px;font-size:13.5px;line-height:1.45;color:#e8d9b8}
+.fd-said:empty{margin:0}
+.fd-list{list-style:none;margin:0;padding:0}
+.fd-row{padding:14px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.fd-row:last-child{border-bottom:0}
+.fd-row h3{margin:0;font:600 21px/1.2 var(--font-display);color:#f2e4c4;overflow-wrap:anywhere}
+.fd-by{margin:2px 0 0;font-size:12.5px;color:#ac9c80;overflow-wrap:anywhere}
+.fd-why{margin:6px 0 0;font:16px/1.45 var(--font-body);color:#e8dcc2;overflow-wrap:anywhere}
+.fd-src{display:inline-flex;align-items:center;min-height:44px;font-size:12.5px;color:#f1d58e;overflow-wrap:anywhere}
+.fd-src:focus-visible,.fd-later summary:focus-visible,.fd-said:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.fd-acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:8px}
+.fd-later{margin-top:8px}
+.fd-later summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;cursor:pointer;font-size:13px;color:#c9b48a}
+.fd-later summary::before{content:"▸"}
+.fd-later[open] summary::before{content:"▾"}
+.fd-later .fd-row h3{font-size:18px}
+@media (prefers-reduced-motion:reduce){ #findsDrawer,#findsDrawer.open{transition:none} }
