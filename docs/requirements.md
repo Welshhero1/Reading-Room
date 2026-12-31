@@ -283,7 +283,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-185 | Each voice edit adds one Change log line to the file it changed: date, "voice edit", what changed (and what was skipped), "Claude chat". | Must | Unit | Implemented | Added 21 Dec |
 | REQ-186 | A daily export never overwrites a newer voice edit: exports are applied before change files, and one that lacks a voice edit's Change log line is refused. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-187 | Each morning the scheduled session turns applied change files newer than state/drive-sync into database writes with the room's own rules (nextJourney), records the new sync time, then exports. A change is never applied twice. | Must | Unit | Implemented | Added 21 Dec |
-| REQ-188 | Newest wins: a voice edit to status, rating, notes or dates is skipped for an item the room changed later (journey upd). Owned and liked have no per-item time, so the voice edit is applied. Writes carry ifVersion. | Must | Unit | Implemented | Added 21 Dec |
+| REQ-188 | Newest wins: a voice edit to status, rating, notes or dates is skipped for an item the room changed later (journey upd). Owned and liked follow REQ-202 where the room recorded a time; otherwise the voice edit is applied. Writes carry ifVersion. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-189 | Setting an item in progress by voice fills "started" with that day if empty; the export keeps a started date from Drive, since the room does not record one yet. | Should | Unit | Implemented | Added 21 Dec |
 | REQ-190 | Overview.md has a "How to update" section giving any chat the inbox folder, the file name, the line format and the allowed fields. | Must | Unit | Implemented | Added 21 Dec |
 | REQ-191 | The Apps Script deletes applied change files 14 days after they were applied, however long they waited first. | Should | Unit | Implemented | Added 21 Dec. 26 Dec: counted from when applied, not created |
@@ -293,3 +293,12 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-195 | A new item without a title or room, with a bad value, or already listed is refused with the reason. Asking twice adds it once. | Must | Unit | Implemented | Added 26 Dec |
 | REQ-196 | The rules shared with Jarvis are written down with sample files, and the tests fail if the export, Apps Script or sync stops matching them. | Must | Unit | Implemented | Added 26 Dec. tests/fixtures/drive-contract |
 | REQ-197 | File names, item IDs, existing field names and status words do not change without a new contract version agreed with the Jarvis side; a new wing is agreed first. | Must | Review | Implemented | Added 26 Dec |
+
+## Nothing gets lost (REQ-200 to REQ-203, plan: docs/plans/curator-and-jarvis.md)
+
+| ID | Requirement | Priority | Level | Status | Notes |
+|---|---|---|---|---|---|
+| REQ-200 | A new-shelf book the owner has marked (a status, rating, note, owned or liked), on any device or through Jarvis, is saved as a record of its own (`state/keep_<id>`). When the weekly refresh drops it, it moves to its bookcase's Favourites with the same id and keeps its marks. The same book found again under another id is recognised and listed once. | Must | E2E, Unit | Implemented (05b-kept-items.js, 31b-kept-books.js) | Added 30 Dec. tests/kept-items.spec.js. REQ-198 and REQ-199 are on an unmerged branch |
+| REQ-201 | Clearing an item leaves a dated marker in the account, so another device's older copy cannot bring it back; a mark made after the clear stands. | Must | E2E, Unit | Implemented (mergeJourney, sync.js) | Added 30 Dec |
+| REQ-202 | Owned, liked, Not for me and hidden record when each item last changed, and the newest change wins between devices, the account and Jarvis. With no times, the old rules hold. | Must | E2E, Unit | Implemented (mergeOwned, mergeTaste, sync.js) | Added 30 Dec. Amends REQ-188 |
+| REQ-203 | A book the owner turned down is not offered again by the weekly refresh, even under another id. | Must | E2E, Unit | Implemented (weeklyShelf) | Added 30 Dec |

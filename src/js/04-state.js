@@ -59,7 +59,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
 /* owned (golden) state */
-const ownOverrides=store.get("reading-room-owned-v1",{});
+const ownOverrides=store.get("reading-room-owned-v1",{}),ownAt=store.get("reading-room-owned-at-v1",{})||{};   /* ownAt: when each was last changed, so the newest wins (REQ-202) */
 const ownedRaw=id=>(id in ownOverrides)?ownOverrides[id]:OWNED_DEFAULT.includes(id);
 // a series counts as fully golden only when you own every book; owning some of it is shown on the Series Book
 const isOwned=id=>{ const S=SER_BY_ID[id]; return S?S.vols.every(v=>ownedRaw(v.id)):ownedRaw(id); };
@@ -67,7 +67,7 @@ const ownedVols=b=>b&&b.series?b.vols.filter(v=>ownedRaw(v.id)):[];
 const ownTouch=b=>b.series?ownedVols(b).length>0:ownedRaw(b.id);
 function ownSummary(b){ const v=ownedVols(b); if(!v.length) return ""; if(v.length===b.vols.length) return "You own the whole series";
   return v.length===1?`You own Book ${v[0].n}, ${v[0].t}`:`You own ${v.length} of the ${b.vols.length} books (${v.map(x=>"Book "+x.n).join(", ")})`; }
-function setOwned(id,v){ ownOverrides[id]=v; store.set("reading-room-owned-v1",ownOverrides); updateBrand(); refreshGolden(id);
+function setOwned(id,v){ ownOverrides[id]=v; ownAt[id]=nextTime(Date.now(),ownAt[id]); store.set("reading-room-owned-v1",ownOverrides); store.set("reading-room-owned-at-v1",ownAt); keepCheck(id); updateBrand(); refreshGolden(id);
   const S=SERIES.find(x=>x.vols.some(q=>q.id===id)); if(S) refreshGolden(S.id); if(catOpen()) renderCatalogue(); }
 function updateBrand(){ const ids=new Set([...OWNED_DEFAULT,...Object.keys(ownOverrides)]), n=[...ids].filter(ownedRaw).length;
   const f=BOOKS.filter(b=>b.fresh&&!b.start).length, m=BOOKS.filter(b=>!b.source&&!b.inSeries&&(!b.fresh||b.start)).length, l=BOOKS.filter(b=>b.source&&!b.nb).length, nb=BOOKS.filter(b=>b.nb).length;

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Door in the Shelves: Jarvis and the Curator</title>
+<style>
+:root{--night:#0d0907;--brass:#d1ab55;--gold:#f2cf6b;--parch:#f4ecd9;--soft:#c9b896;--cur:#7fe0f5;--silver:#dfe3e8;--paper:#f3ead3;--ink:#1c2230;--cink:#0a4f62;
+--disp:"Cormorant Garamond",Georgia,"Times New Roman",serif;--ui:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--night);color:var(--parch);font:400 16px/1.5 var(--ui);overflow-x:hidden}
+button{font:600 15px/1.2 var(--ui);color:inherit;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--cur);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* ---------- the stage ---------- */
+.stage{position:relative;overflow:hidden;isolation:isolate;background:#0b0705;user-select:none;-webkit-user-select:none}
+.stage.desk{height:760px;width:100%}
+.stage.phone{height:844px;width:100%}
+.stage>*{position:absolute}
+canvas{display:block}
+.wall{inset:0 auto auto 0}
+.dark{inset:0;background:#050302;opacity:.0;transition:opacity 1.2s;pointer-events:none}
+.way{overflow:hidden;background:#140b06}
+.way svg{position:absolute;inset:0;width:100%;height:100%}
+.way:after{content:"";position:absolute;inset:0;background:#080402;opacity:0;transition:opacity 1s}
+.leafbox{perspective:900px;perspective-origin:50% 40%}
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transform:rotateY(0);transition:transform 1.5s cubic-bezier(.5,.05,.2,1)}
+.leaf canvas{position:absolute;inset:0}
+.leaf i{position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,#ffcf8a55);opacity:0;transition:opacity 1.3s}
+.seam{pointer-events:none;border:2px solid #ffdca0;border-bottom:0;box-shadow:0 0 9px 1px #ffb85ccc,0 0 34px 5px #ff9a3a66,inset 0 0 22px 1px #ffb45a55;transition:opacity 1.2s}
+.spill{pointer-events:none;background:radial-gradient(ellipse at 50% 0,#ffbf6b8c,#ff9d3a2e 45%,transparent 72%);opacity:0;transition:opacity 1.3s;mix-blend-mode:screen}
+.lampglow{pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,#ffce8a7a 0,#e8933c38 28%,#b35c1c17 52%,transparent 70%);transition:opacity 1.2s}
+.table{left:0;right:0;bottom:0;background:linear-gradient(#5b341b,#3a1f10 7px,#2a160b 9px,#1b0e07 60%,#0f0805);box-shadow:0 -26px 50px #0009}
+.table:before{content:"";position:absolute;inset:16px 0 0;background:radial-gradient(ellipse at 36% 12%,#7a441f66,transparent 58%),repeating-linear-gradient(178.6deg,#0000 0 9px,#00000026 9px 10px,#0000 10px 23px,#ffffff06 23px 24px)}
+.lamp,.book,.tray,.ring,.cans{pointer-events:none}.cans{transition:opacity .5s}.stage[data-lamp=low] .cans,.stage[data-lamp=out] .cans{filter:brightness(.32) sepia(.3)}
+.ring .rim{transition:opacity .8s}
+.beam{pointer-events:none;opacity:0;transition:opacity .7s;background:linear-gradient(0deg,#5fe0ff66,#5fe0ff0a 70%,transparent);clip-path:polygon(40% 100%,60% 100%,100% 0,0 0)}
+.face{pointer-events:none;opacity:0;transform:translateY(24px) scale(.96);transition:opacity .8s,transform .9s;filter:drop-shadow(0 0 18px #49cdee88)}
+.face:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#9ff1ff24 0 1px,transparent 1px 4px);mix-blend-mode:screen;-webkit-mask:radial-gradient(ellipse at 50% 45%,#000 45%,transparent 68%);mask:radial-gradient(ellipse at 50% 45%,#000 45%,transparent 68%)}
+.pick{transform-origin:50% 100%;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#6d1410,#c8372a 28%,#a92a20 70%,#5c0f0c);color:#fff3d6;display:grid;place-items:center;opacity:0;transition:opacity .5s,transform .9s cubic-bezier(.2,1.3,.4,1),box-shadow .8s}
+.pick span{writing-mode:vertical-rl;font:700 13px/1 var(--disp);letter-spacing:.03em;white-space:nowrap}
+.thread{inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .5s}
+.thread path{fill:none;stroke:#8cecff;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 5px #5fe0ff)}
+/* header and words */
+.top{left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(#080503e6,#08050399 60%,transparent)}
+.top b{font:700 12px/1 var(--ui);letter-spacing:.24em;color:var(--brass)}
+.top button{min-height:44px;padding:0 18px;border-radius:24px;border:1.5px solid var(--brass);background:#1b110bd9;color:var(--parch)}
+.desk .top{padding:20px 48px}
+.words h2{font:600 40px/1.04 var(--disp);color:var(--gold);letter-spacing:-.01em;text-shadow:0 2px 18px #000}
+.words p{color:#eadfc6;margin-top:10px;font-size:16px;line-height:1.45;text-shadow:0 1px 8px #000}
+p,h2{text-wrap:pretty}
+.desk .words:before{content:"";position:absolute;z-index:-1;inset:-70px -90px -70px -90px;background:radial-gradient(closest-side,#070403e0 30%,transparent)}
+.words{transition:opacity .35s}.words.swap{opacity:0}
+.phone .words{text-align:center}.phone .words h2{font-size:30px}.phone .words p{margin-top:4px;font-size:15px;line-height:1.35}
+/* the card: one card, two hands */
+.cardwrap{perspective:1300px;transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .6s;z-index:5;touch-action:none}
+.cardwrap.drag{transition:none}
+.card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.5,.05,.2,1);cursor:grab;border-radius:3px}
+.flip .card{transform:rotateY(180deg);cursor:default}
+.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:3px;padding:20px 24px 16px;color:var(--ink);
+ background:radial-gradient(ellipse at 30% 10%,#fffaf0,transparent 60%),linear-gradient(160deg,#f7efda,#eadcba);box-shadow:0 1px 0 #fff8 inset,0 18px 34px #000b,0 2px 5px #0008;display:flex;flex-direction:column}
+.side:before{content:"";position:absolute;inset:7px;border:1px solid #1c223029;pointer-events:none}
+.side.b{transform:rotateY(180deg);color:var(--cink)}.side.b:before{border-color:#0a4f6240}
+.lab{font:600 13px/1.3 var(--ui);color:#51452f}
+.b .lab{color:#29606e}
+.said{font:italic 500 25px/1.22 var(--disp);margin:10px 0 auto}
+.said.small{font-size:20px}
+.sig{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font:500 13px/1.3 var(--ui);color:#51452f}
+.sig svg{flex:none}
+.b h3{font:700 25px/1.08 var(--disp);margin:5px 0 1px;color:#073b4a}
+.b .by{font-size:13px;color:#29606e}
+.b .line{font:500 17px/1.3 var(--disp);margin-top:8px}
+.b .q{margin-top:auto;padding-top:9px;border-top:1px solid #0a4f6240;font:italic 600 21px/1.18 var(--disp);color:#073b4a}
+.phone .side{padding:16px 20px 13px}.phone .said{font-size:22px}.phone .b h3{font-size:23px}.phone .b .line{font-size:16px}.phone .b .q{font-size:19px}
+.talk{list-style:none;padding:0;margin:9px 0 auto;display:grid;gap:7px;font:500 18px/1.22 var(--disp)}
+.talk li{padding-left:13px;border-left:3px solid #8a6a2a}.talk .c{border-color:#1a8ba8;color:var(--cink);font-style:italic}
+.talk small{display:block;font:600 13px/1.3 var(--ui);opacity:.85;font-style:normal}
+.phone .talk{font-size:17px;gap:6px}
+.acts{display:flex;gap:10px;z-index:6}
+.acts button{min-height:48px;padding:0 20px;border-radius:26px;background:#1b110bee;border:1.5px solid #8a6a2a;color:var(--parch)}
+.acts .pri{background:linear-gradient(#f6d982,#d6ab4c);border-color:#f6e0a0;color:#22150a}
+.acts .cur{background:linear-gradient(#a5effd,#54c9e4);border-color:#c8f7ff;color:#04222b}
+.acts .on{border-color:var(--gold);color:var(--gold)}
+
+.desk .say{margin-top:-74px;margin-left:86px}
+.phone .acts{flex-direction:column;gap:9px}.phone .acts button{width:100%}
+.say{border:1px solid #dfe3e866;border-radius:14px;padding:12px 18px;background:#14100ed9;font-size:15px;color:var(--silver);line-height:1.4}
+.say q{font:italic 600 21px/1.3 var(--disp);color:#fff;display:block}
+/* state-driven looks */
+.stage[data-door=wide] .leaf{transform:rotateY(58deg)}.stage[data-door=wide] .leaf i{opacity:1}
+.stage[data-door=wide] .spill{opacity:1}
+.stage[data-door=ajar] .leaf{transform:rotateY(13deg)}.stage[data-door=ajar] .leaf i{opacity:.6}
+.stage[data-door=ajar] .spill{opacity:.45}
+.stage[data-door=shut] .seam{opacity:0}.stage[data-door=shut] .way:after{opacity:1}
+.stage[data-door=wide] .seam{opacity:.35}
+.stage[data-cur=on] .beam,.stage[data-cur=on] .face{opacity:1;transform:none}
+.stage[data-cur=off] .rim{opacity:.42}
+.stage[data-found=yes] .pick{opacity:1;transform:translateY(-16px) scale(1.12);box-shadow:0 0 0 2px #a9f2ff,0 0 34px 6px #5fdcf8aa}
+.stage[data-found=yes] .thread{opacity:.9}.stage[data-found=yes] .thread path{stroke-dashoffset:0;transition:stroke-dashoffset 1s}
+.stage[data-found=want] .pick{opacity:1;transform:translateY(-10px) scale(1.08);box-shadow:0 0 0 2px #f2cf6b,0 0 30px 5px #f2c04c88}
+.stage[data-lamp=low] .dark{opacity:.62}.stage[data-lamp=low] .lampglow{opacity:.3}
+.stage[data-lamp=out] .dark{opacity:.9}.stage[data-lamp=out] .lampglow{opacity:0}
+.stage[data-lamp=low] .words h2,.stage[data-lamp=out] .words h2{color:#d9a868}.stage[data-lamp=low] .words p,.stage[data-lamp=out] .words p{color:#c0a47e}
+.stage[data-lamp=low] .top,.stage[data-lamp=out] .top{opacity:.6}
+.stage[data-lamp=low] .acts button{background:#1a0f08;color:#d9b88c;border-color:#6b4a26}
+.stage[data-lamp=low] .lamp,.stage[data-lamp=out] .lamp{filter:brightness(.5)}.stage[data-lamp=low] .book,.stage[data-lamp=out] .book,.stage[data-lamp=low] .tray,.stage[data-lamp=out] .tray{filter:brightness(.32) sepia(.3)}
+/* ---------- the rest of the page ---------- */
+.after{max-width:1180px;margin:0 auto;padding:64px 40px 40px;display:grid;grid-template-columns:392px 1fr;gap:72px;align-items:center}
+.device{border:1px solid #5a4322;border-radius:42px;padding:0;overflow:hidden;box-shadow:0 0 0 8px #17100b,0 0 0 9px #4a371c,0 40px 80px #000}
+.walk h2{font:600 42px/1.06 var(--disp);color:var(--gold);max-width:15ch}
+.walk>p{color:#d9ccb0;margin:14px 0 26px;max-width:54ch}
+.turn{display:grid;grid-template-columns:62px 1fr;gap:16px;padding:13px 0;border-top:1px solid #dfe3e822;max-width:600px}
+.turn b{font:600 14px/1.9 var(--ui);color:var(--brass)}.turn.j b{color:var(--silver)}
+.turn p{font:500 23px/1.3 var(--disp);color:var(--parch)}.turn.j p{color:#fff}
+.back{margin-top:22px;min-height:48px;padding:0 24px;border-radius:26px;border:1.5px solid var(--brass);background:none;color:var(--gold)}
+.states{border-top:1px solid #d1ab5533;padding:22px 24px 40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;font-size:14px;color:var(--soft)}
+.states button{min-height:44px;padding:0 16px;border-radius:22px;background:none;border:1px solid #6b532c;font-size:14px}
+.states button[aria-pressed=true]{background:var(--brass);color:#1b1008;border-color:var(--brass)}
+.states p{flex-basis:100%;text-align:center}
+@media(max-width:899px){#desk{display:none}.after{display:block;padding:0}.device{border:0;border-radius:0;box-shadow:none}.walk{padding:44px 22px 32px}.walk h2{font-size:34px}.turn{grid-template-columns:52px 1fr;gap:10px}.turn p{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01s!important;animation:none!important}}
+</style></head><body>
+<main>
+<div id="desk" class="stage desk"></div>
+<div class="after"><div class="device"><div id="phone" class="stage phone"></div></div>
+<section class="walk" aria-labelledby="wh"><h2 id="wh">Next morning, on the walk</h2>
+<p>Jarvis has the card. The Curator’s question becomes the thing you talk about, by voice, with the phone in your pocket.</p>
+<div class="turn"><b>Chris</b><p>What did the Curator ask?</p></div>
+<div class="turn j"><b>Jarvis</b><p>Whether Marvin is unhappy, or merely accurate. Speaking as staff, I’d rather hear your view first.</p></div>
+<div class="turn"><b>Chris</b><p>Accurate. And nobody thanks him.</p></div>
+<div class="turn j"><b>Jarvis</b><p>I’ll put that with the card, in your words. It will be in the book when you sit down.</p></div>
+<button class="back" id="back">Sit down again</button></section></div>
+<div class="states" role="group" aria-label="Mockup states"><button data-s="slip">After a talk</button><button data-s="none">Nothing new</button><button data-s="away">Jarvis unreachable</button><button data-s="busy">Too many this hour</button><button data-s="late">After ten</button><button id="fmt" aria-pressed="true">Listening, not reading</button>
+<p>Mockup. What Chris, Jarvis and the Curator say here, and the chapter number, are samples. The books are from the catalogue.</p></div>
+</main>
+<div class="sr" aria-live="polite" id="live"></div>
+<script>
+"use strict";
+/* the Curator, as drawn in src/js/32-hologram.js */
+function holoFace(g,ox,oy,mouth,closed,glasses){ g.save(); g.translate(ox,oy); g.lineCap="round"; g.lineJoin="round";
+  const hairG=g.createLinearGradient(40,30,220,300); hairG.addColorStop(0,"#e0622c"); hairG.addColorStop(.5,"#b23c1a"); hairG.addColorStop(1,"#842814");
+  // hair behind
+  g.save(); g.shadowColor="rgba(120,230,255,.9)"; g.shadowBlur=14; g.fillStyle=hairG; g.beginPath(); g.arc(128,38,27,0,7); g.fill(); g.beginPath(); g.ellipse(128,114,59,68,0,0,7); g.fill(); g.shadowBlur=0; g.strokeStyle="rgba(255,196,140,.55)"; g.lineWidth=1.3; [[108,30,128,18,148,30],[106,42,128,30,150,42],[112,54,128,46,144,54]].forEach(a=>{ g.beginPath(); g.moveTo(a[0],a[1]); g.quadraticCurveTo(a[2],a[3],a[4],a[5]); g.stroke(); }); g.strokeStyle="#e8b93c"; g.lineWidth=4; g.beginPath(); g.moveTo(92,56); g.lineTo(168,14); g.stroke(); g.strokeStyle="#f3d9c2"; g.beginPath(); g.moveTo(168,14); g.lineTo(174,10.7); g.stroke(); g.strokeStyle="#d9607a"; g.beginPath(); g.moveTo(92,56); g.lineTo(87,58.8); g.stroke(); g.restore();
+  // neck and shoulders
+  const sk=g.createLinearGradient(0,70,0,300); sk.addColorStop(0,"#ffe6d6"); sk.addColorStop(1,"#f0bfa8");
+  g.fillStyle="#e9b49c"; g.beginPath(); g.moveTo(108,214); g.lineTo(106,262); g.bezierCurveTo(90,276,60,280,46,300); g.lineTo(210,300); g.bezierCurveTo(196,280,166,276,150,262); g.lineTo(148,214); g.closePath(); g.fill();
+  g.fillStyle="rgba(190,120,100,.35)"; g.beginPath(); g.ellipse(128,240,24,10,0,0,7); g.fill();
+  // a fitted black V-neck top
+  [1,-1].forEach(d=>{ const X=x=>128+d*(x-128); g.fillStyle="#1c1218"; g.beginPath(); g.moveTo(X(40),320); g.lineTo(X(52),296); g.quadraticCurveTo(X(76),280,X(98),284); g.lineTo(X(128),322); g.closePath(); g.fill(); g.strokeStyle="rgba(200,60,80,.7)"; g.lineWidth=1.4; g.beginPath(); g.moveTo(X(98),284); g.lineTo(X(127),320); g.stroke();
+    g.strokeStyle="rgba(176,112,96,.4)"; g.lineWidth=1.3; g.beginPath(); g.moveTo(X(118),270); g.quadraticCurveTo(X(100),266,X(84),272); g.stroke(); });
+  // a fine gold chain with a small pendant, a loose wave of hair, and ears
+  g.strokeStyle="rgba(236,196,96,.9)"; g.lineWidth=1.1; g.beginPath(); g.moveTo(108,246); g.quadraticCurveTo(118,268,128,274); g.quadraticCurveTo(138,268,148,246); g.stroke(); g.fillStyle="#f4d27a"; g.beginPath(); g.arc(128,277,3,0,7); g.fill();
+  g.fillStyle=hairG; g.beginPath(); g.moveTo(74,150); g.bezierCurveTo(60,180,74,206,62,232); g.bezierCurveTo(54,252,66,268,78,274); g.bezierCurveTo(72,256,84,240,86,220); g.bezierCurveTo(88,196,78,178,82,156); g.closePath(); g.fill();
+  g.strokeStyle="rgba(255,196,140,.5)"; g.lineWidth=1.2; g.beginPath(); g.moveTo(76,162); g.bezierCurveTo(68,190,80,210,70,238); g.stroke();
+  g.fillStyle="#f3c9b3"; g.beginPath(); g.ellipse(76,158,6,12,0,0,7); g.fill(); g.beginPath(); g.ellipse(180,158,6,12,0,0,7); g.fill(); g.fillStyle="#fffaf0"; g.beginPath(); g.arc(76,171,3,0,7); g.fill(); g.beginPath(); g.arc(180,171,3,0,7); g.fill();
+  // face
+  g.fillStyle=sk; g.beginPath(); g.moveTo(78,132); g.bezierCurveTo(76,74,180,74,178,132); g.bezierCurveTo(180,178,160,232,128,238); g.bezierCurveTo(96,232,76,178,78,132); g.fill();
+  [[99,180],[157,180]].forEach(([x,y])=>{ const b=g.createRadialGradient(x,y,0,x,y,17); b.addColorStop(0,"rgba(255,140,150,.38)"); b.addColorStop(1,"rgba(255,140,150,0)"); g.fillStyle=b; g.beginPath(); g.arc(x,y,17,0,7); g.fill(); });
+  // nose
+  g.strokeStyle="rgba(176,112,96,.75)"; g.lineWidth=1.7; g.beginPath(); g.moveTo(123,177); g.quadraticCurveTo(128,182,133,177); g.stroke();
+  g.strokeStyle="rgba(176,112,96,.3)"; g.lineWidth=1.3; g.beginPath(); g.moveTo(126,150); g.quadraticCurveTo(123,166,123,174); g.stroke();
+  // brows
+  g.strokeStyle="#8a3a1a"; g.lineWidth=2.4; g.beginPath(); g.moveTo(88,124); g.quadraticCurveTo(101,115,117,121); g.stroke(); g.beginPath(); g.moveTo(168,124); g.quadraticCurveTo(155,115,139,121); g.stroke();
+  // eyes
+  [[103,1],[153,-1]].forEach(([x,s])=>{ const y=147;
+    if(closed){ g.strokeStyle="#12384d"; g.lineWidth=2.6; g.beginPath(); g.moveTo(x-11,y); g.quadraticCurveTo(x,y+6,x+11,y); g.stroke(); g.lineWidth=1.4; [-9,-4,1,6].forEach(d=>{ g.beginPath(); g.moveTo(x+d*s,y+3); g.lineTo(x+(d-2)*s,y+7); g.stroke(); }); return; }
+    g.fillStyle="#fff"; g.beginPath(); g.moveTo(x-12,y+1); g.quadraticCurveTo(x,y-10,x+12,y+1); g.quadraticCurveTo(x,y+8,x-12,y+1); g.fill();
+    g.save(); g.clip(); const ir=g.createRadialGradient(x,y,1,x,y,7); ir.addColorStop(0,"#2c7fa3"); ir.addColorStop(.7,"#3fb4d6"); ir.addColorStop(1,"#1c5b78"); g.fillStyle=ir; g.beginPath(); g.arc(x,y-.5,6.6,0,7); g.fill();
+    g.fillStyle="#0c2633"; g.beginPath(); g.arc(x,y-.5,2.8,0,7); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.arc(x+2.2,y-3,1.7,0,7); g.fill(); g.restore();
+    g.strokeStyle="#12384d"; g.lineWidth=2.6; g.beginPath(); g.moveTo(x-12*s,y+1); g.quadraticCurveTo(x,y-11,x+12*s,y); g.lineTo(x+15.5*s,y-4); g.stroke();
+    g.strokeStyle="rgba(120,70,60,.4)"; g.lineWidth=1; g.beginPath(); g.moveTo(x-10,y+3); g.quadraticCurveTo(x,y+8,x+10,y+3); g.stroke(); });
+  // mouth
+  g.fillStyle="#c9263f"; const my=203;
+  if(mouth===0){ g.beginPath(); g.moveTo(112,my); g.quadraticCurveTo(121,my-6,128,my-3); g.quadraticCurveTo(135,my-6,144,my); g.quadraticCurveTo(128,my+11,112,my); g.fill(); g.strokeStyle="#8a1428"; g.lineWidth=1.3; g.beginPath(); g.moveTo(111,my-.5); g.quadraticCurveTo(128,my+4,145,my-.5); g.stroke(); }
+  else { const o=mouth===1?5:10; g.beginPath(); g.moveTo(113,my); g.quadraticCurveTo(121,my-7,128,my-4); g.quadraticCurveTo(135,my-7,143,my); g.quadraticCurveTo(128,my+o+9,113,my); g.fill();
+    g.fillStyle="#5a1a2c"; g.beginPath(); g.moveTo(117,my); g.quadraticCurveTo(128,my-2,139,my); g.quadraticCurveTo(128,my+o+2,117,my); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.moveTo(119,my); g.quadraticCurveTo(128,my-1.5,137,my); g.quadraticCurveTo(128,my+2.5,119,my); g.fill(); }
+  g.fillStyle="rgba(255,255,255,.35)"; g.beginPath(); g.ellipse(128,my+4+(mouth?mouth*2:0),5,1.4,0,0,7); g.fill();
+  // fringe, swept from a left parting
+  g.fillStyle=hairG; g.beginPath(); g.moveTo(70,158); g.bezierCurveTo(58,84,96,40,134,42); g.bezierCurveTo(176,42,198,90,188,160); g.bezierCurveTo(184,128,176,108,160,92); g.bezierCurveTo(140,104,112,104,98,92); g.bezierCurveTo(84,108,74,130,70,158); g.fill();
+  g.strokeStyle="rgba(255,196,140,.55)"; g.lineWidth=1.4; [[100,58,150,60,182,104],[92,70,120,84,150,86],[84,84,78,110,74,136]].forEach(a=>{ g.beginPath(); g.moveTo(a[0],a[1]); g.quadraticCurveTo(a[2],a[3],a[4],a[5]); g.stroke(); });
+  // glasses on a chain (she takes them off to talk to you)
+  if(glasses){ const lens=x=>{ g.beginPath(); g.moveTo(x+4,133); g.quadraticCurveTo(x+21,127,x+40,130); g.quadraticCurveTo(x+45,131,x+43,146); g.quadraticCurveTo(x+40,163,x+21,163); g.quadraticCurveTo(x+2,163,x,148); g.quadraticCurveTo(x-1,136,x+4,133); g.closePath(); };
+    [82,132].forEach((x,k)=>{ g.save(); if(k===0){ g.translate(256,0); g.scale(-1,1); x=132; } lens(x); g.fillStyle="rgba(210,235,245,.14)"; g.fill(); g.save(); g.clip(); g.fillStyle="rgba(255,255,255,.2)"; g.beginPath(); g.moveTo(x+8,128); g.lineTo(x+17,128); g.lineTo(x+7,164); g.lineTo(x-2,164); g.fill(); g.restore(); lens(x); g.strokeStyle="#3a2014"; g.lineWidth=3.4; g.stroke(); g.strokeStyle="rgba(215,150,90,.8)"; g.lineWidth=1; g.stroke(); g.restore(); });
+    g.strokeStyle="#3a2014"; g.lineWidth=3; g.beginPath(); g.moveTo(123,144); g.quadraticCurveTo(128,140,133,144); g.stroke(); g.beginPath(); g.moveTo(82,138); g.lineTo(73,136); g.moveTo(174,138); g.lineTo(183,136); g.stroke();
+    g.strokeStyle="rgba(232,190,90,.85)"; g.lineWidth=1.2; g.setLineDash([2.5,2]); g.beginPath(); g.moveTo(73,137); g.quadraticCurveTo(58,210,92,268); g.moveTo(183,137); g.quadraticCurveTo(198,210,164,268); g.stroke(); g.setLineDash([]); }
+  // fade out at the shoulders
+  g.globalCompositeOperation="destination-out"; const fd=g.createLinearGradient(0,292,0,320); fd.addColorStop(0,"rgba(0,0,0,0)"); fd.addColorStop(1,"rgba(0,0,0,1)"); g.fillStyle=fd; g.fillRect(0,292,256,28);
+  g.restore(); }
+
+const RM=matchMedia("(prefers-reduced-motion:reduce)").matches,wait=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,60):ms));
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+/* the bookcase; the hidden door is cut from this same picture, so when shut it disappears */
+function drawWall(c,W,H,sh,uprights){const d=2;c.width=W*d;c.height=H*d;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(d,d);const r=rnd(sh.seed);
+ g.fillStyle="#0e0704";g.fillRect(0,0,W,H);
+ const cols=["#4a2016","#5b2b17","#37231a","#22343a","#1d2f2b","#3b2a44","#5a4320","#2b2030","#472a1c","#61321c","#2a3b46","#33201a"];
+ for(let y=sh.y0;y<H;y+=sh.h){const base=y+sh.h-9;g.fillStyle="#150b06";g.fillRect(0,y,W,sh.h);const sg=g.createLinearGradient(0,y,0,y+sh.h);sg.addColorStop(0,"#000c");sg.addColorStop(.35,"#0000");
+  let x=2;while(x<W){const up=uprights.find(u=>x<u+7&&x+30>u-7);if(up!==undefined){x=up+9;}
+   if(r()<.05){x+=8+r()*14;continue}
+   const next=uprights.find(u=>u>x)||W+40;let w=11+r()*17;if(x+w>next-7)w=next-7-x;if(w<6){x=next+9;continue}
+   const h=(sh.h-16)*(.68+r()*.29),col=cols[r()*cols.length|0],yy=base-h;
+   const lg=g.createLinearGradient(x,0,x+w,0);lg.addColorStop(0,"#0009");lg.addColorStop(.3,"#ffffff1c");lg.addColorStop(.75,"#0000");lg.addColorStop(1,"#000a");
+   g.fillStyle=col;g.fillRect(x,yy,w-1,h);g.fillStyle=lg;g.fillRect(x,yy,w-1,h);
+   g.fillStyle="#d9b45f";g.globalAlpha=.3+r()*.4;if(r()<.75){g.fillRect(x+2,yy+7,w-5,1);g.fillRect(x+2,yy+h-10,w-5,1)}
+   if(w>14&&r()<.7){const L=h*(.25+r()*.25);g.fillRect(x+w/2-2.2,yy+h*.22,1.5,L);if(w>19)g.fillRect(x+w/2+1.6,yy+h*.22,1.2,L*.7)}else if(r()<.6){g.fillRect(x+3,yy+h*.22,w-7,h*.12)}
+   g.globalAlpha=1;x+=w}
+  g.fillStyle=sg;g.fillRect(0,y,W,sh.h);
+  const pg=g.createLinearGradient(0,base,0,base+9);pg.addColorStop(0,"#8a5a2c");pg.addColorStop(.25,"#4d2c15");pg.addColorStop(1,"#1e1008");g.fillStyle=pg;g.fillRect(0,base,W,9)}
+ for(const u of uprights){const ug=g.createLinearGradient(u-7,0,u+7,0);ug.addColorStop(0,"#1c0e07");ug.addColorStop(.4,"#6b401f");ug.addColorStop(1,"#1c0e07");g.fillStyle=ug;g.fillRect(u-7,0,14,H);g.fillStyle="#d1ab5540";g.fillRect(u-.5,0,1,H)}
+ const v=g.createRadialGradient(W*.42,H*.62,40,W*.42,H*.62,Math.max(W,H)*.72);v.addColorStop(0,"#0000");v.addColorStop(1,"#040201d0");g.fillStyle=v;g.fillRect(0,0,W,H)}
+const WAY=`<svg viewBox="0 0 200 480" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="wg" cx=".62" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3ac"/><stop offset=".3" stop-color="#f0a850"/><stop offset=".7" stop-color="#8a4418"/><stop offset="1" stop-color="#3a1a0a"/></radialGradient></defs><rect width="200" height="480" fill="url(#wg)"/><g fill="#5a2c10" opacity=".55"><path d="M60 480V330h28v-26h26v-26h26v-26h26v-26h34v254z"/></g><g stroke="#4a220c" stroke-width="3" fill="none" opacity=".6"><path d="M66 262 194 132"/><path d="M74 330v-74M101 304v-74M127 278v-74M153 252v-74M179 226v-74"/></g><path d="M124 0v96" stroke="#5a2c10" stroke-width="2"/><path d="M108 116q16-34 32 0z" fill="#7a4a1a"/><ellipse cx="124" cy="121" rx="12" ry="7" fill="#fff6dc"/></svg>`;
+const LAMP=`<svg viewBox="0 0 160 220" width="100%" height="100%"><defs><linearGradient id="lb" x1="0" x2="1"><stop offset="0" stop-color="#5e431a"/><stop offset=".4" stop-color="#f0cf80"/><stop offset="1" stop-color="#6a4a1c"/></linearGradient><linearGradient id="ls" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d98e3e"/><stop offset=".55" stop-color="#ffd896"/><stop offset="1" stop-color="#fff0c8"/></linearGradient></defs><ellipse cx="80" cy="210" rx="50" ry="8" fill="#000a"/><path d="M38 206q0-13 42-13t42 13q0 6-42 6t-42-6z" fill="url(#lb)"/><rect x="75" y="92" width="10" height="104" fill="url(#lb)"/><circle cx="80" cy="150" r="9" fill="url(#lb)"/><path d="M50 14h60l34 86q-64 13-128 0z" fill="url(#ls)"/><path d="M50 14h60l2 5H48zM18 95q62 13 124 0l2 5q-64 13-128 0z" fill="#8a5a20"/><path d="M104 104v22" stroke="#d1ab55" stroke-width="1.5"/><circle cx="104" cy="128" r="3" fill="#f0cf80"/></svg>`;
+function bookSvg(k){let l="";for(let i=0;i<9;i++){const y=48+i*13,e=i==4?52:0;l+=`<path d="M${46-i*2.6} ${y}Q${110-i} ${y-9} ${168} ${y+2}"/><path d="M${194} ${y+2}Q${250+i} ${y-9} ${314+i*2.6-e} ${y}"/>`}
+ return `<svg viewBox="0 0 360 200" width="100%" height="100%"><defs><linearGradient id="pg${k}" x1="0" x2="1"><stop offset="0" stop-color="#d9c498"/><stop offset=".42" stop-color="#f2e4c0"/><stop offset=".5" stop-color="#9c8254"/><stop offset=".58" stop-color="#f2e4c0"/><stop offset="1" stop-color="#cdb685"/></linearGradient></defs><ellipse cx="180" cy="182" rx="176" ry="15" fill="#000b"/><path d="M34 22 2 178q90-10 178 12 88-22 178-12L326 22z" fill="#6d2a14"/><path d="M38 18 8 170q88-12 172 12 84-24 172-12L322 18q-80-10-142 12Q118 8 38 18z" fill="#bfa877"/><path d="M40 14 12 164q86-12 168 12 82-24 168-12L320 14q-78-10-140 12Q118 4 40 14z" fill="url(#pg${k})"/><g stroke="#4a3a20" stroke-width="2.2" fill="none" opacity=".42">${l}</g><path d="M180 26q9 60 3 122 -3 24 10 48l9-7 5 9q-10-30-9-54 5-62-6-120z" fill="#d2542c"/></svg>`}
+const TRAY=`<svg viewBox="0 0 460 130" width="100%" height="100%" preserveAspectRatio="none"><defs><linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#6d747c"/><stop offset=".25" stop-color="#eef2f5"/><stop offset=".5" stop-color="#8d959d"/><stop offset=".72" stop-color="#f4f6f8"/><stop offset="1" stop-color="#59606a"/></linearGradient></defs><ellipse cx="230" cy="76" rx="226" ry="50" fill="#000b"/><ellipse cx="230" cy="64" rx="224" ry="50" fill="url(#tr)"/><ellipse cx="230" cy="62" rx="204" ry="42" fill="#3f464e"/><ellipse cx="230" cy="64" rx="200" ry="40" fill="url(#tr)" opacity=".6"/></svg>`;
+const RING=`<svg viewBox="0 0 200 60" width="100%" height="100%"><ellipse cx="100" cy="36" rx="82" ry="17" fill="#000a"/><ellipse cx="100" cy="31" rx="74" ry="15" fill="#14262b" stroke="#8a6a2a" stroke-width="3"/><ellipse class="rim" cx="100" cy="29" rx="56" ry="10" fill="#1d7f9666" stroke="#8cecff" stroke-width="3"/></svg>`;
+const MARK=`<svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Left by Jarvis"><ellipse cx="15" cy="15" rx="13.5" ry="13.5" fill="#c9ced4" stroke="#79818a"/><path d="M17.5 7.5v11q0 4-4 4-2.5 0-3-2.2M14.5 7.5h6" fill="none" stroke="#1c2230" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const CANS=`<svg viewBox="0 0 220 150" width="100%" height="100%"><defs><linearGradient id="cn" x1="0" x2="1"><stop offset="0" stop-color="#4b2a18"/><stop offset=".45" stop-color="#b0713f"/><stop offset="1" stop-color="#3a1f12"/></linearGradient></defs><ellipse cx="110" cy="136" rx="100" ry="11" fill="#0008"/><path d="M38 96C30 22 72 8 110 8s80 14 72 88" fill="none" stroke="#2a160d" stroke-width="15" stroke-linecap="round"/><path d="M38 92C31 24 73 11 110 11s79 13 72 81" fill="none" stroke="#c99a4e" stroke-width="4" stroke-linecap="round"/><g><rect x="14" y="74" width="42" height="62" rx="19" fill="#1d100a"/><rect x="20" y="78" width="34" height="54" rx="16" fill="url(#cn)"/><ellipse cx="35" cy="105" rx="9" ry="17" fill="none" stroke="#e0b768" stroke-width="2"/></g><g><rect x="164" y="74" width="42" height="62" rx="19" fill="#1d100a"/><rect x="166" y="78" width="34" height="54" rx="16" fill="url(#cn)"/><ellipse cx="185" cy="105" rx="9" ry="17" fill="none" stroke="#e0b768" stroke-width="2"/></g></svg>`;
+let LISTEN=true;
+const HG="The Hitchhiker’s Guide to the Galaxy";
+const FRONT=()=>`<div class="lab">${HG}<br>${LISTEN?"Where you paused":"Where you stopped"}: chapter 11</div><p class="said">“I keep feeling sorry for Marvin. He’s the only one paying attention.”</p><div class="sig"><span>You said this on Saturday’s walk</span>${MARK}</div>`;
+const KEPT=a=>`<div class="lab">${HG} · chapter 11</div><ul class="talk"><li><small>You</small>I keep feeling sorry for Marvin. He’s the only one paying attention.</li>${a?`<li class="c"><small>The Curator</small>Is Marvin unhappy, or merely accurate?</li><li><small>You, the next morning</small>Accurate. And nobody thanks him.</li>`:""}</ul><div class="sig"><span></span>${MARK}</div>`;
+const BACK=`<div class="lab">From your Science Fiction shelf</div><h3>Klara and the Sun</h3><div class="by">Kazuo Ishiguro, 2021</div><p class="line">Another machine who notices everything and is rarely asked. Quieter than Marvin, and kinder about it.</p><p class="q">Is Marvin unhappy, or merely accurate?</p>`;
+const ALL=[];
+class Scene{constructor(el,phone){this.el=el;this.ph=phone;this.k=phone?"p":"d";el.innerHTML=`<canvas class="wall" aria-hidden="true"></canvas><div class="way" aria-hidden="true">${WAY}</div><div class="leafbox" aria-hidden="true"><div class="leaf"><canvas></canvas><i></i></div></div><div class="seam"></div><div class="pick" aria-hidden="true"><span>Klara and the Sun</span></div><svg class="thread" aria-hidden="true"><path pathLength="1"/></svg><div class="table"></div><div class="spill"></div><div class="lampglow"></div><div class="lamp" aria-hidden="true">${LAMP}</div><div class="book" aria-hidden="true">${bookSvg(this.k)}</div><div class="cans" aria-hidden="true">${CANS}</div><div class="tray" aria-hidden="true">${TRAY}</div><div class="ring" aria-hidden="true">${RING}</div><div class="beam"></div><div class="face" aria-hidden="true"><canvas width="512" height="640"></canvas></div><div class="dark"></div><div class="top"><b>THE ROTUNDA</b><button type="button">Reading Room ›</button></div><div class="words"></div><div class="cardwrap"><div class="card"><div class="side f"></div><div class="side b"></div></div></div><div class="acts"></div>`;
+ this.$=s=>el.querySelector(s);this.run=0;this.want=false;this.layout();this.drag();this.face();this.set("slip",true)}
+ put(s,x,y,w,h){const e=this.$(s);e.style.left=x+"px";e.style.top=y+"px";e.style.width=w+"px";if(h)e.style.height=h+"px";return e}
+ layout(){const W=this.el.clientWidth,H=this.el.clientHeight,p=this.ph;if(!W||W===this.W)return;this.W=W;
+  const T=p?366:510,sh=p?{y0:-22,h:79,seed:77}:{y0:-18,h:106,seed:41};this.T=T;
+  const D=p?{x:26,w:128,y:62}:{x:Math.round(W*.335),w:176,y:88};const dh=T-D.y;
+  const ups=p?[D.x-9,D.x+D.w+9,W-14]:[14,D.x-9,D.x+D.w+9,Math.round((D.x+D.w+W*.79)/2)+30,Math.round(W*.79)+130];
+  const wall=this.$(".wall");drawWall(wall,W,T+10,sh,ups);
+  const dc=this.$(".leaf canvas");dc.width=D.w*2;dc.height=dh*2;dc.style.width=D.w+"px";dc.style.height=dh+"px";dc.getContext("2d").drawImage(wall,D.x*2,D.y*2,D.w*2,dh*2,0,0,D.w*2,dh*2);
+  this.put(".way",D.x,D.y,D.w,dh);this.put(".leafbox",D.x,D.y,D.w,dh);this.put(".seam",D.x-1,D.y-1,D.w+2,dh+2);
+  this.$(".table").style.top=T+"px";
+  this.put(".spill",D.x-90,T-4,D.w+220,p?150:210);
+  const R=p?{x:W-94,y:T+4,w:150}:{x:Math.round(W*.86),y:T+44,w:220};this.R=R;
+  this.put(".ring",R.x-R.w/2,R.y-R.w*.15,R.w,R.w*.3);
+  const fw=p?196:290,fh=fw*1.25;this.put(".face",R.x-fw/2,R.y-fh-(p?6:22),fw,fh);const fc=this.$(".face canvas");fc.style.width=fw+"px";fc.style.height=fh+"px";
+  this.put(".beam",R.x-R.w*.42,R.y-(p?70:120),R.w*.84,p?70:118);
+  const L=p?{x:148,y:T-96,w:80}:{x:Math.round(W*.045),y:T-150,w:150};this.put(".lamp",L.x,L.y,L.w,L.w*1.375);
+  const gl=p?420:760;this.put(".lampglow",L.x+L.w/2-gl/2,L.y+L.w*.4-gl/2,gl,gl);
+  if(p){const cw=W-40;this.C={x:20,y:T+118,w:cw,h:222};this.put(".book",8,T+92,W-16,210);this.put(".cans",16,T-62,104,71);this.put(".tray",6,T+286,W-12,74);this.put(".words",16,T+26,W-32);this.put(".acts",20,T+352,W-40)}
+  else{const cw=410;this.C={x:Math.round(W*.545-cw/2+36),y:T-100,w:cw,h:264};{const bw=Math.min(390,W*.3),bx=Math.round(W*.13);this.put(".book",bx,T+34,bw,216);this.put(".cans",bx+bw*.2,T+46,bw*.6,bw*.41)}this.put(".tray",this.C.x-40,this.C.y+218,cw+80,100);this.put(".words",Math.round(W*.045),118,Math.round(W*.27));this.put(".acts",this.C.x-30,T+188,cw+230)}
+  this.put(".cardwrap",this.C.x,this.C.y,this.C.w,this.C.h);
+  const px=p?D.x+D.w+26:D.x+D.w+Math.round((R.x-D.x-D.w)*.42),shelf=p?2:1,by=sh.y0+sh.h*(shelf+1)-9,ph=sh.h*(p?1.36:1.08);this.put(".pick",px,by-ph,p?25:27,ph);this.$(".pick span").style.fontSize=p?"11.5px":"12px";
+  const fx=R.x-fw*.3,fy=R.y-fh*.5;this.$(".thread path").setAttribute("d",`M${fx} ${fy}Q${(fx+px)/2} ${fy-(p?10:70)} ${px+30} ${by-ph*.5}`)}
+ face(){const g=this.$(".face canvas").getContext("2d");g.scale(2,2);this.g=g;this.closed=false;this.glass=true;this.paint();if(!RM)setInterval(()=>{if(this.el.dataset.cur!=="on")return;this.closed=true;this.paint();setTimeout(()=>{this.closed=false;this.paint()},130)},4300)}
+ paint(){this.g.clearRect(0,0,256,320);holoFace(this.g,0,0,0,this.closed,this.glass)}
+ words(h,p){const w=this.$(".words");const go=()=>{w.innerHTML=`<h2>${h}</h2><p>${p}</p>`;w.classList.remove("swap")};if(!w.innerHTML||RM)return go();w.classList.add("swap");clearTimeout(this.wt);this.wt=setTimeout(go,340);document.getElementById("live").textContent=h.replace(/<[^>]+>/g,"")}
+ acts(a,html){const b=this.$(".acts");if(b.contains(document.activeElement))this.fo=true;b.innerHTML=html||"";for(const [t,c,f] of a){const e=document.createElement("button");e.type="button";e.className=c;e.textContent=t;e.onclick=()=>f(e);b.append(e)}if(this.fo&&a.length){this.fo=false;b.querySelector("button").focus({preventScroll:true})}}
+ at(t,o=1){const c=this.$(".cardwrap");c.style.transform=t;c.style.opacity=o;c.style.pointerEvents=o?"":"none"}
+ d(o){Object.assign(this.el.dataset,o)}
+ rest(){return this.ph?"rotate(-1.2deg)":"rotate(-1.8deg)"}
+ toDoor(){const C=this.C,D=this.$(".leafbox");return `translate(${D.offsetLeft+D.offsetWidth/2-C.x-C.w/2}px,${D.offsetTop+D.offsetHeight*.72-C.y-C.h/2}px) scale(.2) rotate(4deg)`}
+ async set(s,first){this.$(".cans").style.opacity=LISTEN?1:0;const run=++this.run,ok=()=>run===this.run,cw=this.$(".cardwrap");this.state=s;cw.classList.remove("flip","drag");
+  const F=this.$(".side.f"),B=this.$(".side.b");const tray=this.$(".tray");tray.style.opacity=1;B.setAttribute("aria-hidden","true");F.removeAttribute("aria-hidden");
+  if(s==="slip"){this.want=false;F.innerHTML=FRONT();B.innerHTML=BACK;cw.style.transition="none";this.d({door:"wide",cur:"off",found:"no",lamp:"on"});this.at(this.toDoor(),0);this.acts([]);this.words("Jarvis has just left.","Something from your walk is on the tray.");void cw.offsetWidth;cw.style.transition="";
+   await wait(first?700:900);if(!ok())return;this.at(this.rest());await wait(900);if(!ok())return;this.d({door:"ajar"});
+   this.acts([["Hand it to the Curator","cur",()=>this.hand()],["Keep it in the book","",()=>this.keep(false)]]);
+  }else if(s==="none"){this.d({door:"ajar",cur:"off",found:"no",lamp:"on"});this.at("translateY(30px)",0);this.words("Nothing on the tray.","The door’s ajar. Say something to Jarvis about a book, and it will be waiting here.");this.acts([],`<div class="say">On your next walk, try<q>Jarvis, let’s talk about Hitchhiker’s.</q></div>`)
+  }else if(s==="away"){this.d({door:"shut",cur:"off",found:"no",lamp:"on"});this.at("translateY(30px)",0);this.words("Jarvis can’t be reached.","The door is shut for now. Your shelves are all here, and so is anything already in the book.");this.acts([["Open the book","",()=>this.keep(false)],["Try the door again","",e=>{e.textContent="Still shut"}]])
+  }else if(s==="busy"){this.want=false;B.innerHTML=BACK;cw.classList.add("flip");F.setAttribute("aria-hidden","true");B.removeAttribute("aria-hidden");this.d({door:"shut",cur:"off",found:"no",lamp:"on"});this.at(this.rest());this.words("One for later.","Jarvis has taken all he can this hour. The question hasn’t gone yet, and it’s safe on the tray.");this.acts([["Try again","pri",e=>{e.textContent="Not yet"}],["Keep it in the book","",()=>this.keep(false)]])
+  }else if(s==="late"){this.d({door:"shut",cur:"off",found:"no",lamp:"low"});this.at("translateY(30px)",0);this.words("It’s late.","Jarvis isn’t taking cards until morning. Yours will keep.");this.acts([["Put the lamp out","",()=>{this.d({lamp:"out"});this.words("Good night.","");this.acts([])}]])}}
+ async hand(){const run=++this.run,ok=()=>run===this.run,C=this.C,R=this.R,cw=this.$(".cardwrap");cw.classList.remove("drag");this.state="hand";this.acts([]);this.d({cur:"on"});
+  this.at(`translate(${R.x-C.x-C.w/2-(this.ph?6:20)}px,${R.y-(this.ph?26:46)-C.y-C.h/2}px) scale(${this.ph?.34:.4}) rotate(3deg)`);
+  this.words("The Curator is reading it.","Nothing past chapter 11 of the book. That’s where your bookmark is.");await wait(2100);if(!ok())return;
+  this.d({found:"yes"});this.words("One moment.","Looking along your own shelves.");await wait(1700);if(!ok())return;
+  cw.classList.add("flip");this.$(".side.f").setAttribute("aria-hidden","true");this.$(".side.b").removeAttribute("aria-hidden");this.at(this.ph?"rotate(1deg)":"rotate(1.2deg)");this.state="reply";
+  this.words("One book, one question.","The Curator has written on the back.");await wait(800);if(!ok())return;
+  this.acts([["Send the question to Jarvis","pri",()=>this.send()],["Want to read Klara","",e=>{this.want=!this.want;e.textContent=this.want?"On your list ✓":"Want to read Klara";e.className=this.want?"on":"";this.d({found:this.want?"want":"yes"})}]])}
+ async send(){const run=++this.run,ok=()=>run===this.run;this.state="sent";this.acts([]);this.d({door:"wide",found:this.want?"want":"no"});this.words("Through the door.","Jarvis has the question for next time.");await wait(700);if(!ok())return;this.at(this.toDoor(),1);await wait(850);if(!ok())return;this.at(this.toDoor(),0);this.d({door:"ajar",cur:"off"});await wait(500);if(!ok())return;
+  this.acts([],`<div class="say">When you next talk, say<q>What did the Curator ask?</q></div>`)}
+ keep(all){++this.run;const cw=this.$(".cardwrap");this.state="kept";cw.classList.remove("flip");this.$(".side.f").removeAttribute("aria-hidden");this.$(".side.b").setAttribute("aria-hidden","true");this.$(".side.f").innerHTML=KEPT(all);const away=this.el.dataset.door==="shut";this.d({cur:"off",door:away?"shut":"ajar",found:this.want?"want":"no",lamp:"on"});
+  const C=this.C,b=this.$(".book");this.at(this.ph?"translateY(-6px) rotate(.6deg)":`translate(${b.offsetLeft+b.offsetWidth/2-C.x-C.w/2+40}px,8px) rotate(-1deg)`);this.$(".tray").style.opacity=this.ph?0:1;
+  this.words("Kept in the book.",all?"The whole exchange, at the page where it began.":"At chapter 11, where you said it.");this.acts(all||away?[["Open Hitchhiker’s","",e=>{e.textContent="Opens the book’s own card"}]]:[["Hand it to the Curator","cur",()=>{this.$(".side.f").innerHTML=FRONT();this.$(".tray").style.opacity=1;this.hand()}]])}
+ drag(){const w=this.$(".cardwrap");let s=null;w.addEventListener("pointerdown",e=>{if(this.state!=="slip")return;s={x:e.clientX,y:e.clientY};w.setPointerCapture(e.pointerId);w.classList.add("drag");this.d({cur:"off"})});
+  w.addEventListener("pointermove",e=>{if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;w.style.transform=`translate(${dx}px,${dy}px) scale(.82) rotate(2deg)`;const b=this.el.getBoundingClientRect(),near=Math.hypot(e.clientX-b.left-this.R.x,e.clientY-b.top-this.R.y+60)<(this.ph?140:210);s.near=near;this.d({cur:near?"on":"off"})});
+  const end=()=>{if(!s)return;const n=s.near;s=null;w.classList.remove("drag");if(n)this.hand();else{this.d({cur:"off"});this.at(this.rest())}};w.addEventListener("pointerup",end);w.addEventListener("pointercancel",end)}}
+const desk=document.getElementById("desk"),ph=document.getElementById("phone"),A=[];
+const need=()=>{if(desk.clientWidth&&!A.d){A.d=new Scene(desk,false);A.push(A.d)}if(ph.clientWidth&&!A.p){A.p=new Scene(ph,true);A.push(A.p)}};need();
+addEventListener("resize",()=>{need();A.forEach(a=>{const w=a.W;a.layout();if(a.W!==w)a.set(["slip","none","away","busy","late"].includes(a.state)?a.state:"slip")})});
+const btns=[...document.querySelectorAll("[data-s]")];const mark=s=>btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));mark("slip");
+btns.forEach(b=>b.onclick=()=>{mark(b.dataset.s);A.forEach(a=>a.set(b.dataset.s));scrollTo({top:0,behavior:RM?"auto":"smooth"})});
+document.getElementById("back").onclick=()=>{mark("slip");A.forEach(a=>a.keep(true));scrollTo({top:0,behavior:RM?"auto":"smooth"})};
+document.getElementById("fmt").onclick=e=>{LISTEN=!LISTEN;e.target.setAttribute("aria-pressed",LISTEN);mark("slip");A.forEach(a=>a.set("slip"));scrollTo({top:0,behavior:RM?"auto":"smooth"})};
+window.__scenes=A;
+</script></body></html>

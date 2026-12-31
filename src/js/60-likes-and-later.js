@@ -10,16 +10,21 @@ let HIDDEN=store.get(HIDE_KEY,[])||[]; if(!Array.isArray(HIDDEN)) HIDDEN=[];
 const ROOM_TASTE={books:"AI, science fiction, science, leadership and DevOps books",music:"Ludovico Einaudi, modern classical, ambient and film scores to work to; Keane and Coldplay style British anthems; international music; Celtic pub-session music from Ireland, Scotland and Wales",
   screen:"films, series and documentaries with strong audience scores, science fiction, smart drama, tech and science; new forms of video; streams on Netflix, Prime Video, Disney+, Apple TV+, UK broadcasters and YouTube",games:"PS5 games (rarely PC): strategy and systems, story worlds and science fiction, calm puzzle games, co-op and new forms; also football"};
 const ROOM_NOUN={books:"book",music:"album",screen:"title",games:"game"};
-function tasteSave(){ store.set(TASTE_KEY,TASTE); store.set(HIDE_KEY,HIDDEN); try{ syncPush("state","taste",{like:TASTE.like.slice(-300),dislike:TASTE.dislike.slice(-300),hidden:HIDDEN.slice(-600)}); }catch(e){} }
+const TASTE_AT_KEY="reading-room-taste-at-v1"; let tasteAt=store.get(TASTE_AT_KEY,{})||{},tasteReady=false;   /* when each item's like or Not for me last changed (REQ-202) */
+const tasteNow=()=>JSON.parse(JSON.stringify({like:TASTE.like,dislike:TASTE.dislike,hidden:HIDDEN})); let tasteWas=tasteNow();
+function tasteKeep(){ store.set(TASTE_KEY,TASTE); store.set(HIDE_KEY,HIDDEN); store.set(TASTE_AT_KEY,tasteAt); tasteWas=tasteNow(); }
+function tastePush(){ try{ syncPush("state","taste",{like:TASTE.like.slice(-300),dislike:TASTE.dislike.slice(-300),hidden:HIDDEN.slice(-600),at:tasteAt}); }catch(e){} }
+/* Before the account has answered, a change is only kept here; it goes up with the first merge, so it can't wipe the account's lists. */
+function tasteSave(){ const now=tasteNow(),was=tasteWas; tasteAt=stampTaste(was,now,tasteAt,Date.now()); tasteKeep(); if(tasteReady) tastePush();
+  new Set([...was.like,...now.like]).forEach(id=>{ if(was.like.includes(id)!==now.like.includes(id)) keepCheck(id); }); }
 function hideNow(id){ const b=BY_ID[id]; if(!b) return; try{ leaveList(id); }catch(e){} const i=BOOKS.indexOf(b); if(i>=0) BOOKS.splice(i,1); delete BY_ID[id];
   if(!has3D||!scene||!cases.ai) return; const o=books3d.find(x=>x.b===b); if(!o) return; const g=o.caseKey,c=cases[g],key=grpOf(b);
   if(!key){ c.books=c.books.filter(x=>x!==o); c.order=c.order.filter(x=>x!==o); } disposeBookObj(o);
   try{ if(key) sortSpecial(g,key,c.sp[key].mode,false); else layoutCase(c,false); }catch(e){ console.warn("relayout",e); } updateBrand(); if(catOpen()) renderCatalogue(); }
 function initHidden(){ const hide=new Set(HIDDEN); for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(hide.has(b.id)&&!isOwned(b.id)){ BOOKS.splice(i,1); delete BY_ID[b.id]; } }
   (async()=>{ for(let k=0;k<40&&!SYNC.db;k++) await new Promise(r=>setTimeout(r,500)); if(!SYNC.db) return;
-    try{ SYNC.db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d=snap.docs.find(x=>x.id==="taste"); if(!d){ if(TASTE.like.length||TASTE.dislike.length||HIDDEN.length) tasteSave(); return; } const v=d.data()||{};
-      const ids=new Set(HIDDEN.concat(Array.isArray(v.hidden)?v.hidden:[])); const likes=new Set(TASTE.like.concat(Array.isArray(v.like)?v.like:[])); const dis=new Map(TASTE.dislike.concat(Array.isArray(v.dislike)?v.dislike:[]).map(x=>[x.id,x]));
-      TASTE.like=[...likes]; TASTE.dislike=[...dis.values()]; HIDDEN=[...ids]; store.set(TASTE_KEY,TASTE); store.set(HIDE_KEY,HIDDEN); HIDDEN.forEach(id=>{ if(BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook) hideNow(id); }); },()=>{}); }catch(e){} })(); }
+    try{ SYNC.db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d=snap.docs.find(x=>x.id==="taste"); const first=!tasteReady; tasteReady=true; if(!d){ if(TASTE.like.length||TASTE.dislike.length||HIDDEN.length) tastePush(); return; }
+      const M=mergeTaste(Object.assign(tasteNow(),{at:tasteAt}),d.data()||{},first?SYNC.t0:Infinity); TASTE.like=M.like; TASTE.dislike=M.dislike; HIDDEN=M.hidden; tasteAt=M.at; tasteKeep(); if(M.push) tastePush(); keepSweep(); keptAgain(); HIDDEN.forEach(id=>{ if(BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook) hideNow(id); }); },()=>{}); }catch(e){} })(); }
 function tasteHTML(b){ if(b.nb) return ""; const liked=TASTE.like.includes(b.id),own=isOwned(b.id),n=ROOM_NOUN[DIM]||"item";
   return `<div class="taste" role="group" aria-label="Do you like it?"><span class="taste-q">Do you like it?</span><button type="button" class="jst ${liked?"on":""}" data-taste="like" aria-pressed="${liked}">👍 ${liked?"Liked":"I like it"}</button>${own?`<span class="taste-own">★ You own it, so it always stays</span>`:`<button type="button" class="jst" data-taste="no">👎 Not for me</button>`}<span class="taste-hint">${own?"":`Not for me takes this ${n} off the shelf and the Curator shelves a new one.`}</span></div>`; }
 { const _rp9=renderPages; renderPages=function(b){ _rp9(b); try{ if(!b||b.nb) return; const j=pagesEl.querySelector(".journey"),act=pagesEl.querySelector(".actions,.src-acts"),html=tasteHTML(b);
@@ -30,7 +35,7 @@ pagesEl.addEventListener("click",async e=>{ const t=e.target.closest("[data-tast
   if(!t.classList.contains("armed")){ t.classList.add("armed","danger"); t.textContent="Tap again to remove it"; return; }
   notForMe(b); });
 async function notForMe(b){ const n=ROOM_NOUN[DIM]||"item",title=b.st||b.t;
-  TASTE.like=TASTE.like.filter(x=>x!==b.id); TASTE.dislike=TASTE.dislike.filter(x=>x.id!==b.id).concat([{id:b.id,t:b.t,a:b.a,w:b.w,dim:DIM}]);
+  TASTE.like=TASTE.like.filter(x=>x!==b.id); TASTE.dislike=TASTE.dislike.filter(x=>x.id!==b.id).concat([{id:b.id,t:b.t,a:b.a,y:b.y,w:b.w,dim:DIM}]);
   if(b.mine){ try{ await putBack(); }catch(e){} tasteSave(); addRemove(b.id.slice(2)); }
   else { if(!HIDDEN.includes(b.id)) HIDDEN.push(b.id); tasteSave(); try{ await putBack(); }catch(e){} await new Promise(r=>setTimeout(r,250)); hideNow(b.id); }
   if(b.source){ toast(`Removed "${title}". Ask the Curator if you want another source here`); return; }
