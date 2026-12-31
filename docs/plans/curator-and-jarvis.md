@@ -1,6 +1,6 @@
 # Scope: Jarvis and the Curator
 
-30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1 and 2 are live, except that edits don't start a sync until the owner's set-up is done; slices 2c and 3 are built; slice 4 is next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
+30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1, 2 and 2c are live, except that edits don't start a sync until the owner's set-up is done; slice 3 is merged but not switched on; slice 4 is next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
 
 ## The idea
 **The Curator keeps and grows the collection. Jarvis helps the owner use it. Both work from the same shelves.**
