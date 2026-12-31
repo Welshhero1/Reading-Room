@@ -13,18 +13,29 @@ const ROOM_NOUN={books:"book",music:"album",screen:"title",games:"game"};
 const TASTE_AT_KEY="reading-room-taste-at-v1"; let tasteAt=store.get(TASTE_AT_KEY,{})||{},tasteReady=false;   /* when each item's like or Not for me last changed (REQ-202) */
 const tasteNow=()=>JSON.parse(JSON.stringify({like:TASTE.like,dislike:TASTE.dislike,hidden:HIDDEN})); let tasteWas=tasteNow();
 function tasteKeep(){ store.set(TASTE_KEY,TASTE); store.set(HIDE_KEY,HIDDEN); store.set(TASTE_AT_KEY,tasteAt); tasteWas=tasteNow(); }
-function tastePush(){ try{ syncPush("state","taste",{like:TASTE.like.slice(-300),dislike:TASTE.dislike.slice(-300),hidden:HIDDEN.slice(-600),at:tasteAt}); }catch(e){} }
+function tastePush(){ try{ syncPush("state","taste",{like:TASTE.like.slice(-300),dislike:TASTE.dislike.slice(-600),hidden:HIDDEN.slice(-600),at:tasteAt}); }catch(e){} }
 /* Before the account has answered, a change is only kept here; it goes up with the first merge, so it can't wipe the account's lists. */
 function tasteSave(){ const now=tasteNow(),was=tasteWas; tasteAt=stampTaste(was,now,tasteAt,Date.now()); tasteKeep(); if(tasteReady) tastePush();
   new Set([...was.like,...now.like]).forEach(id=>{ if(was.like.includes(id)!==now.like.includes(id)) keepCheck(id); }); }
-function hideNow(id){ const b=BY_ID[id]; if(!b) return; try{ leaveList(id); }catch(e){} const i=BOOKS.indexOf(b); if(i>=0) BOOKS.splice(i,1); delete BY_ID[id];
-  if(!has3D||!scene||!cases.ai) return; const o=books3d.find(x=>x.b===b); if(!o) return; const g=o.caseKey,c=cases[g],key=grpOf(b);
-  if(!key){ c.books=c.books.filter(x=>x!==o); c.order=c.order.filter(x=>x!==o); } disposeBookObj(o);
-  try{ if(key) sortSpecial(g,key,c.sp[key].mode,false); else layoutCase(c,false); }catch(e){ console.warn("relayout",e); } updateBrand(); if(catOpen()) renderCatalogue(); }
-function initHidden(){ const hide=new Set(HIDDEN); for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(hide.has(b.id)&&!isOwned(b.id)){ BOOKS.splice(i,1); delete BY_ID[b.id]; } }
+/* Items taken off the shelves in this room, kept here so they can be put back (REQ-224). */
+const OFFSHELF={};
+function relayShelves(done){ if(!has3D||!scene||!cases.ai) return; done.forEach(k=>{ const [g,key]=k.split("|"),c=cases[g]; try{ if(key) sortSpecial(g,key,c.sp[key].mode,false); else layoutCase(c,false); }catch(e){ console.warn("relayout",e); } }); }
+function shelvesMoved(){ updateBrand(); if(catOpen()) renderCatalogue(); findsChanged(); shelfChanged(); }
+function hideMany(ids){ const relay=new Set(); let n=0;
+  ids.forEach(id=>{ const b=BY_ID[id]; if(!b) return; n++; try{ leaveList(id); }catch(e){} const i=BOOKS.indexOf(b); if(i>=0) BOOKS.splice(i,1); delete BY_ID[id]; OFFSHELF[id]=b;
+    if(!has3D||!scene||!cases.ai) return; const o=books3d.find(x=>x.b===b); if(!o) return; const g=o.caseKey,c=cases[g],key=grpOf(b);
+    if(!key){ c.books=c.books.filter(x=>x!==o); c.order=c.order.filter(x=>x!==o); } disposeBookObj(o); relay.add(g+"|"+(key||"")); });
+  if(n){ relayShelves(relay); shelvesMoved(); } }
+const hideNow=id=>hideMany([id]);
+/* Back on the shelf they came from. Weekly and kept books go back by their own rules (31b-kept-books.js). */
+function showMany(ids){ const relay=new Set(); let own=false,n=0;
+  ids.forEach(id=>{ const b=OFFSHELF[id]; if(!b||BY_ID[id]) return; delete OFFSHELF[id]; n++; if(weeklyBook(b)||b.kept){ own=true; return; } if(b.mine) return; BOOKS.push(b); BY_ID[id]=b;
+    if(!has3D||!scene||!cases.ai||books3d.some(o=>o.b===b)) return; const c=cases[b.w],key=grpOf(b),o=makeBookObj(c,b); if(!key) c.order.push(o); relay.add(b.w+"|"+(key||"")); });
+  if(own) keptAgain(); if(n){ relayShelves(relay); shelvesMoved(); } }
+function initHidden(){ const hide=new Set(HIDDEN); for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(hide.has(b.id)&&!isOwned(b.id)){ BOOKS.splice(i,1); delete BY_ID[b.id]; OFFSHELF[b.id]=b; } }
   (async()=>{ for(let k=0;k<40&&!SYNC.db;k++) await new Promise(r=>setTimeout(r,500)); if(!SYNC.db) return;
     try{ SYNC.db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d=snap.docs.find(x=>x.id==="taste"); const first=!tasteReady; tasteReady=true; if(!d){ if(TASTE.like.length||TASTE.dislike.length||HIDDEN.length) tastePush(); return; }
-      const M=mergeTaste(Object.assign(tasteNow(),{at:tasteAt}),d.data()||{},first?SYNC.t0:Infinity); TASTE.like=M.like; TASTE.dislike=M.dislike; HIDDEN=M.hidden; tasteAt=M.at; tasteKeep(); if(M.push) tastePush(); keepSweep(); keptAgain(); findsChanged(); HIDDEN.forEach(id=>{ if(BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook) hideNow(id); }); },()=>{}); }catch(e){} })(); }
+      const M=mergeTaste(Object.assign(tasteNow(),{at:tasteAt}),d.data()||{},first?SYNC.t0:Infinity); TASTE.like=M.like; TASTE.dislike=M.dislike; HIDDEN=M.hidden; tasteAt=M.at; tasteKeep(); if(M.push) tastePush(); keepSweep(); keptAgain(); findsChanged(); hideMany(HIDDEN.filter(id=>BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook)); showMany(Object.keys(OFFSHELF).filter(id=>!HIDDEN.includes(id)&&!OFFSHELF[id].mine)); shelfChanged(); },()=>{}); }catch(e){} })(); }
 function tasteHTML(b){ if(b.nb) return ""; const liked=TASTE.like.includes(b.id),own=isOwned(b.id),n=ROOM_NOUN[DIM]||"item";
   return `<div class="taste" role="group" aria-label="Do you like it?"><span class="taste-q">Do you like it?</span><button type="button" class="jst ${liked?"on":""}" data-taste="like" aria-pressed="${liked}">👍 ${liked?"Liked":"I like it"}</button>${own?`<span class="taste-own">★ You own it, so it always stays</span>`:`<button type="button" class="jst" data-taste="no">👎 Not for me</button>`}<span class="taste-hint">${own?"":`Not for me takes this ${n} off the shelf. The Curator may suggest another in New for you.`}</span></div>`; }
 { const _rp9=renderPages; renderPages=function(b){ _rp9(b); try{ if(!b||b.nb) return; const j=pagesEl.querySelector(".journey"),act=pagesEl.querySelector(".actions,.src-acts"),html=tasteHTML(b);
@@ -44,7 +55,7 @@ async function notForMe(b){ const n=ROOM_NOUN[DIM]||"item",title=b.st||b.t;
 async function replaceFor(old){ const n=ROOM_NOUN[DIM]||"item",gone=`Removed "${old.st||old.t}".`; if(!LIB.sample){ toast(gone); return; }
   toast(`${gone} The Curator is looking for another to suggest…`);
   const waiting=findsNow(),have=findsHave().concat(waiting.show,waiting.later);
-  const on=BOOKS.filter(x=>x.w===old.w&&!x.source).map(x=>x.t+" ("+x.a+")").slice(0,90),liked=TASTE.like.map(id=>BY_ID[id]).filter(Boolean).slice(-15).map(x=>x.t+" ("+x.a+")"),dis=TASTE.dislike.filter(x=>x.dim===DIM).slice(-20).map(x=>x.t+" ("+x.a+")");
+  const on=BOOKS.filter(x=>x.w===old.w&&!x.source).map(x=>x.t+" ("+x.a+")").slice(0,90),liked=TASTE.like.map(id=>BY_ID[id]).filter(Boolean).slice(-15).map(x=>x.t+" ("+x.a+")"),dis=TASTE.dislike.filter(x=>x.dim===DIM&&!x.cleared).slice(-20).map(x=>x.t+" ("+x.a+")");
   const prompt=`You curate a private ${DIM==="books"?"library":DIM==="music"?"record collection":DIM==="screen"?"film and TV collection":"PS5 games collection"} for one person. Suggest ONE ${n} for the shelf "${WINGS[old.w].name}" in place of "${old.t}" by ${old.a}, which they decided is not for them.
 Their taste: ${ROOM_TASTE[DIM]}.
 Their golden items, owned and treasured across every room, are the strongest guide to their taste; favour a pick with a real connection to them: ${(()=>{ try{ return goldenLine(25)||"(none yet)"; }catch(e){ return "(none yet)"; } })()}.
@@ -64,7 +75,7 @@ Reply with JSON only: {"title":"","creator":"","year":"","hook":"one sentence","
 { const _atb3=addToBook; addToBook=function(a){ const b=_atb3(a); if(DIM==="games"&&!b.source){ b.psstore=b.psstore||(a.t); b.platforms=b.platforms||["PS5"]; } return b; }; }
 /* the Curator can mark things as owned when told ("I own Divenire") */
 { const _ha=holoAct; holoAct=async function(verb,arg){ if(verb==="own"&&BY_ID[arg]){ setOwned(arg,true); toast(`★ "${BY_ID[arg].st||BY_ID[arg].t}" is now golden: yours, and it always stays`); return; } if(verb==="like"&&BY_ID[arg]){ if(!TASTE.like.includes(arg)){ TASTE.like.push(arg); tasteSave(); } return; } return _ha(verb,arg); }; }
-{ const _lp5=libPreamble; libPreamble=function(){ const liked=TASTE.like.map(id=>BY_ID[id]).filter(Boolean).slice(-20).map(x=>x.t).join("; "),dis=TASTE.dislike.filter(x=>x.dim===DIM).slice(-20).map(x=>x.t).join("; ");
+{ const _lp5=libPreamble; libPreamble=function(){ const liked=TASTE.like.map(id=>BY_ID[id]).filter(Boolean).slice(-20).map(x=>x.t).join("; "),dis=TASTE.dislike.filter(x=>x.dim===DIM&&!x.cleared).slice(-20).map(x=>x.t).join("; ");
   return _lp5()+`\n\nOwnership and taste:
 - When the reader says they own, have or bought an item that is in the catalogue, end your reply with {{do: own ID}} (one tag per reply; if they list several, mark the first and ask them to confirm the rest one by one, or tell them to tap "Mark as mine" on each). Golden (owned) items always stay on the shelves.
 - When they say they like an item, you may add {{do: like ID}}.

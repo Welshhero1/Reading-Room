@@ -5,7 +5,7 @@ const catDrawer=document.getElementById("catDrawer"),listDrawer=document.getElem
 let catWing="all",catLevel="all",catQ="",catFound=0;
 const catOpen=()=>catDrawer.classList.contains("open");
 function openDrawer(d){ closeSortPop(); DRAWERS().forEach(x=>x.classList.toggle("open",x===d)); const f=d.querySelector("button"); if(f) f.focus({preventScroll:true}); }
-const DRAWERS=()=>[catDrawer,listDrawer,nbDrawer,document.getElementById("libDrawer"),document.getElementById("addDrawer"),document.getElementById("findsDrawer")].filter(Boolean);
+let DRAWERS=()=>[catDrawer,listDrawer,nbDrawer,document.getElementById("libDrawer"),document.getElementById("addDrawer"),document.getElementById("findsDrawer")].filter(Boolean);
 function closeDrawers(){ DRAWERS().forEach(x=>x.classList.remove("open")); }
 document.querySelectorAll("[data-closedrawer]").forEach(b=>b.onclick=closeDrawers);
 document.getElementById("openCat").onclick=()=>{ renderCatalogue(); openDrawer(catDrawer); };

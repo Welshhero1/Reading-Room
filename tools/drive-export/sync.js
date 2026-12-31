@@ -92,6 +92,7 @@ function sync(db, versions, drive, applied, cat) {
         taste.at[id] = f.time;
         taste.like = taste.like.filter(x => x !== id);
         taste.dislike = taste.dislike.filter(x => x && x.id !== id);
+        if (val !== 'not for me') taste.hidden = (taste.hidden || []).filter(x => x !== id);   // changing your mind by voice puts it back on the shelf (REQ-224)
         if (val === 'yes') taste.like.push(id);
         if (val === 'not for me') taste.dislike.push({ id, t: it.title, a: it.creator || '', dim: ROOM_OF[ch.code[0]], w: wingKey(it.room, String(it.categories || '').split(' > ')[0]) });
         touched.taste = true;

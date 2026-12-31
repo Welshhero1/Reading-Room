@@ -75,7 +75,7 @@ Every two hours from 07:41 to 19:41 (Europe/London; once a day until 31 Dec 2026
 
 - **Why the inbox:** the connector cannot replace a file's contents, and the repository is public, so the owner's tracking must not pass through it. The inbox files live for minutes; this is the one exception the owner agreed to their "no new files" rule.
 - **Apps Script safety checks:** it only writes the five named files in the Multimedia folder; the text must start with a heading, have a Change log and keep every old change log line; otherwise the inbox file is renamed `.rejected` and the scheduled session reports it. It needs no password or token.
-- **Daily, not instant:** status changes reach Drive the next morning; Monday's run follows the 05:52 weekly refresh. Top picks are chosen on Mondays and carried through the week.
+- **Every two hours, not instant** (daily until 31 Dec; `faster-sync.md`): status changes reach Drive at the next run between 07:41 and 19:41; Monday's run follows the 05:52 weekly refresh. Top picks are chosen on Mondays and carried through the week.
 - **Until Part 2,** the room is the master: an edit typed straight into a Drive file is overwritten by the next export.
 - **Personal data stays out of the repository:** the export reads the database into the session's scratch space only.
 

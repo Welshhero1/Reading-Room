@@ -7,7 +7,7 @@
 - Every change goes on a branch and reaches `main` through a pull request that the owner reviews.
 
 ## Runtime facts
-- Published as a claude.ai artifact (slug 144a6ea6-a919-4762-af57-9341cbc031e6). It uses the artifact runtime's capabilities: `sample` (Claude calls, `LIB.sample`), `tts`, `dictation`, and the account database (`db`, owner-only paths: notebooks, refresh, journey, state, wishes, additions). Browser storage holds local conveniences. None of these exist in the offline tests: stub them.
+- Published as a claude.ai artifact (slug 144a6ea6-a919-4762-af57-9341cbc031e6). It uses the artifact runtime's capabilities: `sample` (Claude calls, `LIB.sample`), `tts`, `dictation`, and the account database (`db`, owner-only paths: notebooks, refresh, journey, state, wishes, additions, and finds once declared). Browser storage holds local conveniences. None of these exist in the offline tests: stub them.
 - Three.js r128 from cdnjs.
 
 ## Publishing
@@ -23,6 +23,7 @@
 - Book-state rules live in `src/js/05-book-state.js` (pure, unit-tested). My list is a view of the journey (Want + Reading), never stored on its own.
 - After a visible change, also look at a screenshot before publishing.
 - New behaviour or a bug fix comes with a test. Tests name the spec requirement they cover (e.g. `[REQ-012]`) once `docs/requirements.md` exists.
+- Documentation is part of the change, in the same pull request: requirements, the plan it belongs to (its status line too), the course's "Where the project stands", and any page the change makes untrue. `tests/docs.spec.js` catches missing requirements and broken links, not stale wording: search for it.
 - The owner is learning: explain git and workflow steps briefly as you go, and update `docs/course/`.
 - Follows the playbook in `docs/playbook/` at version 1.1.
 - British spelling in user-facing text.
