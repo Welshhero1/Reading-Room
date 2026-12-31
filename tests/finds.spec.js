@@ -244,7 +244,7 @@ test('[REQ-210] [REQ-218] on a phone, in the Music Room: the bar\'s button opens
   await expect(rows(page)).toHaveText(['Glass Orbit']);
   await expect(panel(page).locator('#findsSync')).toBeHidden();
   await expect(panel(page).locator('[data-fd-find]')).toHaveText('Find an album…');
-  expect((await panel(page).boundingBox()).width).toBeLessThanOrEqual(390);
+  expect(Math.round((await panel(page).boundingBox()).width)).toBeLessThanOrEqual(390);   // browsers can report 390.00003
   expect(errors).toEqual([]);
 });
 
