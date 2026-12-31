@@ -109,9 +109,6 @@ setInterval(()=>{ const T=HOLO.talk; if(!T) return; const now=performance.now(),
   if(T.heard?!LIB.listening:now-T.t0>15000){ HOLO.talk=null; if(!v&&!T.last){ LIB.autoSend=false; if(bub&&/^Listening/.test(bub.textContent)) bub.hidden=true; if(!T.heard){ if(T.auto){ HOLO.noAuto=true; holoSay("Press T or tap Talk when you want to reply.",{silent:true}); } else toast("The microphone did not start. Allow it when asked, or type your question"); } else if(T.auto) HOLO.convo=false; } return; }
   if(v!==T.last){ T.last=v; T.lastAt=now; if(bub){ bub.hidden=false; bub.querySelector("p").textContent="“"+v+"”"; HOLO.bubbleUntil=now+60000; } }
   if(LIB.listening&&((v&&now-T.lastAt>2200)||(!v&&now-T.t0>10000))){ LIB.autoSend=!!v; LIB.dict.stop().catch(()=>{}); } },200);
-window.addEventListener("keydown",e=>{ if(e.code==="KeyT"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||"")&&LIB.dict) holoTalk(); });
-function talkUI(){ const b=document.createElement("button"); b.type="button"; b.className="tool-btn lib-btn"; b.id="talkBtn"; b.hidden=true; b.title="Speak to the librarian (or press T, or click her). Press again to send"; b.textContent="🎙 Talk"; document.getElementById("openLib").after(b); b.onclick=holoTalk;
-  setInterval(()=>{ const ok=!!LIB.dict; if(b.hidden===ok) b.hidden=!ok; const on=!!LIB.listening&&!!HOLO.talk; b.textContent=on?"🎙 Listening · tap to send":"🎙 Talk"; b.classList.toggle("needtap",on); },300); }
 
 
 /* ---------- v15: a real conversation. She talks with you and only moves you when you ask her to ---------- */
