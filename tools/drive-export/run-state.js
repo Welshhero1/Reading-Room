@@ -17,6 +17,12 @@ function claim(ds, by, now) {
   return { go: true, doc: Object.assign({}, ds, { claim: { by, at: now } }) };
 }
 
+// Still ours? Renew it before anything is written or uploaded: a run that took too long may have been replaced (REQ-204).
+function hold(ds, by, now) {
+  const c = ds && ds.claim;
+  return c && c.by === by ? { go: true, doc: Object.assign({}, ds, { claim: { by, at: now } }) } : { go: false, reason: 'another run has taken over: write and upload nothing more' };
+}
+
 // The same fingerprint means the room, the applied voice edits, the code and the date are all as the last full run left them.
 function fingerprint({ versions, waiting, commit, day }) {
   const rows = Object.keys(versions || {}).filter(p => p !== 'state/drive-sync').sort().map(p => p + '=' + versions[p]);
@@ -24,18 +30,20 @@ function fingerprint({ versions, waiting, commit, day }) {
 }
 
 // Is there anything to do? rejectedAt: when the newest refused export was refused, or 0.
-function decide(ds, fp, day, rejectedAt) {
+// An edit still waiting to be read always counts as something to do.
+function decide(ds, fp, day, rejectedAt, waiting) {
   const d = ds || {};
-  const changed = d.fp !== fp || (+rejectedAt || 0) > (+d.full || 0);
+  const changed = !!(waiting && waiting.length) || d.fp !== fp || (+rejectedAt || 0) > (+d.full || 0);
   return { changed, backup: changed && d.backup !== day, picks: changed && isMonday(day) && d.picks !== day };
 }
 
+// fp and at belong to the copy of the database that was exported, taken before the uploads: a tap or a refusal after that is new.
 // The document after a run: the place given up, the check recorded, and the counts kept for two weeks.
-function finish(ds, { now, fp, full, backup, picks }) {
-  const d = Object.assign({}, ds), day = londonDay(now), cut = londonDay(now - KEEP_DAYS * 864e5);
+function finish(ds, { now, fp, at, day: asked, full, backup, picks }) {
+  const d = Object.assign({}, ds), day = asked || londonDay(now), cut = londonDay(now - KEEP_DAYS * 864e5);
   delete d.claim;
   d.checked = now;
-  if (full) { d.fp = fp; d.full = now; }
+  if (full) { d.fp = fp; d.full = at; }
   if (backup) d.backup = day;
   if (picks) d.picks = day;
   const runs = {};
@@ -45,4 +53,4 @@ function finish(ds, { now, fp, full, backup, picks }) {
   return d;
 }
 
-module.exports = { claim, fingerprint, decide, finish, londonDay, CLAIM_MS };
+module.exports = { claim, hold, fingerprint, decide, finish, londonDay, CLAIM_MS };

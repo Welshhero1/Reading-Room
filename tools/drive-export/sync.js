@@ -122,7 +122,6 @@ function sync(db, versions, drive, applied, cat) {
 
   const ops = [];
   const withVersion = (op, p) => (versions[p] ? Object.assign(op, { ifVersion: versions[p] }) : op);
-  for (const id of Object.keys(newAdds)) ops.push({ op: 'set', path: 'additions/' + id, data: newAdds[id] });
   for (const id of touched.journey) {
     const p = 'journey/' + id;
     ops.push(withVersion({ op: 'set', path: p, data: journey[id] }, p));
@@ -142,6 +141,8 @@ function sync(db, versions, drive, applied, cat) {
     due.set(it.id, cat.books.find(b => b.id === it.id) || { w: wingKey('books', String(it.categories || '').split(' > ')[0]), t: it.title, a: it.creator, y: it.year });
   for (const [id, raw] of due)
     if (KR.keepDue(id, S)) { const p = 'state/' + KR.KEEP_PREFIX + id; ops.push(withVersion({ op: 'set', path: p, data: clone(KR.keepRecord(raw, now)) }, p)); }
+  // New titles go after their marks: if a run dies between batches, the next one finds the title missing and does it all again.
+  for (const id of Object.keys(newAdds)) ops.push({ op: 'set', path: 'additions/' + id, data: newAdds[id] });
   if (files.length) {
     const done = (ds.done || []).filter(n => appliedTime(n) > now - 21 * 864e5).concat(files.map(f => f.name));   // Drive drops applied files after 14 days
     ops.push(withVersion({ op: 'set', path: 'state/drive-sync', data: Object.assign({}, ds, { last: newest, floor: ds.done ? +ds.floor || 0 : last, done }) }, 'state/drive-sync'));

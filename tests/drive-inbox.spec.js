@@ -54,6 +54,11 @@ test.describe('[REQ-193] an edit counts from when it was made, however long it w
     expect(r.ops.map(o => o.path)).toEqual(['state/drive-sync']);
     expect(r.report.skipped[0]).toMatch(/changed in the room since/);
   });
+  test('[REQ-205] an edit that was applied but never filed is filed at the next run, so the room gets it', () => {
+    const stuck = 'applied 2026-01-06T09:00:00.000Z made 2026-01-06T08:58:00.000Z change stuck.txt';
+    const r = runScript([{ name: stuck, text: `${DUNE} | status: Reading now` }], '2026-01-06T09:05:00Z');
+    expect(r.inbox).toHaveLength(0); expect(r.applied.map(f => f.name)).toEqual([stuck]);
+  });
   test('two edits applied together: the one made later wins, in Drive and in the room', () => {
     const r = runScript([{ name: 'change b.txt', text: `${DUNE} | rating: 5`, created: '2026-01-06T10:00:00Z' }, { name: 'change a.txt', text: `${DUNE} | rating: 2`, created: '2026-01-05T10:00:00Z' }], '2026-01-09T08:00:00Z');
     expect(parseFile(r.text('books')).blocks.get('c_dune').rating).toBe('5/5');

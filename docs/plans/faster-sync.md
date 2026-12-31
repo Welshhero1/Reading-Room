@@ -30,14 +30,16 @@ Everything the job remembers is in one document, `state/drive-sync`.
 - **A daily private copy (REQ-208).** Before the first writes of the day the job saves the database to a private Drive folder and keeps 14 days.
 
 ## The order of one run
-1. Read `state`, then `sync-run.js claim` and write its op. Turned away: wait 3 minutes and try again, three times, then stop.
-2. Read all the collections and list the inbox and the applied folder.
+1. Read `state`, then `sync-run.js claim`. Turned away: wait 5 minutes and try again, five times, which is longer than a dead run can hold its place.
+2. Read all the collections, and list the inbox and the applied folder.
 3. `sync-run.js check`. Nothing changed: go to step 8 with `--full no`.
-4. If a `.incoming` export is still waiting in the inbox, wait for the Apps Script to file it (up to 7 minutes).
+4. If a `.incoming` export is still waiting, wait for the Apps Script to file it (up to 7 minutes), then read the database again.
 5. First full run of the day: `db-backup.js save`, upload it, and remove copies older than 14 days.
 6. Download the five files **first**, then list and download the applied edits. An edit that lands in between is then refused at the export check, not lost.
-7. `sync-drive.js`, write its ops, read the database again, `export-drive.js`, upload.
-8. Read the database again, then `sync-run.js finish` and write its op. If this run no longer holds the claim, it writes nothing.
+7. `hold`, `sync-drive.js`, write its ops, read the database again. If a write fails twice, stop here: an export now would undo the edits in Drive. Then `seal` describes the copy being exported, `export-drive.js`, `hold` again, and upload.
+8. Read `state`, then `finish` with the seal. A tap made after the seal counts as new for the next run.
+
+`hold` renews the claim before anything is written or uploaded. A run that has been replaced stops there.
 
 ## Putting a copy back
 Ask Claude to restore a day. `db-backup.js restore` prints the writes; you see them before anything is written. Items added since the copy are kept unless you ask for an exact restore. Every restored mark gets the time of the restore. Without that, a phone or tablet still holding the bad copy would undo it, because the newest change wins.
@@ -46,8 +48,9 @@ Ask Claude to restore a day. `db-backup.js restore` prints the writes; you see t
 1. Open the scheduled task "Multimedia Drive export" at claude.ai/code/routines and choose to edit it. Add an **API** trigger and save. Copy the address and generate the token. The token is shown once.
 2. Open the "Multimedia inbox" project at script.google.com. Keep a note of the FOLDER_ID line, replace the code with the new `tools/drive-export/apps-script.gs`, put your FOLDER_ID back, and save.
 3. In **Project Settings**, under **Script Properties**, add `SYNC_URL` (the address, ending in `/fire`) and `SYNC_TOKEN` (the token). Save.
-4. Choose **install**, press **Run**, and allow the new permission: the script can now contact an outside address.
+4. Straight away, choose **install**, press **Run**, and allow the new permission: the script can now contact an outside address. Do steps 2 to 4 in one sitting, because edits may wait until this is allowed.
 5. Choose **testSync** and press **Run**. The log should say "Sync started", with a link to the run.
+6. Ten minutes later, look at **Executions**: the newest runs should say Completed.
 
 Never paste the token into a chat. To cancel it, delete it on the task's edit page.
 

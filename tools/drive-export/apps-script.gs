@@ -218,8 +218,8 @@ function syncDue(p, now, day) {
   return now - +(p.SYNC_LAST || 0) >= gap;
 }
 // What to remember after trying. code: the answer's HTTP status, or 0 when there was none.
-function syncAfter(p, code, now, day) {
-  const ok = code >= 200 && code < 300, out = { SYNC_LAST: String(now), SYNC_DAY: day, SYNC_COUNT: String((p.SYNC_DAY === day ? +(p.SYNC_COUNT || 0) : 0) + 1) };
+function syncAfter(p, code) {
+  const ok = code >= 200 && code < 300, out = {};
   if (ok) { out.SYNC_WAITING = ''; out.SYNC_FAILS = '0'; }
   else { out.SYNC_FAILS = String(+(p.SYNC_FAILS || 0) + 1); if ([400, 401, 403, 404].indexOf(code) >= 0) out.SYNC_OFF = String(code); }
   return out;
@@ -232,6 +232,8 @@ function startSync(force) {
   const props = PropertiesService.getScriptProperties(), p = props.getProperties(), now = Date.now(), day = Utilities.formatDate(new Date(now), 'Europe/London', 'yyyy-MM-dd');
   if (force) p.SYNC_WAITING = p.SYNC_WAITING || String(now);
   if (!syncDue(force ? Object.assign({}, p, { SYNC_LAST: '0' }) : p, now, day)) return 0;
+  // Counted before it is sent: if saving fails, nothing is sent, so it can never start the job over and over.
+  props.setProperties({ SYNC_LAST: String(now), SYNC_DAY: day, SYNC_COUNT: String((p.SYNC_DAY === day ? +(p.SYNC_COUNT || 0) : 0) + 1) });
   let code = 0, link = '';
   try {
     const r = UrlFetchApp.fetch(p.SYNC_URL, { method: 'post', contentType: 'application/json', payload: '{}', muteHttpExceptions: true, followRedirects: false,
@@ -239,7 +241,7 @@ function startSync(force) {
     code = r.getResponseCode();
     try { link = JSON.parse(r.getContentText()).claude_code_session_url || ''; } catch (e) { link = ''; }
   } catch (e) { console.warn('The sync job could not be reached.'); }
-  props.setProperties(syncAfter(p, code, now, day));
+  props.setProperties(syncAfter(p, code));
   console.log(code >= 200 && code < 300 ? `Sync started. ${link}` : `Sync not started (answer ${code || 'none'}). The regular runs carry on.`);
   return code;
 }
@@ -305,7 +307,9 @@ function appliedFolder(inbox) { const it = inbox.getFoldersByName(APPLIED); retu
 
 function applyChanges(folder, inbox) {
   const list = [], it = inbox.getFiles();
-  while (it.hasNext()) { const f = it.next(); if (/^(change|add\b)/i.test(f.getName())) list.push(f); }
+  while (it.hasNext()) { const f = it.next();
+    if (appliedAt(f.getName()) !== null) { f.moveTo(appliedFolder(inbox)); continue; }   // applied before, but not filed: the room only reads the applied folder
+    if (/^(change|add\b)/i.test(f.getName())) list.push(f); }
   if (!list.length) return;
   list.sort((a, b) => a.getDateCreated() - b.getDateCreated());   // oldest first, so a later change wins
   const dayOf = d => Utilities.formatDate(d, 'Europe/London', 'yyyy-MM-dd'), now = new Date();

@@ -23,6 +23,11 @@ test.describe('[REQ-204] one run at a time', () => {
     expect(R.claim(a.doc, 'A', T + 5 * MIN).go).toBe(true);
     expect(R.claim(a.doc, 'B', T + 21 * MIN).go).toBe(true);
   });
+  test('a slow run that has been replaced finds out before it writes or uploads', () => {
+    const a = R.claim({ last: 1 }, 'A', T).doc, b = R.claim(a, 'B', T + 21 * MIN).doc;
+    expect(R.hold(a, 'A', T + 5 * MIN)).toMatchObject({ go: true, doc: { last: 1, claim: { by: 'A', at: T + 5 * MIN } } });
+    expect(R.hold(b, 'A', T + 22 * MIN).go).toBe(false); expect(R.hold({}, 'A', T).go).toBe(false);
+  });
 });
 
 test.describe('[REQ-205] every applied file is read once, whatever order they are listed in', () => {
@@ -61,6 +66,9 @@ test.describe('[REQ-206] a run with nothing to do stops early', () => {
     expect(R.decide(ds, fp(), '2026-12-30', T - H).changed).toBe(false);
     expect(R.decide(ds, fp(), '2026-12-30', T + H).changed).toBe(true);
   });
+  test('an edit that has not been read always counts, even with the same fingerprint', () => {
+    expect(R.decide({ fp: fp(), full: T }, fp(), '2026-12-30', 0, ['x']).changed).toBe(true);
+  });
   test('the backup is once a day, and top picks once, on Monday', () => {
     expect(R.decide({ backup: '2026-12-30' }, fp(), '2026-12-30', 0)).toMatchObject({ changed: true, backup: false, picks: false });
     expect(R.decide({ backup: '2026-12-30' }, fp(), '2026-12-31', 0).backup).toBe(true);
@@ -71,11 +79,14 @@ test.describe('[REQ-206] a run with nothing to do stops early', () => {
     const ds = { claim: { by: 'A', at: T }, fp: 'old', full: 1, done: ['x'], runs: { '2026-12-10': { checks: 9, full: 9 }, '2026-12-30': { checks: 2, full: 1 } } };
     const quiet = R.finish(ds, { now: T, fp: 'new', full: false });
     expect(quiet).toEqual({ fp: 'old', full: 1, done: ['x'], checked: T, runs: { '2026-12-30': { checks: 3, full: 1 } } });
-    expect(R.finish(ds, { now: T, fp: 'new', full: true, backup: true })).toMatchObject({ fp: 'new', full: T, backup: '2026-12-30', runs: { '2026-12-30': { checks: 3, full: 2 } } });
+    expect(R.finish(ds, { now: T, fp: 'new', at: T - 5, day: '2026-12-30', full: true, backup: true })).toMatchObject({ fp: 'new', full: T - 5, backup: '2026-12-30', runs: { '2026-12-30': { checks: 3, full: 2 } } });
   });
-  test('the commands: claim, check, finish, then a quiet second run', () => {
+  test('a run that ends after midnight belongs to the day it began', () => {
+    expect(R.finish({}, { now: Date.parse('2026-12-31T00:05:00Z'), fp: 'x', at: 1, day: '2026-12-30', full: true, backup: true }).backup).toBe('2026-12-30');
+  });
+  test('the commands: claim, check, seal, finish, then a quiet second run; a tap during the run is not missed', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-')), names = path.join(dir, 'names.txt');
-    const save = docs => { for (const c of ['journey', 'state']) fs.writeFileSync(path.join(dir, c + '.txt'), docs.filter(d => d.c === c).map(d => JSON.stringify(d)).join('\n')); };
+    const save = docs => { for (const c of ['journey', 'state', 'additions', 'refresh', 'notebooks']) fs.writeFileSync(path.join(dir, c + '.txt'), docs.filter(d => d.c === c).map(d => JSON.stringify(d)).join('\n')); };
     const ds = data => ({ c: 'state', id: 'drive-sync', data, version: 4 }), j = { c: 'journey', id: 'coint', data: { st: 'want' }, version: 2 };
     const run = (...a) => JSON.parse(execFileSync('node', ['tools/sync-run.js', a[0], '--db', dir, ...a.slice(1)], { cwd: path.join(__dirname, '..'), encoding: 'utf8' }));
     const same = ['--applied-names', names, '--commit', 'abc'];
@@ -84,9 +95,15 @@ test.describe('[REQ-206] a run with nothing to do stops early', () => {
     save([ds(c.ops[0].data), j]);
     expect(run('claim', '--by', 'B').go).toBe(false);
     expect(run('check', ...same).changed).toBe(true);
-    const f = run('finish', '--by', 'A', '--full', 'yes', ...same); save([ds(f.ops[0].data), j]);
+    const seal = path.join(dir, 'seal.json'), fail = (...x) => expect(() => execFileSync('node', ['tools/sync-run.js', x[0], '--db', dir, ...x.slice(1)], { cwd: path.join(__dirname, '..'), stdio: 'pipe' })).toThrow();
+    fs.writeFileSync(names, name(T, 'unread')); fail('seal', ...same); expect(run('check', ...same).waiting).toHaveLength(1); fs.writeFileSync(names, '');
+    fs.writeFileSync(seal, JSON.stringify(run('seal', ...same)));
+    const end = ['--full', 'yes', '--seal', seal, '--day', '2026-12-30']; fail('finish', '--by', 'B', ...end); fail('finish', '--by', 'A', '--full', 'yes', '--day', '2026-12-30');
+    const f = run('finish', '--by', 'A', ...end); save([ds(f.ops[0].data), j]);
     expect(run('check', ...same).changed).toBe(false);
-    expect(() => execFileSync('node', ['tools/sync-run.js', 'finish', '--db', dir, '--by', 'B', ...same], { cwd: path.join(__dirname, '..'), stdio: 'pipe' })).toThrow();
+    save([ds(f.ops[0].data), Object.assign({}, j, { version: 3 })]);   // tapped after the seal, before the finish
+    expect(run('check', ...same).changed).toBe(true);
+    fs.rmSync(path.join(dir, 'additions.txt')); fail('check', ...same);   // a collection that was not read is not an empty one
     fs.rmSync(dir, { recursive: true });
   });
 });
@@ -101,6 +118,7 @@ test.describe('[REQ-208] a private copy that can really be put back', () => {
     const r = B.restore(B.save(good, '2026-12-30'), bad, { 'journey/a': 7 }, 1000, false), after = apply(bad, plain(r.ops));
     expect(after.journey.a).toMatchObject({ st: 'want', upd: 1000 }); expect(after.journey.b.st).toBe('done'); expect(after.journey.c.st).toBe('want');
     expect(after.additions).toEqual({ x: { t: 'X' }, y: { t: 'Y' } }); expect(after.state['drive-sync']).toEqual({ last: 99 });
+    const liked = plain(bad); liked.state.taste.like = ['new']; expect(apply(liked, plain(B.restore(B.save(good, 'd'), liked, {}, 1000, false).ops)).state.taste).toMatchObject({ like: ['a', 'new'], dislike: [], at: { new: 1000 } });
     expect(r.ops.find(o => o.path === 'journey/a').ifVersion).toBe(7);
     expect(plain(mergeJourney({}, { a: 50 }, after.journey, true, () => false)).take.a.st).toBe('want');
     expect(plain(mergeOwned(bad.state.owned, after.state.owned)).map).toEqual({ a: true, c: true });
@@ -122,7 +140,7 @@ test.describe('[REQ-207] the Apps Script starts the sync after an edit', () => {
     const P = { getProperties: () => Object.assign({}, store), setProperties: o => Object.assign(store, o), setProperty: (k, v) => { store[k] = v; }, deleteProperty: k => { delete store[k]; } };
     const ctx = vm.createContext({ console: { log, warn: log }, PropertiesService: { getScriptProperties: () => P }, Utilities: { formatDate: d => d.toISOString().slice(0, 10) },
       UrlFetchApp: { fetch: (url, o) => { calls.push({ url, o }); if (!answer) throw new Error('no network'); return { getResponseCode: () => answer, getContentText: () => '{"claude_code_session_url":"https://claude.ai/code/session_x"}' }; } } });
-    return Object.assign(vm.runInContext(src + '\n;({ syncDue, syncAfter, startSync, testSync })', ctx), { calls, logs, store });
+    return Object.assign(vm.runInContext(src + '\n;({ syncDue, startSync, testSync })', ctx), { calls, logs, store, fail: () => { P.setProperties = () => { throw new Error('storage'); }; } });
   }
   const ready = { SYNC_URL: URL, SYNC_TOKEN: 'secret-token', SYNC_WAITING: '1' };
   test('one start per edit, at most every 10 minutes and 24 a day; nothing without an edit, a token or the right address', () => {
@@ -143,6 +161,9 @@ test.describe('[REQ-207] the Apps Script starts the sync after an edit', () => {
     expect(down.syncDue(down.store, +down.store.SYNC_LAST + 11 * MIN, 'x')).toBe(false); expect(down.syncDue(down.store, +down.store.SYNC_LAST + 20 * MIN, 'x')).toBe(true);
     const no = script(ready, 401); no.startSync(false); expect(no.store.SYNC_OFF).toBe('401'); no.startSync(false); expect(no.calls).toHaveLength(1);
     no.testSync(); expect(no.calls).toHaveLength(2);
+  });
+  test('if the script cannot save its count, it starts nothing', () => {
+    const broken = script(ready); broken.fail(); expect(() => broken.startSync(false)).toThrow(); expect(broken.calls).toHaveLength(0);
   });
   test('no address, token or task id is written in the public file', () => {
     expect(src).not.toMatch(/trig_[A-Za-z0-9]{6,}/); expect(src).not.toMatch(/sk-ant/);

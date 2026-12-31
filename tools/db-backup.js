@@ -10,7 +10,10 @@ const B = require('./drive-export/backup');
 const cmd = process.argv[2], args = {};
 for (let i = 3; i < process.argv.length; i += 2) args[process.argv[i].replace(/^--/, '')] = process.argv[i + 1];
 if (!args.db || !(cmd === 'save' ? args.out && args.date : cmd === 'restore' && args.from)) { console.error('usage: node tools/db-backup.js save|restore … (see the top of this file)'); process.exit(2); }
-const { db, versions } = readDb(args.db, B.COLLECTIONS);
+let read;
+try { read = readDb(args.db, B.COLLECTIONS.filter(c => c !== 'finds'), true); } catch (e) { console.error(e.message); process.exit(1); }   // a part-read copy must never be saved, or restored over
+const { db, versions } = read;
+{ const f = readDb(args.db, ['finds']); db.finds = f.db.finds; Object.assign(versions, f.versions); }
 if (cmd === 'save') {
   const copy = B.save(db, args.date), n = Object.values(copy.collections).reduce((t, c) => t + Object.keys(c).length, 0);
   if (!Object.keys(copy.collections.journey).length || !Object.keys(copy.collections.state).length) { console.error('the database copy is empty: not saved'); process.exit(1); }
