@@ -1,6 +1,6 @@
 # The weekly look: music, films and series, and games
 
-Date: 31 Dec 2026. Slice 3 of `curator-and-jarvis.md`. Requirements: REQ-226 to REQ-230. Status: **built, not switched on**. It starts once this page is on `main`.
+Date: 31 Dec 2026. Slice 3 of `curator-and-jarvis.md`. Requirements: REQ-226 to REQ-230. Status: **on** since 31 Dec 2026: every Monday at 05:23, London time.
 
 ## What it does
 Every Monday, before the first sync of the day, a scheduled task looks for up to five things worth adding to each of the Music, Screening and Games rooms. They wait in New for you until the owner keeps them. Books have their own weekly task, which is unchanged.
@@ -37,7 +37,7 @@ The repository is public: keep the database copy and everything made from it in 
 9. **Say what happened,** in at most 5 lines of plain British English: what was added per room, any room left short and why, and what made way. On the first Monday of a month, add the `answers` line for each room. Do not email or message anyone.
 
 ## Switching it on
-After this is merged: create the weekly task (Mondays, 05:23 London time) with a short prompt that points at this page, run it once, and check the finds in each room. To stop it, turn the task off at claude.ai/code/routines.
+The weekly task (Mondays, 05:23 London time) has a short prompt that points at this page. Its first run, on 31 Dec 2026, filled all three rooms with five finds each. Some source pages could not be opened from the task, so it relied on search results for those and did not test the links. To stop it, turn the task off at claude.ai/code/routines.
 
 ## Done when
 After one run every room has suggestions with a working source, none already held or turned down.

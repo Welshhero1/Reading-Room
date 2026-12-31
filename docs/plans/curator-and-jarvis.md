@@ -1,6 +1,6 @@
 # Scope: Jarvis and the Curator
 
-30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1, 2 and 2c are live, except that edits don't start a sync until the owner's set-up is done; slice 3 is merged but not switched on; slice 4 is next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
+30 Dec 2026, updated 31 Dec. Status: **approved by the owner on 30 Dec**. Slices 0, 1, 2 and 2c are live, except that edits don't start a sync until the owner's set-up is done; slice 3 is on; slice 4 is next. Checked by the product manager, UX designer, architect, security lead and AI consultant: all five said "ready with changes", and the changes are in this version. It replaces the door design in `docs/designs/jarvis/`, which is parked.
 
 ## The idea
 **The Curator keeps and grows the collection. Jarvis helps the owner use it. Both work from the same shelves.**
@@ -84,7 +84,7 @@ One short list of the Curator's finds, each with its maker, year, one-line reaso
 **Done when:** the owner can clear several items in any room in one go, put any of them back, and see the same shelves on another device.
 
 ## Slice 3: finds for all four rooms
-**Built 31 Dec 2026** (REQ-226 to REQ-230), not switched on yet. Details: `weekly-finds.md`. Books keep their own weekly task.
+**Built 31 Dec 2026** (REQ-226 to REQ-230) and switched on the same day. Details: `weekly-finds.md`. Books keep their own weekly task.
 
 The weekly refresh covers music, screen and games as well as books, using the owner's likes, ratings and "Not for me". Each find is checked against a real source.
 
