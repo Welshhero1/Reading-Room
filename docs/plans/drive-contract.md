@@ -31,7 +31,7 @@ Changing any of these needs a new contract version, agreed on both sides first:
 
 ## What may be added at any time
 
-- A new field on an item, or a new section in Overview.md. Readers ignore what they don't know.
+- A new field on an item, or a new section in Overview.md. Readers ignore what they don't know. Added this way so far: `group`, last on each item, the item's group within its wing, such as `Cosmos & physics` (31 Dec 2026, REQ-246).
 - **A new wing is different.** Jarvis maps wing names to its own keys, so it must learn the name before this repository uses it.
 
 ## Edits: `change <date> <description>.txt`

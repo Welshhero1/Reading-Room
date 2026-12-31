@@ -105,6 +105,7 @@ Every two hours from 07:41 to 19:41 (Europe/London; once a day until 31 Dec 2026
 - finished:
 - notes:
 - link:
+- group: Space opera & far futures
 ```
 
 `status` uses each room's own words (Music: Want to hear / Listening / Heard; TV and films: Want to watch / Watching / Watched; Games: Want to play / Playing / Played), with `not started` when there is none; the Key in `Overview.md` lists them all. `started` stays empty until the app records it (REQ-181).

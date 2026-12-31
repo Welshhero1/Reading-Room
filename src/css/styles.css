@@ -120,6 +120,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 .icon-btn{border:1px solid rgba(255,255,255,.15);background:none;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:18px;display:grid;place-items:center}
 .icon-btn:hover{background:rgba(255,255,255,.08)}
 .filters{display:flex;flex-wrap:wrap;gap:6px}
+.cat-group{width:100%;min-height:44px;margin-top:8px;padding:8px 10px;font:inherit;font-size:16px;color:#f2e4c4;background:#1d1510;border:1px solid rgba(209,171,85,.35);border-radius:10px}
 .chip{border:1px solid rgba(255,255,255,.16);background:none;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:#d9c9ab}
 .chip[aria-pressed="true"]{background:var(--brass);color:#1b120c;border-color:var(--brass);font-weight:600}
 .chip.goldchip{border-color:rgba(242,207,107,.6);color:var(--gold)}
@@ -666,7 +667,7 @@ body.const-open #holoSay{display:none!important}
 .cat-fetch .tool-btn{white-space:normal;text-align:left}.cat-fetch .tool-btn[disabled]{opacity:.6;cursor:wait}
 .cat-fetch-msg{margin:10px 6px 0;color:#e8d6ad;font-size:13px;line-height:1.5}.cat-fetch-msg:empty{display:none}
 .sec-h{margin:4px 6px 6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#e8d6ad}
-@media (max-width:600px){#catDrawer.searching #wingFilters,#catDrawer.searching #levelFilters{display:none}}
+@media (max-width:600px){#catDrawer.searching #wingFilters,#catDrawer.searching #levelFilters,#catDrawer.searching #catGroup{display:none}}
 .cat-choices{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
 .cat-choice{border:1px dashed rgba(209,171,85,.4);min-height:56px}
 .cat-pick{display:flex;gap:6px;align-items:stretch}.cat-pick>.cat-row{flex:1;min-width:0}

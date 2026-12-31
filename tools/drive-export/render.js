@@ -9,6 +9,8 @@ const vm = require('vm');
 // and 05c-finds.js, REQ-200, REQ-203, REQ-219).
 const appRules = f => fs.readFileSync(path.join(__dirname, '../../src/js', f), 'utf8');
 const KEPT_RULES = vm.runInContext(appRules('05b-kept-items.js') + '\n' + appRules('05c-finds.js') + '\n;({ weeklyShelf, keptShelf, KEEP_PREFIX, cleanFind, refreshFinds, findsList, findReason })', vm.createContext({}));
+// The galaxy's groups, by the app's own data and rules (src/js/03c-groups-data.js and 05f-groups.js, REQ-246).
+const GROUP_RULES = vm.runInContext(appRules('03c-groups-data.js') + '\n' + appRules('05f-groups.js') + '\n;({ GROUPS_DATA, groupsOf, groupMakers })', vm.createContext({}));
 
 const ROOMS = ['books', 'music', 'screen', 'games'];
 const WING_KEYS = ['ai', 'sf', 'sci', 'lead'];
@@ -34,7 +36,7 @@ const LEFT_SHELF = 'Left the shelves';
 const REMOVED = 'Removed from the shelves';   // one line each, not items: a reader of the files must not take them for the collection (REQ-240)
 // The fixed shape of every item: these lines, in this order, always present (REQ-176).
 const FIELDS = ['id', 'creator', 'year', 'categories', 'also in', 'type', 'release', 'status', 'on my list', 'owned', 'liked', 'rating',
-  'added to list', 'started', 'finished', 'notes', 'link'];
+  'added to list', 'started', 'finished', 'notes', 'link', 'group'];
 const ADDED_TYPE = { books: 'Book', music: 'Album', screen: 'Film or series', games: 'Game' };
 
 const one = s => String(s == null ? '' : s).replace(/\s*\n+\s*/g, ' / ').replace(/\s+/g, ' ').trim();
@@ -73,7 +75,7 @@ function refreshFor(db, wing, S) {
     const rank = Math.max(1, Math.min(99, parseInt(x.rank, 10) || i + 1));
     const status = x.status === 'coming' ? 'coming' : 'out';
     return { id, w: wing, t: x.t, a: x.a, y: x.y || String(x.date || '').slice(0, 4), fresh: true, rank, status, date: x.date,
-      when: x.when || (status === 'coming' ? `Coming ${x.date || ''}` : `Out now · ${x.date || ''}`), hook: x.hook, refresh: true };
+      when: x.when || (status === 'coming' ? `Coming ${x.date || ''}` : `Out now · ${x.date || ''}`), hook: x.hook, tags: x.tags, syn: x.syn, refresh: true };
   });
   return { list, updated: String(doc.updated || '') };
 }
@@ -82,7 +84,10 @@ function buildItems(cat, db, today) {
   const items = { books: [], music: [], screen: [], games: [] };
   const issues = [];
   const wingName = (room, w) => (cat.wings[room] || {})[w] || w;
-  const push = (room, it) => items[room].push(Object.assign({ room, wingName: wingName(room, it.wing) }, it));
+  const makers = {}; for (const [room, list] of [['books', cat.books], ['music', cat.music.albums], ['screen', cat.screen.titles], ['games', cat.games.titles]]) makers[room] = GROUP_RULES.groupMakers(list || [], GROUP_RULES.GROUPS_DATA[room].systems, GROUP_RULES.GROUPS_DATA[room].tags);
+  // raw: the item as the app holds it. Links and notebooks have no group.
+  const groupName = (room, raw) => { const G = GROUP_RULES.GROUPS_DATA[room], k = GROUP_RULES.groupsOf(raw, G.systems, G.tags, makers[room], room)[0]; return (G.systems.find(s => s.key === k) || {}).name || ''; };
+  const push = (room, it, raw) => items[room].push(Object.assign({ room, wingName: wingName(room, it.wing), group: raw ? groupName(room, raw) : '' }, it));
 
   // Books (the Reading Room's own view)
   const books = cat.books;
@@ -96,18 +101,18 @@ function buildItems(cat, db, today) {
   const bookList = books.filter(b => !replaced.includes(b));
   for (const w of WING_KEYS) if (refreshed[w]) bookList.push(...refreshed[w].list);
   // Marked new books the refresh has since dropped sit with the Favourites, as in the room.
-  for (const k of KEPT_RULES.keptShelf(kept, bookList.filter(b => !b.source), S)) bookList.push({ id: k.id, w: WING_KEYS.includes(k.w) ? k.w : 'ai', t: k.t, a: k.a, y: k.y, hook: k.hook });
+  for (const k of KEPT_RULES.keptShelf(kept, bookList.filter(b => !b.source), S)) bookList.push({ id: k.id, w: WING_KEYS.includes(k.w) ? k.w : 'ai', t: k.t, a: k.a, y: k.y, hook: k.hook, tags: k.tags, syn: k.syn });
   for (const b of bookList) {
     if (!b || !b.id || !b.t || b.inSeries) continue;
     if (b.source) { push('books', { appId: b.id, wing: b.w, shelf: 'links', title: b.t, creator: b.a, type: (cat.kinds[b.kind] || {}).label || b.kind, link: safeUrl(b.url), hook: b.hook }); continue; }
-    if (b.fresh) { push('books', { appId: b.id, wing: b.w, shelf: 'fresh', title: b.t, creator: b.a, year: b.y, type: 'Book', release: freshRelease(b), hook: b.hook, rank: b.rank, refresh: !!b.refresh }); continue; }
+    if (b.fresh) { push('books', { appId: b.id, wing: b.w, shelf: 'fresh', title: b.t, creator: b.a, year: b.y, type: 'Book', release: freshRelease(b), hook: b.hook, rank: b.rank, refresh: !!b.refresh }, b); continue; }
     if (b.series) {
-      push('books', { appId: b.id, wing: b.w, shelf: 'main', title: b.t, creator: b.a, year: b.y, type: `Series (${b.vols.length} books)`, hook: b.hook, vols: b.vols.map(v => v.id) });
+      push('books', { appId: b.id, wing: b.w, shelf: 'main', title: b.t, creator: b.a, year: b.y, type: `Series (${b.vols.length} books)`, hook: b.hook, vols: b.vols.map(v => v.id) }, b);
       b.vols.forEach((v, i) => { const m = byId.get(v.id) || {};
-        push('books', { appId: v.id, wing: b.w, shelf: 'main', sub: b.t, title: v.t || m.t || `${b.t}, book ${i + 1}`, creator: m.a || b.a, year: m.y || v.y || '', type: `Series book ${i + 1}`, hook: m.hook, seriesId: b.id }); });
+        push('books', { appId: v.id, wing: b.w, shelf: 'main', sub: b.t, title: v.t || m.t || `${b.t}, book ${i + 1}`, creator: m.a || b.a, year: m.y || v.y || '', type: `Series book ${i + 1}`, hook: m.hook, seriesId: b.id }, m.id ? m : Object.assign({}, b, { id: v.id, vols: b.vols })); });
       continue;
     }
-    push('books', { appId: b.id, wing: b.w, shelf: 'main', title: b.t, creator: b.a, year: b.y, type: 'Book', hook: b.hook });
+    push('books', { appId: b.id, wing: b.w, shelf: 'main', title: b.t, creator: b.a, year: b.y, type: 'Book', hook: b.hook }, b);
   }
   // Notebooks (Gemini Notebook links the owner shelved)
   for (const [id, n] of Object.entries((db && db.notebooks) || {})) {
@@ -117,8 +122,8 @@ function buildItems(cat, db, today) {
   // The other rooms
   for (const [room, X] of [['music', cat.music], ['screen', cat.screen], ['games', cat.games]]) {
     const typeOf = b => room === 'music' ? 'Album' : one(b.form || (room === 'games' ? 'Game' : ''));
-    for (const b of X.fresh || []) if (b && b.id && b.t) push(room, { appId: b.id, wing: b.w, shelf: 'fresh', title: b.t, creator: b.a, year: b.y, type: typeOf(b), release: freshRelease(b), hook: b.hook, rank: b.rank });
-    for (const b of X[room === 'music' ? 'albums' : 'titles'] || []) if (b && b.id && b.t) push(room, { appId: b.id, wing: b.w, shelf: 'main', title: b.t, creator: b.a, year: b.y, type: typeOf(b), hook: b.hook });
+    for (const b of X.fresh || []) if (b && b.id && b.t) push(room, { appId: b.id, wing: b.w, shelf: 'fresh', title: b.t, creator: b.a, year: b.y, type: typeOf(b), release: freshRelease(b), hook: b.hook, rank: b.rank }, b);
+    for (const b of X[room === 'music' ? 'albums' : 'titles'] || []) if (b && b.id && b.t) push(room, { appId: b.id, wing: b.w, shelf: 'main', title: b.t, creator: b.a, year: b.y, type: typeOf(b), hook: b.hook }, b);
     for (const b of X.links || []) if (b && b.id && b.t) push(room, { appId: b.id, wing: b.w, shelf: 'links', title: b.t, creator: b.a, type: (cat.kinds[b.kind] || {}).label || b.kind || 'Website', link: safeUrl(b.url), hook: b.hook });
   }
   // The owner's own additions, in every room
@@ -127,7 +132,7 @@ function buildItems(cat, db, today) {
     const room = ROOMS.includes(a.dim) ? a.dim : 'books';
     const wing = WING_KEYS.includes(a.w) ? a.w : 'ai';
     const isItem = a.kind === 'book';
-    push(room, { appId: 'u_' + id, wing, shelf: isItem ? 'main' : 'links', title: a.t, creator: a.a || '', year: a.y || '', type: a.isA ? (cat.kinds[a.isA] || {}).label || a.isA : isItem ? ADDED_TYPE[room] : ((cat.kinds[a.kind] || {}).label || a.kind), link: safeUrl(a.url), note: a.note, mine: true, added: a.added, hook: a.hook });
+    push(room, { appId: 'u_' + id, wing, shelf: isItem ? 'main' : 'links', title: a.t, creator: a.a || '', year: a.y || '', type: a.isA ? (cat.kinds[a.isA] || {}).label || a.isA : isItem ? ADDED_TYPE[room] : ((cat.kinds[a.kind] || {}).label || a.kind), link: safeUrl(a.url), note: a.note, mine: true, added: a.added, hook: a.hook }, isItem && !a.isA ? { id: 'u_' + id, w: wing, t: a.t, a: a.a, tags: a.tags, hook: a.hook, syn: a.syn } : null);
   }
 
   // One entry per app id in a room; an id seen twice is kept once and reported (REQ-178).
@@ -138,7 +143,7 @@ function buildItems(cat, db, today) {
     for (const it of items[room]) { if (roomOf.has(it.appId)) issues.push(`The app id "${it.appId}" is in both ${ROOM_TITLE[roomOf.get(it.appId)]} and ${ROOM_TITLE[room]}; its tracking is shared between them.`); else roomOf.set(it.appId, room); }
   }
   // Built-in new books the weekly refresh took off the shelf: kept aside so tracked ones can go under Left the shelves.
-  const spare = replaced.map(b => ({ room: 'books', appId: b.id, wing: b.w, wingName: wingName('books', b.w), shelf: 'left', shelfName: SHELF.fresh.books, title: b.t, creator: b.a, year: b.y, type: 'Book', release: freshRelease(b), hook: b.hook, left: true }));
+  const spare = replaced.map(b => ({ room: 'books', appId: b.id, wing: b.w, wingName: wingName('books', b.w), shelf: 'left', shelfName: SHELF.fresh.books, title: b.t, creator: b.a, year: b.y, type: 'Book', release: freshRelease(b), hook: b.hook, group: groupName('books', b), left: true }));
   return { items, issues, refreshed, spare, weekly: KEPT_RULES.refreshFinds((db && db.refresh) || {}, S) };
 }
 
@@ -181,7 +186,7 @@ function itemFields(it, T, cat, prevBlock) {
     id: it.appId, creator: one(it.creator), year: one(it.year), categories: cats, 'also in': (it.alsoIn || []).join('; '), type: one(it.type), release: one(it.release),
     status: words[j.st] || NOT_STARTED, 'on my list': (j.st === 'want' || j.st === 'reading') ? 'yes' : 'no', owned, liked,
     rating: j.rate ? `${j.rate}/5` : '', 'added to list': (j.st === 'want' || j.st === 'reading') ? day(j.since) : '', started: one(j.started || (prevBlock && j.st ? prevBlock.started : '') || ''), finished: j.st === 'done' ? one(j.done) : '',
-    notes, link: one(it.link),
+    notes, link: one(it.link), group: one(it.group),
   };
 }
 function itemText(code, title, f) { return [`### ${code} | ${one(title)}`].concat(FIELDS.map(k => `- ${k}: ${f[k] == null ? '' : f[k]}`.replace(/ +$/, ''))).join('\n'); }
@@ -220,7 +225,7 @@ function render(cat, db, prev, opts) {
       if (items[room].some(x => x.appId === appId) || !hasTracking(appId, T)) continue;
       const parts = String(blk.categories || '').split(' > ');
       items[room].push({ room, appId, code: blk.code, wing: '', wingName: parts[0] || '', shelf: 'left', shelfName: parts.slice(1).join(' > '), title: blk.title, creator: blk.creator, year: blk.year,
-        type: blk.type, release: blk.release, link: blk.link, note: '', left: true });
+        type: blk.type, release: blk.release, link: blk.link, group: blk.group, note: '', left: true });
       codeOf.set(appId, blk.code);
     }
     if (room === 'books') for (const it of spare) {
@@ -313,13 +318,16 @@ function summarise(prevParsed, fieldsByCode, list, off) {
   const codes = L => (L.length > 12 ? `${L.length} items` : L.map(x => x.code).join(', '));
   const status = list.filter(x => { const b = prevParsed.blocks.get(x.appId), f = fieldsByCode.get(x.code); return b && f && b.status !== f.status; });
   const other = list.filter(x => { const b = prevParsed.blocks.get(x.appId), f = fieldsByCode.get(x.code); return b && f && b.status === f.status && FIELDS.some(k => (b[k] || '') !== (f[k] || '')); });
+  // The first export with groups gives every item one: said once, not as a change to each (REQ-246).
+  const grouped = other.filter(x => { const b = prevParsed.blocks.get(x.appId), f = fieldsByCode.get(x.code); return !('group' in b) && FIELDS.every(k => k === 'group' || (b[k] || '') === (f[k] || '')); });
   const parts = [];
   if (added.length) parts.push(`added ${added.map(x => x.code).join(', ')}`);
   if (taken.length) parts.push(`taken off the shelves: ${codes(taken)}`);
   if (back.length) parts.push(`put back: ${codes(back)}`);
   if (removed.length) parts.push(`removed ${removed.map(b => b.code).join(', ')}`);
   if (status.length) parts.push(`status changed ${status.map(x => `${x.code} → ${fieldsByCode.get(x.code).status}`).join(', ')}`);
-  if (other.length) parts.push(`details changed ${other.map(x => x.code).join(', ')}`);
+  if (other.length > grouped.length) parts.push(`details changed ${other.filter(x => !grouped.includes(x)).map(x => x.code).join(', ')}`);
+  if (grouped.length) parts.push(`groups added to ${grouped.length} items`);
   return parts.join('; ') || 'layout updated';
 }
 
@@ -358,6 +366,7 @@ function overview(cat, db, T, items, issues, refreshed, today, picks, next, opts
     'finished': 'date it was marked finished',
     'notes': 'your own notes (your note on the item, or the note you wrote when you added it)',
     'link': 'web address, for links, notebooks and things you added',
+    'group': 'the group it belongs to within its wing, as in the galaxy, such as Cosmos & physics; empty for links and notebooks. Good for "what have I got on…"',
   };
   for (const k of FIELDS) L.push(`- ${k}: ${key[k]}`);
   L.push('', '| Room | ID | Want | In progress | Done |', '|---|---|---|---|---|');

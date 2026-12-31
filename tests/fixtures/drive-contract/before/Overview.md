@@ -26,6 +26,7 @@ Every item is written in the same shape, one field per line, in this order. Empt
 - finished: date it was marked finished
 - notes: your own notes (your note on the item, or the note you wrote when you added it)
 - link: web address, for links, notebooks and things you added
+- group: the group it belongs to within its wing, as in the galaxy, such as Cosmos & physics; empty for links and notebooks. Good for "what have I got on…"
 
 | Room | ID | Want | In progress | Done |
 |---|---|---|---|---|
