@@ -700,4 +700,21 @@ body.const-open #holoSay{display:none!important}
 .fd-later summary::before{content:"▸"}
 .fd-later[open] summary::before{content:"▾"}
 .fd-later .fd-row h3{font-size:18px}
+/* Refresh the shelves (61-shelves.js, REQ-221 to REQ-225) */
+#shelfDrawer{visibility:hidden;transition:transform .3s ease,visibility 0s .3s}
+#shelfDrawer.open{visibility:visible;transition:transform .3s ease}
+#shelfDrawer .icon-btn{width:44px;height:44px;flex:none}
+#shelfDrawer .tool-btn{min-height:44px;justify-content:center}
+#shelfDrawer footer .tool-btn{flex:1 1 auto}
+#shelfDrawer footer .primary:disabled{opacity:.55;cursor:default}
+#shelfSaid:not(:empty){padding:10px 0;flex:1 1 180px}
+.sh-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sh-row h4{margin:0;font:600 17px/1.25 var(--font-display);color:#f2e4c4;overflow-wrap:anywhere}
+.sh-row .tool-btn{padding:0 12px}
+.sh-row.on{background:rgba(179,18,42,.16)}
+.sh-pick{min-width:92px}
+.sh-pick[aria-pressed="true"]{border-color:#e0606f;color:#ffd9dd}
+.sh-n{color:#a8977a}
+@media (max-width:420px){ .sh-row{grid-template-columns:1fr 1fr}.sh-what{grid-column:1/-1}.sh-row [data-sh="back"]{grid-column:1/-1} }
+@media (prefers-reduced-motion:reduce){ #shelfDrawer,#shelfDrawer.open{transition:none} }
 @media (prefers-reduced-motion:reduce){ #findsDrawer,#findsDrawer.open{transition:none} }
