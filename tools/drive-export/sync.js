@@ -120,6 +120,16 @@ function sync(db, versions, drive, applied, cat) {
       if (r.error) { report.skipped.push(r.error); continue; }
       const n = r.item, room = ROOM_OF[n.P], top = topShelf(n.title, n.link); n.title = top.title;
       const id = additionId(room, n.title, n.creator);
+      // Asked for again after being taken off the shelves: the same item goes back, not a second copy (REQ-241).
+      const off = [...parseFile(drive && drive[room]).removed.values()].find(x => (taste.hidden || []).includes(x.id) && gs.plain(x.title) === gs.plain(n.title) && (!n.creator || !x.creator || gs.plain(x.creator) === gs.plain(n.creator)));
+      if (off) {
+        if (+taste.at[off.id] > f.time) { report.skipped.push(`new "${n.title}": removed in the room since`); continue; }
+        taste.hidden = taste.hidden.filter(x => x !== off.id); taste.dislike = taste.dislike.filter(x => x && x.id !== off.id); taste.at[off.id] = f.time; touched.taste = true;
+        const mark = Object.assign({}, n.st ? { st: n.st } : {}, n.rate ? { rate: n.rate } : {}, n.notes ? { note: n.notes } : {}, n.st === 'reading' ? { started: today } : {});
+        if (Object.keys(mark).length) { journey[off.id] = BS.nextJourney(journey[off.id], mark, f.time, today); touched.journey.add(off.id); }
+        if (n.owned) { owned[off.id] = true; ownedAt[off.id] = f.time; touched.owned = true; }
+        touched.ids.add(off.id); report.applied.push(`${off.code} "${off.title}" → back on its shelf`); continue;
+      }
       const linksHere = (room === 'books' ? cat.books.filter(b => b.source) : cat[room].links || []).filter(b => !(taste.hidden || []).includes(b.id));
       if (top.kind && linksHere.some(b => gs.plain(b.t) === gs.plain(n.title))) { report.skipped.push(`new "${n.title}": already on the top shelf`); continue; }
       // The same title counts as the same item unless both name a different creator.

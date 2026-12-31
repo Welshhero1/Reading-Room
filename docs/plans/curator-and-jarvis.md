@@ -76,6 +76,7 @@ One short list of the Curator's finds, each with its maker, year, one-line reaso
 ## Slice 2c: refresh the shelves
 **Built 31 Dec 2026** (REQ-221 to REQ-225), asked for by the owner the same day: "remove books from shelves I no longer want to keep ... replaced by new books as they come in. Therefore the room stays current. This applies for all the rooms".
 
+- What is removed also leaves the lists Jarvis reads (REQ-240, REQ-241). At first it was only marked there, and Jarvis went on offering it.
 - New for you has a **Refresh the shelves** button in every room. It lists only what the owner has shown no interest in, and never anything owned, marked, liked, added or kept.
 - **Stay** or **Remove** each one; several can go together. Nothing goes on its own.
 - Removed items wait under **Removed**, with **Put back**.

@@ -56,7 +56,7 @@ To add something new, check it is not already listed, then create a file in the 
 NEW | room: Books | title: The Dispossessed | creator: Ursula K. Le Guin | wing: Science Fiction | status: Want to read | owned: yes
 ```
 
-Only room (Books, Music, TV and Films or Games) and title are needed. The others are optional: creator, year, wing (one of the room's wings in the Counts table below), status, owned (yes or no), notes and link (https). For a podcast, YouTube channel, Substack, newsletter or website, start the title with that word, as in `title: Podcast: The Rest Is History`, and give its link if you have it. It appears here, with its ID, after the next morning's export.
+Only room (Books, Music, TV and Films or Games) and title are needed. The others are optional: creator, year, wing (one of the room's wings in the Counts table below), status, owned (yes or no), notes and link (https). For a podcast, YouTube channel, Substack, newsletter or website, start the title with that word, as in `title: Podcast: The Rest Is History`, and give its link if you have it. To bring back something listed under "Removed from the shelves", add it the same way, by its title: it returns to its own shelf with its old ID. It appears here, with its ID, after the next morning's export.
 
 Within 5 minutes the file is updated and a "voice edit" line is added to its Change log; the room catches up at its next sync, within about two hours in the daytime and often sooner. If nothing changed after 10 minutes, look in Multimedia/_inbox for a file renamed "rejected".
 
