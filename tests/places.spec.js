@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { openApp } = require('./helpers');
+const { openAppNoDraw: openApp } = require('./helpers');   // nothing here looks at the picture
 
 test.describe.configure({ timeout: 120_000 });
 
