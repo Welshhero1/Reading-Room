@@ -77,7 +77,7 @@ function addUI(){ const btn=document.createElement("button"); btn.className="too
   document.body.appendChild(d); d.querySelector("[data-closedrawer]").onclick=closeDrawers;
 
   const kindSel=d.querySelector("#addKind"),urlL=d.querySelector("#addUrlL"); kindSel.onchange=()=>{ urlL.firstChild.textContent=kindSel.value==="book"?"Link (optional)":"Link"; }; kindSel.onchange();
-  btn.onclick=()=>{ document.getElementById("addWing").value=has3D&&cases.ai?currentGenre():"lead"; renderAddDrawer(); setAddStatus(""); openDrawer(d); setTimeout(()=>document.getElementById("addTitle").focus({preventScroll:true}),320); };
+  btn.onclick=()=>{ document.getElementById("addWing").value=has3D&&cases.ai?currentGenre():"lead"; renderAddDrawer(); setAddStatus(""); openDrawer(d); focusSoon(d,"addTitle"); };
   d.querySelector("#addForm").onsubmit=async e=>{ e.preventDefault(); const v=id=>document.getElementById(id).value.trim(),kind=v("addKind"),url=v("addUrl"),yt=v("addYt");
     if(!v("addTitle")){ setAddStatus("Give it a title so you can find it on the shelf."); return; }
     if(kind!=="book"&&!/^https:\/\//.test(url)){ setAddStatus("Paste the full link, starting with https://"); return; }

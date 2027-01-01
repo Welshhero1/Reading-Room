@@ -69,7 +69,7 @@ function findsNotForMe(f){ const was=TASTE.dislike.find(x=>x.id===f.id);
   return ()=>{ TASTE.dislike=TASTE.dislike.filter(x=>x.id!==f.id).concat(was?[was]:[]); tasteSave(); }; }
 findsDrawer.addEventListener("click",e=>{
   if(e.target.closest("[data-closedrawer]")){ closeDrawers(); return; }
-  if(e.target.closest("[data-fd-find]")){ renderCatalogue(); openDrawer(catDrawer); setTimeout(()=>document.getElementById("catSearch").focus({preventScroll:true}),320); return; }
+  if(e.target.closest("[data-fd-find]")){ renderCatalogue(); openDrawer(catDrawer); focusSoon(catDrawer,"catSearch"); return; }
   if(e.target.closest("[data-fd-mood]")){ openLibrarian(); return; }
   const t=e.target.closest("[data-fd]"); if(!t||e.detail>1) return; /* a double tap must not act on the row that moves up */
   const k=t.dataset.fd;

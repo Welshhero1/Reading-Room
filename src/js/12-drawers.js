@@ -6,6 +6,8 @@ let catWing="all",catLevel="all",catQ="",catFound=0;
 const catOpen=()=>catDrawer.classList.contains("open");
 function openDrawer(d){ closeSortPop(); DRAWERS().forEach(x=>x.classList.toggle("open",x===d)); const f=d.querySelector("button"); if(f) f.focus({preventScroll:true}); }
 let DRAWERS=()=>[catDrawer,listDrawer,nbDrawer,document.getElementById("libDrawer"),document.getElementById("addDrawer"),document.getElementById("findsDrawer")].filter(Boolean);
+/* The field to type in, once the panel has slid in; not if it has been closed by then, or the keyboard would be lost in it. */
+function focusSoon(d,id){ setTimeout(()=>{ if(d.classList.contains("open")) document.getElementById(id).focus({preventScroll:true}); },320); }
 function closeDrawers(){ DRAWERS().forEach(x=>x.classList.remove("open")); }
 document.querySelectorAll("[data-closedrawer]").forEach(b=>b.onclick=closeDrawers);
 document.getElementById("openCat").onclick=()=>{ renderCatalogue(); openDrawer(catDrawer); };
