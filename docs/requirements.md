@@ -386,7 +386,7 @@ Drafts REQ-071 to REQ-086 are in `docs/design/book-states-requirements-review.md
 | REQ-245 | A series taken off the shelves takes its books out of the room's lists and the galaxy, except any the owner marked or owns; putting it back brings them back. An open galaxy redraws, from the same viewpoint, when something leaves or joins the shelves. | Must | E2E | Implemented (60-likes-and-later.js, 70-constellation.js) | Added 31 Dec. Matches REQ-240 |
 | REQ-246 | Each item in the Drive files has a last field, group, by the same rule as the app. It is empty for links and notebooks. The first export that adds it says so once in the Change log. | Must | Unit | Implemented (render.js) | Added 31 Dec, so Jarvis can answer "what have I got on the cosmos?" |
 
-## The space view (REQ-247 to REQ-254)
+## The space view (REQ-247 to REQ-254, then REQ-261)
 
 How it fits together: [the space view](plans/space-view.md).
 
@@ -400,6 +400,7 @@ How it fits together: [the space view](plans/space-view.md).
 | REQ-252 | Filters (yours, new, on the go, my list, mood, length) dim what doesn't match, at every level inside a room, and say how many do. An item without a hand-given length uses its own. | Must | E2E | Implemented (70-constellation.js) | Added 31 Dec.  |
 | REQ-253 | A waiting suggestion is a comet, with Keep, Later and Not for me on its card; kept, it becomes a planet. Podcasts, channels and sites are space stations at the end of their bookcase's arm. | Must | E2E | Implemented (70-constellation.js) | Added 31 Dec. Uses the same rules as New for you |
 | REQ-254 | The view works on a phone (no sideways scroll, targets of at least 44 px), by touch, mouse and keys, and with reduced motion (nothing drifts). A Fit button appears once the view has moved. A slow device gets a softer picture, not a jerky one, and an idle view draws less. The Curator's picks can be drawn, toured and kept. | Must | E2E + Manual | Implemented (69b, 70) | Added 31 Dec. Speed on a real phone is a manual check |
+| REQ-261 | The small stars behind the planets vary in colour as real ones do: mostly soft white and gold, some orange, about one in seven blue-white. | Should | Unit + Manual | Implemented (69-galaxy-rules.js, 69b-galaxy-art.js) | Added 1 Jan 2027, after the owner found the stars blue: all 1,600 had been one blue-grey. A sun's own colour still means its bookcase |
 
 ## Space or Library (REQ-255 to REQ-260)
 

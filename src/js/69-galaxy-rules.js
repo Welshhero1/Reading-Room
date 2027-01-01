@@ -7,6 +7,10 @@ const SPACE_MIN=3;                                   // a sun with fewer planets
 const SPACE_R0=5.5,SPACE_R1=30,SPACE_B=Math.tan(22*Math.PI/180);   // logarithmic arms, opening at 22 degrees like a real spiral
 /* The four bookcase colours of every room: the page only knows its own room's (WINGS). Checked against them by a test. */
 const SPACE_ARMS={books:["#5fd3f0","#b994ff","#e0b765","#57d68d"],music:["#e8c46a","#ff6b57","#3fc9b4","#2e9e5b"],screen:["#e0414f","#3d8bff","#f2a33a","#e046c8"],games:["#2fbf71","#8b5cf6","#38bdf8","#ff6a1a"]};
+/* The small stars behind the planets: mostly soft white and gold, some orange, a few blue-white, as in a real sky.
+   Chosen by number, not at random, because another random call would rearrange the deep field. */
+const SPACE_STARS=[["#d9d3ca",9],["#d9c09c",5],["#d9a781",3],["#b0bbd9",3]].flatMap(([c,n])=>Array(n).fill(c));
+const spaceStar=i=>SPACE_STARS[i*7%SPACE_STARS.length];
 const spaceNames=L=>L.length<2?L.join(""):L.slice(0,-1).join(", ")+" & "+L[L.length-1];
 /* items: [{id,g,st}], in the shelves' own order (strongest pick first); g is the group's key. Every item gets exactly one sun, on its own arm.
    Nearest the sun: what the owner wants next, then the strongest picks; finished ones are outermost. */

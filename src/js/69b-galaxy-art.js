@@ -11,7 +11,7 @@ const bands=[0,1,2,3].map(k=>tex(128,64,(x,w,h)=>{x.fillStyle='#ddd';x.fillRect(
 const spr=(m,c,s,o=1)=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:m,color:new THREE.Color(c),transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending}));p.scale.set(s,s,1);return p};
 /* the plain starry sky, kept for the solar systems */
 const plain=new THREE.Group(),deep=new THREE.Group();
-{const n=1600,p=new Float32Array(n*3);for(let i=0;i<n;i++){const v=V(gs(),gs(),gs()).normalize().multiplyScalar(380+rnd()*60);p.set([v.x,v.y,v.z],i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));plain.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xaab4dd,size:3.4,map:soft,transparent:true,opacity:.95,depthWrite:false})))}
+{const n=1600,p=new Float32Array(n*3),q=new Float32Array(n*3);for(let i=0;i<n;i++){const v=V(gs(),gs(),gs()).normalize().multiplyScalar(380+rnd()*60);p.set([v.x,v.y,v.z],i*3);new THREE.Color(spaceStar(i)).toArray(q,i*3)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(q,3));plain.add(new THREE.Points(g,new THREE.PointsMaterial({vertexColors:true,size:3.4,map:soft,transparent:true,opacity:.95,depthWrite:false})))}
 /* the deep field: about seventeen thousand small galaxies, drawn as points */
 const NOISE=`precision highp float;
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
