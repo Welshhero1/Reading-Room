@@ -23,7 +23,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "AI, power & society"
   },
   "B-0002": {
    "title": "Dune",
@@ -43,7 +44,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0003": {
    "title": "Earthsea",
@@ -63,7 +65,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0004": {
    "title": "A Wizard of Earthsea",
@@ -83,7 +86,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0005": {
    "title": "The Tombs of Atuan",
@@ -103,7 +107,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0006": {
    "title": "A New Science Book",
@@ -123,7 +128,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Science stories & sharp thinking"
   },
   "B-0007": {
    "title": "Cosmos",
@@ -143,7 +149,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Cosmos & physics"
   },
   "B-0008": {
    "title": "The Mythical Man-Month",
@@ -163,7 +170,8 @@
    "started": "",
    "finished": "2025-12-20",
    "notes": "Still true",
-   "link": ""
+   "link": "",
+   "group": "Leading teams & organisations"
   },
   "B-0009": {
    "title": "An Example Podcast",
@@ -183,7 +191,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": "https://example.com/podcast"
+   "link": "https://example.com/podcast",
+   "group": ""
   },
   "M-0001": {
    "title": "Kind of Blue",
@@ -203,7 +212,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Modern classical piano"
   },
   "M-0002": {
    "title": "Abbey Road",
@@ -223,7 +233,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Stadium-sized skies"
   },
   "T-0001": {
    "title": "Metropolis",
@@ -243,7 +254,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "History & human drama"
   },
   "G-0001": {
    "title": "Tetris",
@@ -263,7 +275,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Decks, arcade & pure joy"
   }
  },
  "after": {
@@ -285,7 +298,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "AI, power & society"
   },
   "B-0002": {
    "title": "Dune",
@@ -305,7 +319,8 @@
    "started": "2026-01-05",
    "finished": "",
    "notes": "Listening on walks",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0003": {
    "title": "Earthsea",
@@ -325,7 +340,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0004": {
    "title": "A Wizard of Earthsea",
@@ -345,7 +361,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0005": {
    "title": "The Tombs of Atuan",
@@ -365,7 +382,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0006": {
    "title": "A New Science Book",
@@ -385,7 +403,8 @@
    "started": "",
    "finished": "2026-01-05",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Science stories & sharp thinking"
   },
   "B-0007": {
    "title": "Cosmos",
@@ -405,7 +424,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Cosmos & physics"
   },
   "B-0008": {
    "title": "The Mythical Man-Month",
@@ -425,7 +445,8 @@
    "started": "",
    "finished": "2025-12-20",
    "notes": "Still true",
-   "link": ""
+   "link": "",
+   "group": "Leading teams & organisations"
   },
   "B-0009": {
    "title": "An Example Podcast",
@@ -445,7 +466,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": "https://example.com/podcast"
+   "link": "https://example.com/podcast",
+   "group": ""
   },
   "M-0001": {
    "title": "Kind of Blue",
@@ -465,7 +487,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Modern classical piano"
   },
   "M-0002": {
    "title": "Abbey Road",
@@ -485,7 +508,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Stadium-sized skies"
   },
   "T-0001": {
    "title": "Metropolis",
@@ -505,7 +529,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "History & human drama"
   },
   "G-0001": {
    "title": "Tetris",
@@ -525,7 +550,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Decks, arcade & pure joy"
   }
  },
  "next": {
@@ -547,7 +573,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "AI, power & society"
   },
   "B-0002": {
    "title": "Dune",
@@ -567,7 +594,8 @@
    "started": "2026-01-05",
    "finished": "",
    "notes": "Listening on walks",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0003": {
    "title": "Earthsea",
@@ -587,7 +615,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0004": {
    "title": "A Wizard of Earthsea",
@@ -607,7 +636,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0005": {
    "title": "The Tombs of Atuan",
@@ -627,7 +657,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0010": {
    "title": "The Dispossessed",
@@ -647,7 +678,8 @@
    "started": "",
    "finished": "",
    "notes": "A gift",
-   "link": ""
+   "link": "",
+   "group": "Space opera & far futures"
   },
   "B-0006": {
    "title": "A New Science Book",
@@ -667,7 +699,8 @@
    "started": "",
    "finished": "2026-01-05",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Science stories & sharp thinking"
   },
   "B-0007": {
    "title": "Cosmos",
@@ -687,7 +720,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Cosmos & physics"
   },
   "B-0008": {
    "title": "The Mythical Man-Month",
@@ -707,7 +741,8 @@
    "started": "",
    "finished": "2025-12-20",
    "notes": "Still true",
-   "link": ""
+   "link": "",
+   "group": "Leading teams & organisations"
   },
   "B-0009": {
    "title": "An Example Podcast",
@@ -727,7 +762,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": "https://example.com/podcast"
+   "link": "https://example.com/podcast",
+   "group": ""
   },
   "M-0001": {
    "title": "Kind of Blue",
@@ -747,7 +783,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Modern classical piano"
   },
   "M-0002": {
    "title": "Abbey Road",
@@ -767,7 +804,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Stadium-sized skies"
   },
   "T-0001": {
    "title": "Metropolis",
@@ -787,7 +825,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "History & human drama"
   },
   "G-0001": {
    "title": "Tetris",
@@ -807,7 +846,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Decks, arcade & pure joy"
   },
   "G-0002": {
    "title": "An Example Puzzle",
@@ -827,7 +867,8 @@
    "started": "",
    "finished": "",
    "notes": "",
-   "link": ""
+   "link": "",
+   "group": "Mind-bending puzzles"
   }
  }
 }

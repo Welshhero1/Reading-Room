@@ -101,6 +101,13 @@ The weekly refresh covers music, screen and games as well as books, using the ow
 
 **Done when:** a title added by voice is complete or says what is missing, and nothing is merged or removed without approval.
 
+## Groups, shared by the galaxy, search and Jarvis (31 Dec)
+
+Every item belongs to a group within its bookcase, such as Cosmos & physics in Science. The galaxy draws them, the shelves can be filtered and searched by them, and Jarvis's files name them (REQ-242 to REQ-246). How they are drawn is in [the space view](space-view.md).
+
+- **Next, not started:** the weekly look could see which groups are thin and suggest for those first.
+- **Later, to explore with the owner:** relating items to each other by meaning (vector search) or by their links (a graph), with these groups as the starting point.
+
 ## What is retired, with slice 2
 - The Curator's greetings, unprompted remarks, "what next" advice, spoken insights and general chat. Finding a missing title stays. Branch `claude/explore-and-quiet` (REQ-198, REQ-199, not merged) already does part of this.
 - The librarian's weekly top picks, once New for you works.

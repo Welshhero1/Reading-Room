@@ -24,6 +24,7 @@ Last updated: 2026-01-04
 - finished:
 - notes:
 - link:
+- group: AI, power & society
 
 ## Science Fiction › Favourites
 
@@ -45,6 +46,7 @@ Last updated: 2026-01-04
 - finished:
 - notes: Listening on walks
 - link:
+- group: Space opera & far futures
 
 ### B-0003 | Earthsea
 - id: c_earthsea
@@ -64,6 +66,7 @@ Last updated: 2026-01-04
 - finished:
 - notes:
 - link:
+- group: Space opera & far futures
 
 ### B-0004 | A Wizard of Earthsea
 - id: c_earth1
@@ -83,6 +86,7 @@ Last updated: 2026-01-04
 - finished:
 - notes:
 - link:
+- group: Space opera & far futures
 
 ### B-0005 | The Tombs of Atuan
 - id: c_earth2
@@ -102,6 +106,7 @@ Last updated: 2026-01-04
 - finished:
 - notes:
 - link:
+- group: Space opera & far futures
 
 ## Science › New & latest
 
@@ -123,6 +128,7 @@ Last updated: 2026-01-04
 - finished: 2026-01-05
 - notes:
 - link:
+- group: Science stories & sharp thinking
 
 ## Science › Favourites
 
@@ -144,6 +150,7 @@ Last updated: 2026-01-04
 - finished:
 - notes:
 - link:
+- group: Cosmos & physics
 
 ## Leadership & DevOps › Favourites
 
@@ -165,6 +172,7 @@ Last updated: 2026-01-04
 - finished: 2025-12-20
 - notes: Still true
 - link:
+- group: Leading teams & organisations
 
 ## Leadership & DevOps › Links & notebooks
 
@@ -186,6 +194,7 @@ Last updated: 2026-01-04
 - finished:
 - notes:
 - link: https://example.com/podcast
+- group:
 
 ## Change log
 - 2026-01-04 | export 1 | first full export: 9 items | Claude

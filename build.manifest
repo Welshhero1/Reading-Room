@@ -13,12 +13,14 @@ src/js/01-music-data.js          2302  3237
 src/js/02-screen-data.js         3238  3951
 src/js/03-games-data.js          3952  4870
 src/js/03b-catalogue.js          -     -
+src/js/03c-groups-data.js         -     -
 src/js/04-state.js               4871  4957
 src/js/05-book-state.js          -     -
 src/js/05b-kept-items.js         -     -
 src/js/05c-finds.js              -     -
 src/js/05d-shelves.js            -     -
 src/js/05e-checks.js             -     -
+src/js/05f-groups.js             -     -
 src/js/06-watch.js               -     -
 src/js/07-search.js              -     -
 src/js/08a-island-rules.js       -     -
@@ -51,6 +53,8 @@ src/js/60-likes-and-later.js     8884  9577
 src/js/61-shelves.js             -     -
 src/js/62-places.js              -     -
 src/js/63-open-item.js           -     -
+src/js/69-galaxy-rules.js        -     -
+src/js/69b-galaxy-art.js         -     -
 src/js/70-constellation.js       9578  9957
 src/js/71-atrium.js              -     -
 src/js/72-threads.js             -     -

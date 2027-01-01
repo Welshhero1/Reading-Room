@@ -20,22 +20,27 @@ function tasteSave(){ const now=tasteNow(),was=tasteWas; tasteAt=stampTaste(was,
 /* Items taken off the shelves in this room, kept here so they can be put back (REQ-224). */
 const OFFSHELF={};
 function relayShelves(done){ if(!has3D||!scene||!cases.ai) return; done.forEach(k=>{ const [g,key]=k.split("|"),c=cases[g]; try{ if(key) sortSpecial(g,key,c.sp[key].mode,false); else layoutCase(c,false); }catch(e){ console.warn("relayout",e); } }); }
-function shelvesMoved(){ updateBrand(); if(catOpen()) renderCatalogue(); findsChanged(); shelfChanged(); }
+function shelvesMoved(){ constChanged(); updateBrand(); if(catOpen()) renderCatalogue(); findsChanged(); shelfChanged(); }
+/* A series taken off the shelves takes its books with it, except any the owner marked or owns, as in Jarvis's files (REQ-240, REQ-245). */
+const seriesBooks=id=>{ const S=SER_BY_ID[id],K=S?keepState():null; return S?S.vols.map(v=>v.id).filter(v=>!isMarked(v,K)):[]; };
+const hiddenNow=()=>[...new Set(HIDDEN.concat(HIDDEN.flatMap(seriesBooks)))];
 function hideMany(ids){ const relay=new Set(); let n=0;
-  ids.forEach(id=>{ const b=BY_ID[id]; if(!b) return; n++; try{ leaveList(id); }catch(e){} const i=BOOKS.indexOf(b); if(i>=0) BOOKS.splice(i,1); delete BY_ID[id]; OFFSHELF[id]=b;
+  ids.concat(ids.flatMap(seriesBooks)).forEach(id=>{ const b=BY_ID[id]; if(!b) return; n++; try{ leaveList(id); }catch(e){} const i=BOOKS.indexOf(b); if(i>=0) BOOKS.splice(i,1); delete BY_ID[id]; OFFSHELF[id]=b;
     if(!has3D||!scene||!cases.ai) return; const o=books3d.find(x=>x.b===b); if(!o) return; const g=o.caseKey,c=cases[g],key=grpOf(b);
     if(!key){ c.books=c.books.filter(x=>x!==o); c.order=c.order.filter(x=>x!==o); } disposeBookObj(o); relay.add(g+"|"+(key||"")); });
   if(n){ relayShelves(relay); shelvesMoved(); } }
 const hideNow=id=>hideMany([id]);
 /* Back on the shelf they came from. Weekly and kept books go back by their own rules (31b-kept-books.js). */
 function showMany(ids){ const relay=new Set(); let own=false,n=0;
-  ids.forEach(id=>{ const b=OFFSHELF[id]; if(!b||BY_ID[id]) return; delete OFFSHELF[id]; n++; if(weeklyBook(b)||b.kept){ own=true; return; } if(b.mine) return; BOOKS.push(b); BY_ID[id]=b;
+  ids.concat(ids.flatMap(id=>SER_BY_ID[id]?SER_BY_ID[id].vols.map(v=>v.id).filter(v=>!HIDDEN.includes(v)):[])).forEach(id=>{ const b=OFFSHELF[id]; if(!b||BY_ID[id]) return; delete OFFSHELF[id]; n++; if(weeklyBook(b)||b.kept){ own=true; return; } if(b.mine) return; BOOKS.push(b); BY_ID[id]=b; if(b.inSeries) return;   /* a series shows as one book in the room */
     if(!has3D||!scene||!cases.ai||books3d.some(o=>o.b===b)) return; const c=cases[b.w],key=grpOf(b),o=makeBookObj(c,b); if(!key) c.order.push(o); relay.add(b.w+"|"+(key||"")); });
   if(own) keptAgain(); if(n){ relayShelves(relay); shelvesMoved(); } }
-function initHidden(){ const hide=new Set(HIDDEN); for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(hide.has(b.id)&&!isOwned(b.id)){ BOOKS.splice(i,1); delete BY_ID[b.id]; OFFSHELF[b.id]=b; } }
+function initHidden(){ const hide=new Set(hiddenNow()); for(let i=BOOKS.length-1;i>=0;i--){ const b=BOOKS[i]; if(hide.has(b.id)&&!isOwned(b.id)){ BOOKS.splice(i,1); delete BY_ID[b.id]; OFFSHELF[b.id]=b; } }
   (async()=>{ for(let k=0;k<40&&!SYNC.db;k++) await new Promise(r=>setTimeout(r,500)); if(!SYNC.db) return;
     try{ SYNC.db.collection("state").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const d=snap.docs.find(x=>x.id==="taste"); const first=!tasteReady; tasteReady=true; if(!d){ if(TASTE.like.length||TASTE.dislike.length||HIDDEN.length) tastePush(); return; }
-      const M=mergeTaste(Object.assign(tasteNow(),{at:tasteAt}),d.data()||{},first?SYNC.t0:Infinity); TASTE.like=M.like; TASTE.dislike=M.dislike; HIDDEN=M.hidden; tasteAt=M.at; tasteKeep(); if(M.push) tastePush(); keepSweep(); keptAgain(); findsChanged(); hideMany(HIDDEN.filter(id=>BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook)); showMany(Object.keys(OFFSHELF).filter(id=>!HIDDEN.includes(id)&&!OFFSHELF[id].mine)); shelfChanged(); },()=>{}); }catch(e){} })(); }
+      const M=mergeTaste(Object.assign(tasteNow(),{at:tasteAt}),d.data()||{},first?SYNC.t0:Infinity); TASTE.like=M.like; TASTE.dislike=M.dislike; HIDDEN=M.hidden; tasteAt=M.at; tasteKeep(); if(M.push) tastePush(); keepSweep(); keptAgain(); findsChanged(); { const off=hiddenNow(); hideMany(off.filter(id=>BY_ID[id]&&!isOwned(id)&&BY_ID[id]!==readingBook)); showMany(Object.keys(OFFSHELF).filter(id=>!off.includes(id)&&!OFFSHELF[id].mine)); } shelfChanged(); },()=>{}); }catch(e){} })(); }
+/* A book of a removed series that turns out to be marked (say, on another device) comes back. */
+window.addEventListener("bookstates",()=>{ const back=Object.keys(OFFSHELF).filter(id=>OFFSHELF[id].inSeries&&!HIDDEN.includes(id)); if(back.length){ const off=hiddenNow(); showMany(back.filter(id=>!off.includes(id))); } });
 function tasteHTML(b){ if(b.nb) return ""; const liked=TASTE.like.includes(b.id),own=isOwned(b.id),n=ROOM_NOUN[DIM]||"item";
   return `<div class="taste" role="group" aria-label="Do you like it?"><span class="taste-q">Do you like it?</span><button type="button" class="jst ${liked?"on":""}" data-taste="like" aria-pressed="${liked}">👍 ${liked?"Liked":"I like it"}</button>${own?`<span class="taste-own">★ You own it, so it always stays</span>`:`<button type="button" class="jst" data-taste="no">👎 Not for me</button>`}<span class="taste-hint">${own?"":`Not for me takes this ${n} off the shelf. The Curator may suggest another in New for you.`}</span></div>`; }
 { const _rp9=renderPages; renderPages=function(b){ _rp9(b); try{ if(!b||b.nb) return; const j=pagesEl.querySelector(".journey"),act=pagesEl.querySelector(".actions,.src-acts"),html=tasteHTML(b);

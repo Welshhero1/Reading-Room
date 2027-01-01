@@ -14,7 +14,7 @@ function openItemAnywhere(id){ const dim=catDim(id);
   if(dim===DIM){ const b=BY_ID[id]; if(!b){ toast("That one isn't on these shelves any more."); return false; }
     try{ placeClose(); }catch(e){} try{ if(CONST.open) constClose(); }catch(e){} try{ closeDrawers(); }catch(e){}
     openFoundNow(b); return true; }
-  store.set(OPEN_ON_ARRIVAL_KEY,{id,at:Date.now()}); store.set("rotunda-view-"+dim,"room"); /* arrive in the room, not its galaxy */
+  store.set(OPEN_ON_ARRIVAL_KEY,{id,at:Date.now()}); store.set(constViewKey(dim),"room"); /* arrive in the room, not its galaxy */
   try{ placeClose(); }catch(e){}
   goRoom(dim); return true; }
 if(ARRIVAL){ let k=0; const w=()=>{ const ld=document.getElementById("loading");

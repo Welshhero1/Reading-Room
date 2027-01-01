@@ -24,6 +24,7 @@ Last updated: 2026-01-08
 - finished:
 - notes:
 - link:
+- group: Decks, arcade & pure joy
 
 ### G-0002 | An Example Puzzle
 - id: u_v_an_example_puzzle_ld950z
@@ -43,6 +44,7 @@ Last updated: 2026-01-08
 - finished:
 - notes:
 - link:
+- group: Mind-bending puzzles
 
 ## Change log
 - 2026-01-04 | export 1 | first full export: 1 items | Claude

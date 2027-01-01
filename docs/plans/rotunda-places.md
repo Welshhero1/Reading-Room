@@ -63,7 +63,7 @@ After Harbour 2b (REQ-137 to REQ-139) and Threads 2 (REQ-157 to REQ-159):
    - Both use one viewer and one builder (agent).
    - Past shows are simply entries whose `to` date is in the past.
 4. **Only the Island is 3D.** The Atrium, Threads and Exhibitions are calm 2D pages, which cost a phone nothing.
-   - The Island opens on top of the room, like the galaxy view.
+   - The Island opens on top of the room, like the space view.
    - The room pauses while it's open.
    - Everything is cleaned up when you leave, so only one extra 3D scene ever exists.
 5. **Claude chooses, but never makes things up.**

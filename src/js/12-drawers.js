@@ -14,15 +14,22 @@ function chips(el,items,current,set){
   el.innerHTML=items.map(([k,label,cls])=>`<button class="chip ${cls||""}" data-k="${k}" aria-pressed="${k===current}">${label}</button>`).join("");
   el.onclick=e=>{ const c=e.target.closest(".chip"); if(c){ set(c.dataset.k); renderCatalogue(); } };
 }
-function renderCatalogue(){
+/* Groups (05f-groups.js): the same ones as the galaxy, to filter and search the shelves by (REQ-244). Links and notebooks have none. */
+const GROUP_MAKERS=groupMakers(BOOKS,GROUPS_DATA[DIM].systems,GROUPS_DATA[DIM].tags); let catGroup="";
+const groupKeys=b=>b.source||b.nb?[]:groupsOf(b,GROUPS_DATA[DIM].systems,GROUPS_DATA[DIM].tags,GROUP_MAKERS,DIM);
+const groupHome=b=>{ const k=groupKeys(b)[0]; return GROUPS_DATA[DIM].systems.find(s=>s.key===k)||null; };
+function renderGroupPick(){ const el=document.getElementById("catGroup"),n={}; BOOKS.forEach(b=>{ if(b.inSeries) return; const g=groupHome(b); if(g) n[g.key]=(n[g.key]||0)+1; }); if(!n[catGroup]) catGroup="";
+  el.innerHTML=`<option value="">All groups</option>`+GENRES.map(w=>{ const L=GROUPS_DATA[DIM].systems.filter(s=>s.arm===w&&n[s.key]); return L.length?`<optgroup label="${esc(WINGS[w].name)}">${L.map(s=>`<option value="${s.key}"${s.key===catGroup?" selected":""}>${esc(s.name)} (${n[s.key]})</option>`).join("")}</optgroup>`:""; }).join(""); }
+document.getElementById("catGroup").onchange=e=>{ catGroup=e.target.value; renderCatalogue(); };
+function renderCatalogue(){ renderGroupPick();
   chips(document.getElementById("wingFilters"),[["all","All shelves"]].concat(GENRES.map(g=>[g,DIM!=="books"?WINGS[g].name:({ai:"AI",sf:"Science Fiction",sci:"Science",lead:"Leadership & DevOps"})[g]])),catWing,v=>catWing=v);
   chips(document.getElementById("levelFilters"),[["all","Any level"],["Light","Light"],["Moderate","Moderate"],["Demanding","Demanding"],["fresh","New & latest","freshchip"],["links","Links & notebooks","linkchip"],["gold","★ Golden only","goldchip"],["st_reading","Reading now","stchip"],["st_done","Finished","stchip"],["st_want","Want to read","stchip"]],catLevel,v=>catLevel=v);
-  let html="",found=0;
+  let html="",found=0,direct=0; const homes=catGroup||catQ?new Map(BOOKS.map(b=>[b,groupHome(b)])):new Map(),named=b=>{ const g=homes.get(b); return !!g&&groupMatches(g.name,catQ); },hit=b=>itemMatches(b,catQ);
   GENRES.forEach(w=>{
     if(catWing!=="all"&&catWing!==w) return;
     const grpRank=b=>b.source?2:b.fresh?0:1;
-    const rows=BOOKS.filter(b=>b.w===w&&!b.inSeries&&itemMatches(b,catQ)&&(catLevel==="all"||(catLevel==="gold"?ownTouch(b):catLevel==="fresh"?b.fresh:catLevel==="links"?b.source:catLevel.indexOf("st_")===0?((JR[b.id]||{}).st===catLevel.slice(3)):b.lvl===catLevel))).sort((x,y)=>grpRank(x)-grpRank(y)||(x.source?(x.nb?-1:x.rank)-(y.nb?-1:y.rank):x.fresh?x.rank-y.rank:0));
-    if(!rows.length) return; found+=rows.length;
+    const rows=BOOKS.filter(b=>b.w===w&&!b.inSeries&&(!catGroup||(homes.get(b)||{}).key===catGroup)&&(hit(b)||named(b))&&(catLevel==="all"||(catLevel==="gold"?ownTouch(b):catLevel==="fresh"?b.fresh:catLevel==="links"?b.source:catLevel.indexOf("st_")===0?((JR[b.id]||{}).st===catLevel.slice(3)):b.lvl===catLevel))).sort((x,y)=>(catQ?hit(y)-hit(x):0)||grpRank(x)-grpRank(y)||(x.source?(x.nb?-1:x.rank)-(y.nb?-1:y.rank):x.fresh?x.rank-y.rank:0));
+    if(!rows.length) return; found+=rows.length; direct+=catQ?rows.filter(hit).length:rows.length;
     html+=`<div class="group-h" style="--wc:${WINGS[w].color}">${WINGS[w].name} · ${rows.length}</div>`;
     html+=rows.map(b=>{const own=isOwned(b.id),on=myList.includes(b.id);
       if(b.series){ const ov=ownedVols(b); return `<button class="cat-row" data-go-book="${b.id}">${spineSwatch(b)}<span><b>${esc(b.t)}</b><span>${esc(b.a)} · ${b.vols.length} books · ${esc(b.y)}</span></span><span class="lv ${ov.length?"own":""}">${ov.length?(ov.length===b.vols.length?"★ All yours":"★ Book "+ov.map(v=>v.n).join(", ")):"Series"}</span></button>`; }
@@ -31,10 +38,10 @@ function renderCatalogue(){
   });
   catFound=found;
   /* while searching with no filter set, phones fold the filter chips away so results stay in view (REQ-107) */
-  catDrawer.classList.toggle("searching",!!catQ&&catWing==="all"&&catLevel==="all");
+  catDrawer.classList.toggle("searching",!!catQ&&catWing==="all"&&catLevel==="all"&&!catGroup);
   if(catQ&&html) html=`<div class="sec-h">On your shelves · ${found}</div>`+html;
-  const extra=catQ&&typeof catSearchExtra==="function"?catSearchExtra(catQ,found):"";
-  document.getElementById("catList").innerHTML=(html||(extra?"":`<p class="empty">${catQ?`Nothing on the shelves matches “${esc(catQ)}”${catWing!=="all"||catLevel!=="all"?" with those filters":""}.`:"No books match those filters."}</p>`))+extra;
+  const extra=catQ&&typeof catSearchExtra==="function"?catSearchExtra(catQ,direct):"";
+  document.getElementById("catList").innerHTML=(html||(extra?"":`<p class="empty">${catQ?`Nothing on the shelves matches “${esc(catQ)}”${catWing!=="all"||catLevel!=="all"||catGroup?" with those filters":""}.`:"No books match those filters."}</p>`))+extra;
 }
 { const cs=document.getElementById("catSearch");
   cs.placeholder=({music:"Search albums or artists",screen:"Search films, series or directors",games:"Search games or studios"})[DIM]||"Search titles and authors";

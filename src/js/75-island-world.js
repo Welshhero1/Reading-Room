@@ -1,6 +1,6 @@
 /* =====================================================================
    The Harbour's 3D world (13 Dec 2026, REQ-121 to REQ-125). Three.js r128, its own renderer, made on open and
-   thrown away on Leave (like the Constellation, 70-constellation.js). Low-poly, no shadows, a capped pixel ratio.
+   thrown away on Leave (like the space view, 70-constellation.js). Low-poly, no shadows, a capped pixel ratio.
    harbourWorld(canvas, {phone, reduce, day, dusk, weather}) builds the sea, the Rotunda's harbour, the four islands
    with their landmarks in the room colours, and the boat. It draws only when asked (frame()); 76-island.js decides when.
    ===================================================================== */

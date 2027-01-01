@@ -24,6 +24,7 @@ Last updated: 2026-01-04
 - finished:
 - notes:
 - link:
+- group: History & human drama
 
 ## Change log
 - 2026-01-04 | export 1 | first full export: 1 items | Claude
