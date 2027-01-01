@@ -38,9 +38,9 @@ A star's colour comes from its temperature. Cool stars look orange, the Sun is w
 
 Two liberties are taken: sizes differ less than in reality, and the coloured glow round a sun stands for gas in that bookcase's arm. It is there to tell bookcases apart.
 
-## Next idea: building the galaxies
+## Building the galaxies
 
-The permanent stars are built and in review (REQ-269 to REQ-272, `05g-stars.js`, `31c-stars.js`). The supernova is approved and comes next. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
+The permanent stars have been live since 1 January 2027 (REQ-269 to REQ-272, `05g-stars.js`, `31c-stars.js`). The supernova is built and in review (REQ-273 to REQ-278, `05h-novas.js`, `31d-novas.js`, `69c-nova-art.js`). The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
 
 **Decided by the owner (1 January 2027):** a sun goes supernova when its whole group has been finished, and that refreshes the group.
 
@@ -55,7 +55,11 @@ The permanent stars are built and in review (REQ-269 to REQ-272, `05g-stars.js`,
 
 **How a star is kept:** marking a finished title as on the go again deletes its finished date, so each star has its own record in the account. It carries the time of the finish itself, so every device works out the same one. The stars sit in the gaps beside the arms, because on the arms they could not be told from the groups' suns. Older, longer-lived stars do fill those gaps in a real galaxy.
 
-**To solve for the supernova:** suggestions are found for a room, not for one group.
+**How a supernova is kept:** one record for each group, never for each sun, because small groups share a sun. It holds the titles the star counts, fixed at the first finish, and those that earlier stars counted.
+
+**True to the sky, and not:** a massive star does swell and redden when its fuel runs low, falls in on itself, bursts, and leaves a cloud and a tiny hot star. A star as small as ours would not explode. The colours of the cloud are those of the Crab Nebula's threads.
+
+**Later:** suggestions are still found for a room, not for one group. The Curator could look specially for a group whose star has gone off.
 
 ## Space or Library
 

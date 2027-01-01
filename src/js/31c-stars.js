@@ -12,7 +12,7 @@ function starCheck(id){ const n=starNext(STARS[id],JR[id],GONE[id]); if(!n) retu
   const h=starHome(id); if(!h) return false; starPut(id,Object.assign(n,h)); return true; }
 /* Everything finished before, on another device or through Jarvis, and groups that can now be told for certain. */
 function starSweep(){ let n=0; new Set([...Object.keys(JR).filter(id=>JR[id].st==="done"),...Object.keys(STARS)]).forEach(id=>{ const was=STARS[id]; starCheck(id);
-    const r=STARS[id]; if(starLive(r)&&!r.sure&&r.room===DIM&&BY_ID[id]){ const h=starHome(id); if(h) starPut(id,Object.assign({},r,h)); } if(STARS[id]!==was) n++; }); if(n) constChanged(); }
+    const r=STARS[id]; if(starLive(r)&&!r.sure&&r.room===DIM&&BY_ID[id]){ const h=starHome(id); if(h) starPut(id,Object.assign({},r,h)); } if(STARS[id]!==was) n++; }); novaSweep(); if(n) constChanged(); }
 let starTimer; window.addEventListener("bookstates",()=>{ clearTimeout(starTimer); starTimer=setTimeout(()=>{ try{ starSweep(); }catch(e){ console.warn("stars",e); } },600); });
 function starsFromAccount(state){ const R={}; Object.keys(state).forEach(k=>{ if(k.startsWith(STAR_PREFIX)) R[k.slice(STAR_PREFIX.length)]=state[k]; });
   const M=mergeStars(STARS,R); STARS=M.stars; M.push.forEach(id=>syncPush("state",STAR_PREFIX+id,STARS[id])); if(M.changed){ store.set(STAR_KEY,STARS); constChanged(); } }
