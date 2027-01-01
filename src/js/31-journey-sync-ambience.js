@@ -19,7 +19,7 @@ const todayISO=()=>new Date().toISOString().slice(0,10);
 const daysTo=iso=>Math.ceil((new Date(iso+"T00:00:00")-Date.now())/864e5);
 function setJourney(id,patch){ const at=nextTime(Date.now(),(JR[id]||{}).upd,GONE[id]),j=nextJourney(JR[id],patch,at,todayISO());
   if(!j){ if(JR[id]){ delete JR[id]; GONE[id]=at; syncPush("journey",id,{upd:GONE[id]}); } } else { JR[id]=j; delete GONE[id]; syncPush("journey",id,j); }
-  store.set(JR_KEY,JR); goneSave(); keepCheck(id); saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList(); }
+  store.set(JR_KEY,JR); goneSave(); keepCheck(id); if(starCheck(id)) STARNEW[id]=0; saveList(); try{ if(has3D&&scene) refreshRibbons(); }catch(e){} updateBrand(); if(listDrawer.classList.contains("open")) renderMyList(); }
 function goneSave(){ const ids=Object.keys(GONE); if(ids.length>600) ids.sort((a,b)=>GONE[a]-GONE[b]).slice(0,ids.length-600).forEach(id=>delete GONE[id]); store.set(GONE_KEY,GONE); }
 /* Take an item off the list when it is removed from the shelves (hidden, deleted notebook or addition). */
 function leaveList(id){ if(JR[id]&&onListSt(JR[id].st)) setJourney(id,{st:""}); }
@@ -35,7 +35,7 @@ function journeyHTML(b){ const j=JR[b.id]||{},st=j.st||"";
 pagesEl.addEventListener("click",e=>{ if(!readingBook) return; const b=readingBook,j=JR[b.id]||{};
   const s=e.target.closest("[data-jst]"),r=e.target.closest("[data-jrate]"); if(!s&&!r) return;
   if(s){ const k=s.dataset.jst,off=j.st===k; setJourney(b.id,{st:off?"":k,done:!off&&k==="done"?(j.done||todayISO()):""});
-    toast(off?`Cleared your status for "${b.st}"`:k==="done"?`Finished "${b.st}"`:k==="reading"?`Reading "${b.st}" now`:`"${b.st}" marked as want to read`); }
+    toast(off?`Cleared your status for "${b.st}"`:k==="done"?`Finished "${b.st}"${starWords(b.id)}`:k==="reading"?`Reading "${b.st}" now`:`"${b.st}" marked as want to read`); }
   else { const n=+r.dataset.jrate; setJourney(b.id,{rate:j.rate===n?0:n}); }
   const sp=spread; renderPages(b); spread=sp; applySpread(); });
 pagesEl.addEventListener("change",e=>{ if(e.target.id==="jnote"&&readingBook){ setJourney(readingBook.id,{note:e.target.value.trim().slice(0,1500)}); toast("Note saved"); } });
@@ -77,7 +77,7 @@ async function initSync(){
     else { const M=mergeOwned({map:ownOverrides,at:ownAt},{map:ro,at:d.owned.at},first?SYNC.t0:Infinity),ch=[]; new Set([...Object.keys(M.map),...Object.keys(ownOverrides)]).forEach(id=>{ const a=id in M.map?!!M.map[id]:undefined,b=id in ownOverrides?!!ownOverrides[id]:undefined; if(a!==b){ if(a===undefined) delete ownOverrides[id]; else ownOverrides[id]=a; ch.push(id); } });
       Object.assign(ownAt,M.at); store.set("reading-room-owned-at-v1",ownAt); if(M.push) syncPush("state","owned",{map:ownOverrides,at:ownAt});
       if(ch.length){ store.set("reading-room-owned-v1",ownOverrides); updateBrand(); ch.forEach(id=>{ refreshGolden(id); const S=SERIES.find(x=>x.vols.some(q=>q.id===id)); if(S) refreshGolden(S.id); }); if(catOpen()) renderCatalogue(); } }
-    keptFromAccount(d); findsFromAccount(d); shelfFromAccount(d); checksFromAccount(d);
+    keptFromAccount(d); starsFromAccount(d); findsFromAccount(d); shelfFromAccount(d); checksFromAccount(d);
   },()=>{}); }catch(e){}
   findsWatch(db);
   try{ db.collection("journey").onSnapshot(snap=>{ if(snap.metadata.fromCache) return; const r={}; snap.docs.forEach(x=>r[x.id]=x.data()); const first=!SYNC.jready; SYNC.jready=true;

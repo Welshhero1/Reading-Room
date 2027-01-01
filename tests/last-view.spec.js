@@ -67,6 +67,10 @@ test('[REQ-257] the Menu brings the everyday panels over space, and closing one 
   await page.click('.cst-menu'); await page.locator('.cst-list [data-menu]', { hasText: 'Atrium' }).click(); await expect(page.locator('#atrium')).toBeVisible(); await page.keyboard.press('Escape'); await inSpace(page);
   await page.click('.cst-menu'); await page.locator('.cst-list [data-menu]', { hasText: 'What everything means' }).click(); await expect(page.locator('.cst-legend')).toBeVisible();
 });
+test('[REQ-257] a panel closed at once does not take the keyboard with it', async ({ page }) => {
+  await openApp(page, { db: DB(), local: SPACE }); await inSpace(page); await page.waitForFunction(() => tasteReady);
+  for (const name of ['Add to shelves', 'My notebooks']) { await page.evaluate(n => { const k = s => [...document.querySelectorAll(s)]; k('.cst-menu')[0].click(); k('.cst-list [data-menu]').find(b => b.textContent.includes(n)).click(); document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); }, name); await page.waitForTimeout(600); expect(await page.evaluate(() => document.activeElement.className), name).toBe('cst-b cst-menu'); }
+});
 test('[REQ-258] if space cannot be drawn, the library stays, and the next visit does not repeat it', async ({ page }) => {
   await seedOnce(page, SPACE); await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) && this.closest('#constel') ? null : g.call(this, k, ...a); }; });
   await openApp(page); await expect(page.locator('#toast')).toContainText("couldn't start", { timeout: 45_000 }); await expect(page.locator('#constel')).toHaveCount(0); await expect(page.locator('#spaceVeil')).toHaveCount(0);

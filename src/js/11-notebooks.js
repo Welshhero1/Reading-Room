@@ -88,7 +88,7 @@ function fillNbForm(n,wing){
 function openNotebooks(wing,editId){
   const n=editId?nbList.find(x=>x.id===editId):null;
   fillNbForm(n,wing); renderNbDrawer(); openDrawer(nbDrawer);
-  setTimeout(()=>document.getElementById(n?"nbTitle":"nbUrl").focus({preventScroll:true}),320);
+  focusSoon(nbDrawer,n?"nbTitle":"nbUrl");
 }
 document.getElementById("openNb").onclick=()=>openNotebooks();
 document.getElementById("nbCancel").onclick=()=>fillNbForm(null);
