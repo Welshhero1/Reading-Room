@@ -21,6 +21,7 @@ function restore(copy, db, versions, now, exact) {
     const d = JSON.parse(JSON.stringify(data)), all = ids => Object.fromEntries([...new Set(ids)].filter(Boolean).map(id => [id, now]));
     if (path.startsWith('journey/')) d.upd = now;
     if (path.startsWith('state/keep_')) { if (d.gone) d.gone = now; else d.at = now; }
+    if (path.startsWith('state/star_')) d.at = now;
     if (path === 'state/owned') { const o = (old && old.map) || {}; if (exact) { for (const id of Object.keys(o)) { if (!(id in d.map)) d.map[id] = false; } } else d.map = Object.assign({}, o, d.map); d.at = all(Object.keys(d.map)); }
     if (path === 'state/taste') { const ids = t => [...((t && t.like) || []), ...((t && t.dislike) || []).map(x => x && x.id), ...((t && t.hidden) || [])]; d.at = all(ids(d).concat(ids(old)));
       if (!exact && old) { const known = new Set(ids(d)); for (const k of ['like', 'dislike', 'hidden']) d[k] = (d[k] || []).concat((old[k] || []).filter(x => !known.has(k === 'dislike' ? x && x.id : x))); } }

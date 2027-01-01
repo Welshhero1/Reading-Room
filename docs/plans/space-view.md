@@ -40,7 +40,7 @@ Two liberties are taken: sizes differ less than in reality, and the coloured glo
 
 ## Next idea: building the galaxies
 
-Approved, not built yet. The Today panel came first (below); next the permanent stars, then the supernova. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
+The permanent stars are built and in review (REQ-269 to REQ-272, `05g-stars.js`, `31c-stars.js`). The supernova is approved and comes next. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
 
 **Decided by the owner (1 January 2027):** a sun goes supernova when its whole group has been finished, and that refreshes the group.
 
@@ -53,13 +53,15 @@ Approved, not built yet. The Today panel came first (below); next the permanent 
 - Finished titles stay on the shelves. Nothing is added or removed without the owner's yes.
 - No points, streaks, targets or reminders. "Not for me" costs nothing.
 
-**To solve first:** marking a finished title as on the go again deletes its finished date, so a permanent star needs its own saved record. Suggestions are found for a room, not for one group.
+**How a star is kept:** marking a finished title as on the go again deletes its finished date, so each star has its own record in the account. It carries the time of the finish itself, so every device works out the same one. The stars sit in the gaps beside the arms, because on the arms they could not be told from the groups' suns. Older, longer-lived stars do fill those gaps in a real galaxy.
+
+**To solve for the supernova:** suggestions are found for a room, not for one group.
 
 ## Space or Library
 
 The app opens in whichever view this device used last. Only the switch changes that (REQ-255 to REQ-260, `64-last-view.js`). On the day's first open, Today is in that view.
 
-**Today (built, in review):** a panel over the universe has taken over the Atrium's daily opening: the greeting, On the go, Lately finished, New for you and the rooms (REQ-263 to REQ-268, `71b-today.js`). In the library the same panel opens over the room. Only one of the two opens by itself. The Atrium stays in the menus until about 15 January 2027, then only as the fallback for when 3D does not work. The mock-up showed the weather; the built panel does not, because the room's weather is made up for the mood.
+**Today (live since 1 January 2027):** a panel over the universe has taken over the Atrium's daily opening: the greeting, On the go, Lately finished, New for you and the rooms (REQ-263 to REQ-268, `71b-today.js`). In the library the same panel opens over the room. Only one of the two opens by itself. The Atrium stays in the menus until about 15 January 2027, then only as the fallback for when 3D does not work. The mock-up showed the weather; the built panel does not, because the room's weather is made up for the mood.
 
 **Later, only if opening feels slow:** start the space view without loading the library behind it.
 

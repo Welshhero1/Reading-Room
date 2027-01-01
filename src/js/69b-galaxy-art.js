@@ -64,11 +64,12 @@ function hole(s){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.Sphere
    fragmentShader:'uniform float t;varying vec2 p;varying vec3 w;void main(){float r=length(p),a=atan(p.y,p.x)+(-t)*'+(2.2/Math.pow(s,1.5)).toFixed(3)+'/pow(r,1.5);float n=.7+.3*sin(a*3.+r*9.)*sin(a*2.-r*5.);float I=smoothstep(1.35,1.6,r)*pow(1.5/r,1.8)*smoothstep(3.6,2.6,r)*n;vec3 v=normalize(vec3(w.z,0.,-w.x));float D=pow(1.+.4*dot(v,normalize(cameraPosition-w)),3.);vec3 c=mix(vec3(1.,.93,.8),vec3(1.,.55,.25),clamp((r-1.4)/2.,0.,1.));gl_FragColor=vec4(c*I*D*1.3,1.);}'}));
   d.rotation.x=-Math.PI/2;g.add(d);const ph=spr(tex(128,128,(x)=>{x.strokeStyle='#ffd890';x.lineWidth=3;x.shadowColor='#ffc870';x.shadowBlur=9;x.beginPath();x.arc(64,64,40,0,7);x.stroke()}),'#fff',s*3.45);g.add(ph);g.tick=t=>{U.t.value=t};return g}
 const station=()=>{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xcfd6e6,roughness:.5,metalness:.4}),p=new THREE.MeshStandardMaterial({color:0x3d63b8,roughness:.4,emissive:0x0c1f4a}),b=(w,h,d,x,mt)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);q.position.x=x;g.add(q)};b(.5,.5,1.1,0,m);b(2.6,.08,.08,0,m);[-1.15,1.15].forEach(x=>b(.9,.04,1.3,x,p));return g};
-/* A planet is lit by its own sun. A gold ring means yours; finished ones are dim; moons are a series' books or standout tracks. */
+/* A planet is lit by its own sun. A gold ring means yours; finished ones have a pale halo; moons are a series' books or standout tracks. */
 const SIZE={Short:.42,Medium:.58,Long:.78};
 function planet(it,hue,ticks){ const rnd=rngFrom(it.id); const g=new THREE.Group(),s=(SIZE[it.b.len]||.58)*(it.b.series?1.25:1),c=new THREE.Color(hue).offsetHSL((rnd()-.5)*.22,-.1+rnd()*.15,.02+(rnd()-.5)*.18),done=it.st==='done';
-  g.add(new THREE.Mesh(new THREE.SphereGeometry(s,32,22),new THREE.MeshStandardMaterial({color:c.multiplyScalar(done?.45:1),map:bands[rnd()*4|0],roughness:.9})));
-  if(it.own){const q=new THREE.Mesh(new THREE.RingGeometry(s*1.4,s*2,56),new THREE.MeshBasicMaterial({color:0xf2cf6b,side:THREE.DoubleSide,transparent:true,opacity:done?.45:.85}));q.rotation.set(-1.25,.25,0);g.add(q)}
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(s,32,22),new THREE.MeshStandardMaterial({color:c,map:bands[rnd()*4|0],roughness:.9})));
+  if(it.own){const q=new THREE.Mesh(new THREE.RingGeometry(s*1.4,s*2,56),new THREE.MeshBasicMaterial({color:0xf2cf6b,side:THREE.DoubleSide,transparent:true,opacity:.85}));q.rotation.set(-1.25,.25,0);g.add(q)}
+  if(done)g.add(spr(glow,'#ffffff',s*5.5,.42));
   if(it.b.fresh)g.add(spr(glow,'#bff1ff',s*5,.35));
   it.moons.forEach((m,k)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(s*.17,14,10),new THREE.MeshStandardMaterial({color:m.own?0xf2cf6b:0xcfcbd8,roughness:.9})),mr=s*(2.25+k*.42);g.add(o);const mv=t=>{const a=k*2.1-t*1.5/Math.pow(1+k*.3,1.5);o.position.set(Math.cos(a)*mr,Math.sin(a)*mr*.18,Math.sin(a)*mr)};ticks.push(mv)});
   g.size=s;return g}
