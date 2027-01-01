@@ -40,7 +40,7 @@ Two liberties are taken: sizes differ less than in reality, and the coloured glo
 
 ## Small additions, 1 January 2027
 
-Built and in review, from the owner's first long try on an iPad:
+Live since that day, from the owner's first long try on an iPad:
 
 - **Today beside the room** in the library, folded until it is wanted (REQ-279, REQ-280).
 - **The moons' names:** open a planet, tap a moon (REQ-281).
@@ -49,7 +49,7 @@ Still to do: at the universe level the Curator answers only for the room last vi
 
 ## Building the galaxies
 
-The permanent stars have been live since 1 January 2027 (REQ-269 to REQ-272, `05g-stars.js`, `31c-stars.js`). The supernova is built and in review (REQ-273 to REQ-278, `05h-novas.js`, `31d-novas.js`, `69c-nova-art.js`). The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
+The permanent stars have been live since 1 January 2027 (REQ-269 to REQ-272, `05g-stars.js`, `31c-stars.js`). The supernova has been live since the same day (REQ-273 to REQ-278, `05h-novas.js`, `31d-novas.js`, `69c-nova-art.js`). The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
 
 **Decided by the owner (1 January 2027):** a sun goes supernova when its whole group has been finished, and that refreshes the group.
 

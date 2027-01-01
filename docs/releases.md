@@ -4,6 +4,7 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 1 Jan 2027 | 1798838890-aa73 | dd7d9b6 (PRs #62 and #63) | Finish a whole group and its sun can go supernova [REQ-273 to REQ-278]; Today waits beside the room in the library [REQ-279, REQ-280]; a tap on a moon shows its name [REQ-281] | Yes (7deaaf39…) |
 | 1 Jan 2027 | 1798833894-004f | 52f57a0 (PR #61) | Everything finished lights a small golden star in its room's galaxy, and it stays [REQ-269 to REQ-272] | Yes (d342bc86…) |
 | 1 Jan 2027 | 1798815389-8f39 | 09c32e5 (PR #60) | Today greets you on the day's first open, over the universe or over the library, in place of the Atrium, which stays in the menus for now [REQ-263 to REQ-268] | Yes (4d92e313…) |
 | 1 Jan 2027 | 1798807308-f78b | 6f1fefc (PR #59) | The app opens in the view used last, with a Space \| Library switch that keeps your place, and a Menu in the space view. If 3D cannot start, the library opens instead [REQ-255 to REQ-260]. Suns have real star colours, worked out from temperature, and the small stars vary [REQ-261, REQ-262] | Yes (a68f9fb1…) |
