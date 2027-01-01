@@ -15,11 +15,11 @@ async function seedOnce(page, local) { await page.addInitScript(l => { if (sessi
 
 test('[REQ-255] one decision about what shows first', () => {
   const src = fs.readFileSync(path.join(__dirname, '../src/js/64-last-view.js'), 'utf8'), fn = src.split('\n').find(l => l.startsWith('function viewFirst('));
-  const f = vm.runInNewContext(fn + ';viewFirst'), r = o => { const x = f(Object.assign({ item: false, atrium: false, goto: '', carry: '', last: 'library' }, o)); return [x.first, x.view]; };
+  const f = vm.runInNewContext(fn + ';viewFirst'), r = o => { const x = f(Object.assign({ item: false, today: false, goto: '', carry: '', last: 'library' }, o)); return [x.first, x.view]; };
   expect(r({})).toEqual(['library', 'library']); expect(r({ last: 'space' })).toEqual(['space', 'space']);
-  expect(r({ last: 'space', atrium: true })).toEqual(['atrium', 'space']); expect(r({ atrium: true })).toEqual(['atrium', 'library']);   // the Atrium first, then your view
-  expect(r({ last: 'space', item: true, atrium: true })).toEqual(['item', 'library']); expect(r({ last: 'space', carry: 'library' })).toEqual(['library', 'library']);
-  expect(r({ carry: 'space' })).toEqual(['space', 'space']); expect(r({ goto: 'x', atrium: true })).toEqual(['space', 'space']);
+  expect(r({ last: 'space', today: true })).toEqual(['today', 'space']); expect(r({ today: true })).toEqual(['today', 'library']);   // Today, in your view
+  expect(r({ last: 'space', item: true, today: true })).toEqual(['item', 'library']); expect(r({ last: 'space', carry: 'library' })).toEqual(['library', 'library']);
+  expect(r({ carry: 'space' })).toEqual(['space', 'space']); expect(r({ goto: 'x', today: true })).toEqual(['space', 'space']);
 });
 test('[REQ-255] [REQ-256] the library at first; after the switch, space on every reload, in any room', async ({ page }) => {
   const { errors } = await openApp(page); await loaded(page); await page.waitForTimeout(700); expect(await page.evaluate(() => CONST.open)).toBe(false); await expect(page.locator('#spaceVeil')).toHaveCount(0);
@@ -36,8 +36,8 @@ test('[REQ-255] only the switch is remembered: not Escape, a place, or going to 
   await page.reload(); await inSpace(page); await page.keyboard.press('Escape'); await expect.poll(() => page.evaluate(() => CONST.open)).toBe(false); expect(await last(page)).toBe('space');
   await Promise.all([page.waitForNavigation(), page.evaluate(() => goRoom('screen'))]); await loaded(page); await page.waitForTimeout(700); expect(await page.evaluate(() => CONST.open)).toBe(false);   // you were in the library, so you arrive in it
 });
-for (const room of ['books', 'games']) test(`[REQ-255] [REQ-147] the day's first open: the Atrium, then space, in the ${room} room`, async ({ page }) => {
-  await openApp(page, { atrium: true, local: Object.assign({ 'reading-room-dimension': room }, SPACE) }); await expect(page.locator('#atrium')).toBeVisible({ timeout: 45_000 }); expect(await page.evaluate(() => [CONST.open, CONST.left === undefined])).toEqual([false, true]);   // space was not started underneath
+test('[REQ-255] [REQ-147] the Atrium, opened from space, leads back to space', async ({ page }) => {
+  await openApp(page, { local: Object.assign({ 'reading-room-dimension': 'games' }, SPACE) }); await inSpace(page); await page.evaluate(() => placeOpen('atrium')); await expect(page.locator('#atrium')).toBeVisible(); expect(await page.evaluate(() => CONST.open)).toBe(false);
   await page.keyboard.press('Escape'); await inSpace(page); await expect(page.locator('#atrium')).toHaveCount(0);
 });
 test('[REQ-256] switching keeps your place: planet and shelf, sun and bookcase, and back', async ({ page }) => {

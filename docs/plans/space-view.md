@@ -40,7 +40,7 @@ Two liberties are taken: sizes differ less than in reality, and the coloured glo
 
 ## Next idea: building the galaxies
 
-Approved, not built yet. The Today panel comes first, then the permanent stars, then the supernova. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
+Approved, not built yet. The Today panel came first (below); next the permanent stars, then the supernova. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
 
 **Decided by the owner (1 January 2027):** a sun goes supernova when its whole group has been finished, and that refreshes the group.
 
@@ -57,9 +57,9 @@ Approved, not built yet. The Today panel comes first, then the permanent stars, 
 
 ## Space or Library
 
-The app opens in whichever view this device used last. Only the switch changes that (REQ-255 to REQ-260, `64-last-view.js`). The Atrium still opens first each day.
+The app opens in whichever view this device used last. Only the switch changes that (REQ-255 to REQ-260, `64-last-view.js`). On the day's first open, Today is in that view.
 
-**Next, if the owner likes the mock-up:** a Today panel over the universe takes over the Atrium's daily opening: the greeting, On the go, Lately finished and New for you. Only one of the two opens by itself. The Atrium stays in the Menu for about two weeks, then only as the fallback for when 3D does not work.
+**Today (built, in review):** a panel over the universe has taken over the Atrium's daily opening: the greeting, On the go, Lately finished, New for you and the rooms (REQ-263 to REQ-268, `71b-today.js`). In the library the same panel opens over the room. Only one of the two opens by itself. The Atrium stays in the menus until about 15 January 2027, then only as the fallback for when 3D does not work. The mock-up showed the weather; the built panel does not, because the room's weather is made up for the mood.
 
 **Later, only if opening feels slow:** start the space view without loading the library behind it.
 

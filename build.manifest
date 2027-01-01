@@ -6,6 +6,7 @@ src/css/places.css               -     -
 src/css/atrium.css               -     -
 src/css/threads.css              -     -
 src/css/island.css               -     -
+src/css/today.css                -     -
 src/html/10-body.html            692   841
 src/js/00-books-data.js          842   2301
 src/js/00b-catalogue-snapshot.js -     -
@@ -58,6 +59,7 @@ src/js/69-galaxy-rules.js        -     -
 src/js/69b-galaxy-art.js         -     -
 src/js/70-constellation.js       9578  9957
 src/js/71-atrium.js              -     -
+src/js/71b-today.js              -     -
 src/js/72-threads.js             -     -
 src/js/73-exhibitions.js         -     -
 src/js/75-island-world.js        -     -
