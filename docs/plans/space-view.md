@@ -38,6 +38,23 @@ A star's colour comes from its temperature. Cool stars look orange, the Sun is w
 
 Two liberties are taken: sizes differ less than in reality, and the coloured glow round a sun stands for gas in that bookcase's arm. It is there to tell bookcases apart.
 
+## Next idea: building the galaxies
+
+Not built yet. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
+
+**Decided by the owner (1 January 2027):** a sun goes supernova when its whole group has been finished, and that refreshes the group.
+
+**Proposed.** The owner is trying a mock-up of it:
+
+- Every finished title adds a small permanent star to its room's galaxy, including those finished already. An album counts once it has been heard through.
+- A title the owner chose to remove counts towards the whole group, as long as at least three were finished. Clearing shelves alone never sets off a supernova.
+- The sun swells and reddens as the group nears its end. The owner taps to set it off. It leaves a glowing cloud, where new suggestions for the group can appear.
+- Titles added after the group's count begins belong to the next star, so that new arrivals do not move the finish line.
+- Finished titles stay on the shelves. Nothing is added or removed without the owner's yes.
+- No points, streaks, targets or reminders. "Not for me" costs nothing.
+
+**To solve first:** marking a finished title as on the go again deletes its finished date, so a permanent star needs its own saved record. Suggestions are found for a room, not for one group.
+
 ## Space or Library
 
 The app opens in whichever view this device used last. Only the switch changes that (REQ-255 to REQ-260, `64-last-view.js`). The Atrium still opens first each day.
