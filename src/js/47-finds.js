@@ -50,7 +50,7 @@ function renderFinds(force){ const body=document.getElementById("findsBody"); if
   const a=body.contains(document.activeElement)?document.activeElement:null,at=a&&{id:a.dataset.id,k:a.dataset.fd};
   body.innerHTML=html; if(at&&at.k) findsFocus(`[data-fd="${at.k}"]${at.id?`[data-id="${CSS.escape(at.id)}"]`:""}`); }
 function findsFocus(sel){ const el=findsDrawer.querySelector(sel)||findsDrawer.querySelector(".fd-said"); if(el) el.focus({preventScroll:true}); }
-let findsTimer; function findsChanged(){ clearTimeout(findsTimer); findsTimer=setTimeout(()=>{ try{ if(findsDrawer.classList.contains("open")) renderFinds(); if(typeof atrShowNew==="function") atrShowNew(); if(CONST.open) constChanged(); }catch(e){ console.warn("finds",e); } },50); }
+let findsTimer; function findsChanged(){ clearTimeout(findsTimer); findsTimer=setTimeout(()=>{ try{ if(findsDrawer.classList.contains("open")) renderFinds(); if(typeof atrShowNew==="function") atrShowNew(); if(typeof TODAY==="object"&&TODAY.fill) TODAY.fill(); if(CONST.open) constChanged(); }catch(e){ console.warn("finds",e); } },50); }
 function openFinds(){ FINDS.opener=document.activeElement; FINDS.said=null; renderFinds(true); findsDrawer.querySelector("#findsBody").scrollTop=0; openDrawer(findsDrawer); }
 /* Closing gives the keyboard back to whatever opened the panel. */
 { const _cd=closeDrawers; closeDrawers=function(){ const mine=findsDrawer.classList.contains("open")&&findsDrawer.contains(document.activeElement); _cd(); if(!mine) return;

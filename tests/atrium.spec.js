@@ -120,17 +120,19 @@ const JOURNEY = {
 async function open(page, options = {}) {
   await page.clock.setFixedTime(options.time || DAY);
   const local = Object.assign({ 'reading-room-dimension': 'books' }, options.local || {});
-  const { errors } = await openApp(page, Object.assign({ atrium: true }, options, { local })); // atrium: arrive as on the day's first open
+  const { errors } = await openApp(page, Object.assign({}, options, { local }));
   await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
+  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 });
+  if (!(local['rotunda-atrium-day'])) await page.evaluate(() => placeOpen('atrium')); // by hand: the day's first open is Today's (today.spec.js)
   return errors;
 }
 const LINE = 'A quiet Sunday for [[Co-Intelligence]], with [[Divenire]] playing underneath.';
 
-test('[REQ-140] [REQ-141] [REQ-142] [REQ-145] [REQ-216] the first open of the day arrives in the Atrium, and nothing changes until you choose', async ({ page }) => {
+test('[REQ-141] [REQ-142] [REQ-145] [REQ-216] the Atrium shows the whole day at a glance, and nothing changes until you choose', async ({ page }) => {
   const errors = await open(page, { local: { 'reading-room-journey-v1': JOURNEY }, db: {}, sample: [LINE] });
   const atr = page.locator('#atrium');
   await expect(atr).toBeVisible({ timeout: 10_000 });
-  expect(await page.evaluate(() => [window.__placeOpen, JSON.parse(localStorage.getItem('rotunda-atrium-day'))])).toEqual(['atrium', '2026-12-13']);
+  expect(await page.evaluate(() => window.__placeOpen)).toBe('atrium');
   await expect(page.locator('#atrTitle')).toHaveText('Good morning');
   await expect(atr.locator('.atr-greet p').first()).toContainText('Sunday 13 December · 08:40');
   await expect(page.locator('[data-atr-back]')).toBeFocused();
@@ -146,7 +148,6 @@ test('[REQ-140] [REQ-141] [REQ-142] [REQ-145] [REQ-216] the first open of the da
   await expect(atr.locator('.atr-door.cur')).toHaveAttribute('data-atr-room', 'books');
   await expect(atr.locator('.atr-door[data-atr-room="music"] small')).toHaveText('1 on the go');
   await expect(atr.locator('.atr-door[data-atr-room="screen"] small')).toHaveText('Nothing yet');
-  await expect(atr.locator('.atr-foot')).toContainText('Tomorrow you\'ll arrive here again');
   // no daily line since 31 Dec (REQ-216): Claude is not asked, and with nothing new there is no row either
   await expect(page.locator('#atrLine')).toHaveCount(0);
   await expect(atr.locator('[data-atr-new]')).toBeHidden();
@@ -234,27 +235,6 @@ test('[REQ-149] a name saved on another device greets you here too', async ({ pa
   await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('#atrTitle')).toHaveText('Good morning, Chris');
   await expect(page.locator('#atrium [data-atr-ask]')).toHaveCount(0);
-});
-
-test('[REQ-170] opening the app arrives in the Atrium once a day: not again the same day, and again after 4 am the next day', async ({ page }) => {
-  const errors = await open(page, { local: { 'reading-room-journey-v1': JOURNEY } });
-  await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-atrium-day')))).toBe('2026-12-13');
-  await page.keyboard.press('Escape');
-  await page.reload(); // a second open the same day: straight into the room
-  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
-  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); // the arrival check has run (it adds this button first)
-  await expect(page.locator('#atrium')).toHaveCount(0);
-  await page.clock.setFixedTime(new Date('2026-12-14T03:30:00Z')); // 3:30 am the next morning still belongs to the 13th
-  await page.reload();
-  await expect(page.locator('#loading')).toHaveClass(/done/, { timeout: 45_000 });
-  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); // the arrival check has run (it adds this button first)
-  await expect(page.locator('#atrium')).toHaveCount(0);
-  await page.clock.setFixedTime(new Date('2026-12-14T07:00:00Z')); // after 4 am: a new day, the Atrium again
-  await page.reload();
-  await expect(page.locator('#atrium')).toBeVisible({ timeout: 45_000 });
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rotunda-atrium-day')))).toBe('2026-12-14');
-  expect(errors).toEqual([]);
 });
 
 test('[REQ-171] the menu\'s Atrium entry is the way to choose a room: its doors open the right rooms, and it leads back from a room', async ({ page }) => {

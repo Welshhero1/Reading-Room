@@ -14,15 +14,15 @@ function viewSave(v){ store.set(VIEW_KEY,v==="space"?"space":"library"); }
 /* The view you are in, or the one you return to when the open place closes. */
 const viewNow=()=>CONST.open||(PLACES.current&&PLACES.back)?"space":"library";
 function viewCarry(v){ try{ sessionStorage.setItem(VIEW_CARRY_KEY,JSON.stringify({v,at:Date.now()})); }catch(e){} }
-/* What shows first: one item asked for, the Atrium on the day's first open, a planet found from another room, or the view itself. */
-function viewFirst(s){ const view=s.goto?"space":s.carry||s.last; return {first:s.item?"item":s.atrium&&!s.goto?"atrium":view,view:s.item?"library":view}; }
+/* What shows first: one item asked for, Today on the day's first open, a planet found from another room, or the view itself. */
+function viewFirst(s){ const view=s.goto?"space":s.carry||s.last; return {first:s.item?"item":s.today&&!s.goto?"today":view,view:s.item?"library":view}; }
 const VIEW_FIRST=(()=>{ let c=null; try{ c=JSON.parse(sessionStorage.getItem(VIEW_CARRY_KEY)); sessionStorage.removeItem(VIEW_CARRY_KEY); }catch(e){}
   const carry=c&&Math.abs(Date.now()-(+c.at||0))<90000&&(c.v==="space"||c.v==="library")?c.v:"";
-  return viewFirst({item:arrivingWithItem(),atrium:atrShouldArrive(store.get("rotunda-atrium-day",""),Date.now(),false),goto:CONST_GOTO,carry,last:viewLast()}); })();
+  return viewFirst({item:arrivingWithItem(),today:atrShouldArrive(store.get("rotunda-atrium-day",""),Date.now(),false),goto:CONST_GOTO,carry,last:viewLast()}); })();
 /* While the room loads behind it, a dark veil stands in, so the room does not flash by first. It always lifts, even if something fails. */
 function viewVeil(on){ let v=document.getElementById("spaceVeil"); if(!on){ if(v){ v.classList.add("off"); setTimeout(()=>v.remove(),500); } return; } if(v) return;
   v=document.createElement("div"); v.id="spaceVeil"; v.setAttribute("role","status"); v.textContent="Finding your galaxy…"; document.body.appendChild(v); setTimeout(()=>viewVeil(false),60000); }
-if(VIEW_FIRST.first==="space"&&has3D) viewVeil(true);
+if(VIEW_FIRST.first!=="item"&&VIEW_FIRST.view==="space"&&has3D) viewVeil(true);
 
 /* ---------- the switch, the same in both views ---------- */
 const viewSwitchHTML=cur=>[["space","Space"],["library","Library"]].map(([k,l])=>`<button type="button" data-view="${k}" aria-pressed="${k===cur}">${l}</button>`).join("");

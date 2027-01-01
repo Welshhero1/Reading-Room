@@ -76,11 +76,6 @@ function atrPlate(){ const k=document.getElementById("rotKicker"); if(!k||docume
   k.textContent=""; const b=document.createElement("button"); b.type="button"; b.id="atriumBtn"; b.className="atr-pill"; b.title="The Atrium: what you're in the middle of, in every room"; b.dataset.placeOpen="atrium";
   b.innerHTML=atrIc("dome")+"<span>Atrium</span>"; k.appendChild(b); }
 function atrMenuFirst(){ try{ placesMenus(); }catch(e){} const pop=document.getElementById("morePop"),b=pop&&pop.querySelector('[data-place-open="atrium"]'); if(b) pop.prepend(b); }
-/* The front door (REQ-170): the Atrium on the first open of each day on this device, once the room has loaded. Later that
-   day the Rotunda opens straight into the last room, in the view used last (64-last-view.js). The day is remembered in browser storage (rotunda-atrium-day), so the
-   tests seed it to today (tests/helpers.js) to stay in the room, and leave it out to arrive here. */
-function atrArrive(){ atrPlate(); atrMenuFirst();
-  if(PLACES.current||CONST.open||VIEW_FIRST.first!=="atrium") return;
-  store.set(ATR_KEY.day,atrDayKey(Date.now())); ATRIUM.auto=true; if(!placeOpen("atrium")) ATRIUM.auto=false; else PLACES.back=VIEW_FIRST.view==="space"; }
-/* Wait for the room to finish loading, however long that takes (a slow phone can need well over 30 seconds). */
+/* The day's first open belongs to Today now (71b-today.js). The Atrium opens by itself only where 3D does not work. */
+function atrArrive(){ atrPlate(); atrMenuFirst(); }
 { const w=()=>{ const ld=document.getElementById("loading"); if(ld&&!ld.classList.contains("done")){ setTimeout(w,100); return; } setTimeout(atrArrive,450); }; w(); }

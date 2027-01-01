@@ -204,8 +204,8 @@ test('[REQ-215] a replacement for Not for me goes to the list, not onto the shel
 });
 
 test('[REQ-216] the Curator does not greet, remark, offer insights or chat, and nothing asks Claude unbidden', async ({ page }) => {
-  const { errors } = await open(page, { db: DB(), sample: [], atrium: true });
-  await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
+  const { errors } = await open(page, { db: DB(), sample: [], today: true });
+  await expect(page.locator('#today')).toBeVisible({ timeout: 10_000 });
   await page.keyboard.press('Escape');
   await page.mouse.click(640, 600); await page.keyboard.press('t');
   await page.evaluate(() => { setJourney('coint', { st: 'done' }); showReader(BY_ID.coint); });
@@ -219,7 +219,8 @@ test('[REQ-216] the Curator does not greet, remark, offer insights or chat, and 
 });
 
 test('[REQ-217] the Atrium has one quiet New for you row, only when there is something to show', async ({ page }) => {
-  const { errors } = await open(page, { db: DB(), sample: [], atrium: true });
+  const { errors } = await open(page, { db: DB(), sample: [] });
+  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); await page.evaluate(() => placeOpen('atrium'));
   const row = page.locator('#atrium [data-atr-new]');
   await expect(page.locator('#atrium')).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(500);
@@ -249,7 +250,8 @@ test('[REQ-210] [REQ-218] on a phone, in the Music Room: the bar\'s button opens
 });
 
 test('[REQ-220] Threads and Exhibitions are in no menu, and opening either asks Claude nothing', async ({ page }) => {
-  const { errors } = await open(page, { db: DB(), sample: [], atrium: true });
+  const { errors } = await open(page, { db: DB(), sample: [] });
+  await expect(page.locator('#rotKicker #atriumBtn')).toHaveCount(1, { timeout: 30_000 }); await page.evaluate(() => placeOpen('atrium'));
   await expect(page.locator('#atrium [data-place-open="island"]')).toBeAttached({ timeout: 10_000 });
   await expect(page.locator('#atrium [data-place-open="threads"], #atrium [data-place-open="exhibitions"]')).toHaveCount(0);
   await expect(page.locator('#morePop')).not.toContainText(/Threads|Exhibitions/);

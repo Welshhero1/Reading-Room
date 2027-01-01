@@ -9,7 +9,7 @@ Prepared 13 Dec 2026 by the project manager (Claude). It draws on four specialis
 - delivery lead
 
 ## Owner's decisions (13 Dec 2026)
-- **Front door:** the Atrium the first time the app opens each day; later that day, straight back to the last room (with an Atrium button).
+- **Front door:** the Atrium the first time the app opens each day; later that day, straight back to the last room (with an Atrium button). *Since 1 Jan 2027 this is Today's job (REQ-263).*
 - **Curator's finds on the Island:** always a find at each landmark every week (no "no find this week", no label). The Curator is still told to name only things it is certain exist, and asks again more broadly rather than leave a landmark empty. The 40-find real-Claude check before release is the main safeguard.
 - **Threads:** made by the owner ("Thread this") and proposed by the Curator, always from the owner's own catalogue.
 - **Reviews:** each pull request comes to the owner as soon as it is ready.

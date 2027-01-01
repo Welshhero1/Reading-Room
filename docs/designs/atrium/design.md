@@ -1,5 +1,7 @@
 # The Atrium: design
 
+> **Since 1 Jan 2027** the day's first open belongs to Today (REQ-263), not the Atrium. This page is the design as it was approved.
+
 **Concept.** A calm, round entrance hall under a skylight that shows today's sky. It answers "what am I in the middle of?" across all four rooms, then gets out of the way.
 
 ## Screens and states (mockup.html)
