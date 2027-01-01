@@ -1,6 +1,6 @@
 # The space view
 
-**Status:** built 31 Dec 2026, live since 1 Jan 2027. Still to be tried on a real phone. It replaces the Constellation, a single flat galaxy per room.
+**Status:** built 31 Dec 2026, live since 1 Jan 2027. Tried on the owner's phone the same day: smooth, and the touch controls feel right. Opening in the view used last is built and awaiting review. It replaces the Constellation, a single flat galaxy per room.
 
 ## The layout
 
@@ -32,11 +32,19 @@ The universe is drawn after the James Webb telescope's deep fields: thousands of
 - `70-constellation.js`: the levels, card, search, filters and the Curator.
 - Only one room is loaded at a time, so going into another room's galaxy reloads the page as that room.
 
+## Space or Library
+
+The app opens in whichever view this device used last. Only the switch changes that (REQ-255 to REQ-260, `64-last-view.js`). The Atrium still opens first each day.
+
+**Next, if the owner likes the mock-up:** a Today panel over the universe takes over the Atrium's daily opening: the greeting, On the go, Lately finished and New for you. Only one of the two opens by itself. The Atrium stays in the Menu for about two weeks, then only as the fallback for when 3D does not work.
+
+**Later, only if opening feels slow:** start the space view without loading the library behind it.
+
 ## To check on a real phone
 
-- Is it smooth, and does the phone stay cool after a few minutes?
-- Do pinch, drag and tap feel right?
-- Does going into another room's galaxy arrive there?
+- Does opening in space take about as long as opening in the library did?
+- After leaving the app for a while and coming back, is the space view still there?
+- Does the phone stay cool after a few minutes?
 
 ## Later, to explore with the owner
 

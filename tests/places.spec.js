@@ -112,13 +112,13 @@ test('[REQ-113] an item from this room opens here; one from another room goes th
   expect(await page.evaluate(() => openItemAnywhere('coint'))).toBe(true);
   await expect(page.locator('#bk-title')).toContainText('Co-Intelligence', { timeout: 30_000 });
   expect(await page.evaluate(() => window.__placeOpen)).toBe(null); // the place closed to show it
-  await page.evaluate(() => { window.__went = []; goRoom = r => window.__went.push(r); }); // stands in for the door and reload
+  await page.evaluate(() => { window.__went = []; goRoom = (r, v) => { window.__went.push(r); window.__view = v; }; }); // stands in for the door and reload
   expect(await page.evaluate(() => openItemAnywhere('m_ein_div'))).toBe(true);
-  const r = await page.evaluate(() => ({ went: window.__went, note: JSON.parse(localStorage.getItem('rotunda-open-on-arrival')), view: JSON.parse(localStorage.getItem('rotunda-view-music')) }));
+  const r = await page.evaluate(() => ({ went: window.__went, note: JSON.parse(localStorage.getItem('rotunda-open-on-arrival')), view: window.__view }));
   expect(r.went).toEqual(['music']);
   expect(r.note.id).toBe('m_ein_div');
   expect(Date.now() - r.note.at).toBeLessThan(60_000);
-  expect(r.view).toBe('room');
+  expect(r.view).toBe('library');
   expect(await page.evaluate(() => openItemAnywhere('nope'))).toBe(false);
   await expect(page.locator('.toast')).toContainText("isn't in the Rotunda any more");
   expect(errors).toEqual([]);

@@ -537,7 +537,7 @@ function doorSound(kind){ try{ const c=AMB.ctx; if(!c) return; const t=c.current
       const k=c.createBufferSource(); k.buffer=AMB.noise; const hf=c.createBiquadFilter(); hf.type="highpass"; hf.frequency.value=2500; const kg=c.createGain(); kg.gain.setValueAtTime(.25,t); kg.gain.exponentialRampToValueAtTime(.001,t+.04); k.connect(hf); hf.connect(kg); kg.connect(out); k.start(t); k.stop(t+.06); }
     else { const o=c.createOscillator(); o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(45,t+.25); const g=c.createGain(); g.gain.setValueAtTime(.35,t); g.gain.exponentialRampToValueAtTime(.001,t+.35); o.connect(g); g.connect(out); o.start(t); o.stop(t+.4); } }catch(e){} }
 function doorDark(r){ const c=new THREE.Color(HALL.col[r]||"#ffb35a").lerp(new THREE.Color("#0b0705"),.82); return "#"+c.getHexString(); }
-async function doorWalk(r){ if(DOORS.busy||!ROOMS[r]||r===DIM) return; const D0=DOORS.list.find(d=>d.r===r);
+async function doorWalk(r,into){ if(DOORS.busy||!ROOMS[r]||r===DIM) return; viewCarry(into||viewNow()); const D0=DOORS.list.find(d=>d.r===r);
   if(!has3D||!D0||reduceMotion){ store.set("reading-room-dimension",r); location.reload(); return; }
   DOORS.busy=true; try{ if(!readerEl.hidden&&typeof putBack==="function") await putBack(); }catch(e){}
   try{ if(cam.mode==="shelf") await stepBack(); }catch(e){} ZOOM.z=1; let n=0; while(cam.moving&&n++<60) await new Promise(res=>setTimeout(res,50));
@@ -566,7 +566,7 @@ function doorArrive(){ let a=null; try{ a=JSON.parse(sessionStorage.getItem("rot
       cam.moving=false; doorSoundBack(a); await camTo(home,y,view.pitch,1300); renderDock(); }
     else { ov.classList.remove("on"); ov.classList.add("out"); setTimeout(()=>ov.remove(),1400); doorSoundBack(a); } };
   const wait=()=>{ if((ld&&ld.classList.contains("done"))||n++>150) setTimeout(go,180); else setTimeout(wait,60); }; wait(); }
-if(!reduceMotion){ goRoom=function(r){ try{ doorWalk(r); }catch(e){ store.set("reading-room-dimension",r); location.reload(); } }; }
+if(!reduceMotion){ goRoom=function(r,into){ try{ doorWalk(r,into); }catch(e){ store.set("reading-room-dimension",r); location.reload(); } }; }
 
 /* v50: the doorway fills with light as the next room builds, the wait is shorter, and room sounds and music carry on */
 function dvP(n){ const v=document.getElementById("doorVeil"); if(v&&window.__arriving) v.style.setProperty("--p",n+"%"); }

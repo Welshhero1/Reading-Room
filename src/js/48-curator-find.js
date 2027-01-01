@@ -34,7 +34,7 @@ async function curAsk(prompt,ms){ const s=LIB.sample,ctl=new AbortController(),t
    on a shelf. It is still on its shelf afterwards. */
 async function openFoundNow(b){ if(!b) return;
   if(readingBook){ switchBook(b); return; }
-  if(has3D){ bookState="read"; activeBook=null; } showReader(b); }
+  if(has3D&&!CONST.open){ bookState="read"; activeBook=null; } showReader(b); }
 const findRedraw=()=>{ if(catOpen()) renderCatalogue(); };
 async function criticFetch(q,more){ if(FIND.busy&&FIND.q===q) return; /* a double tap sends one request */
   const R=findWords();

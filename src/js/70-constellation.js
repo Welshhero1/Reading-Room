@@ -5,21 +5,17 @@
    another room's galaxy goes through that room's door and opens its galaxy on arrival.
    ===================================================================== */
 const CONST={open:false};
-const constViewKey=dim=>dim==="books"?"reading-room-view":"rotunda-view-"+dim;
 /* Each room's own words. */
 const CX=(()=>{ const V={books:{ing:"reading",Ing:"Reading",start:"Start reading",more:"Read more",noun:"book",nouns:"books",who:"author",moods:["playful","gripping","thoughtful","challenging","inspiring","practical"],lens:["one sitting","a week","a project"],lenLab:"Length"},
   music:{ing:"listening",Ing:"Listening",start:"Start listening",more:"Album notes",noun:"album",nouns:"albums",who:"artist",moods:["calm","uplifting","energetic","melancholy","epic","intimate"],lens:["a few tracks","an album","a deep dive"],lenLab:"Time"},
   screen:{ing:"watching",Ing:"Watching",start:"Start watching",more:"Details",noun:"title",nouns:"titles",who:"maker",moods:["gripping","thoughtful","uplifting","dark","playful","awe"],lens:["a film night","a weekend","a long series"],lenLab:"Time"},
   games:{ing:"playing",Ing:"Playing",start:"Start playing",more:"Details",noun:"game",nouns:"games",who:"studio",moods:["relaxing","tense","thoughtful","thrilling","playful","epic"],lens:["short sessions","a weekend","a long campaign"],lenLab:"Time"}}[DIM]||{};
-  const T=GROUPS_DATA[DIM]; return {V,ok:!!T,SYS:T?T.systems:[],TAGS:T?T.tags:{},viewKey:constViewKey(DIM)}; })();
+  const T=GROUPS_DATA[DIM]; return {V,ok:!!T,SYS:T?T.systems:[],TAGS:T?T.tags:{}}; })();
 const CONST_NOUN={books:["book","books"],music:["album","albums"],screen:["title","titles"],games:["game","games"]};
 /* The item's group, then related ones, as places in CX.SYS (REQ-242, REQ-243). */
 const constThemes=b=>groupKeys(b).map(k=>CX.SYS.findIndex(x=>x.key===k)).filter(i=>i>=0);
 const constShort=t=>{ const h=String(t).split(": ")[0]; return h.length>3?h:String(t); };
 const constRoom=d=>ROOMS[d].name.replace(/^The /,"");
-/* A note for the next page: open this item in that room's galaxy. Read once, and too old after 90 seconds. */
-const CONST_GOTO_KEY="rotunda-galaxy-goto";
-const CONST_GOTO=(()=>{ let v=null; try{ v=JSON.parse(localStorage.getItem(CONST_GOTO_KEY)); localStorage.removeItem(CONST_GOTO_KEY); }catch(e){} return v&&v.id&&Math.abs(Date.now()-(+v.at||0))<90000?String(v.id):""; })();
 
 /* What the view shows: this room in full, and how much each other room holds. Built again whenever something changes. */
 function constData(){
@@ -32,23 +28,32 @@ function constData(){
 const constGone=id=>HIDDEN.includes(id)||TASTE.dislike.some(x=>x&&x.id===id);
 function constOther(d){ const list=catByDim(d).filter(b=>!(d==="books"&&b.fresh&&!b.mine&&!(BOOKS_ALL.find(x=>x.id===b.id)||{}).start&&!keepLive((KEPT||{})[b.id]))); return spaceRoomItems(list,d==="books"?BOOKS_ALL.filter(b=>b.series):[],b=>constGone(b.id)&&!isOwned(b.id)); }
 
-function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); }catch(e){} CONST.open=true; window.__constOpen=true; document.body.classList.add("const-open"); store.set(CX.viewKey,"galaxy");
+/* Opens the view and says whether it worked. If this device cannot draw it, everything is put back and the library stays: a failure
+   must never leave a dead screen over the room, nor come back on the next visit (REQ-258).
+   o: {at,id} to return to a place, {arm} to start facing one bookcase's arm. */
+function constOpen(o){ if(CONST.open) return true; if(!CX.ok||!has3D) return false; placeClose(true); CONST.open=true; window.__constOpen=true; document.body.classList.add("const-open");
+  try{ constBuild(o||{}); return true; }catch(e){ console.warn("space view",e); constFail(); viewSave("library"); return false; }finally{ viewVeil(false); } }
+function constFail(){ try{ constClose(); }catch(e){ console.warn(e); } const el=document.getElementById("constel"); if(el) el.remove(); document.body.classList.remove("const-open"); constInert(false); toast("The space view couldn't start here, so this is the library"); }
+/* Keys and screen readers stay out of the room behind. The side panels and the reader still open on top. */
+function constInert(on){ [...document.body.children].forEach(e=>{ if(on?!e.matches("#constel,#reader,#toast,.drawer,#spaceVeil,#doorVeil,script,style"):e.dataset.cstInert){ e.inert=on; if(on) e.dataset.cstInert="1"; else delete e.dataset.cstInert; } }); }
+function constBuild(o){
   const still=reduceMotion,back=document.activeElement,CUR_NAME=DIM==="books"?"Curator":(ROOMS[DIM].guide||"Curator");
   const el=document.createElement("div"); el.id="constel"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Space view");
   el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="cst-labels"></div><div class="cst-veil"></div>
   <header class="cst-top"><div class="cst-nav"><button type="button" class="cst-b cst-back" aria-label="Back" hidden>‹<span> Back</span></button><input type="search" class="cst-q" placeholder="Find anything" aria-label="Find anything in all four rooms" autocomplete="off">
-    <button type="button" class="cst-b cst-filter" aria-expanded="false">Filter</button><button type="button" class="cst-b cst-key" aria-expanded="false">Key</button><button type="button" class="cst-b cst-room" aria-label="Close, back to ${ROOMS[DIM].name}">▦<span> Room</span></button></div>
+    <button type="button" class="cst-b cst-filter" aria-expanded="false">Filter</button><button type="button" class="cst-b cst-key" aria-expanded="false">Key</button><button type="button" class="cst-b cst-menu" aria-expanded="false">☰ Menu</button></div>
     <h2 class="cst-h" tabindex="-1"></h2><p class="cst-sub"></p><nav class="cst-crumb" aria-label="Where you are"></nav></header>
   <div class="cst-res" hidden></div><div class="cst-row" role="group" aria-label="Go to"></div><button type="button" class="cst-b cst-fit" hidden>⤢ Fit</button><section class="cst-card" aria-label="Details" hidden></section>
   <aside class="cst-panel cst-filters" aria-label="Filter" hidden><button type="button" class="cst-close" aria-label="Close the filter">×</button><h3>Show only</h3><div class="cst-chips">${[["own","★ Yours"],["new","New"],["reading",CX.V.Ing],["list","My list"]].map(([k,l])=>`<button type="button" class="cst-chip" data-f="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
     <select class="cst-mood-sel" aria-label="Mood or ${CX.V.lenLab.toLowerCase()}"><option value="">Any mood or ${CX.V.lenLab.toLowerCase()}</option><optgroup label="Mood">${CX.V.moods.map(x=>`<option>${x}</option>`).join("")}</optgroup><optgroup label="${CX.V.lenLab}">${CX.V.lens.map(x=>`<option>${x}</option>`).join("")}</optgroup></select><p class="cst-count" role="status"></p><button type="button" class="tool-btn cst-clear">Show everything</button></aside>
+  <aside class="cst-panel cst-list" aria-label="Menu" hidden><button type="button" class="cst-close" aria-label="Close the menu">×</button><h3>Menu</h3>${constMenu().map(([l],i)=>`<button type="button" class="tool-btn" data-menu="${i}">${esc(l)}</button>`).join("")}</aside>
   <aside class="cst-panel cst-legend" aria-label="Key" hidden><button type="button" class="cst-close" aria-label="Close the key">×</button><h3>What everything means</h3><ul>
     <li><b>Galaxy</b>: one room. A fuller room is bigger.</li><li><b>Spiral arm</b>: one bookcase.</li><li><b>Sun</b>: a group in that bookcase. Bigger when it holds more. Small groups share one.</li><li><b>Planet</b>: one ${CX.V.noun}. Bigger when it takes longer.${DIM==="books"?" A series is one planet.":""}</li><li><b>Gold ring</b>: it's yours.</li><li><b>Green band</b>: the ones you want next, closest to the sun. After them, stronger picks are nearer.</li><li><b>Dim, outermost</b>: finished.</li><li><b>Pale glow</b>: new.</li>
     ${DIM==="books"?"<li><b>Moon</b>: a book in the series. Gold when you own it.</li>":DIM==="music"?"<li><b>Moon</b>: a standout track.</li>":""}<li><b>The Core</b>: what you have on the go now.</li><li><b>Comet</b>: a suggestion passing through. Keep it and it becomes a planet.</li><li><b>Space station</b>: podcasts, channels and sites.</li></ul><p>Drag to turn, pinch or scroll to go in and out, tap to open.</p></aside>`;
-  document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add("on")); const $=c=>el.querySelector(c),cv=$("canvas"),labelBox=$(".cst-labels"),cardEl=$(".cst-card"),res=$(".cst-res"),qi=$(".cst-q"),phone=()=>innerWidth<700;
+  document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add("on")); el.querySelector(".cst-back").after(viewSwitch("space")); const $=c=>el.querySelector(c),cv=$("canvas"),labelBox=$(".cst-labels"),cardEl=$(".cst-card"),res=$(".cst-res"),qi=$(".cst-q"),phone=()=>innerWidth<700;
   const rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"}); rd.setPixelRatio(Math.min(devicePixelRatio||1,2)); rd.setClearColor(0x05040c);
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.05,900),A=galaxyArt(rd),{V,spr}=A; sc.add(A.plain,A.deep); const field=A.deep.children[0],lens=field.userData.lens;
-  let D=constData(),G=null,L=[],picks=[],ticks=[],planets={},at={lv:"galaxy"},busy=false,follow=null,cardIt=null,arrive=0,T=0,last=performance.now(),dirty=true,drag=null,pinch=0,bars={top:0,bottom:0,card:null},near=null; const baked={},P=new Map();
+  let D=constData(),G=null,L=[],picks=[],ticks=[],planets={},at=o.at||{lv:"galaxy"},busy=false,follow=null,cardIt=null,arrive=0,T=0,last=performance.now(),dirty=true,drag=null,pinch=0,bars={top:0,bottom:0,card:null},near=null; const baked={},P=new Map();
   const O={yaw:.5,pitch:.95,dist:90,to:90,home:90,homePitch:.95,tg:V(0,0,0),tt:V(0,0,0),min:10,max:120,vy:0},F={own:false,new:false,reading:false,list:false,mood:""},CUR={picks:[],name:"",tour:null};
   const wide=()=>innerWidth/innerHeight,fit=r=>r/(Math.tan(25*Math.PI/180)*Math.min(1,wide())),wake=()=>{ dirty=true; },plural=(n,d)=>n+" "+CONST_NOUN[d||DIM][n===1?0:1];
   const armColour=i=>SPACE_ARMS[DIM][i],armPos=(a,r,y)=>{ const [x,z]=spaceArm(a,r); return V(x,y||0,z); },sunOf=k=>D.suns.find(s=>s.key===k||s.keys.includes(k));
@@ -61,8 +66,12 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
     const n=D.items.filter(lit).length; $(".cst-count").textContent=`${n} of ${plural(D.items.length)}${filtering()?n===1?" matches":" match":""}`; $(".cst-filter").textContent=filtering()?"Filter ●":"Filter"; $(".cst-filter").classList.toggle("on",filtering()); redraw(); }
   $(".cst-filters").addEventListener("click",e=>{ const b=e.target.closest(".cst-chip"); if(b){ F[b.dataset.f]=!F[b.dataset.f]; applyFilter(); } else if(e.target.closest(".cst-clear")){ Object.assign(F,{own:false,new:false,reading:false,list:false,mood:""}); applyFilter(); } });
   $(".cst-mood-sel").onchange=e=>{ F.mood=e.target.value; applyFilter(); };
-  function panel(c,on){ [".cst-filters",".cst-legend"].forEach(p=>{ $(p).hidden=p!==c||!on; }); $(".cst-filter").setAttribute("aria-expanded",String(!$(".cst-filters").hidden)); $(".cst-key").setAttribute("aria-expanded",String(!$(".cst-legend").hidden)); if(on&&phone()) curatorPanel(false); }
-  $(".cst-filter").onclick=()=>panel(".cst-filters",$(".cst-filters").hidden); $(".cst-key").onclick=()=>panel(".cst-legend",$(".cst-legend").hidden); el.querySelectorAll(".cst-close").forEach(b=>b.onclick=()=>{ const f=!$(".cst-filters").hidden; panel("",false); $(f?".cst-filter":".cst-key").focus(); });
+  const PANELS=[[".cst-filters",".cst-filter"],[".cst-legend",".cst-key"],[".cst-list",".cst-menu"]],panelOpen=()=>PANELS.find(([p])=>!$(p).hidden);
+  function panel(c,on){ PANELS.forEach(([p,b])=>{ $(p).hidden=p!==c||!on; $(b).setAttribute("aria-expanded",String(!$(p).hidden)); }); if(on&&phone()) curatorPanel(false); }
+  PANELS.forEach(([p,b])=>{ $(b).onclick=()=>panel(p,$(p).hidden); }); const panelShut=()=>{ const b=$(panelOpen()[1]); panel("",false); (b.offsetParent?b:$(".cst-menu")).focus(); }; el.querySelectorAll(".cst-panel .cst-close").forEach(b=>b.onclick=panelShut);
+  $(".cst-list").addEventListener("click",e=>{ const b=e.target.closest("[data-menu]"); if(!b) return; const f=constMenu()[+b.dataset.menu][1]; panel("",false); if(f==="key") panel(".cst-legend",true); else f(); });
+  /* a side panel opened from the Menu gives focus back to the Menu */
+  const shut=e=>{ if(e.target.closest&&e.target.closest("[data-closedrawer]")) $(".cst-menu").focus({preventScroll:true}); }; document.addEventListener("click",shut);
   /* ---------- putting a level together ---------- */
   function label(text,small,pos,act,pri,cls,gap,dim){ const e=document.createElement(act?"button":"span"); if(act) e.type="button"; e.className="cst-l "+(cls||"")+(dim?" dim":""); e.innerHTML=esc(text)+(small?`<small>${esc(small)}</small>`:""); if(act) e.onclick=act; labelBox.appendChild(e); const o={e,pos,act,pri:pri-(dim?20:0),gap:gap==null?14:gap,w:0,h:0}; L.push(o); if(act) picks.push({pos,act}); return o; }
   const where=o=>()=>o.getWorldPosition(V());
@@ -86,7 +95,7 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
     D.links.forEach((l,a)=>{ if(!l.items.length) return; const g=A.station(),p=armPos(a,(SPACE_R1-.5)*1.06,3); g.position.copy(p); g.scale.setScalar(.75); G.add(g); ticks.push(t=>{ g.rotation.y=t*.25+a; }); label("Station",l.items.length+(l.items.length===1?" link":" links"),()=>p,()=>station(l),3,"",16); });
     G.add(new THREE.AmbientLight(0xffffff,.8)); comets(); paths(); if(!keep) O.yaw=.5; camera(wide()<1?37:36,.98,keep); }
   /* The Curator's suggestions, passing through. The tail always points away from the Core, as a comet's does from its sun. */
-  function comets(){ let list=[]; try{ list=findsNow().show; }catch(e){} list.forEach((f,j)=>{ const h=spr(A.glow,"#c8f5ff",2.2),g=new THREE.BufferGeometry(),n=26,pa=new Float32Array(n*3),ca=new Float32Array(n*3); for(let i=0;i<n;i++){ const k=Math.pow(1-i/n,2); ca.set([.6*k,.9*k,k],i*3); }
+  function comets(){ constFinds().forEach((f,j)=>{ const h=spr(A.glow,"#c8f5ff",2.2),g=new THREE.BufferGeometry(),n=26,pa=new Float32Array(n*3),ca=new Float32Array(n*3); for(let i=0;i<n;i++){ const k=Math.pow(1-i/n,2); ca.set([.6*k,.9*k,k],i*3); }
       g.setAttribute("position",new THREE.BufferAttribute(pa,3)); g.setAttribute("color",new THREE.BufferAttribute(ca,3)); const l=new THREE.Points(g,new THREE.PointsMaterial({size:1.5,map:A.soft,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})); l.frustumCulled=false; G.add(h,l);
       const turn=.7+j*2.4; ticks.push(t=>{ const a=-t*.05-1-j*1.7,e=.55,r=24*(1-e*e)/(1+e*Math.cos(a))*.8+4,p=h.position; p.set(Math.cos(a+turn)*r,4+Math.sin(a)*3,Math.sin(a+turn)*r); const d=p.clone().normalize(); for(let i=0;i<n;i++) pa.set([p.x+d.x*i*.24,p.y+d.y*i*.24,p.z+d.z*i*.24],i*3); g.attributes.position.needsUpdate=true; });
       label(constShort(f.t),"suggested",where(h),()=>suggestion(f),2-j/10,"",12); }); }
@@ -118,7 +127,7 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
     $(".cst-back").hidden=at.lv==="universe"; row(s); size(); ticks.forEach(f=>f(T)); wake(); }
   /* Everything at this level is also in the row along the bottom, so nothing depends on hitting a small target. */
   function row(s){ const f=x=>filtering()?x.filter(lit):x,R=at.lv==="universe"?CAT_DIMS.map(d=>[constRoom(d),"",ROOM_COL[d],()=>d===DIM?go({lv:"galaxy"}):travel(d)])
-      :at.lv==="galaxy"?[["The Core",f(D.now).length,"#ffd36e",()=>go({lv:"core"})]].concat(D.suns.filter(x=>f(x.items).length).map(x=>[x.name,f(x.items).length,armColour(x.arm),()=>go({lv:"sun",key:x.key})]),D.links.filter(l=>l.items.length).map(l=>[l.name+" station",l.items.length,"#cfd6e6",()=>station(l)]))
+      :at.lv==="galaxy"?[["The Core",f(D.now).length,"#ffd36e",()=>go({lv:"core"})]].concat(constFinds().map(x=>["☄ "+constShort(x.t),"","#c8f5ff",()=>suggestion(x)]),D.suns.filter(x=>f(x.items).length).map(x=>[x.name,f(x.items).length,armColour(x.arm),()=>go({lv:"sun",key:x.key})]),D.links.filter(l=>l.items.length).map(l=>[l.name+" station",l.items.length,"#cfd6e6",()=>station(l)]))
       :f(at.lv==="core"?D.now:s.items).map(i=>[constShort(i.t),"",i.own?"#f2cf6b":armColour(i.sun.arm),()=>show(i)]);
     const box=$(".cst-row"),x=box.scrollLeft,same=box.dataset.k===at.lv+(at.key||""); box.dataset.k=at.lv+(at.key||""); box.innerHTML=""; R.forEach(([t,n,c,go2])=>{ const b=document.createElement("button"); b.type="button"; b.style.setProperty("--c",c); b.append(t); if(n!==""){ const i=document.createElement("i"); i.textContent=" "+n; b.append(i); } b.onclick=go2; box.append(b); }); box.scrollLeft=same?x:0; }
   function redraw(){ const id=cardIt&&cardIt.id; draw(true); follow=null; if(id&&D.by[id]&&!cardEl.hidden){ cardIt=D.by[id]; renderCard(cardIt); follow=planets[cardIt.id]||null; if(!follow){ O.tt.set(0,0,0); O.to=O.home; } } else if(id) closeCard(); }
@@ -127,7 +136,7 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
   function go(to,obj,then){ if(busy||!CONST.open) return; panel("",false); const swap=()=>{ if(!CONST.open) return; at=to; draw(); if(then) then(); }; if(still){ closeCard(); swap(); return; }
     leave(obj,()=>{ swap(); busy=false; fade([{opacity:1},{opacity:0}],0,420); }); }
   /* Into another room's galaxy: the page reloads as that room, and its galaxy opens on arrival. */
-  function travel(d,id,obj){ if(busy) return; const off=()=>{ if(id) store.set(CONST_GOTO_KEY,{id,at:Date.now()}); store.set(CX.viewKey,"room"); store.set(constViewKey(d),"galaxy"); store.set("reading-room-dimension",d); location.reload(); }; if(still) off(); else leave(obj,off); }
+  function travel(d,id,obj){ if(busy) return; const off=()=>{ if(id) store.set(CONST_GOTO_KEY,{id,at:Date.now()}); viewCarry("space"); store.set("reading-room-dimension",d); location.reload(); }; if(still) off(); else leave(obj,off); }
   const up=()=>{ if(!cardEl.hidden) closeCard(); else if(at.lv==="galaxy") go({lv:"universe"}); else if(at.lv!=="universe") go({lv:"galaxy"}); };
   /* ---------- the card ---------- */
   function show(it){ if(!it) return; const core=it.st==="reading",right=core?at.lv==="core":at.lv==="sun"&&sunOf(at.key)===it.sun; clearTimeout(arrive);
@@ -199,10 +208,10 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
     const n=picks.map(p=>{ const q=p.pos().clone().project(cam); return [q.z>1?1e9:Math.hypot((q.x+1)/2*innerWidth-x,(1-q.y)/2*innerHeight-y),p]; }).sort((a,b)=>a[0]-b[0])[0]; if(n&&n[0]<34) n[1].act(); else closeCard(); };
   cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end); cv.addEventListener("wheel",e=>{ e.preventDefault(); zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.003),e.clientX,e.clientY); },{passive:false}); ["gesturestart","gesturechange"].forEach(t=>cv.addEventListener(t,e=>e.preventDefault(),{passive:false}));
   /* Keys belong to this view while it is open, never to the room behind it. Typing in a field still works. */
-  const onKey=e=>{ if(!readerEl.hidden) return; const field=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||""); if(e.key==="Escape"){ if(field&&e.target===qi) return; e.preventDefault(); e.stopPropagation(); if(!$(".cst-filters").hidden||!$(".cst-legend").hidden) panel("",false); else if(!curPanel.hidden) curatorPanel(false); else if(!cardEl.hidden) closeCard(); else if(at.lv==="sun"||at.lv==="core") up(); else constClose(); return; }
+  const onKey=e=>{ if(!readerEl.hidden) return; if(DRAWERS().some(d=>d.classList.contains("open"))){ if(e.key==="Escape"&&!e.defaultPrevented&&!(e.target.id==="catSearch"&&e.target.value)){ e.preventDefault(); e.stopPropagation(); closeDrawers(); $(".cst-menu").focus({preventScroll:true}); } return; } const field=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||""); if(e.key==="Escape"){ if(field&&e.target===qi) return; e.preventDefault(); e.stopPropagation(); if(panelOpen()) panelShut(); else if(!curPanel.hidden) curatorPanel(false); else if(!cardEl.hidden) closeCard(); else if(at.lv==="sun"||at.lv==="core") up(); else constClose(); return; }
     if(field) return; e.stopPropagation(); if(e.metaKey||e.ctrlKey||e.altKey) return; const k={ArrowLeft:()=>{ O.yaw-=.15; },ArrowRight:()=>{ O.yaw+=.15; },ArrowUp:()=>{ O.pitch=Math.min(1.5,O.pitch+.08); },ArrowDown:()=>{ O.pitch=Math.max(.08,O.pitch-.08); },"+":()=>zoom(.8),"=":()=>zoom(.8),"-":()=>zoom(1.25)}[e.key]; if(k){ e.preventDefault(); k(); wake(); } };
   window.addEventListener("keydown",onKey,true); let was=wide()<1; const onResize=()=>{ size(); if(was!==wide()<1){ was=wide()<1; draw(); } wake(); }; window.addEventListener("resize",onResize);
-  $(".cst-back").onclick=up; $(".cst-room").onclick=()=>constClose(); $(".cst-fit").onclick=()=>{ O.to=O.home; O.pitch=O.homePitch; O.vy=0; wake(); };
+  $(".cst-back").onclick=up; $(".cst-fit").onclick=()=>{ O.to=O.home; O.pitch=O.homePitch; O.vy=0; wake(); };
   /* ---------- the Curator as navigator: ask, and the picks become a constellation you can tour or keep ---------- */
   const CUR_HINT={books:"Ask me for anything: “something short and playful for tonight”, “what should an AI lead read first?”.",music:"Ask me for anything: “something calm for deep work”, “a Welsh evening”.",screen:"Ask me for anything: “a gripping film for tonight”, “something about endurance”, “a series to binge this weekend”.",games:"Ask me for anything: “something relaxing after work”, “a long campaign for the holidays”."}[DIM]||"Ask me for anything.";
   const cw=document.createElement("div"); cw.className="cst-cur"; cw.innerHTML=`<button type="button" class="cst-cur-btn" aria-label="Ask the ${CUR_NAME}" aria-expanded="false"><span class="cst-cur-face" aria-hidden="true"></span><span class="cst-cur-lab">${CUR_NAME}</span></button>
@@ -226,16 +235,26 @@ function constOpen(){ if(CONST.open||!CX.ok||!has3D) return; try{ placeClose(); 
   function refresh(force){ D=constData(); const s=sign(); if(s===was2&&!force){ redraw(); return; } was2=s; applyFilter(); }
   const onStates=()=>{ const before=was2; D=constData(); was2=sign(); if(was2!==before) applyFilter(); };
   window.addEventListener("bookstates",onStates); CONST.refresh=()=>refresh(true);
+  /* Where you are: for the way back, and for the shelf that matches. */
+  CONST.place=()=>{ const it=cardEl.hidden?null:cardIt,s=at.lv==="sun"?sunOf(at.key):null; return {at:Object.assign({},at),id:it?it.id:"",w:it?it.b.w:s?s.w:""}; };
+  CONST.show=id=>{ if(!D.by[id]) D=constData(); const it=D.by[id]; if(it) show(it); return !!it; };
+  /* A phone may take the graphics back while the app is in the background: draw again from the same place. Twice in a minute, and it gives up. */
+  cv.addEventListener("webglcontextlost",e=>{ e.preventDefault(); if(!CONST.open||!el.isConnected) return; const p=CONST.place(),t=Date.now(),again=t-(CONST.lost||0)>60000; CONST.lost=t; if(!again){ constFail(); return; } constClose();
+    const w=()=>{ if(document.hidden){ document.addEventListener("visibilitychange",w,{once:true}); return; } setTimeout(()=>{ if(!PLACES.current) constOpen(p); },500); }; w(); });
   /* A read-only view for the automated tests, plus showing an item by its id. */
   CONST.test={ snapshot:()=>({ orbiting:BOOKS.filter(b=>!b.series&&D.by[b.id]&&(D.by[b.id].moons.find(m=>m.id===b.id)||D.by[b.id]).st==="reading").map(b=>b.id), golden:BOOKS.filter(b=>!b.series&&D.by[b.id]&&(D.by[b.id].moons.find(m=>m.id===b.id)||D.by[b.id]).own).map(b=>b.id) }),
     select:id=>{ const it=D.by[id]; if(it) show(it); return it?D.items.indexOf(it):-1; }, at:()=>Object.assign({busy,follow:!!follow},at), data:()=>D, view:()=>({yaw:O.yaw,pitch:O.pitch,to:O.to,home:O.home}), go, planets:()=>Object.keys(planets), counts:()=>CAT_DIMS.map(d=>d===DIM?D.items.length:constOther(d).length) };
-  CONST.close=()=>{ stopTour(); clearTimeout(arrive); cancelAnimationFrame(raf); window.removeEventListener("bookstates",onStates); window.removeEventListener("keydown",onKey,true); window.removeEventListener("resize",onResize); CONST.test=null; CONST.refresh=null; el.classList.remove("on"); document.body.classList.remove("const-open"); try{ if(back&&document.contains(back)) back.focus({preventScroll:true}); }catch(e){}
+  CONST.close=()=>{ stopTour(); clearTimeout(arrive); cancelAnimationFrame(raf); constInert(false); document.removeEventListener("click",shut); window.removeEventListener("bookstates",onStates); window.removeEventListener("keydown",onKey,true); window.removeEventListener("resize",onResize); CONST.test=CONST.refresh=CONST.close=null; el.classList.remove("on"); document.body.classList.remove("const-open"); try{ if(back&&document.contains(back)) back.focus({preventScroll:true}); }catch(e){}
     setTimeout(()=>{ try{ wipe(); Object.values(baked).concat(near||[]).forEach(t=>t.dispose()); sc.traverse(o=>{ if(o.geometry&&!o.isSprite) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } }); rd.dispose(); rd.forceContextLoss(); }catch(e){} el.remove(); },420); };
-  const first=constGoto; constGoto=""; draw(); applyFilter(); raf=requestAnimationFrame(loop); $(".cst-h").focus({preventScroll:true}); if(first&&D.by[first]) show(D.by[first]); }
+  const first=constGoto||o.id; constGoto=""; draw(); applyFilter(); if(o.arm>=0){ const p=armPos(o.arm,18); O.yaw=Math.atan2(p.x,p.z); } render(0); constInert(true); raf=requestAnimationFrame(loop); $(".cst-h").focus({preventScroll:true}); if(first&&D.by[first]) show(D.by[first]); }
 let constGoto=CONST_GOTO;
-function constClose(){ if(!CONST.open) return; CONST.open=false; window.__constOpen=false; store.set(CX.viewKey,"room"); try{ if(!readerEl.hidden) hideReader(); }catch(e){} try{ CONST.close(); }catch(e){ console.warn(e); } PERF.lastIn=performance.now(); }
+function constClose(){ if(!CONST.open) return; try{ CONST.left=Object.assign(CONST.place(),{w:currentGenre()}); }catch(e){} CONST.open=false; window.__constOpen=false; try{ if(!readerEl.hidden) hideReader(); }catch(e){} try{ if(CONST.close) CONST.close(); }catch(e){ console.warn(e); } PERF.lastIn=performance.now(); }
 /* Something left or joined the shelves while the view is open: it is drawn again from the same viewpoint (REQ-245). */
 let constTimer; function constChanged(){ clearTimeout(constTimer); if(CONST.open) constTimer=setTimeout(()=>{ if(!CONST.open) return; if(!readerEl.hidden) return constChanged(); try{ CONST.refresh(); }catch(e){ console.warn(e); } },300); }
-function constUI(){ if(!CX.ok) return; try{ const strip=document.getElementById("roomStrip"); if(strip){ const gb=document.createElement("button"); gb.type="button"; gb.className="view-galaxy"; gb.textContent="✦"; gb.title="Space view: "+constRoom(DIM)+" as a galaxy"; gb.setAttribute("aria-label","Space view"); gb.onclick=()=>constOpen(); strip.parentElement.insertBefore(gb,strip); } }catch(e){}
-  if(store.get(CX.viewKey,"room")==="galaxy"){ const ld=document.getElementById("loading"); let k=0; const w=()=>{ if((ld&&ld.classList.contains("done"))||k++>200) setTimeout(()=>constOpen(),300); else setTimeout(w,100); }; w(); }
-  const pop=document.getElementById("morePop"); if(pop){ const b=document.createElement("button"); b.type="button"; b.className="tool-btn"; b.textContent="✦ Space view"; b.title="See "+constRoom(DIM)+" as a galaxy, and all four rooms as a universe"; b.onclick=()=>constOpen(); pop.prepend(b); } }
+const constFinds=()=>{ try{ return findsNow().show; }catch(e){ return []; } };
+/* The everyday jobs, over the space view: the library's own panels, so there is one of each (REQ-257). */
+function constMenu(){ const tap=id=>()=>document.getElementById(id).click(),L=[["New for you",openFinds],["＋ Add to shelves",tap("openAdd")],["My list",tap("openList")],["Every "+CX.V.noun+", as a list",tap("openCat")],["Refresh the shelves",openShelves]];
+  if(DIM==="books") L.push(["📓 My notebooks",tap("openNb")]); PLACES.list.filter(p=>!p.hidden).forEach(p=>L.push([(p.icon||"")+" "+p.name,()=>placeOpen(p.id)]));
+  [["musicBtn","♪ Music"],["ambBtn","🔥 Room sounds"]].forEach(([id,l])=>{ if(document.getElementById(id)) L.push([l,tap(id)]); }); L.push(["What everything means","key"]); return L; }
+function constUI(){ if(!CX.ok) return; try{ viewUI(); }catch(e){ console.warn("switch",e); }
+  if(VIEW_FIRST.first==="space"){ const w=()=>{ if(!document.getElementById("loading").classList.contains("done")){ setTimeout(w,100); return; } setTimeout(()=>{ if(PLACES.current||!constOpen()) viewVeil(false); },60); }; w(); } }
