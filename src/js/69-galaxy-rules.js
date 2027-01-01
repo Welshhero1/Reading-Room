@@ -7,6 +7,11 @@ const SPACE_MIN=3;                                   // a sun with fewer planets
 const SPACE_R0=5.5,SPACE_R1=30,SPACE_B=Math.tan(22*Math.PI/180);   // logarithmic arms, opening at 22 degrees like a real spiral
 /* The four bookcase colours of every room: the page only knows its own room's (WINGS). Checked against them by a test. */
 const SPACE_ARMS={books:["#5fd3f0","#b994ff","#e0b765","#57d68d"],music:["#e8c46a","#ff6b57","#3fc9b4","#2e9e5b"],screen:["#e0414f","#3d8bff","#f2a33a","#e046c8"],games:["#2fbf71","#8b5cf6","#38bdf8","#ff6a1a"]};
+/* A sun's colour is that of a real star at its temperature (Planck's law, turned into screen colour): a fuller group is a bigger,
+   hotter, whiter sun, as on the main sequence. The list stops before the blue-white stars. No star looks green or violet, so the
+   bookcase's colour is in the gas round it. [most items, kelvin, colour, radius (the spread is less than in real stars)] */
+const SPACE_SUNS=[[4,3850,"#ffd19e",1],[7,4450,"#ffddba",1.1],[11,5772,"#fff1ea",1.25],[Infinity,6550,"#fff9ff",1.45]];
+const spaceSun=n=>{ const [,k,colour,r]=SPACE_SUNS.find(x=>n<=x[0]); return {k,colour,r}; };
 /* The small stars behind the planets: mostly soft white and gold, some orange, a few blue-white, as in a real sky.
    Chosen by number, not at random, because another random call would rearrange the deep field. */
 const SPACE_STARS=[["#d9d3ca",9],["#d9c09c",5],["#d9a781",3],["#b0bbd9",3]].flatMap(([c,n])=>Array(n).fill(c));

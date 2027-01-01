@@ -32,6 +32,12 @@ The universe is drawn after the James Webb telescope's deep fields: thousands of
 - `70-constellation.js`: the levels, card, search, filters and the Curator.
 - Only one room is loaded at a time, so going into another room's galaxy reloads the page as that room.
 
+## What colour a sun is
+
+A star's colour comes from its temperature. Cool stars look orange, the Sun is white, and only the hottest look blue-white. On the main sequence, where stars spend most of their lives, a bigger star is also hotter. So a small group is a small orange sun and a full group a bigger white one (REQ-262). The colours are calculated from Planck's law, and the test works them out again.
+
+Two liberties are taken: sizes differ less than in reality, and the coloured glow round a sun stands for gas in that bookcase's arm. It is there to tell bookcases apart.
+
 ## Space or Library
 
 The app opens in whichever view this device used last. Only the switch changes that (REQ-255 to REQ-260, `64-last-view.js`). The Atrium still opens first each day.
