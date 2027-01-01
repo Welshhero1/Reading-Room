@@ -71,6 +71,6 @@ function planet(it,hue,ticks){ const rnd=rngFrom(it.id); const g=new THREE.Group
   if(it.own){const q=new THREE.Mesh(new THREE.RingGeometry(s*1.4,s*2,56),new THREE.MeshBasicMaterial({color:0xf2cf6b,side:THREE.DoubleSide,transparent:true,opacity:.85}));q.rotation.set(-1.25,.25,0);g.add(q)}
   if(done)g.add(spr(glow,'#ffffff',s*5.5,.42));
   if(it.b.fresh)g.add(spr(glow,'#bff1ff',s*5,.35));
-  it.moons.forEach((m,k)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(s*.17,14,10),new THREE.MeshStandardMaterial({color:m.own?0xf2cf6b:0xcfcbd8,roughness:.9})),mr=s*(2.25+k*.42);g.add(o);const mv=t=>{const a=k*2.1-t*1.5/Math.pow(1+k*.3,1.5);o.position.set(Math.cos(a)*mr,Math.sin(a)*mr*.18,Math.sin(a)*mr)};ticks.push(mv)});
+  g.moons=[];it.moons.forEach((m,k)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(s*.17,14,10),new THREE.MeshStandardMaterial({color:m.own?0xf2cf6b:0xcfcbd8,roughness:.9})),mr=s*(2.25+k*.42);g.add(o);g.moons.push({m,o});const mv=t=>{const a=k*2.1-t*1.5/Math.pow(1+k*.3,1.5);o.position.set(Math.cos(a)*mr,Math.sin(a)*mr*.18,Math.sin(a)*mr)};ticks.push(mv)});
   g.size=s;return g}
-return {V,rnd,gs,tex,glow,soft,spike,spr,plain,deep,bake,disc,hole,station,planet}; }
+return {NOISE,V,rnd,gs,tex,glow,soft,spike,spr,plain,deep,bake,disc,hole,station,planet}; }

@@ -27,4 +27,9 @@
 #constel:not(.uni) .tdy,#constel.uni .cst-row{display:none}
 @media (max-width:899px){#constel.uni .cst-cur,#constel.uni .cst-fit{bottom:calc(118px + env(safe-area-inset-bottom,0px))}#constel.uni .cst-cur{z-index:3}.tdy{inset:auto 0 0 0;height:calc(104px + env(safe-area-inset-bottom,0px));border-width:1px 0 0;border-radius:20px 20px 0 0;transition:height .32s cubic-bezier(.2,.8,.2,1)}.tdy.up{height:72vh}.tdy.over{height:auto;max-height:88vh}.tdy.drag{transition:none}.tdy.drag .tdy-peek{visibility:hidden}}
 @media (min-width:900px){#constel.uni:has(.tdy.up) .cst-fit{right:392px}.tdy{top:calc(max(12px,env(safe-area-inset-top,0px)) + 60px);right:16px;bottom:16px;width:360px;border-radius:18px}.tdy-top{touch-action:auto}.tdy:not(.up){bottom:auto}.tdy:not(.up) .tdy-body{display:none}.tdy.over{top:16px;width:400px}.tdy .tdy-pull::before{visibility:hidden;margin-bottom:0}}
+/* beside the room in the library: folded, it is one line */
+#todayDock .tdy{position:fixed;z-index:7}#todayDock .tdy:not(.up) .tdy-peek,.tdy-away{display:none}
+@media (max-width:899px){body.today-dock :is(.dock,.dpad,.toast,.guide){margin-bottom:calc(52px + env(safe-area-inset-bottom,0px))}#todayDock .tdy:not(.up){height:calc(52px + env(safe-area-inset-bottom,0px))}#todayDock .tdy:not(.up) .tdy-pull{min-height:50px}#todayDock .tdy:not(.up) .tdy-pull::before{margin:6px auto 3px}#todayDock .tdy:not(.up) .tdy-h{font-size:20px}#todayDock:has(.tdy.up) .tdy-away{display:block;position:fixed;inset:0;z-index:7}}
+@media (min-width:900px){#todayDock .tdy{top:var(--top,120px);bottom:96px}#todayDock .tdy:not(.up){bottom:auto;width:auto}#todayDock .tdy:not(.up) .tdy-top{padding-bottom:0}}
+@media (min-width:900px) and (hover:hover){#todayDock .tdy.up{bottom:178px}}
 @media (prefers-reduced-motion:reduce){.tdy,#today{transition:none}}

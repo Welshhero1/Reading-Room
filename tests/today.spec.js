@@ -72,3 +72,25 @@ test('[REQ-149] [REQ-265] the name: asked for here, kept in the account, and one
 test('[REQ-149] a name given on another device greets you in Today', async ({ page }) => {
   await arrive(page, SPACE, { db: { state: { profile: { name: 'Sam', upd: T } } }, sample: [] }); await inSpace(page); await expect(page.locator('.cst-h')).toHaveText('Good morning, Sam');
 });
+
+const dock = page => page.locator('#todayDock .tdy'), folded = page => page.locator('#todayDock .tdy-pull');
+test('[REQ-279] [REQ-280] beside the room on a wide screen: folded, then open at the side while the room keeps going', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 }); await page.clock.setFixedTime(DAY); const { errors } = await openApp(page, { local: LOCAL }); await expect(folded(page)).toHaveAttribute('aria-expanded', 'false', { timeout: 45_000 }); await expect(folded(page)).toContainText('4 across your rooms'); await expect(page.locator('#todayDock .tdy-body')).toBeHidden();
+  const clear = () => page.evaluate(() => { const r = document.querySelector('#todayDock .tdy').getBoundingClientRect(); return ['.hud-top .tools', '.hud-top .brand', '#dock', '#dpad'].filter(s => { const e = document.querySelector(s), b = e && e.getBoundingClientRect(); return b && b.width && r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top; }); });
+  expect(await clear()).toEqual([]); await folded(page).click(); await expect(folded(page)).toHaveAttribute('aria-expanded', 'true'); expect(await clear()).toEqual([]); expect(await page.evaluate(() => [PLACES.current, document.body.classList.contains('place-open')])).toEqual([null, false]);
+  expect(await ids(page.locator('#todayDock .tdy-body ul').first().locator('.tdy-it'))).toEqual(['coint', 'm_ein_div', 'g_gta6', 'nexus']); await page.evaluate(() => setJourney('nexus', { st: 'done' })); await expect(folded(page)).toContainText('3 across your rooms');
+  await page.locator('#todayDock .tdy-it[data-tdy-item=coint]').click(); await expect(page.locator('#bk-title')).toContainText('Co-Intelligence'); await expect(dock(page)).toHaveCount(0); await page.evaluate(() => hideReader()); await expect(folded(page)).toHaveAttribute('aria-expanded', 'true');   // out of the way of a book, then back as it was
+  await page.evaluate(() => placeOpen('today')); await expect(page.locator('.tdy')).toHaveCount(1); await page.keyboard.press('Escape'); await expect(dock(page)).toHaveCount(1);
+  await folded(page).focus(); await page.keyboard.press('Escape'); await expect(folded(page)).toHaveAttribute('aria-expanded', 'false'); await expect(folded(page)).toBeFocused();
+  await page.evaluate(() => constOpen()); await expect(page.locator('#todayDock')).toHaveCount(0); expect(errors).toEqual([]);
+});
+test.describe('on a phone, in the library', () => {
+  test.use(phone);
+  test('[REQ-279] [REQ-280] a strip along the bottom, under the controls, which pulls up and closes with a tap outside', async ({ page }) => {
+    await page.clock.setFixedTime(DAY); await openApp(page, { local: LOCAL }); await expect(folded(page)).toBeVisible({ timeout: 45_000 }); const h = () => dock(page).evaluate(e => Math.round(e.getBoundingClientRect().height));
+    expect(await h()).toBe(52); const d = await page.locator('#dock').boundingBox(); expect(d.y + d.height).toBeLessThanOrEqual(844 - 52); expect((await folded(page).boundingBox()).height).toBeGreaterThanOrEqual(44); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.mouse.move(120, 825); await page.mouse.down(); await page.mouse.move(120, 500, { steps: 6 }); await page.mouse.up(); await expect.poll(h).toBe(Math.round(844 * .72)); await page.mouse.click(200, 190); await expect.poll(h).toBe(52);
+    await folded(page).click(); await expect.poll(h).toBe(Math.round(844 * .72)); await page.locator('#todayDock [data-tdy-room=books]').click(); await expect.poll(h).toBe(52);
+  });
+});
+test('[REQ-280] without 3D there is no strip', async ({ page }) => { await openApp(page, { local: LOCAL }); await expect(dock(page)).toHaveCount(1, { timeout: 45_000 }); await page.evaluate(() => { has3D = false; todayDock(); }); await expect(page.locator('#todayDock')).toHaveCount(0); });
