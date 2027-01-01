@@ -16,7 +16,7 @@ function svcChips(b){ const L=watchLinks(b),mine=L.filter(l=>l.mine),other=L.fil
   return (mine.length?`<p class="svc-line">On your services:</p><div class="svc-chips">${mine.map(a).join("")}</div>`:`<p class="svc-line">On your services: <span class="svc-none">not on yours</span></p>`)
     +(other.length?`<p class="svc-line">Also on:</p><div class="svc-chips">${other.map(a).join("")}</div>`:""); }
 const SCREEN_SUB={ai:"CINEMA · CLASSICS · NEW RELEASES",sf:"BOX SETS WORTH YOUR TIME",sci:"DOCUMENTARIES & TRUE STORIES",lead:"NEW WAYS TO WATCH"};
-function goRoom(r){ if(!ROOMS[r]||r===DIM) return; store.set("reading-room-dimension",r); toast("Into "+ROOMS[r].name+"…"); setTimeout(()=>location.reload(),350); }
+function goRoom(r,into){ if(!ROOMS[r]||r===DIM) return; viewCarry(into||viewNow()); store.set("reading-room-dimension",r); toast("Into "+ROOMS[r].name+"…"); setTimeout(()=>location.reload(),350); }
 
 if(DIM==="screen"||DIM==="games"){
   try{ WORLD.on=false; }catch(e){}

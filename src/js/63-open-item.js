@@ -12,11 +12,11 @@ const arrivingWithItem=()=>!!ARRIVAL;
 function openItemAnywhere(id){ const dim=catDim(id);
   if(!dim){ toast("That one isn't in the Rotunda any more."); return false; }
   if(dim===DIM){ const b=BY_ID[id]; if(!b){ toast("That one isn't on these shelves any more."); return false; }
-    try{ placeClose(); }catch(e){} try{ if(CONST.open) constClose(); }catch(e){} try{ closeDrawers(); }catch(e){}
+    try{ placeClose(true); }catch(e){} try{ if(CONST.open) constClose(); }catch(e){} try{ closeDrawers(); }catch(e){}
     openFoundNow(b); return true; }
-  store.set(OPEN_ON_ARRIVAL_KEY,{id,at:Date.now()}); store.set(constViewKey(dim),"room"); /* arrive in the room, not its galaxy */
-  try{ placeClose(); }catch(e){}
-  goRoom(dim); return true; }
+  store.set(OPEN_ON_ARRIVAL_KEY,{id,at:Date.now()});
+  try{ placeClose(true); }catch(e){}
+  goRoom(dim,"library");   /* arrive in the room, not its galaxy */ return true; }
 if(ARRIVAL){ let k=0; const w=()=>{ const ld=document.getElementById("loading");
     if(!(ld&&ld.classList.contains("done"))&&k++<300){ setTimeout(w,100); return; }
     /* a kept new book (31b) is only placed once the week's list has arrived */

@@ -4,6 +4,7 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 1 Jan 2027 | 1798794908-d285 | 33f9250 (PR #58) | The space view: a universe of all four rooms, then galaxies, suns, planets and moons, with what is on the go at the Core [REQ-247 to REQ-254]. Groups: every item in a group within its own bookcase, to filter and search by, and named in the files Jarvis reads [REQ-242 to REQ-246] | Yes (25697030…) |
 | 31 Dec 2026 | 1798722923-c5ba | 288b5c1 (PR #57) | The top shelf joined up: podcasts, channels and sites in Refresh the shelves and the weekly suggestions, and by voice through Jarvis [REQ-237 to REQ-239]. No page code: what the owner removed leaves the lists Jarvis reads, and can be added back [REQ-240, REQ-241] | Yes (658574dc…) |
 | 31 Dec 2026 | 1798714352-710a | 58371fa (PR #56) | Upkeep: To check, at the foot of New for you, lists second copies, out-of-date links and details that couldn't be confirmed, with Remove, Leave it and Undo. The Monday task now fills in missing details on titles you added [REQ-231 to REQ-236] | Yes (95faf764…) |
 | 31 Dec 2026 | 1798707471-e2af | 8a5a2e6 (PRs #54, #55) | Refresh the shelves: in every room, clear several things you no longer want at once, with Undo and Put back [REQ-221 to REQ-225]. PR #55 changes no page code: the weekly look for music, films and games is ready but not switched on [REQ-226 to REQ-230] | Yes (3e73dc07…) |

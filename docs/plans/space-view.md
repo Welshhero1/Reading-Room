@@ -1,6 +1,6 @@
 # The space view
 
-**Status:** built 31 Dec 2026, awaiting the owner's review and merge. It replaces the Constellation, a single flat galaxy per room.
+**Status:** built 31 Dec 2026, live since 1 Jan 2027. Tried on the owner's phone the same day: smooth, and the touch controls feel right. Opening in the view used last is built and awaiting review. It replaces the Constellation, a single flat galaxy per room.
 
 ## The layout
 
@@ -32,11 +32,42 @@ The universe is drawn after the James Webb telescope's deep fields: thousands of
 - `70-constellation.js`: the levels, card, search, filters and the Curator.
 - Only one room is loaded at a time, so going into another room's galaxy reloads the page as that room.
 
+## What colour a sun is
+
+A star's colour comes from its temperature. Cool stars look orange, the Sun is white, and only the hottest look blue-white. On the main sequence, where stars spend most of their lives, a bigger star is also hotter. So a small group is a small orange sun and a full group a bigger white one (REQ-262). The colours are calculated from Planck's law, and the test works them out again.
+
+Two liberties are taken: sizes differ less than in reality, and the coloured glow round a sun stands for gas in that bookcase's arm. It is there to tell bookcases apart.
+
+## Next idea: building the galaxies
+
+Not built yet. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
+
+**Decided by the owner (1 January 2027):** a sun goes supernova when its whole group has been finished, and that refreshes the group.
+
+**Proposed.** The owner is trying a mock-up of it:
+
+- Every finished title adds a small permanent star to its room's galaxy, including those finished already. An album counts once it has been heard through.
+- A title the owner chose to remove counts towards the whole group, as long as at least three were finished. Clearing shelves alone never sets off a supernova.
+- The sun swells and reddens as the group nears its end. The owner taps to set it off. It leaves a glowing cloud, where new suggestions for the group can appear.
+- Titles added after the group's count begins belong to the next star, so that new arrivals do not move the finish line.
+- Finished titles stay on the shelves. Nothing is added or removed without the owner's yes.
+- No points, streaks, targets or reminders. "Not for me" costs nothing.
+
+**To solve first:** marking a finished title as on the go again deletes its finished date, so a permanent star needs its own saved record. Suggestions are found for a room, not for one group.
+
+## Space or Library
+
+The app opens in whichever view this device used last. Only the switch changes that (REQ-255 to REQ-260, `64-last-view.js`). The Atrium still opens first each day.
+
+**Next, if the owner likes the mock-up:** a Today panel over the universe takes over the Atrium's daily opening: the greeting, On the go, Lately finished and New for you. Only one of the two opens by itself. The Atrium stays in the Menu for about two weeks, then only as the fallback for when 3D does not work.
+
+**Later, only if opening feels slow:** start the space view without loading the library behind it.
+
 ## To check on a real phone
 
-- Is it smooth, and does the phone stay cool after a few minutes?
-- Do pinch, drag and tap feel right?
-- Does going into another room's galaxy arrive there?
+- Does opening in space take about as long as opening in the library did?
+- After leaving the app for a while and coming back, is the space view still there?
+- Does the phone stay cool after a few minutes?
 
 ## Later, to explore with the owner
 

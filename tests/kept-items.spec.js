@@ -74,6 +74,7 @@ test.describe('[REQ-203] a book turned down is not offered again', () => {
     await openApp(page, { db: { state: { taste: { like: [], dislike: [{ id: 'r_sf_test_1', t: 'Test Novel 1: A Story', a: 'Author Writer1', w: 'sf', dim: 'books' }], hidden: ['r_sf_test_1'] } }, journey: {}, additions: {},
       refresh: { sf: shelf(book(1, { id: 'r_sf_again' }), book(2), book(3), book(4)) } } });
     await ready(page); await expect.poll(() => has(page, 'r_sf_again')).toBeNull();
+    await page.waitForFunction(() => tasteReady);   // what was turned down arrives from the account a moment after the books
     expect(await page.evaluate(() => findsNow().show.map(f => f.id))).toEqual(['r_sf_test_2', 'r_sf_test_3', 'r_sf_test_4']);
   });
 });

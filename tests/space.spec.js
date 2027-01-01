@@ -5,7 +5,7 @@ const path = require('path');
 const vm = require('vm');
 const { openAppNoDraw: openApp, openApp: openAppDrawn } = require('./helpers');
 const src = f => fs.readFileSync(path.join(__dirname, '../src/js', f), 'utf8');
-const R = vm.runInContext(src('69-galaxy-rules.js') + '\n;({ spaceSuns, spaceOrder, spaceArm, spaceSunR, spaceTurn, spaceState, spaceRoomItems, SPACE_ARMS, SPACE_R0, SPACE_R1 })', vm.createContext({}));
+const R = vm.runInContext(src('69-galaxy-rules.js') + '\n;({ spaceSuns, spaceOrder, spaceArm, spaceSunR, spaceTurn, spaceState, spaceRoomItems, spaceStar, spaceSun, SPACE_SUNS, SPACE_ARMS, SPACE_R0, SPACE_R1 })', vm.createContext({}));
 const plain = x => JSON.parse(JSON.stringify(x)), DB = extra => Object.assign({ state: {}, journey: {}, additions: {}, refresh: {}, finds: {} }, extra);
 async function space(page, opts, room) {
   const r = await openApp(page, Object.assign({}, opts, room ? { local: { 'reading-room-dimension': room } } : {}));
@@ -20,6 +20,26 @@ test('[REQ-248] every item gets one sun, on its own arm, and small groups share'
   const S = plain(R.spaceSuns([...n('a1', 5), ...n('a2', 1), ...n('a3', 2), ...n('s1', 1)], sys, ['ai', 'sf', 'sci', 'lead']));
   expect(S.map(s => [s.name, s.w, s.arm, s.items.length])).toEqual([['A1', 'ai', 0, 5], ['A3 & A2', 'ai', 0, 3], ['S1', 'sf', 1, 1]]);   // a lone small group stays on its own arm
   expect(S.flatMap(s => s.items.map(i => i.id)).sort()).toEqual([...n('a1', 5), ...n('a2', 1), ...n('a3', 2), ...n('s1', 1)].map(i => i.id).sort());
+});
+test('[REQ-261] the small stars behind the planets vary in colour: mostly warm or white, a few blue', () => {
+  const all = Array.from({ length: 1600 }, (_, i) => R.spaceStar(i)), blue = c => parseInt(c.slice(5), 16) > parseInt(c.slice(1, 3), 16);
+  expect(new Set(all).size).toBe(4); expect(all.filter(blue).length / all.length).toBeCloseTo(.15, 2); expect(new Set(all.slice(0, 5)).size).toBeGreaterThan(1);   // mixed, not in blocks
+  expect(src('69b-galaxy-art.js')).toMatch(/new THREE\.Color\(spaceStar\(i\)\)[\s\S]{0,400}vertexColors:true/);   // and the sky uses them
+});
+test('[REQ-262] a sun has a real star\'s colour: fuller is bigger, hotter and whiter, and never blue, green or violet', () => {
+  const S = [1, 3, 5, 8, 12, 40].map(n => R.spaceSun(n)), up = f => S.every((s, i) => !i || f(s) >= f(S[i - 1]));
+  expect(up(s => s.k)).toBe(true); expect(up(s => s.r)).toBe(true); expect(up(s => parseInt(s.colour.slice(5), 16))).toBe(true); expect(new Set(S.map(s => s.k)).size).toBe(4);
+  // Each colour is worked out again here from its temperature: Planck's law, the CIE 1931 eye curves (Wyman's fit), then sRGB.
+  const g = (x, m, a, b) => Math.exp(-.5 * ((x - m) / (x < m ? a : b)) ** 2), eye = l => [1.056 * g(l, 599.8, 37.9, 31) + .362 * g(l, 442, 16, 26.7) - .065 * g(l, 501.1, 20.4, 26.2), .821 * g(l, 568.8, 46.9, 40.5) + .286 * g(l, 530.9, 16.3, 31.1), 1.217 * g(l, 437, 11.8, 36) + .681 * g(l, 459, 26, 13.8)];
+  for (const [, k, colour] of R.SPACE_SUNS) { let [x, y, z] = [0, 0, 0]; for (let l = 380; l <= 780; l += 5) { const B = (l * 1e-3) ** -5 / (Math.exp(1.4388e7 / (l * k)) - 1), e = eye(l); x += B * e[0]; y += B * e[1]; z += B * e[2]; }
+    const c = [3.2406 * x - 1.5372 * y - .4986 * z, -.9689 * x + 1.8758 * y + .0415 * z, .0557 * x - .204 * y + 1.057 * z], m = Math.max(...c);
+    c.forEach((v, i) => expect(Math.abs(255 * (1.055 * (v / m) ** (1 / 2.4) - .055) - parseInt(colour.slice(1 + i * 2, 3 + i * 2), 16)), `${k} K`).toBeLessThan(2)); expect(parseInt(colour.slice(1, 3), 16)).toBe(255); }
+});
+test('[REQ-262] close up, a sun shows its star colour, and its glow is the colour of its bookcase', async ({ page }) => {
+  await space(page); const seen = [], hue = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = Math.max(r, g, b), d = m - Math.min(r, g, b); return ((m === r ? (g - b) / d : m === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360; };
+  for (let arm = 0; arm < 4; arm++) { await page.evaluate(a => CONST.test.go({ lv: 'sun', key: CONST.test.data().suns.find(s => s.arm === a).key }), arm); await expect.poll(async () => { const a = await at(page); return a.lv === 'sun' && !a.busy && page.evaluate(() => CONST.test.data().suns.find(s => s.key === CONST.test.at().key).arm); }).toBe(arm);
+    const [ball, glow] = await page.evaluate(() => CONST.test.sunColours()), n = await page.evaluate(() => CONST.test.data().suns.find(s => s.key === CONST.test.at().key).items.length); expect(ball).toBe(R.spaceSun(n).colour); expect(Math.abs(hue(glow) - hue(R.SPACE_ARMS.books[arm]))).toBeLessThan(2); seen.push(glow); }
+  expect(new Set(seen).size).toBe(4);
 });
 test('[REQ-249] nearest the sun: what is wanted, then the shelves\' order, finished last; near planets go round faster', () => {
   expect(plain(R.spaceOrder([{ id: 1, st: 'done' }, { id: 2, st: '' }, { id: 3, st: 'want' }, { id: 4, st: 'reading' }, { id: 5, st: 'want' }])).map(x => x.id)).toEqual([3, 5, 2, 4, 1]);

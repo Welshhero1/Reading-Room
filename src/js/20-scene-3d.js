@@ -853,15 +853,19 @@ function switchBook(b){
     const o=o3; ensureCover(o); const rp=prev.readPose||readPose(); o.mesh.position.copy(rp.p); o.mesh.quaternion.copy(rp.q); o.readPose=rp; activeBook=o; }
   readingBook=b; spread=0; renderPages(b); pagesEl.scrollTop=0; inkPages();
 }
-async function goToBook(o){
+/* Step up to the shelf an item stands on, without taking it down. */
+async function goToShelf(o){
   const g=o.caseKey,c=cases[g]; const loc=c.grp.worldToLocal(o.home.p.clone());
   if(cam.mode==="shelf"&&shelf.g!==g) await stepBack();
   if(cam.mode==="hub"){ if(currentGenre()!==g) await turnTo(g); await stepUp(g,loc.x,o.row); }
   else { const xr=shelfXRange(),x=Math.max(-xr,Math.min(xr,loc.x)),y=RY(g)[o.row]; await camTo(shelfPos(g,x,y),GENRE_YAW[g],-.2,650); Object.assign(shelf,{x,y,ty:y,row:o.row}); renderDock(); }
+}
+async function goToBook(o){ await goToShelf(o);
   if(o.hidden){ bookState="read"; activeBook=null; showReader(o.b); return; }
   await takeBook(o);
 }
 async function visitBook(b){
+  if(CONST.open){ if(b&&!CONST.show(b.id)) showReader(b); return; }   // from a panel over the space view: stay there
   if(b&&b.inSeries&&has3D&&BY_ID[b.inSeries]) b=BY_ID[b.inSeries];
   if(!has3D){ readingBook?switchBook(b):showReader(b); return; }
   if(bookState==="read") await putBack();

@@ -14,7 +14,7 @@ const ATR_IC={books:'<path d="M3 5.5c3-1.2 6-1 9 1v13c-3-2-6-2.2-9-1z"/><path d=
   arch:'<path d="M6 21V10a6 6 0 0 1 12 0v11"/><path d="M4 21h16"/>',dome:'<path d="M4 17a8 8 0 0 1 16 0"/><path d="M2.5 17h19"/><path d="M12 9v8M8 10.5l1 6.5M16 10.5l-1 6.5"/><path d="M12 9V6.5"/>',
   chev:'<path d="M9 6l6 6-6 6"/>'};
 const atrIc=k=>`<svg class="atr-ic" viewBox="0 0 24 24" aria-hidden="true">${ATR_IC[k]||""}</svg>`;
-const ATRIUM={el:null,auto:false,going:false,galaxy:store.get("rotunda-view-"+DIM,"room")==="galaxy"};
+const ATRIUM={el:null,auto:false};
 const atrRoom=r=>ATR_WORDS[r].room;
 /* The skylight: today's time of day, and the weather at the windows (31-…: WX). Offline it shows the time of day only. */
 function atrWeather(){ try{ wxResolve(); return WX.kind; }catch(e){ return "clear"; } }
@@ -43,7 +43,7 @@ function atrHTML(){ const now=Date.now(),d=new Date(now),h=d.getHours(),jr=(type
     ${places.length?`<div class="atr-sh"><h3>Places</h3></div><ul class="atr-pl">${places.map(p=>`<li><button type="button" class="atr-place" data-place-open="${esc(p.id)}"><span class="atr-tile" aria-hidden="true">${esc(p.icon||"")}</span><span class="atr-tx"><span class="atr-t">${esc(p.name)}</span><span class="atr-m">${esc(p.blurb||"")}</span></span>${atrIc("chev")}</button></li>`).join("")}</ul>`:""}</div></div>
   ${ATRIUM.auto?`<p class="atr-foot">For the rest of today the Rotunda opens straight into your last room. Tomorrow you'll arrive here again.</p>`:""}</div>`; }
 function atrOpen(){ const el=document.createElement("div"); el.id="atrium"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-labelledby","atrTitle");
-  el.innerHTML=atrHTML(); document.body.appendChild(el); ATRIUM.el=el; ATRIUM.going=false;
+  el.innerHTML=atrHTML(); document.body.appendChild(el); ATRIUM.el=el;
   el.addEventListener("click",atrClick); requestAnimationFrame(()=>el.classList.add("on"));
   const b=el.querySelector("[data-atr-back]"); if(b) b.focus({preventScroll:true}); atrShowNew(); atrNameFromAccount(); }
 /* The name: asked once, saved in browser storage and the account (state/profile), so every device greets the same way. */
@@ -58,16 +58,15 @@ function atrAskName(){ const el=ATRIUM.el; if(!el||el.querySelector(".atr-namefo
   const f=g.querySelector(".atr-nameform"),i=f.querySelector("input"); i.focus();
   f.addEventListener("submit",e=>{ e.preventDefault(); atrSaveName(i.value); });
   i.addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); f.remove(); atrShowName(atrName()); if(!atrName()) atrSaveName(""); } }); }
-function atrClose(){ const el=ATRIUM.el; ATRIUM.el=null; if(el) el.remove();
-  const g=ATRIUM.galaxy&&!ATRIUM.going; ATRIUM.galaxy=false; ATRIUM.auto=false; if(g) setTimeout(()=>{ try{ constOpen(); }catch(e){} },60); }
+function atrClose(){ const el=ATRIUM.el; ATRIUM.el=null; if(el) el.remove(); ATRIUM.auto=false; }
 function atrClick(e){ const t=e.target.closest("button,a"); if(!t) return;
-  if(t.dataset.placeOpen){ ATRIUM.going=true; return; } /* the registry opens the place (62-places.js) */
+  if(t.dataset.placeOpen) return; /* the registry opens the place (62-places.js) */
   if(t.hasAttribute("data-atr-back")){ placeClose(); return; }
-  if(t.hasAttribute("data-atr-new")){ ATRIUM.going=true; placeClose(); openFinds(); return; }
+  if(t.hasAttribute("data-atr-new")){ placeClose(true); openFinds(); return; }
   if(t.hasAttribute("data-atr-ask")||t.hasAttribute("data-atr-name")){ atrAskName(); return; }
   if(t.hasAttribute("data-atr-namex")){ const f=t.closest(".atr-nameform"); if(f) f.remove(); if(!atrName()) atrSaveName(""); return; }
-  const room=t.dataset.atrRoom; if(room){ ATRIUM.going=room!==DIM; placeClose(); if(room!==DIM) goRoom(room); return; }
-  const id=t.dataset.atrItem; if(id){ ATRIUM.going=true; const away=catDim(id)!==DIM; t.classList.add("going"); if(away&&ATRIUM.el) ATRIUM.el.classList.add("leaving");
+  const room=t.dataset.atrRoom; if(room){ const v=viewNow(); placeClose(room!==DIM); if(room!==DIM) goRoom(room,v); return; }
+  const id=t.dataset.atrItem; if(id){ const away=catDim(id)!==DIM; t.classList.add("going"); if(away&&ATRIUM.el) ATRIUM.el.classList.add("leaving");
     setTimeout(()=>openItemAnywhere(id),reduceMotion?0:250); } }
 /* One quiet row in place of the Curator's daily line, only while New for you has something for this room (REQ-217). */
 function atrShowNew(){ const b=ATRIUM.el&&ATRIUM.el.querySelector("[data-atr-new]"); if(b) b.hidden=!findsNow().show.length; }
@@ -78,10 +77,10 @@ function atrPlate(){ const k=document.getElementById("rotKicker"); if(!k||docume
   b.innerHTML=atrIc("dome")+"<span>Atrium</span>"; k.appendChild(b); }
 function atrMenuFirst(){ try{ placesMenus(); }catch(e){} const pop=document.getElementById("morePop"),b=pop&&pop.querySelector('[data-place-open="atrium"]'); if(b) pop.prepend(b); }
 /* The front door (REQ-170): the Atrium on the first open of each day on this device, once the room has loaded. Later that
-   day the Rotunda opens straight into the last room. The day is remembered in browser storage (rotunda-atrium-day), so the
+   day the Rotunda opens straight into the last room, in the view used last (64-last-view.js). The day is remembered in browser storage (rotunda-atrium-day), so the
    tests seed it to today (tests/helpers.js) to stay in the room, and leave it out to arrive here. */
 function atrArrive(){ atrPlate(); atrMenuFirst();
-  const now=Date.now(); if(PLACES.current||!atrShouldArrive(store.get(ATR_KEY.day,""),now,arrivingWithItem())) return;
-  store.set(ATR_KEY.day,atrDayKey(now)); ATRIUM.auto=true; if(!placeOpen("atrium")) ATRIUM.auto=false; }
+  if(PLACES.current||CONST.open||VIEW_FIRST.first!=="atrium") return;
+  store.set(ATR_KEY.day,atrDayKey(Date.now())); ATRIUM.auto=true; if(!placeOpen("atrium")) ATRIUM.auto=false; else PLACES.back=VIEW_FIRST.view==="space"; }
 /* Wait for the room to finish loading, however long that takes (a slow phone can need well over 30 seconds). */
 { const w=()=>{ const ld=document.getElementById("loading"); if(ld&&!ld.classList.contains("done")){ setTimeout(w,100); return; } setTimeout(atrArrive,450); }; w(); }
