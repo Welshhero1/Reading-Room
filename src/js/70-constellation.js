@@ -87,7 +87,7 @@ function constBuild(o){
   /* Beside its bookcase's arm, in the darker gap, where the long-lived stars of a real galaxy show; the suns are on the arm itself. */
   const starSpot=(id,k)=>{ const r=STARS[id],s=GROUPS_DATA[r.room].systems.find(x=>x.key===r.group),[a,b,c]=starDice(id),[x,z]=spaceArm(s?GENRES.indexOf(s.arm):Math.floor(c*4),11+a*18),t=.38+b*.6; return V((x*Math.cos(t)-z*Math.sin(t))*k,(c-.5)*2*k,(x*Math.sin(t)+z*Math.cos(t))*k); };
   function lights(to,ids,spot,size){ ids.forEach(id=>{ const s=spr(A.spike,"#ffe9c4",size,.95); s.name="star:"+id; s.position.copy(spot(id)); const halo=spr(A.glow,"#ffc566",size*.8,1); halo.position.copy(s.position); to.add(halo,s); if(!(id in STARNEW)||still){ if(id in STARNEW) STARNEW[id]=1; return; }
-    ticks.push(()=>{ const n=performance.now(); if(!STARNEW[id]) STARNEW[id]=n; const t=Math.min(1,(n-STARNEW[id])/2200),f=Math.sin(Math.PI*Math.sqrt(t)); s.scale.setScalar(size*(1+4*f)); }); }); }
+    ticks.push(()=>{ const n=performance.now(); if(!STARNEW[id]) STARNEW[id]=n; const t=Math.min(1,(n-STARNEW[id])/2200),f=Math.sin(Math.PI*Math.sqrt(t)); s.scale.setScalar(size*(1+7*f)); halo.scale.setScalar(size*(.8+3.2*f)); }); }); }
   /* All four rooms, scattered as in a real field, never in a row. */
   function universe(keep){ const n=CAT_DIMS.map(d=>d===DIM?D.items.length:constOther(d).length),max=Math.max(1,...n),tall=wide()<1;
     CAT_DIMS.forEach((d,i)=>{ const k=(.2+.24*Math.sqrt(n[i]/max))*(tall?.8:1),g=new THREE.Group(),t=[[.12,.22],[.75,-.5],[-.42,-.34],[.2,.6]][i]; g.position.set(...(tall?[[-7,2,-17],[14,-9,-36],[10,0,9],[-13,-10,29]]:[[-17,3,-3],[22,-12,-23],[13,2,12],[40,-13,1]])[i]); g.rotation.set(t[0],i,t[1]);

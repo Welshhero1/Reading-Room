@@ -40,6 +40,7 @@ test('[REQ-269] [REQ-270] finishing lights a star; listening again keeps it, in 
   const stars = () => page.evaluate(() => CONST.test.stars()), set = st => page.evaluate(s => setJourney('m_ein_div', { st: s }), st); expect(await stars()).toEqual({});
   await page.evaluate(() => CONST.test.select('m_ein_div')); await page.locator('.cst-card [data-done]').click(); await expect(page.locator('#toast')).toHaveText('Heard "Divenire". A new star in this galaxy');
   await page.evaluate(() => CONST.test.go({ lv: 'sun', key: 'm_piano' })); await expect.poll(async () => Object.keys(await stars())).toEqual(['m_ein_div']);   // beside its own sun
+  await expect.poll(() => page.evaluate(() => STARNEW.m_ein_div > 0)).toBe(true);                                        // its one flare has begun, now that it has been seen
   await page.waitForTimeout(700); await page.evaluate(() => CONST.test.go({ lv: 'galaxy' })); await expect.poll(() => page.evaluate(() => { const a = CONST.test.at(); return a.busy ? '' : a.lv; })).toBe('galaxy'); const spot = (await stars()).m_ein_div; expect(spot).toHaveLength(3);
   await page.clock.setFixedTime(new Date(T + 60 * M)); await set('reading'); expect(await page.evaluate(() => JR.m_ein_div.done)).toBeUndefined(); await expect.poll(async () => (await stars()).m_ein_div).toEqual(spot);
   await set('done'); await page.waitForTimeout(900); expect((await saved(page)).m_ein_div).toMatchObject({ at: T, room: 'music' });                       // the same star, not a second
