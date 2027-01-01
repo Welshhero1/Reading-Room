@@ -94,3 +94,8 @@ test.describe('on a phone, in the library', () => {
   });
 });
 test('[REQ-280] without 3D there is no strip', async ({ page }) => { await openApp(page, { local: LOCAL }); await expect(dock(page)).toHaveCount(1, { timeout: 45_000 }); await page.evaluate(() => { has3D = false; todayDock(); }); await expect(page.locator('#todayDock')).toHaveCount(0); });
+for (const [w, h] of [[1024, 768], [1180, 820], [1280, 800]]) test(`[REQ-280] the ⋯ More menu opens over it, folded or open, at ${w} px`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h }); await openApp(page, { local: LOCAL }); await expect(folded(page)).toBeVisible({ timeout: 45_000 });
+  const covered = () => page.evaluate(() => [...document.querySelectorAll('#morePop button')].filter(b => { const r = b.getBoundingClientRect(); if (!r.width || r.bottom > innerHeight) return false; const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return t && t.closest('#todayDock'); }).map(b => b.textContent));
+  for (const open of [false, true]) { if (open) await folded(page).click(); await page.locator('#moreBtn').click(); await expect(page.locator('#morePop')).toBeVisible(); expect(await covered()).toEqual([]); await expect(dock(page)).toBeHidden(); if (!open) await page.screenshot({ path: test.info().outputPath('more.png') }); await page.locator('#moreBtn').click(); await expect(page.locator('#morePop')).toBeHidden(); await expect(dock(page)).toBeVisible(); }
+});
