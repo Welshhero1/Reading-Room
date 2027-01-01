@@ -38,6 +38,15 @@ A star's colour comes from its temperature. Cool stars look orange, the Sun is w
 
 Two liberties are taken: sizes differ less than in reality, and the coloured glow round a sun stands for gas in that bookcase's arm. It is there to tell bookcases apart.
 
+## Small additions, 1 January 2027
+
+Built and in review, from the owner's first long try on an iPad:
+
+- **Today beside the room** in the library, folded until it is wanted (REQ-279, REQ-280).
+- **The moons' names:** open a planet, tap a moon (REQ-281).
+
+Still to do: at the universe level the Curator answers only for the room last visited, though all four are in view.
+
 ## Building the galaxies
 
 The permanent stars have been live since 1 January 2027 (REQ-269 to REQ-272, `05g-stars.js`, `31c-stars.js`). The supernova is built and in review (REQ-273 to REQ-278, `05h-novas.js`, `31d-novas.js`, `69c-nova-art.js`). The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.

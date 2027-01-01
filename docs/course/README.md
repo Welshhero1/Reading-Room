@@ -31,11 +31,11 @@ Each module uses a real piece of work from this project as its example rather th
 
 - **Source:** the page is split into `src/` (HTML, CSS and about 55 JavaScript files) and rebuilt into `dist/index.html` by `build.sh`.
 - **GitHub:** every change goes through a pull request. GitHub runs the tests on each one, in six parts side by side.
-- **Specification:** `docs/requirements.md` lists requirements up to REQ-278, each with its test level and status.
+- **Specification:** `docs/requirements.md` lists requirements up to REQ-281, each with its test level and status.
 - **Tests:** more than 300 automated tests (rules, data and browser), plus a manual release check for things only a person on real devices can check.
 - **Releases:** published from `main` after merge, the live file checked against the build by its fingerprint (sha256), and every publish logged in `docs/releases.md`.
 - **Working with Jarvis:** the collection is kept in five Google Drive files that Jarvis reads. Edits by voice come back through an inbox, and a scheduled job syncs both every two hours in the daytime ([the plan](../plans/curator-and-jarvis.md)).
-- **Newest:** supernovas: finish a whole group and its sun waits for you to set it off. Before it: permanent stars: everything you finish lights a small star in its room's galaxy, and it stays. Earlier: Today, a panel that greets you on the day's first open with what you're in the middle of, over the universe or the library, the Space | Library switch, and the space view, from a universe of all four rooms down to single planets and moons ([how it works](../plans/space-view.md)). Earlier: New for you (suggestions wait until you keep them) and Refresh the shelves (clear what you no longer want).
+- **Newest:** Today waits beside the room in the library, and a tap on a moon tells you its name. In the same pull request, supernovas: finish a whole group and its sun waits for you to set it off. Before it: permanent stars: everything you finish lights a small star in its room's galaxy, and it stays. Earlier: Today, a panel that greets you on the day's first open with what you're in the middle of, over the universe or the library, the Space | Library switch, and the space view, from a universe of all four rooms down to single planets and moons ([how it works](../plans/space-view.md)). Earlier: New for you (suggestions wait until you keep them) and Refresh the shelves (clear what you no longer want).
 - **Every Monday:** suggestions for music, films and games ([how it works](../plans/weekly-finds.md)), and upkeep of missing details, second copies and old links ([how it works](../plans/upkeep.md)).
 - **Next:** the first refactor (Module 7).
 

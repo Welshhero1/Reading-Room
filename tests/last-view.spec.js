@@ -74,7 +74,7 @@ test('[REQ-257] a panel closed at once does not take the keyboard with it', asyn
 test('[REQ-258] if space cannot be drawn, the library stays, and the next visit does not repeat it', async ({ page }) => {
   await seedOnce(page, SPACE); await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) && this.closest('#constel') ? null : g.call(this, k, ...a); }; });
   await openApp(page); await expect(page.locator('#toast')).toContainText("couldn't start", { timeout: 45_000 }); await expect(page.locator('#constel')).toHaveCount(0); await expect(page.locator('#spaceVeil')).toHaveCount(0);
-  expect(await page.evaluate(() => [CONST.open, window.__constOpen, document.body.classList.contains('const-open'), document.querySelectorAll('[inert]').length])).toEqual([false, false, false, 0]); expect(await last(page)).toBe('library');
+  expect(await page.evaluate(() => [CONST.open, window.__constOpen, document.body.classList.contains('const-open'), document.querySelectorAll('[inert]:not(.tdy-body)').length])).toEqual([false, false, false, 0]); expect(await last(page)).toBe('library');
   await page.click('.hud-top [data-view=space]'); await expect(page.locator('#constel')).toHaveCount(0); expect(await last(page)).toBe('library');
 });
 test('[REQ-258] when the phone takes the graphics back, space draws itself again where you were', async ({ page }) => {
@@ -91,5 +91,5 @@ test('[REQ-259] the room behind is out of reach, and suggestions are in the row 
   await openApp(page, { db: DB({ finds: { c1: find } }), local: SPACE }); await inSpace(page); await page.waitForFunction(() => findsNow().show.length === 1);
   expect(await page.evaluate(() => [document.querySelector('.hud-top').inert, document.getElementById('dock').inert, document.getElementById('reader').inert, document.getElementById('constel').inert])).toEqual([true, true, false, false]);
   await page.locator('.cst-row button', { hasText: 'Copper Tides' }).click(); await expect(page.locator('.cst-card')).toContainText('Because.');
-  await page.click('#constel [data-view=library]'); await expect.poll(() => page.evaluate(() => document.querySelectorAll('[inert]').length)).toBe(0);
+  await page.click('#constel [data-view=library]'); await expect.poll(() => page.evaluate(() => document.querySelectorAll('[inert]:not(.tdy-body)').length)).toBe(0);
 });
