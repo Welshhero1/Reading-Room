@@ -1,6 +1,6 @@
 # The space view
 
-**Status:** built 31 Dec 2026, awaiting the owner's review and merge. It replaces the Constellation, a single flat galaxy per room.
+**Status:** built 31 Dec 2026, live since 1 Jan 2027. Still to be tried on a real phone. It replaces the Constellation, a single flat galaxy per room.
 
 ## The layout
 

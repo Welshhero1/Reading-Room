@@ -27,7 +27,7 @@ Every lesson has the same shape: a goal, why it matters, the concepts, what we a
 
 Each module uses a real piece of work from this project as its example rather than a hypothetical.
 
-## Where the project stands (31 Dec 2026)
+## Where the project stands (1 Jan 2027)
 
 - **Source:** the page is split into `src/` (HTML, CSS and about 55 JavaScript files) and rebuilt into `dist/index.html` by `build.sh`.
 - **GitHub:** every change goes through a pull request. GitHub runs the tests on each one, in six parts side by side.
