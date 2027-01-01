@@ -118,3 +118,23 @@ test('[REQ-254] every level draws for real, without a shader fault or an empty p
   for (const lv of ['galaxy', 'universe', 'core']) { await page.evaluate(l => CONST.test.go({ lv: l }), lv); await page.waitForTimeout(400); expect((await page.locator('#constel').screenshot()).length, lv).toBeGreaterThan(lv === 'core' ? 12_000 : 60_000); }
   expect([errors, bad]).toEqual([[], []]);
 });
+
+// A tap while planets and moons move: pressed at a point, lifted a moment later, perhaps somewhere else.
+const press = (page, x, y, to) => page.evaluate(([x, y, to]) => new Promise(ok => { const c = document.querySelector('#constel canvas'), f = (t, a, b) => c.dispatchEvent(new PointerEvent(t, { clientX: a, clientY: b, pointerId: 7, bubbles: true })); f('pointerdown', x, y); setTimeout(() => { if (to) f('pointermove', x + to, y); f('pointerup', x + (to || 0), y); ok(); }, 140); }), [x, y, to || 0]);
+// Pressed on a moon at the very moment it is measured, as an eye and a finger would.
+const tapMoon = page => page.evaluate(() => new Promise(ok => { const c = document.querySelector('#constel canvas'), m = CONST.test.moons().find(x => !x.hid), o = { clientX: m.x, clientY: m.y, pointerId: 7, bubbles: true }; c.dispatchEvent(new PointerEvent('pointerdown', o)); setTimeout(() => { c.dispatchEvent(new PointerEvent('pointerup', o)); ok(m.t); }, 140); }));
+const openPlanet = async page => { await page.evaluate(() => CONST.test.select('ser_threebody')); await expect(page.locator('.cst-card')).toBeVisible(); await expect.poll(() => page.evaluate(() => CONST.test.moons().length)).toBe(3); await page.waitForTimeout(1500); };
+const ON = /(^| )on( |$)/;
+test('[REQ-281] with a planet open, a tap on a moon shows its name, though it has moved on, and then the name goes', async ({ page }) => {
+  await space(page, { db: DB() }); const tag = page.locator('.cst-moon'), card = page.locator('.cst-card'); expect(await page.evaluate(() => CONST.test.moons())).toEqual([]);   // from further out there is nothing to tap
+  await openPlanet(page); await expect(tag).not.toHaveClass(ON); const t = await tapMoon(page); expect(t).toBeTruthy(); await expect(tag).toHaveClass(ON); await expect(tag).toHaveText(t); await expect(card).toBeVisible(); await expect(page.locator('#reader')).toBeHidden(); await expect(tag).not.toHaveClass(ON, { timeout: 7000 });
+  await tapMoon(page); await expect(tag).toHaveClass(ON); await page.locator('.cst-card .cst-close').click(); await expect(card).toBeHidden(); await expect(tag).not.toHaveClass(ON); expect(await page.evaluate(() => CONST.test.moons())).toEqual([]);
+});
+test('[REQ-281] with reduced motion too; a near miss leaves the card open, a drag names nothing, and a far tap still closes it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await space(page, { db: DB() }); await openPlanet(page); const tag = page.locator('.cst-moon'), card = page.locator('.cst-card');
+  // A point that is `from` to `to` px from the nearest moon, on open sky.
+  const spot = (from, to) => page.evaluate(([from, to]) => { const M = CONST.test.moons(); for (let y = 130; y < innerHeight - 90; y += 6) for (let x = 20; x < innerWidth - 20; x += 6) { const d = Math.min(...M.map(m => Math.hypot(m.x - x, m.y - y))); if (d > from && d < to && document.elementFromPoint(x, y).tagName === 'CANVAS' && Math.hypot(x - innerWidth / 2, y - innerHeight / 2) > 60) return [x, y]; } return null; }, [from, to]);
+  const near = await spot(50, 80); expect(near).not.toBe(null); await press(page, ...near); await expect(tag).not.toHaveClass(ON); await expect(card).toBeVisible();
+  const m = await page.evaluate(() => CONST.test.moons().find(x => !x.hid)); await press(page, m.x, m.y, 60); await expect(tag).not.toHaveClass(ON); await page.waitForTimeout(300);
+  const t = await tapMoon(page); await expect(tag).toHaveText(t); await expect(tag).toHaveClass(ON); const far = await spot(150, 2000); expect(far).not.toBe(null); await press(page, ...far); await expect(card).toBeHidden();
+});
