@@ -1,6 +1,6 @@
 # The space view
 
-**Status:** built 31 Dec 2026, live since 1 Jan 2027. Tried on the owner's phone the same day: smooth, and the touch controls feel right. Opening in the view used last is built and awaiting review. It replaces the Constellation, a single flat galaxy per room.
+**Status:** built 31 Dec 2026, live since 1 Jan 2027. Tried on the owner's phone the same day: smooth, and the touch controls feel right. Opening in the view used last went live the same day. It replaces the Constellation, a single flat galaxy per room.
 
 ## The layout
 
@@ -40,11 +40,11 @@ Two liberties are taken: sizes differ less than in reality, and the coloured glo
 
 ## Next idea: building the galaxies
 
-Not built yet. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
+Approved, not built yet. The Today panel comes first, then the permanent stars, then the supernova. The owner wants finishing things to build the galaxies, as an incentive to read, watch, listen and play.
 
 **Decided by the owner (1 January 2027):** a sun goes supernova when its whole group has been finished, and that refreshes the group.
 
-**Proposed.** The owner is trying a mock-up of it:
+**Approved by the owner from a mock-up the same day:**
 
 - Every finished title adds a small permanent star to its room's galaxy, including those finished already. An album counts once it has been heard through.
 - A title the owner chose to remove counts towards the whole group, as long as at least three were finished. Clearing shelves alone never sets off a supernova.

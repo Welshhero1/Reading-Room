@@ -46,7 +46,8 @@ test('[REQ-256] switching keeps your place: planet and shelf, sun and bookcase, 
   await expect(page.locator('.cst-card h3')).toBeVisible(); await page.click('#constel [data-view=library]'); await expect.poll(() => page.evaluate(() => cam.mode + shelf.g + cam.moving), { timeout: 15_000 }).toBe('shelfleadfalse');
   expect(await page.evaluate(x => shelf.row === books3d.find(o => o.b.id === x).row, t.id)).toBe(true); expect(await page.evaluate(() => readerEl.hidden)).toBe(true);
   await page.click('.hud-top [data-view=space]'); await inSpace(page); expect(await page.evaluate(() => CONST.test.at().key)).toBe(t.key); expect(await page.evaluate(() => CONST.place().id)).toBe(t.id);
-  await page.click('#constel [data-view=library]'); await page.waitForTimeout(700); await page.evaluate(async () => { await stepBack(); await turnTo('sci'); }); await page.click('.hud-top [data-view=space]'); await inSpace(page); expect(await at(page)).toBe('galaxy');   // a different bookcase: its arm is in front
+  await page.click('#constel [data-view=library]'); await page.waitForTimeout(700); await expect.poll(() => page.evaluate(() => cam.moving), { timeout: 15_000 }).toBe(false);   // it glides back to the shelf first, and ignores a step back until it is there
+  await page.evaluate(async () => { await stepBack(); await turnTo('sci'); }); expect(await page.evaluate(() => currentGenre())).toBe('sci'); await page.click('.hud-top [data-view=space]'); await inSpace(page); expect(await at(page)).toBe('galaxy');   // a different bookcase: its arm is in front
   expect(await page.evaluate(() => { const [x, z] = spaceArm(GENRES.indexOf('sci'), 18); return Math.abs(Math.atan2(x, z) - CONST.test.view().yaw) < .01; })).toBe(true);
 });
 test('[REQ-256] the switch is in the same place in both views, and easy to hit', async ({ page }) => {
