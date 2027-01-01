@@ -4,6 +4,7 @@ Each time `main` is published to the artifact. Newest first.
 
 | Date | Artifact version | Git commit | What changed | Live sha256 = dist? |
 |---|---|---|---|---|
+| 1 Jan 2027 | 1798833894-004f | 52f57a0 (PR #61) | Everything finished lights a small golden star in its room's galaxy, and it stays [REQ-269 to REQ-272] | Yes (d342bc86…) |
 | 1 Jan 2027 | 1798815389-8f39 | 09c32e5 (PR #60) | Today greets you on the day's first open, over the universe or over the library, in place of the Atrium, which stays in the menus for now [REQ-263 to REQ-268] | Yes (4d92e313…) |
 | 1 Jan 2027 | 1798807308-f78b | 6f1fefc (PR #59) | The app opens in the view used last, with a Space \| Library switch that keeps your place, and a Menu in the space view. If 3D cannot start, the library opens instead [REQ-255 to REQ-260]. Suns have real star colours, worked out from temperature, and the small stars vary [REQ-261, REQ-262] | Yes (a68f9fb1…) |
 | 1 Jan 2027 | 1798794908-d285 | 33f9250 (PR #58) | The space view: a universe of all four rooms, then galaxies, suns, planets and moons, with what is on the go at the Core [REQ-247 to REQ-254]. Groups: every item in a group within its own bookcase, to filter and search by, and named in the files Jarvis reads [REQ-242 to REQ-246] | Yes (25697030…) |
